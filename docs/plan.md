@@ -84,3 +84,95 @@ By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and 
 **If the owner chooses otherwise.** N1 "one shared market": PR 10 becomes a timed reset of the whole database and `sandbox_id` is dropped from PR 3 on. N5 "Vietnamese only": PR 5 drops the English dictionary and the language in the address. N3 "no uploads": PR 18 ships with the route switched off and no Blob store. N2 "no registration": PR 11 drops the two forms and PR 17's "open a shop" starts from the demo buyer.
 
 ---
+
+## PR 1 — `chore(repo): Next.js skeleton, look A tokens and CI`
+
+- **May touch:** `package.json`, the lockfile, `.nvmrc`, `.gitignore`, `.editorconfig`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `vitest.config.ts`, `src/app/{layout.tsx,page.tsx,globals.css}`, `src/app/healthz/route.ts`, `public/hero-cho.jpg` (copied from `design/looks/img`), `docs/{credits.md,README.md}`, `LICENSE`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/ci.yml`.
+- **Installs:** `next`, `react`, `react-dom`, `typescript`, `@types/node`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/postcss`, `eslint`, `eslint-config-next`, `vitest`.
+- **Change:** an app that installs, lints, typechecks, tests and builds. One page: the "Chợ Mây" wordmark in Fraunces, the hero photograph in its arch, one line saying the market is being set up. The ten colour tokens (design §8.2) and the response headers (§7.2). CI with `lint`, `typecheck`, `unit`, `build` and `audit`. If Next.js rejects TypeScript 7 or ESLint 10, step back one major version and say so.
+- **Visible result:** `npm run dev` shows the page; `GET /healthz` answers `ok`.
+- **Checks:** a test reads the tokens and fails when a text pair is under 4.5:1. Live: fresh clone, `npm ci`, `npm run dev`; fonts come from the site's own origin; the headers are present.
+- **Screens:** the page.
+
+## PR 2 — `chore(harness): agent rules, guards and kept test logs`
+
+- **May touch:** `AGENTS.md`, `CLAUDE.md`, `.claude/**`, `scripts/{guards,qa}/**`, `scripts/wait-for-load.sh`, `.github/workflows/{guards.yml,test-logs.yml}`, `.gitleaks.toml`, `evals/planted/**`, `docs/process/{pipeline.md,plan-scope.json}`, `docs/quality/README.md`, `docs/README.md`, `package.json`.
+- **Installs:** none from npm. CI downloads `gitleaks` 8.30.1, checked against its published checksum; the host already has it.
+- **Change:** the rules every agent loads. The agent guard (design §9.4). Four short procedures: build a plan pull request, review one, answer a review, capture screens. The guards `pr-title`, `plan-scope`, `no-comments`, `secrets`, `brand`, `deps` and `doc-links`, each with a self-test. The planted-defect runner and its first case. A workflow that copies every CI run's reports to the orphan branch `qa-logs`, and one script that saves a live-run or review log and its screenshots there. Expect about 1,000 lines, mostly self-tests; the description says so.
+- **GitHub writes this adds:** creating `qa-logs`, and pushes to it by CI and by that script.
+- **Visible result:** a session in the repository is refused a merge, a deploy and a read of `.env.local`; a comment in code or a wrong title turns a pull request red; after a CI run its reports are under `qa-logs`.
+- **Checks:** each guard passes and fails on its fixtures. Live: try the seven forbidden actions and three allowed ones; after merge, find this run's folder on `qa-logs`.
+- **Owner or coordinator:** protect `main` and `qa-logs`.
+
+## PR 3 — `feat(db): catalogue schema, local Postgres and the template seed`
+
+- **May touch:** `src/server/db/**`, `drizzle.config.ts`, `seed/**`, `infra/compose.dev.yml`, `scripts/docker.sh`, `scripts/guards/migrations.*`, `.env.example`, `src/app/api/ready/route.ts`, `.github/workflows/ci.yml`, `package.json`.
+- **Installs:** `drizzle-orm`, `drizzle-kit`, `pg`, `@types/pg`, `zod`. On the host, the `postgres:18` Docker image, pulled once.
+- **Change:** the tables `sandboxes`, `users`, `shops`, `categories`, `products` and `product_images` with composite keys and the constraints of design §5.2. A check that stops the app at start when a variable is missing and names it. A seed that writes the template idempotently: 8 categories, 3 shops, the 18 products whose photographs exist, the three demo accounts. `npm run db:up`, `db:migrate`, `db:seed`, `db:reset`. The `integration` CI job and the `migrations` guard.
+- **Visible result:** `npm run db:reset` prints the row counts; `/api/ready` answers 200, and 503 with the database stopped.
+- **Checks:** the database refuses negative stock, a deal price at or above the price, and a product pointing at a shop in another sandbox. Seeding twice changes nothing. Migrations applied to an empty database match the schema. Live: run it from an agent session without the `docker` group, so the script's fallback is used.
+
+## PR 4 — `feat(ui): design system from look A`
+
+- **May touch:** `src/ui/**`, `src/app/{globals.css,layout.tsx}`, `src/app/styleguide/**`, `vitest.config.ts`, `package.json`.
+- **Installs:** `@testing-library/react`, `@testing-library/dom`, `jsdom`.
+- **Change:** the type, space and shape tokens (design §8.3, §8.4); both fonts through `next/font`. The components used before the cart: buttons, field, select, checkbox, radio, quantity stepper, price, badges, product card, deal card, category chip, header, footer, breadcrumbs, pagination, tabs, empty state, alert, skeleton, stars. A `/styleguide` page showing each in each state. Later components arrive with their first user. Expect about 900 lines.
+- **Visible result:** `/styleguide`.
+- **Checks:** the contrast test covers every pair of §8.2. Each component renders each state. At 390 px every control measures at least 44 × 44 and shows the focus ring.
+- **Screens:** the style guide; header, product card and deal card compared with look A.
+
+## PR 5 — `feat(shop): app shell, languages and the home page`
+
+- **May touch:** `src/app/[locale]/{layout.tsx,page.tsx}`, `src/proxy.ts`, `src/i18n/**`, `src/features/home/**`, `src/server/data/{index.ts,catalog.ts}`, `src/domain/time.ts`, `next.config.ts`, `eslint.config.mjs`.
+- **Installs:** none.
+- **Change:** addresses that carry the language, the two dictionaries and the test that their keys match. The home page of look A from the template's rows: category row, hero, "Chợ chớp" with its countdown to midnight in Vietnam, new arrivals. The catalogue query cached for the template (design §6.3). The lint rules that keep the database client inside the data layer.
+- **Visible result:** the home page of look A, with real rows, in Vietnamese and English.
+- **Checks:** the countdown at 23:59:59 and 00:00:00 Vietnam time; key parity; home queries return only active products of active shops. Live: a second anonymous request runs no database query.
+- **Screens:** home in Vietnamese at both sizes, full page; home in English on the phone. Compared with look A's shots.
+
+## PR 6 — `chore(deploy): Vercel configuration and the first deploy`
+
+- **May touch:** `vercel.json`, `package.json`, `scripts/build/**`, `src/server/db/client.ts`, `src/app/robots.ts`, `next.config.ts`, `docs/runbook.md`, `.env.example`.
+- **Installs:** `@vercel/functions`.
+- **Change:** `vercel.json`: only `main` deploys (unless N8 says otherwise), and the region from N12. The Vercel build: stop with "DATABASE_URL is not set" when it is missing, otherwise migrate over the direct connection, write the template, build. The connection pool handed to Vercel as Neon's guide describes. Search engines told to stay away until launch. `docs/runbook.md`: the owner's steps, where to read usage, how to bring the site up elsewhere.
+- **Visible result:** once the owner has done his steps, the home page is on the internet.
+- **Checks:** the build script exits non-zero and names the variable when it is missing, and runs end to end against the local database. Live, on the public address: the page loads on a phone; `/api/ready` answers 200; the response says no indexing; a push to another branch creates no deployment.
+- **Screens:** the live home page at phone size.
+- **Owner:** the steps at PR 6. No agent deploys; with N7 "on merge", the coordinator's merge is what puts each later change live.
+
+## PR 7 — `feat(catalog): the full seed with licensed photos and a credits page`
+
+- **May touch:** `public/catalog/**`, `seed/**`, `docs/credits.md`, `scripts/images/**`, `scripts/guards/{credits,image-budget}.*`, `src/app/[locale]/credits/**`, `src/ui/Footer*`, `src/i18n/**`, `package.json`.
+- **Installs:** `sharp` (the image script now, uploads in PR 18).
+- **Change:** about 30 more photographs under CC0, public domain or CC BY, each looked at for brand marks and faces; every photograph cut to 400 and 800 px WebP by one script. The seed grows to 48 products in 8 categories and 6 shops, in both languages, with a few delivered orders' worth of history. A credits page and its footer link. The `credits` and `image-budget` guards.
+- **Outside requests:** only to the photo source, slowly and under a generic client name; nothing of the owner's in any request.
+- **Visible result:** 48 real products on the home page; `/credits`.
+- **Checks:** every catalogue file has a credit row and every row a file; no file over its limit; 48 products each with an existing photo.
+- **Screens:** home and credits on the phone, and a contact sheet of the new photographs so the owner can veto any.
+
+## PR 8 — `feat(shop): category, shop and product pages`
+
+- **May touch:** `src/app/[locale]/{c,shop,p}/**`, `src/features/{catalog,product}/**`, `src/server/data/catalog.ts`, `src/ui/{Gallery,FilterSheet}*`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** category and shop listings with sort, filters and pages, all from validated address parameters; the product page with its gallery; a proper not-found page.
+- **Visible result:** every product is reachable from the home page in two taps.
+- **Checks:** each sort and filter; page bounds; a nonsense parameter falls back or gives not found, never an error.
+- **Screens:** category with the filter sheet open, product and shop on the phone; category and product on the desktop.
+
+## PR 9 — `feat(search): product search without diacritics`
+
+- **May touch:** `src/domain/text.ts`, `src/server/db/**`, `seed/**`, `src/server/data/search.ts`, `src/app/[locale]/search/**`, `src/features/search/**`, `src/ui/Header*`, `evals/golden/search.json`, `evals/planted/**`, `src/i18n/**`.
+- **Installs:** none (`pg_trgm` is a Postgres extension enabled by a migration).
+- **Change:** text folding, the folded title column, search with the listing's sort and filters, the header's search box wired up.
+- **Visible result:** "ca phe" finds "Cà phê"; "ca fe" still does.
+- **Checks:** folding of every Vietnamese vowel with every tone, and of đ; the golden search cases; a planted defect that stops folding the query must fail them.
+- **Screens:** results and the empty result on the phone.
+
+## PR 10 — `feat(sandbox): a private demo sandbox for every visitor`
+
+- **Gate:** N1 answered. After this merge a stranger can write data, inside their own sandbox only.
+- **May touch:** `src/server/data/{sandbox.ts,limits.ts,catalog.ts}`, `src/server/db/**`, `src/app/api/cron/cleanup/route.ts`, `vercel.json`, `evals/planted/**`, `docs/quality/README.md`.
+- **Installs:** none.
+- **Change:** create a sandbox by copying the template in one transaction with timestamps shifted; expire it after 24 hours; delete expired ones daily (a scheduled route that checks `CRON_SECRET`) and whenever a new one is made. The rate limiter and one file holding every limit of design §7.3, with the search limit applied. A test helper that calls any data-layer read as an actor of another sandbox.
+- **Visible result:** a report in the description: rows and bytes per sandbox, time to create one, and the alive-at-once cap that follows.
+- **Checks:** a copy has the template's counts; a row pointing across sandboxes is refused; an expired sandbox cannot be reached; clean-up removes only expired ones; each limit window; the clean-up route answers 401 without the secret. Planted defects: drop the sandbox filter from the catalogue query; skip the expiry check.
