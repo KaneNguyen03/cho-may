@@ -176,3 +176,113 @@ By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and 
 - **Change:** create a sandbox by copying the template in one transaction with timestamps shifted; expire it after 24 hours; delete expired ones daily (a scheduled route that checks `CRON_SECRET`) and whenever a new one is made. The rate limiter and one file holding every limit of design §7.3, with the search limit applied. A test helper that calls any data-layer read as an actor of another sandbox.
 - **Visible result:** a report in the description: rows and bytes per sandbox, time to create one, and the alive-at-once cap that follows.
 - **Checks:** a copy has the template's counts; a row pointing across sandboxes is refused; an expired sandbox cannot be reached; clean-up removes only expired ones; each limit window; the clean-up route answers 401 without the secret. Planted defects: drop the sandbox filter from the catalogue query; skip the expiry check.
+
+## PR 11 — `feat(auth): sessions, demo roles, register and sign in`
+
+- **May touch:** `src/server/auth/**`, `src/server/db/**`, `src/server/data/**` (the actor argument, `users.ts`, `authz.matrix.test.ts`), `src/features/{demo,account}/**`, `src/ui/DemoBar*`, `src/app/[locale]/{layout.tsx,sign-in,register}/**`, `evals/planted/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** the session cookie and `getActor()` of design §6.4. "Enter as buyer, seller or admin" (which creates the sandbox on first use), role switch, start over, time left. Register, sign in and sign out with scrypt, the limits of §7.3 and the same answer whether or not the email exists. The authorisation matrix and its registry, which fails on a mutation it does not list. Expect about 800 lines.
+- **Visible result:** one tap makes the visitor a buyer, another the seller of the same sandbox; they can also register a second buyer and sign in as them.
+- **Checks:** the cookie's attributes; only a hash is stored; switching issues a new token; an expired or suspended session is refused; an email already used in this sandbox is refused and accepted in another; both sign-in paths do the same work; matrix rows for every mutation so far. Planted defects: compare the password as plain text; skip the sign-in limit.
+- **Screens:** home with the demo bar in each role, the "demo is full" state, and both forms with an error, on the phone; one of each on the desktop.
+
+## PR 12 — `feat(cart): cart`
+
+- **May touch:** `src/server/db/**`, `src/server/data/cart.ts`, `src/features/{cart,product}/**`, `src/app/[locale]/cart/**`, `src/ui/Header*`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** add, change and remove; the cart page grouped by shop; the count in the header.
+- **Visible result:** a product goes into the cart and the header count changes.
+- **Checks:** quantity 1 to 10 and never above stock; an inactive product and a seller's own product are refused; matrix rows.
+- **Screens:** product page after adding, cart with two shops, empty cart on the phone; cart on the desktop.
+
+## PR 13 — `feat(domain): pricing, vouchers and order states with the golden set`
+
+- **May touch:** `src/domain/**`, `evals/golden/pricing.json`, `evals/planted/**`.
+- **Installs:** none.
+- **Change:** the pure rules of design §5.3 and at least 40 golden carts.
+- **Visible result:** a test report listing each cart with its totals, and the full state table.
+- **Checks:** the golden carts; every order-state pair for every role; a seeded loop of 10,000 random carts in which allocations sum exactly and are never negative; line coverage of `src/domain` at least 95 %. Planted defects: free shipping one đồng early; the allocation's remainder dropped.
+
+## PR 14 — `feat(orders): order tables and the checkout transaction`
+
+- **May touch:** `src/server/db/**`, `src/server/data/{checkout,orders,wallet,address}.ts`, `seed/**`, `evals/planted/**`.
+- **Installs:** none.
+- **Change:** `addresses`, `checkouts`, `orders`, `order_items`, `order_events`, `wallet_entries`; the transaction of design §5.4; seeded wallets of 2.000.000 ₫.
+- **Visible result:** a script places an order from the demo buyer's cart and prints the orders, the stock before and after, and the wallet ledger.
+- **Checks:** the constraints refuse a wrong total. Two checkouts for the last unit: one order, stock 0. A repeated idempotency key returns the first result. A short wallet is refused and nothing is written. Planted defects: remove the row lock; skip the stock check.
+
+## PR 15 — `feat(checkout): checkout page and the end-to-end harness`
+
+- **May touch:** `src/app/[locale]/checkout/**`, `src/features/checkout/**`, `src/ui/CheckoutSteps*`, `e2e/**`, `playwright.config.ts`, `.github/workflows/ci.yml`, `package.json`, `src/i18n/**`.
+- **Installs:** `@playwright/test` at 1.65.1 (it matches the browser already on the host; CI fetches its own), `@axe-core/playwright`.
+- **Change:** the checkout page (address, cash on delivery or the demo wallet, summary by shop, place order) and the confirmation. The `e2e` CI job.
+- **Visible result:** a visitor buys from two shops and sees two orders.
+- **Checks:** end to end at both sizes: browse, search, add, check out by cash and by wallet. A POST from another origin is refused. An axe scan of home, product, cart and checkout finds nothing serious.
+- **Screens:** checkout, the short-wallet error and the confirmation on the phone; checkout on the desktop.
+
+## PR 16 — `feat(orders): buyer orders, cancel and voucher codes`
+
+- **May touch:** `src/app/[locale]/orders/**`, `src/features/{orders,checkout}/**`, `src/ui/{Timeline,StatusBadge,Dialog}*`, `src/server/db/**`, `src/server/data/{orders,vouchers,checkout}.ts`, `seed/**`, `evals/golden/pricing.json`, `evals/planted/**`, `e2e/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** the order list by status, the detail with its timeline, cancel. `vouchers` and `voucher_redemptions`, the code field at checkout, and the discount shared across the checkout's orders.
+- **Visible result:** a code takes 10 % off a two-shop checkout and each order shows its share; the buyer cancels one and sees the stock and the wallet return.
+- **Checks:** cancel restores stock and refunds the wallet, and is refused once shipped; another buyer's order is not found. Each reason a code is refused; two buyers and one remaining use: one succeeds; the orders' discounts sum to the voucher's. Planted defect: let `used_count` pass the limit.
+- **Screens:** order list, detail, the cancel dialog, checkout with a code applied and with one refused, on the phone; order list on the desktop.
+
+## PR 17 — `feat(seller): shop profile, products and stock`
+
+- **May touch:** `src/app/[locale]/seller/**`, `src/features/seller/**`, `src/server/data/{shops,products}.ts`, `src/ui/List*`, `evals/planted/**`, `e2e/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** the seller area's frame; the shop profile; "open a shop" for a buyer, which waits for an admin. Products: list, create, edit, hide and delete, photographs chosen from the library, stock and deal price. Expect about 800 lines.
+- **Visible result:** the demo seller edits the shop and creates a product, which shows as waiting for approval.
+- **Checks:** seller B cannot touch seller A's shop or products; a changed title sends an active product back to pending, a changed price does not; a product with orders is hidden, not deleted; a pending shop's products are not listed. Planted defect: drop the ownership check.
+- **Screens:** seller home, profile form, product list, the product form with the library open and with an error, on the phone; product list on the desktop.
+
+## PR 18 — `feat(media): product photo upload`
+
+- **Gate:** N3 answered.
+- **May touch:** `src/server/media/**`, `src/app/api/{upload,media}/**`, `src/features/seller/**`, `src/server/db/**`, `src/app/api/cron/cleanup/route.ts`, `evals/golden/uploads/**`, `evals/planted/**`, `.env.example`, `docs/runbook.md`, `src/i18n/**`.
+- **Installs:** `@vercel/blob`. (`sharp` came in PR 7.)
+- **Change:** the upload path of design §6.5 with its two stores, the quotas, deletion with the sandbox, and the switch that turns it off.
+- **Visible result:** the seller adds their own photograph to a product; nobody outside that sandbox can fetch it.
+- **Checks:** each hostile file in the golden set gets its expected refusal. An accepted file is stored re-encoded with no metadata. Another sandbox gets "not found" for it. The quotas. With the switch off the route is absent and the form shows only the library. Planted defects: trust the file's declared type; skip the sandbox check when serving.
+- **Screens:** the upload control idle, sending, refused and done, on the phone.
+- **Owner:** the steps at PR 18, only if uploads are on.
+
+## PR 19 — `feat(orders): seller order handling and buyer reviews`
+
+- **May touch:** `src/app/[locale]/seller/orders/**`, `src/features/{seller,orders,product}/**`, `src/server/db/**`, `src/server/data/{orders,reviews}.ts`, `seed/**`, `evals/planted/**`, `e2e/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** the seller's orders by status with confirm, ship, deliver and cancel with a reason. The review form on a delivered item; reviews and the average on the product page.
+- **Visible result:** the seller ships an order, the buyer's timeline moves, and the buyer rates what arrived.
+- **Checks:** every allowed and refused move through the real function; seller B is refused; a cash order becomes paid on delivery. A review only for a delivered item, only once, never for one's own shop; the average and count change in the same transaction. Planted defect: allow a review before delivery.
+- **Screens:** seller order list, detail with its actions, the reason dialog, the review form and a product page with reviews, on the phone; seller order list on the desktop.
+
+## PR 20 — `feat(admin): admin area, users and the audit log`
+
+- **May touch:** `src/app/[locale]/admin/**`, `src/features/admin/**`, `src/server/data/{users,audit}.ts`, `src/server/db/**`, `evals/planted/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** the admin area's frame; the user list with suspend and reactivate; the audit log.
+- **Visible result:** the admin suspends the demo buyer, who is signed out at once.
+- **Checks:** a suspended user's session and sign-in are refused; an admin cannot suspend themselves; every admin mutation in the registry writes an audit row, and one that does not fails the test; anyone else gets "not found" for `/admin`.
+- **Screens:** admin home, users, the suspend dialog and the audit log on the phone; users on the desktop.
+
+## PR 21 — `feat(admin): moderation, categories, vouchers and orders`
+
+- **May touch:** `src/app/[locale]/admin/{shops,moderation,categories,vouchers,orders}/**`, `src/features/admin/**`, `src/server/data/{shops,products,reviews,categories,vouchers,orders}.ts`, `e2e/**`, `src/i18n/**`.
+- **Installs:** none.
+- **Change:** approve, reject and suspend shops; the queue of pending products with approve, reject with a reason and take down; hide a review. Create, rename and reorder categories; create and disable vouchers; see every order and cancel one not yet delivered. Expect about 900 lines.
+- **Visible result:** the whole loop in one sandbox: the seller lists a product, the admin approves it, the buyer buys it with a voucher the admin made, the seller ships it, the buyer reviews it.
+- **Checks:** that loop end to end at both sizes. A suspended shop's products leave listings, search and carts, and checkout refuses them. A category with products cannot be deleted. A disabled code is refused at checkout. An admin's cancel refunds and restocks.
+- **Screens:** the moderation queue, a product under review with its reason field, shops, categories, the voucher form and orders, on the phone; the queue on the desktop.
+
+## PR 22 — `chore(launch): trust-boundary review, README and launch`
+
+- **Gate:** N9, N10 and N11 answered.
+- **May touch:** `docs/{security.md,architecture.md,runbook.md,README.md}`, `docs/shots/**`, `README.md`, `src/app/{robots.ts,sitemap.ts}`, `src/ui/Footer*`, `src/i18n/**`, `evals/planted/**`, `e2e/**`, and any file a finding needs, each named in the description.
+- **Installs:** none.
+- **Change:** walk design §7.1 row by row against the code and write the proof for each row in `docs/security.md` (a test's name, or a file and line); fix what is found, with a planted defect for each fix. Confirm that every mutation has matrix rows, a schema, its limit and, for admin actions, an audit row, and that the limits in code match design §10. Then the README for someone with thirty seconds: what it is, the live link, four phone screenshots, how to try each role, one diagram, how quality is held, and measured numbers. The architecture as built. Search engines and the footer credit as N10 and N11 say.
+- **Visible result:** a proof in every row of `docs/security.md`; the repository's front page sells the work; the site is launched.
+- **Checks:** all of CI; `npm audit` shows nothing high; `doc-links`. Live on the public site at phone size: every journey once more, in both languages.
+- **Screens:** the README's four screenshots.
+- **Owner:** adds the custom address if N9 says so (Vercel **Settings → Domains**, and one DNS record at his registrar), then says "launch".
