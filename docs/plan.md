@@ -23,11 +23,13 @@ One builder works at a time on the shared host (the coordinator's call), so the 
 
 | When | What he does | Why then |
 |---|---|---|
-| Before PR 1 | Answers N5 (language) and N6 (licence); lets the look-variants pull request (#1) merge | PR 1 adds the licence file and copies the hero photo from `design/looks/img` |
+| Before PR 1 | Answers N6 (licence); lets the look-variants pull request (#1) merge | PR 1 adds the licence file and copies the hero photo from `design/looks/img` |
 | Before PR 2 merges | Protects `main` (pull request and green checks required) and `qa-logs` (no force-push, no deletion), or tells the coordinator to | Repository settings are not an agent's to change |
+| Before PR 3 | Answers N1 (private sandbox per visitor) | PR 3 builds every table around that answer |
+| Before PR 5 | Answers N5 (language) | PR 5 puts the language into every address |
 | Before PR 6 | Answers N7 (live on merge, or by hand), N8 (preview deployments) and N12 (region) | They go into `vercel.json` and into the database he creates |
 | At PR 6 | Creates the Neon project, imports the repository into Vercel, links them, sets two secrets, redeploys | First deploy: read-only and hidden from search engines |
-| Before PR 10 merges | Answers N1 (private sandbox per visitor) | After this merge a stranger can write data, inside their own sandbox |
+| Before PR 10 merges | Says go | It is the first merge after which a stranger can write data, inside their own sandbox as N1 decided |
 | Before PR 11 | Answers N2 (registration) and N4 (sign-in method) | PR 11 builds it |
 | Before PR 18 | Answers N3 (uploads); if yes, creates one private Blob store | PR 18 builds it |
 | At PR 22 | Answers N9 (address), N10 (search engines) and N11 (his name on the site) | Launch |
@@ -56,16 +58,16 @@ In the Vercel project open **Storage**, create a **Blob** store with **Private**
 | # | Title | Depends on | Screens |
 |---|---|---|---|
 | 0 | `docs: design and plan` (this one) | — | |
-| 1 | `chore(repo): Next.js skeleton, look A tokens and CI` | 0, #1, N5, N6 | yes |
+| 1 | `chore(repo): Next.js skeleton, look A tokens and CI` | 0, #1, N6 | yes |
 | 2 | `chore(harness): agent rules, guards and kept test logs` | 1 | |
-| 3 | `feat(db): catalogue schema, local Postgres and the template seed` | 1 | |
+| 3 | `feat(db): catalogue schema, local Postgres and the template seed` | 1, **N1** | |
 | 4 | `feat(ui): design system from look A` | 1 | yes |
-| 5 | `feat(shop): app shell, languages and the home page` | 3, 4 | yes |
+| 5 | `feat(shop): app shell, languages and the home page` | 3, 4, N5 | yes |
 | 6 | `chore(deploy): Vercel configuration and the first deploy` | 5, N7, N8, N12, **owner** | yes |
 | 7 | `feat(catalog): the full seed with licensed photos and a credits page` | 5 | yes |
 | 8 | `feat(shop): category, shop and product pages` | 7 | yes |
 | 9 | `feat(search): product search without diacritics` | 8 | yes |
-| 10 | `feat(sandbox): a private demo sandbox for every visitor` | 9, **N1** | |
+| 10 | `feat(sandbox): a private demo sandbox for every visitor` | 9, **owner's go** | |
 | 11 | `feat(auth): sessions, demo roles, register and sign in` | 10, N2, N4 | yes |
 | 12 | `feat(cart): cart` | 11 | yes |
 | 13 | `feat(domain): pricing, vouchers and order states with the golden set` | 1 | |
@@ -170,7 +172,7 @@ By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and 
 
 ## PR 10 — `feat(sandbox): a private demo sandbox for every visitor`
 
-- **Gate:** N1 answered. After this merge a stranger can write data, inside their own sandbox only.
+- **Gate:** the owner's go. After this merge a stranger can write data, inside their own sandbox only.
 - **May touch:** `src/server/data/{sandbox.ts,limits.ts,catalog.ts}`, `src/server/db/**`, `src/app/api/cron/cleanup/route.ts`, `vercel.json`, `evals/planted/**`, `docs/quality/README.md`.
 - **Installs:** none.
 - **Change:** create a sandbox by copying the template in one transaction with timestamps shifted; expire it after 24 hours; delete expired ones daily (a scheduled route that checks `CRON_SECRET`) and whenever a new one is made. The rate limiter and one file holding every limit of design §7.3, with the search limit applied. A test helper that calls any data-layer read as an actor of another sandbox.

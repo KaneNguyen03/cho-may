@@ -111,13 +111,13 @@ This is the one idea the rest of the design leans on. It is recommended, and it 
 - **Starting over** is one click: the sandbox is deleted and the visitor is back on the template.
 - **Expiry.** A sandbox lives 24 hours. An expired sandbox is unreachable at once (every lookup checks the expiry) and its rows are removed by the next clean-up.
 - **Reset of demo data** therefore needs no global job: each visitor resets their own, and the template is rebuilt from the repository on every deploy.
-- **Bounds.** At most 5 new sandboxes an hour per address, 120 an hour in total, and 400 alive at once (the last figure is fixed in plan PR 11 from the measured size of one sandbox). Past a bound the visitor keeps browsing the template and is told the demo is full for now.
+- **Bounds.** At most 5 new sandboxes an hour per address, 120 an hour in total, and 400 alive at once (the last figure is fixed in plan PR 10 from the measured size of one sandbox). Past a bound the visitor keeps browsing the template and is told the demo is full for now.
 
 **What makes isolation hold.** Every table carries `sandbox_id`, every primary key is `(sandbox_id, id)`, and every foreign key includes `sandbox_id`, so the database itself refuses a row that points into another sandbox. Copying the template is then a plain `INSERT … SELECT` per table with the ids unchanged, and deleting a sandbox is one `DELETE` that cascades. On top of that, every query goes through a data layer that takes the caller's sandbox from the session and never from the request, and a test tries every read and every write from a second sandbox and expects nothing back (section 9).
 
 **What it costs.** One extra column on every table and one extra argument on every query. That is the price of never having to moderate strangers.
 
-**If the owner prefers a shared world** (N1, option B): `sandbox_id` and the copy step go away, plan PR 11 becomes a timed reset of the whole database, and this document's section 7.4 changes from "strangers see only their own writes" to a list of filters and limits. The plan marks the PRs that would change.
+**If the owner prefers a shared world** (N1, option B): `sandbox_id` and the copy step go away, plan PR 10 becomes a timed reset of the whole database, and this document's section 7.4 changes from "strangers see only their own writes" to a list of filters and limits. The plan marks the PRs that would change.
 
 ## 5. Data model
 
@@ -384,7 +384,7 @@ Contrast at least 4.5:1, tap targets at least 44 px, a visible 3 px focus ring, 
 - **Each photo is looked at** before it is used: no brand marks, no recognisable faces.
 - **Processing:** a square crop around the subject, then 400 and 800 px WebP, each under 120 KB. The hero is 1280 px wide.
 - **Credits:** `docs/credits.md` records file, subject, author, licence and source for every photo, the site has a credits page, and a guard fails when a file in `public/catalog/` has no row.
-- **Count:** 19 photos exist in `design/looks/img` from the look study. The full seed needs 48 product photos, so about 30 more are sourced in plan PR 8.
+- **Count:** 19 photos exist in `design/looks/img` from the look study. The full seed needs 48 product photos, so about 30 more are sourced in plan PR 7.
 - **From the first page.** The first pull request that shows a page already uses the hero photograph; no screen is ever built on grey boxes and restyled later.
 
 ## 9. Testing, CI and the quality harness
@@ -449,7 +449,7 @@ GitHub Actions, free on standard runners for public repositories ([billing](http
 - **One builder at a time** on the shared 2-core host, and builds and browsers start only when its 1-minute load is 4 or lower.
 - **Agents ask first** before any install and before any GitHub write their task does not name. Approving the plan names, for each pull request, the dependencies it may install and the writes its builder and reviewer make (push the branch, open one draft pull request, save logs to `qa-logs`, post one review).
 
-`docs/process/pipeline.md` and `docs/quality/README.md`, written in plan PRs 2 and 3, hold the procedures.
+`docs/process/pipeline.md` and `docs/quality/README.md`, written in plan PR 2, hold the procedures.
 
 ## 10. Free-tier limits and how the app stays inside them
 
@@ -469,14 +469,15 @@ GitHub Actions, free on standard runners for public repositories ([billing](http
 | Neon Free | 100 compute-unit hours a month per project (400 hours at the smallest size), scaling to zero after 5 idle minutes | [Neon plans](https://neon.com/docs/introduction/plans) |
 | | 1 GB of storage per project, 5 GB of network transfer a month, 10 branches, 6 hours of restore history | [Neon plans](https://neon.com/docs/introduction/plans) |
 | | Past the compute or transfer limit the database is suspended until the next month; data is not deleted | [Neon plans](https://neon.com/docs/introduction/plans) |
-| GitHub | Actions are free on standard runners for a public repository; logs and artifacts are kept 90 days | [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
+| GitHub | Actions are free on standard runners for a public repository | [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) |
+| | Runs, logs and artifacts are deleted after 90 days by default | [Retention](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) |
 
 ### 10.2 How the app stays inside
 
 | Risk | What keeps it inside |
 |---|---|
 | Database hours | Anonymous pages come from cache and never wake the database. It runs only while a visitor with a sandbox is active, then sleeps after 5 minutes. The owner caps the compute at its smallest size (one click, in the runbook). A crawler cannot create a sandbox: that takes a POST |
-| Database storage | A sandbox is a few hundred small rows (measured in plan PR 11); 400 alive at once stays far under 1 GB; uploads are not in the database |
+| Database storage | A sandbox is a few hundred small rows (measured in plan PR 10); 400 alive at once stays far under 1 GB; uploads are not in the database |
 | Function CPU | The same cache; rate limits on every expensive action; scrypt is the costliest call and is limited per address |
 | Image transformations | The optimiser is off; photos are pre-sized files |
 | Blob | One file per upload, 6 per sandbox, 50 a day overall, which stays under 2,000 operations a month; deletes are free; if Blob is ever blocked, uploads switch off and the library remains |
@@ -491,7 +492,7 @@ Nothing is charged; a feature stops. The site is built so the stop is polite: th
 ## 11. Deployment and who does what
 
 - **Agents never deploy and never hold a secret.** They build and test against a local Postgres in Docker; CI uses its own.
-- **The owner connects the services himself**, once, when plan PR 7 lands: he creates the Neon project, imports the repository into Vercel, links the two, and sets two random values. The plan gives the clicks in order.
+- **The owner connects the services himself**, once, when plan PR 6 lands: he creates the Neon project, imports the repository into Vercel, links the two, and sets two random values. The plan gives the clicks in order.
 - **The build does the rest.** On Vercel the build runs the migrations with the direct connection string, writes the template, and builds the site. A failed build leaves the previous deployment serving.
 - **Migrations are forward-only and compatible with the previous deployment's code**, so a failed build after a migration harms nothing. One that drops or deletes data is a decision for the owner before merge.
 - **Going live** on every merge to `main`, or only when the owner promotes a build, is decision N7. Preview deployments for branches are decision N8.
@@ -524,7 +525,7 @@ Stated so the first builders check rather than trust:
 
 - That Next.js 16.5 accepts TypeScript 7.0 and ESLint 10; only the version numbers were read.
 - How Cache Components behave when one route serves the cached template to anonymous visitors and uncached data to sandbox visitors. Section 6.3 states the intent.
-- The size of one sandbox in the database. The cap of 400 is an estimate until plan PR 11 measures it.
+- The size of one sandbox in the database. The cap of 400 is an estimate until plan PR 10 measures it.
 - That a private Blob store can be created on the Hobby plan. The pricing page says Blob is available on all plans and prices private and public stores alike.
 - The labels of buttons in the Vercel and Neon dashboards. They are taken from the documentation, not from clicking.
 - That the list of provinces in the address form is the current official one.
