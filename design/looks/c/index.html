@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chợ Mây · mẫu C “Chợ Đêm”</title>
+<meta name="description" content="Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="#" aria-label="Chợ Mây, về trang chủ"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.25 4.25 0 0 1 .5 8.5H7z"/></svg>Chợ Mây</a>
+    <form class="search" role="search" action="#">
+      <label class="vh" for="q">Tìm sản phẩm</label>
+      <input id="q" name="q" type="search" placeholder="Tìm nón lá, gốm, cà phê…" autocomplete="off">
+      <button type="submit"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg><span>Tìm</span></button>
+    </form>
+    <nav class="tools" aria-label="Tài khoản và giỏ hàng">
+      <a class="tool" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg><span>Đăng nhập</span></a>
+      <a class="tool" href="#" aria-label="Giỏ hàng, 3 sản phẩm"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 9a1.5 1.5 0 0 1-1.5 1.2H7.1a1.5 1.5 0 0 1-1.5-1.2L4 10z"/><path d="m8 10 3-6m5 6-3-6M9.5 13.5V17m2.5-3.5V17m2.5-3.5V17"/></svg><span>Giỏ hàng</span><b aria-hidden="true">3</b></a>
+    </nav>
+  </div>
+</header>
+
+<nav class="cats" aria-label="Danh mục">
+  <ul class="wrap">
+    <li><a href="#">Thời trang</a></li>
+    <li><a href="#">Nhà cửa</a></li>
+    <li><a href="#">Đặc sản</a></li>
+    <li><a href="#">Điện tử</a></li>
+    <li><a href="#">Làm đẹp</a></li>
+    <li><a href="#">Thủ công</a></li>
+    <li><a href="#">Văn phòng phẩm</a></li>
+    <li><a href="#">Cây cảnh</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="kicker">Phiên chợ cuối năm</p>
+        <h1>Chợ họp trên mây, <em>hàng về tận ngõ</em></h1>
+        <p class="lede">Hơn 12.000 gian hàng nhỏ từ ba miền, từ gốm Bát Tràng đến cà phê Buôn Ma Thuột. Chọn món ưng ý, người bán gói ghém và gửi đi trong ngày.</p>
+        <p class="cta"><a class="btn" href="#moi-ve">Dạo chợ ngay</a><a class="btn btn-ghost" href="#">Mở gian hàng</a></p>
+      </div>
+      <figure class="hero-photo"><img src="../img/hero-cho.jpg" alt="Sạp chợ bày ớt đỏ, ớt xanh và chanh trên những chiếc đĩa và mẹt lá" width="1280" height="853" fetchpriority="high"></figure>
+      <ul class="perks">
+        <li>Miễn phí giao đơn từ 99.000 ₫</li>
+        <li>Đổi trả trong 7 ngày</li>
+        <li>Người bán đã xác minh</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="deal" aria-labelledby="cho-chop">
+    <div class="wrap">
+      <header class="deal-head">
+        <h2 id="cho-chop"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M13 2 5 13.5h5.5L9.5 22 19 9.5h-6L13 2z"/></svg>Chợ chớp</h2>
+        <p class="deal-sub">Giá tốt chỉ trong vài giờ</p>
+        <p class="timer"><span class="timer-label">Kết thúc sau</span><span class="vh"> 2 giờ 14 phút 36 giây</span><span class="timer-digits" aria-hidden="true"><b>02</b><i>:</i><b>14</b><i>:</i><b>36</b></span></p>
+      </header>
+      <ul class="deal-list">
+        <li><a class="deal-item" href="#">
+          <img src="../img/dau-tay.jpg" alt="Khay dâu tây chín đỏ nhìn từ trên xuống" width="600" height="600" loading="lazy">
+          <span class="deal-off">−34%</span>
+          <span class="deal-name">Dâu tây Đà Lạt 500 g</span>
+          <span class="deal-prices"><span class="deal-price">79.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>120.000 ₫</s></span>
+          <span class="deal-left">Còn 18 suất</span>
+        </a></li>
+        <li><a class="deal-item" href="#">
+          <img src="../img/ca-phe-hat.jpg" alt="Hạt cà phê rang nâu trên mặt gỗ" width="600" height="600" loading="lazy">
+          <span class="deal-off">−26%</span>
+          <span class="deal-name">Cà phê Robusta rang mộc 500 g</span>
+          <span class="deal-prices"><span class="deal-price">119.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>160.000 ₫</s></span>
+          <span class="deal-left">Còn 42 suất</span>
+        </a></li>
+        <li><a class="deal-item" href="#">
+          <img src="../img/tieu-den.jpg" alt="Hạt tiêu đen đựng trong bát đá" width="600" height="600" loading="lazy">
+          <span class="deal-off">−31%</span>
+          <span class="deal-name">Hạt tiêu đen Phú Quốc 200 g</span>
+          <span class="deal-prices"><span class="deal-price">59.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>85.000 ₫</s></span>
+          <span class="deal-left">Còn 27 suất</span>
+        </a></li>
+        <li><a class="deal-item" href="#">
+          <img src="../img/ot.jpg" alt="Rổ ớt chỉ thiên đỏ và xanh" width="600" height="600" loading="lazy">
+          <span class="deal-off">−32%</span>
+          <span class="deal-name">Ớt chỉ thiên tươi 300 g</span>
+          <span class="deal-prices"><span class="deal-price">19.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>28.000 ₫</s></span>
+          <span class="deal-left">Còn 64 suất</span>
+        </a></li>
+        <li><a class="deal-item" href="#">
+          <img src="../img/coc-su.jpg" alt="Cốc sứ sọc vàng trắng đang bốc hơi trên bàn" width="600" height="600" loading="lazy">
+          <span class="deal-off">−30%</span>
+          <span class="deal-name">Cốc sứ sọc vàng 300 ml</span>
+          <span class="deal-prices"><span class="deal-price">69.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>99.000 ₫</s></span>
+          <span class="deal-left">Còn 12 suất</span>
+        </a></li>
+        <li><a class="deal-item" href="#">
+          <img src="../img/xa-phong.jpg" alt="Bánh xà phòng thủ công màu kem nổi bọt" width="600" height="600" loading="lazy">
+          <span class="deal-off">−25%</span>
+          <span class="deal-name">Xà phòng thủ công dầu dừa</span>
+          <span class="deal-prices"><span class="deal-price">45.000 ₫</span> <s class="deal-was"><span class="vh">Giá gốc </span>60.000 ₫</s></span>
+          <span class="deal-left">Còn 35 suất</span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shelf" aria-labelledby="moi-ve">
+    <div class="wrap">
+      <header class="shelf-head">
+        <h2 id="moi-ve">Mới về sạp</h2>
+        <a class="more" href="#">Xem tất cả</a>
+      </header>
+      <ul class="grid">
+        <li><a class="card" href="#">
+          <img src="../img/non-la.jpg" alt="Chiếc nón lá cọ màu vàng nâu nhìn từ trên xuống" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Nón lá cọ đan tay</span>
+            <span class="card-place">Yên Bái</span>
+            <span class="card-price">95.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,9<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 3,2k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/am-tra.jpg" alt="Ấm trà sứ trắng vẽ cành trúc cùng hai chiếc chén" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Bộ ấm chén sứ vẽ trúc</span>
+            <span class="card-place">Hà Nội</span>
+            <span class="card-price">320.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,8<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 1,1k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/phin-ca-phe.jpg" alt="Phin cà phê inox đặt trên ly thủy tinh đang nhỏ giọt" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Phin cà phê inox kèm ly thủy tinh</span>
+            <span class="card-place">TP. Hồ Chí Minh</span>
+            <span class="card-price">89.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,7<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 8,4k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/gio-may.jpg" alt="Giỏ mây đan đựng đầy táo xanh trên bàn gỗ" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Giỏ mây đan có quai</span>
+            <span class="card-place">Quảng Nam</span>
+            <span class="card-price">185.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,8<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 920</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/binh-gom.jpg" alt="Những chiếc bình gốm men xanh ngọc xếp cạnh nhau" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Bình gốm men ngọc cổ nhỏ</span>
+            <span class="card-place">Bình Dương</span>
+            <span class="card-price">240.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,9<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 640</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/tai-nghe.jpg" alt="Tai nghe chụp tai màu đen đặt trên mặt bàn gỗ" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Tai nghe chụp tai đệm da</span>
+            <span class="card-place">Hà Nội</span>
+            <span class="card-price">690.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,6<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 1,5k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/giay-da.jpg" alt="Đôi giày tây da đen bóng trên sàn gỗ" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Giày tây da bò buộc dây</span>
+            <span class="card-place">TP. Hồ Chí Minh</span>
+            <span class="card-price">1.250.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,8<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 410</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/sen-da.jpg" alt="Cây sen đá móng rồng lá nhọn trong chậu sứ trắng" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Sen đá móng rồng chậu sứ</span>
+            <span class="card-place">Đà Lạt</span>
+            <span class="card-price">65.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,9<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 5,7k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/mat-ong.jpg" alt="Hũ mật ong thủy tinh đặt trên thớt gỗ" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Mật ong hoa nhãn 350 ml</span>
+            <span class="card-place">Hưng Yên</span>
+            <span class="card-price">165.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,9<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 2,8k</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/but-may.jpg" alt="Bút máy mở nắp đặt trên trang giấy viết tay" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Bút máy ngòi thép mạ vàng</span>
+            <span class="card-place">Hà Nội</span>
+            <span class="card-price">420.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,7<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 350</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/tui-da.jpg" alt="Túi du lịch da nâu đặt trên nền đất" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Túi du lịch da bò sáp</span>
+            <span class="card-place">Đà Nẵng</span>
+            <span class="card-price">1.890.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,8<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 230</span></span>
+          </span>
+        </a></li>
+        <li><a class="card" href="#">
+          <img src="../img/kinh-mat.jpg" alt="Kính mát gọng gỗ màu sáng nhìn cận cảnh" width="600" height="600" loading="lazy">
+          <span class="card-body">
+            <span class="card-name">Kính mát gọng gỗ</span>
+            <span class="card-place">TP. Hồ Chí Minh</span>
+            <span class="card-price">350.000 ₫</span>
+            <span class="card-meta"><span class="rate"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></svg>4,5<span class="vh"> trên 5 sao</span></span><span class="sold">Đã bán 780</span></span>
+          </span>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <p class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.25 4.25 0 0 1 .5 8.5H7z"/></svg>Chợ Mây</p>
+      <p>Chợ trực tuyến của những gian hàng nhỏ khắp ba miền.</p>
+    </div>
+    <nav aria-label="Về Chợ Mây">
+      <h2>Về Chợ Mây</h2>
+      <ul>
+        <li><a href="#">Giới thiệu</a></li>
+        <li><a href="#">Tuyển dụng</a></li>
+        <li><a href="#">Điều khoản sử dụng</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Người mua">
+      <h2>Người mua</h2>
+      <ul>
+        <li><a href="#">Trung tâm trợ giúp</a></li>
+        <li><a href="#">Theo dõi đơn hàng</a></li>
+        <li><a href="#">Chính sách đổi trả</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Người bán">
+      <h2>Người bán</h2>
+      <ul>
+        <li><a href="#">Mở gian hàng</a></li>
+        <li><a href="#">Quy định bán hàng</a></li>
+        <li><a href="#">Phí và thanh toán</a></li>
+      </ul>
+    </nav>
+    <p class="fine">© 2026 Chợ Mây. Trang mô phỏng giao diện, không phải cửa hàng thật. Nguồn ảnh: xem CREDITS.md.</p>
+  </div>
+</footer>
+</body>
+</html>
