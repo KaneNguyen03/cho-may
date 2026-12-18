@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr2-harness
+
+
+ Test Files  12 passed (12)
+      Tests  230 passed (230)
+   Start at  15:52:09
+   Duration  12.67s (tests 78%, import 17%, worker 3%, transform 2%)
+
+    Isolate  12 workers spawned · ~191ms startup each (spawn + environment, per file)
+             at least ~2.10s faster with isolate: false — reuses workers across files instead of one per file
+
