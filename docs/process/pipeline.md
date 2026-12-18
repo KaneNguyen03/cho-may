@@ -11,7 +11,7 @@ Every heavy command below starts through `scripts/wait-for-load.sh`, which waits
 3. Run the automated checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run guards`, `npm run planted`.
 4. Do the live run on the built app (`npm run build`, then `npm start`), starting from `npm run db:reset` once plan PR 3 has landed. Go through the section's "Checks" line item by item and write what you ran and what you saw into a log file.
 5. If the section is marked "Screens", capture them (procedure 4).
-6. Save the log and the captures: `scripts/qa/save-logs.sh pr-<n>/live-<UTC time, like 20261218T1530Z> live.log shots`.
+6. Save the log and the captures: `scripts/qa/save-logs.sh pr-<n>/live-<UTC time, like 20261218T1530Z> live.log shots`. Here `<n>` is the pull request's number on GitHub, the one CI files its own logs under; before the pull request is open, it is the next free number.
 7. Push the branch and open one draft pull request. Its title is exactly the plan's. Its description starts with `Plan PR <n>` and says:
    - what is in it, and what it installs;
    - where it differs from the plan, including every changed path outside "May touch": the path in backticks, and its reason on the same line;

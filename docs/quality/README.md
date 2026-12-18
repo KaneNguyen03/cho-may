@@ -44,7 +44,7 @@ GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: i
 | `pr-<n>/live-<UTC time>/` | A builder's live-run log and captures | `scripts/qa/save-logs.sh` |
 | `pr-<n>/review-<UTC time>/` | A reviewer's log and captures | `scripts/qa/save-logs.sh` |
 
-To find a run: `git fetch origin qa-logs`, then `git ls-tree --name-only origin/qa-logs pr-<n>/`. The run number is the one in the run's address on GitHub.
+`<n>` is the pull request's number on GitHub, which is not its number in the plan. To find a run: `git fetch origin qa-logs`, then `git ls-tree --name-only origin/qa-logs pr-<n>/`. The run number is the one in the run's address on GitHub.
 
 `scripts/qa/save-logs.sh <folder> <file or folder>...` adds one commit to `qa-logs` and leaves the checkout as it was. It refuses a folder that is already there, and, where `gitleaks` is installed, a file that seems to hold a secret. The branch is public: save nothing that should not be read by anyone.
 
