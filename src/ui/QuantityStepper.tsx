@@ -6,6 +6,7 @@ type QuantityStepperProps = {
   labels: { quantity: string; decrease: string; increase: string }
   max: number
   min?: number
+  value?: number
   defaultValue?: number
   name?: string
   disabled?: boolean
@@ -13,52 +14,53 @@ type QuantityStepperProps = {
 }
 
 const button =
-  'tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors'
+  'tap size-control text-xl -outline-offset-3 hover:bg-wash locked:cursor-not-allowed locked:bg-wash locked:text-muted motion-safe:transition-colors'
 
 export function QuantityStepper({
   labels,
   max,
   min = 1,
+  value,
   defaultValue = min,
   name,
   disabled = false,
   onChange,
 }: QuantityStepperProps) {
   const [chosen, setChosen] = useState(defaultValue)
-  const value = Math.min(Math.max(chosen, min), max)
-  const step = (by: number) => {
-    setChosen(value + by)
-    onChange?.(value + by)
+  const quantity = Math.min(Math.max(value ?? chosen, min), max)
+  const step = (by: number, label: string, sign: string) => {
+    const locked = disabled || (by < 0 ? quantity <= min : quantity >= max)
+    const press = () => {
+      setChosen(quantity + by)
+      onChange?.(quantity + by)
+    }
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        aria-disabled={locked || undefined}
+        onClick={locked ? undefined : press}
+        className={button}
+      >
+        {sign}
+      </button>
+    )
   }
   return (
-    <div className="inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line">
-      <button
-        type="button"
-        aria-label={labels.decrease}
-        disabled={disabled || value <= min}
-        onClick={() => step(-1)}
-        className={button}
+    <div
+      role="group"
+      aria-label={labels.quantity}
+      aria-disabled={disabled || undefined}
+      className={`inline-flex overflow-hidden rounded-sm border-[1.5px] bg-card ${disabled ? 'border-line' : 'border-ink'}`}
+    >
+      {step(-1, labels.decrease, '−')}
+      <output
+        className={`grid size-control place-items-center border-x border-line font-semibold ${disabled ? 'bg-wash text-muted' : ''}`}
       >
-        −
-      </button>
-      <input
-        readOnly
-        name={name}
-        value={value}
-        disabled={disabled}
-        inputMode="numeric"
-        aria-label={labels.quantity}
-        className="tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"
-      />
-      <button
-        type="button"
-        aria-label={labels.increase}
-        disabled={disabled || value >= max}
-        onClick={() => step(1)}
-        className={button}
-      >
-        +
-      </button>
+        {quantity}
+      </output>
+      {name && <input type="hidden" name={name} value={quantity} disabled={disabled} />}
+      {step(1, labels.increase, '+')}
     </div>
   )
 }

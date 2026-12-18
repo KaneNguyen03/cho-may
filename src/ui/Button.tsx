@@ -1,14 +1,16 @@
+'use client'
+
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 
 const base =
-  'tap inline-flex min-h-control items-center justify-center rounded-sm font-semibold motion-safe:transition-colors disabled:cursor-not-allowed aria-busy:cursor-progress'
+  'tap inline-flex min-h-control items-center justify-center rounded-sm font-semibold motion-safe:transition-colors locked:cursor-not-allowed locked:aria-busy:cursor-progress'
 
 const variants = {
-  primary: 'bg-pine px-6 text-on-pine hover:bg-ink disabled:bg-wash disabled:text-muted',
-  danger: 'bg-brick px-6 text-card hover:bg-ink disabled:bg-wash disabled:text-muted',
+  primary: 'bg-pine px-6 text-on-pine hover:bg-ink locked:bg-wash locked:text-muted',
+  danger: 'bg-brick px-6 text-card hover:bg-ink locked:bg-wash locked:text-muted',
   quiet:
-    'px-1 text-ink underline decoration-[1.5px] underline-offset-[5px] hover:text-pine disabled:text-muted disabled:no-underline',
+    'px-1 text-ink underline decoration-[1.5px] underline-offset-[5px] hover:text-pine locked:text-muted locked:no-underline',
 }
 
 type Variant = { variant?: keyof typeof variants }
@@ -16,7 +18,7 @@ type Variant = { variant?: keyof typeof variants }
 export function Button({
   variant = 'primary',
   pending = false,
-  disabled,
+  onClick,
   className = '',
   ...props
 }: ComponentProps<'button'> & Variant & { pending?: boolean }) {
@@ -24,8 +26,9 @@ export function Button({
     <button
       type="button"
       {...props}
-      disabled={disabled || pending}
       aria-busy={pending || undefined}
+      aria-disabled={pending || undefined}
+      onClick={pending ? (event) => event.preventDefault() : onClick}
       className={`${base} ${variants[variant]} ${className}`}
     />
   )

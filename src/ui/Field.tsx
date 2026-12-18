@@ -4,18 +4,23 @@ const box =
   'tap h-control w-full rounded-sm border-[1.5px] border-ink bg-card px-3.5 text-ink placeholder:text-muted disabled:border-line disabled:bg-wash disabled:text-muted aria-invalid:border-brick'
 
 type Shell = { label: string; hint?: string; error?: string }
+type Native<Tag extends 'input' | 'select'> = Omit<ComponentProps<Tag>, 'id' | 'className' | 'aria-invalid' | 'aria-describedby'>
 
 function Labelled({ id, label, hint, error, children }: Shell & { id: string; children: ReactNode }) {
-  const note = error ?? hint
   return (
     <div>
       <label htmlFor={id} className="block pb-1.5 text-md font-medium">
         {label}
       </label>
       {children}
-      {note && (
-        <p id={`${id}-note`} className={`pt-1.5 text-sm ${error ? 'font-medium text-brick' : 'text-muted'}`}>
-          {note}
+      {error && (
+        <p id={`${id}-error`} className="pt-1.5 text-sm font-medium text-brick">
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p id={`${id}-hint`} className="pt-1.5 text-sm text-muted">
+          {hint}
         </p>
       )}
     </div>
@@ -26,11 +31,11 @@ function described(id: string, { hint, error }: Shell) {
   return {
     id,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': (error ?? hint) ? `${id}-note` : undefined,
+    'aria-describedby': [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined,
   }
 }
 
-export function Field({ label, hint, error, ...props }: Shell & ComponentProps<'input'>) {
+export function Field({ label, hint, error, ...props }: Shell & Native<'input'>) {
   const id = useId()
   const shell = { label, hint, error }
   return (
@@ -40,7 +45,7 @@ export function Field({ label, hint, error, ...props }: Shell & ComponentProps<'
   )
 }
 
-export function Select({ label, hint, error, children, ...props }: Shell & ComponentProps<'select'>) {
+export function Select({ label, hint, error, children, ...props }: Shell & Native<'select'>) {
   const id = useId()
   const shell = { label, hint, error }
   return (

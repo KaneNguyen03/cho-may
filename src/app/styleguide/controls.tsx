@@ -42,7 +42,7 @@ export function Controls() {
         </Specimen>
       </Section>
       <Section title="Biểu mẫu">
-        <Specimen name="Ô nhập: trống, có gợi ý, báo lỗi, khóa" className={fields}>
+        <Specimen name="Ô nhập: trống, có gợi ý, báo lỗi kèm gợi ý, khóa" className={fields}>
           <Field label="Họ và tên" name="name" placeholder="Nguyễn Văn An" autoComplete="name" />
           <Field
             label="Số điện thoại"
@@ -51,7 +51,14 @@ export function Controls() {
             defaultValue="0900 000 000"
             hint="Người giao hàng sẽ gọi số này."
           />
-          <Field label="Email" name="email" type="email" defaultValue="an@" error="Email chưa đúng, ví dụ an@example.com." />
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            defaultValue="an@"
+            error="Email chưa đúng, ví dụ an@example.com."
+            hint="Dùng để đăng nhập."
+          />
           <Field label="Mã gian hàng" name="shop" defaultValue="may-tre-la" disabled />
         </Specimen>
         <Specimen name="Ô chọn: thường, báo lỗi, khóa" className={fields}>

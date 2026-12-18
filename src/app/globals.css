@@ -53,6 +53,8 @@
   min-height: 2.75rem;
 }
 
+@custom-variant locked (&:is(:disabled, [aria-disabled='true']));
+
 @layer base {
   body {
     line-height: var(--leading-body);
