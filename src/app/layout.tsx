@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Fraunces } from 'next/font/google'
+import { Be_Vietnam_Pro, Fraunces } from 'next/font/google'
 import type { ReactNode } from 'react'
 import './globals.css'
 
@@ -10,6 +10,12 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
 })
 
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-be-vietnam-pro',
+})
+
 export const metadata: Metadata = {
   title: 'Chợ Mây',
   description: 'Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền.',
@@ -17,8 +23,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={fraunces.variable}>
-      <body className="bg-paper text-ink">{children}</body>
+    <html lang="vi" className={`${fraunces.variable} ${beVietnamPro.variable}`}>
+      <body className="bg-paper font-sans text-ink">{children}</body>
     </html>
   )
 }
