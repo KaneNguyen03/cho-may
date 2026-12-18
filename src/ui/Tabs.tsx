@@ -1,0 +1,23 @@
+import Link from 'next/link'
+
+type TabsProps = { label: string; tabs: { href: string; label: string; current?: boolean }[] }
+
+export function Tabs({ label, tabs }: TabsProps) {
+  return (
+    <nav aria-label={label} className="overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <ul className="flex">
+        {tabs.map((tab) => (
+          <li key={tab.label}>
+            <Link
+              href={tab.href}
+              aria-current={tab.current ? 'page' : undefined}
+              className="tap inline-flex min-h-control items-center justify-center border-b-2 border-transparent px-4 whitespace-nowrap text-muted -outline-offset-3 hover:text-ink aria-[current=page]:border-pine aria-[current=page]:font-semibold aria-[current=page]:text-ink motion-safe:transition-colors"
+            >
+              {tab.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
