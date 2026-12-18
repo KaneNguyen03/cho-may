@@ -1,0 +1,1494 @@
+unit	Set up job	﻿2026-12-18T17:53:35.0473591Z Current runner version: '2.338.2'
+unit	Set up job	2026-12-18T17:53:35.0501428Z ##[group]Runner Image Provisioner
+unit	Set up job	2026-12-18T17:53:35.0502411Z Hosted Compute Agent
+unit	Set up job	2026-12-18T17:53:35.0503101Z Version: 20261207.648
+unit	Set up job	2026-12-18T17:53:35.0503978Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+unit	Set up job	2026-12-18T17:53:35.0504865Z Build Date: 2026-12-07T12:11:09Z
+unit	Set up job	2026-12-18T17:53:35.0505900Z Worker ID: {9333a0f0-d693-4430-90eb-8f60f1916c3a}
+unit	Set up job	2026-12-18T17:53:35.0506802Z Region: centralus
+unit	Set up job	2026-12-18T17:53:35.0507446Z Cloud: Azure
+unit	Set up job	2026-12-18T17:53:35.0508237Z ##[endgroup]
+unit	Set up job	2026-12-18T17:53:35.0510265Z ##[group]Operating System
+unit	Set up job	2026-12-18T17:53:35.0511150Z Ubuntu
+unit	Set up job	2026-12-18T17:53:35.0511789Z 26.04.1
+unit	Set up job	2026-12-18T17:53:35.0512424Z LTS
+unit	Set up job	2026-12-18T17:53:35.0513218Z ##[endgroup]
+unit	Set up job	2026-12-18T17:53:35.0513948Z ##[group]Runner Image
+unit	Set up job	2026-12-18T17:53:35.0514766Z Image: ubuntu-26.04
+unit	Set up job	2026-12-18T17:53:35.0515507Z Version: 20261214.36.1
+unit	Set up job	2026-12-18T17:53:35.0517034Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+unit	Set up job	2026-12-18T17:53:35.0519381Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+unit	Set up job	2026-12-18T17:53:35.0520729Z ##[endgroup]
+unit	Set up job	2026-12-18T17:53:35.0522087Z ##[group]GITHUB_TOKEN Permissions
+unit	Set up job	2026-12-18T17:53:35.0524562Z Contents: read
+unit	Set up job	2026-12-18T17:53:35.0525336Z Metadata: read
+unit	Set up job	2026-12-18T17:53:35.0526224Z ##[endgroup]
+unit	Set up job	2026-12-18T17:53:35.0528704Z Secret source: Actions
+unit	Set up job	2026-12-18T17:53:35.0529791Z Cache mode: write
+unit	Set up job	2026-12-18T17:53:35.0530976Z Prepare workflow directory
+unit	Set up job	2026-12-18T17:53:35.0951705Z Prepare all required actions
+unit	Set up job	2026-12-18T17:53:35.1029833Z Getting action download info
+unit	Set up job	2026-12-18T17:53:35.4053367Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+unit	Set up job	2026-12-18T17:53:35.4959509Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+unit	Set up job	2026-12-18T17:53:35.9812459Z Complete job name: unit
+unit	Run actions/checkout@v7	﻿2026-12-18T17:53:36.0520426Z ##[group]Run actions/checkout@v7
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0521126Z with:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0521496Z   persist-credentials: false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0521925Z   repository: KaneNguyen03/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0525104Z   token: ***
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0525462Z   ssh-strict: true
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0526120Z   ssh-user: git
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0526494Z   clean: true
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0526854Z   sparse-checkout-cone-mode: true
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0527276Z   fetch-depth: 1
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0527621Z   fetch-tags: false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0527987Z   show-progress: true
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0528352Z   lfs: false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0528695Z   submodules: false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0529065Z   set-safe-directory: true
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0529471Z   allow-unsafe-pr-checkout: false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0530135Z env:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0530473Z   NEXT_TELEMETRY_DISABLED: 1
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.0530867Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1371396Z Syncing repository: KaneNguyen03/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1373446Z ##[group]Getting Git version info
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1374464Z Working directory is '/home/runner/work/cho-may/cho-may'
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1376048Z [command]/usr/bin/git version
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1380356Z git version 2.56.1
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1401385Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1410903Z Temporarily overriding HOME='/home/runner/work/_temp/98af34b3-46c4-46dc-9cf0-bfda583dd9ab' before making global git config changes
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1412161Z Adding repository directory to the temporary git global config as a safe directory
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1414930Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1471837Z Deleting the contents of '/home/runner/work/cho-may/cho-may'
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1474081Z ##[group]Determining repository object format
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1475544Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1476405Z ##[group]Initializing the repository
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1479195Z [command]/usr/bin/git init /home/runner/work/cho-may/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1573982Z hint: Using 'master' as the name for the initial branch. This default branch name
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1575265Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1576368Z hint: to use in all of your new repositories, which will suppress this warning,
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1577024Z hint: call:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1577428Z hint:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1577920Z hint: 	git config --global init.defaultBranch <name>
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1578492Z hint:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1579021Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1579797Z hint: 'development'. The just-created branch can be renamed via this command:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1580504Z hint:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1580946Z hint: 	git branch -m <name>
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1581466Z hint:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1582279Z hint: Disable this message with "git config set advice.defaultBranchName false"
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1583800Z Initialized empty Git repository in /home/runner/work/cho-may/cho-may/.git/
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1593473Z [command]/usr/bin/git remote add origin https://github.com/KaneNguyen03/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1640277Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1641714Z ##[group]Disabling automatic garbage collection
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1642737Z [command]/usr/bin/git config --local gc.auto 0
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1676798Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1677862Z ##[group]Setting up auth
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1678440Z Removing SSH command configuration
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1681834Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.1718336Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2221464Z Removing HTTP extra header
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2226401Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2255544Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2491045Z Removing includeIf entries pointing to credentials config files
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2494937Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2525673Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2776637Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2809939Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git.path /home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2837002Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2868264Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2897054Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2921973Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2926601Z ##[group]Fetching the repository
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.2928017Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2c17293a5b9c6b8bf24b60fc2487ca4c8c341785:refs/remotes/pull/4/merge
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8979962Z From https://github.com/KaneNguyen03/cho-may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8981397Z  * [new ref]         2c17293a5b9c6b8bf24b60fc2487ca4c8c341785 -> pull/4/merge
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8984720Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8985894Z ##[group]Determining the checkout info
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8986699Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.8989519Z [command]/usr/bin/git sparse-checkout disable
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9033435Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9061026Z ##[group]Checking out the ref
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9064138Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4/merge
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9406045Z Note: switching to 'refs/remotes/pull/4/merge'.
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9406824Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9407231Z You are in 'detached HEAD' state. You can look around, make experimental
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9408077Z changes and commit them, and you can discard any commits you make in this
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9409009Z state without impacting any branches by switching back to a branch.
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9409525Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9409809Z If you want to create a new branch to retain commits you create, you may
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9410335Z do so (now or later) by using -c with the switch command. Example:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9410713Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9410878Z   git switch -c <new-branch-name>
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9411131Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9411317Z Or undo this operation with:
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9411535Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9411797Z   git switch -
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9412102Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9412506Z Turn off this advice by setting config variable advice.detachedHead to false
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9412988Z 
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9413612Z HEAD is now at 2c17293 Merge b99f2c3db9d516b95ccb2e002bbedefa1c95051b into f97b01e427b749a166403cb27570a5db917408f4
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9416537Z ##[endgroup]
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9457033Z [command]/usr/bin/git log -1 --format=%H
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9479174Z 2c17293a5b9c6b8bf24b60fc2487ca4c8c341785
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9487416Z ##[group]Removing auth
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9488403Z Removing SSH command configuration
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9490977Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9517859Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9748967Z Removing HTTP extra header
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9751924Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+unit	Run actions/checkout@v7	2026-12-18T17:53:36.9779747Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0005161Z Removing includeIf entries pointing to credentials config files
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0007383Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0029484Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0030410Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0031081Z includeif.gitdir:/github/workspace/.git.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0031657Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0036959Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0057130Z /home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0066710Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-ea9fb582\-2cb7\-45c3\-8aa3\-b7609d45139f\.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0099339Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0125628Z /home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0133788Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-ea9fb582\-2cb7\-45c3\-8aa3\-b7609d45139f\.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0167756Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0208910Z /github/runner_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0216497Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ea9fb582\-2cb7\-45c3\-8aa3\-b7609d45139f\.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0252143Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0279416Z /github/runner_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0281243Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ea9fb582\-2cb7\-45c3\-8aa3\-b7609d45139f\.config
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0308506Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0536529Z Removing credentials config '/home/runner/work/_temp/git-credentials-ea9fb582-2cb7-45c3-8aa3-b7609d45139f.config'
+unit	Run actions/checkout@v7	2026-12-18T17:53:37.0544643Z ##[endgroup]
+unit	Run actions/setup-node@v7	﻿2026-12-18T17:53:37.0910297Z ##[group]Run actions/setup-node@v7
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0910853Z with:
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0911232Z   node-version-file: .nvmrc
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0911649Z   cache: npm
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0912010Z   check-latest: false
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0912410Z   allow-alpha: false
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0916934Z   token: ***
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0917386Z   package-manager-cache: true
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0917826Z env:
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0918193Z   NEXT_TELEMETRY_DISABLED: 1
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.0918617Z ##[endgroup]
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.1944875Z Node version file is not TOML file
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.1946492Z Resolved .nvmrc as 26
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.1989794Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.2581377Z ##[group]Environment details
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.5162298Z node: v26.15.0
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.5162920Z npm: 11.21.3
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.5163285Z yarn: 1.22.22
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.5164220Z ##[endgroup]
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.5177038Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.8138078Z /home/runner/.npm
+unit	Run actions/setup-node@v7	2026-12-18T17:53:37.9532176Z Cache hit for: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.0987198Z Received 100663296 of 133887776 (75.2%), 95.9 MBs/sec
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.2814475Z Received 133887776 of 133887776 (100.0%), 107.7 MBs/sec
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.2815393Z Cache Size: ~128 MB (133887776 B)
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.2874010Z [command]/usr/bin/tar -xf /home/runner/work/_temp/0a56a175-89c5-4799-9271-3e0fdb4c83b1/cache.tzst -P -C /home/runner/work/cho-may/cho-may --use-compress-program unzstd
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.4929012Z Cache restored successfully
+unit	Run actions/setup-node@v7	2026-12-18T17:53:39.4987061Z Cache restored from key: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+unit	Run npm ci	﻿2026-12-18T17:53:39.5245426Z ##[group]Run npm ci
+unit	Run npm ci	2026-12-18T17:53:39.5245906Z [36;1mnpm ci[0m
+unit	Run npm ci	2026-12-18T17:53:39.5283597Z shell: /usr/bin/bash -e {0}
+unit	Run npm ci	2026-12-18T17:53:39.5283843Z env:
+unit	Run npm ci	2026-12-18T17:53:39.5284036Z   NEXT_TELEMETRY_DISABLED: 1
+unit	Run npm ci	2026-12-18T17:53:39.5284246Z ##[endgroup]
+unit	Run npm ci	2026-12-18T17:53:40.5416996Z npm warn ERESOLVE overriding peer dependency
+unit	Run npm ci	2026-12-18T17:53:40.5419628Z npm warn While resolving: eslint-plugin-import@2.32.0
+unit	Run npm ci	2026-12-18T17:53:40.5420176Z npm warn Found: eslint@10.17.0
+unit	Run npm ci	2026-12-18T17:53:40.5421587Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.5421963Z npm warn   dev eslint@"10.17.0" from the root project
+unit	Run npm ci	2026-12-18T17:53:40.5422350Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+unit	Run npm ci	2026-12-18T17:53:40.5423126Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.5423513Z npm warn Could not resolve dependency:
+unit	Run npm ci	2026-12-18T17:53:40.5424255Z npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+unit	Run npm ci	2026-12-18T17:53:40.5424842Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+unit	Run npm ci	2026-12-18T17:53:40.5425389Z npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.5425928Z npm warn   node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:40.5426319Z npm warn   1 more (eslint-import-resolver-typescript)
+unit	Run npm ci	2026-12-18T17:53:40.5426584Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.5426839Z npm warn Conflicting peer dependency: eslint@9.39.5
+unit	Run npm ci	2026-12-18T17:53:40.5427143Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.5427602Z npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+unit	Run npm ci	2026-12-18T17:53:40.5428092Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+unit	Run npm ci	2026-12-18T17:53:40.5428579Z npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.5428948Z npm warn     node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:40.5429271Z npm warn     1 more (eslint-import-resolver-typescript)
+unit	Run npm ci	2026-12-18T17:53:40.5855360Z npm warn ERESOLVE overriding peer dependency
+unit	Run npm ci	2026-12-18T17:53:40.5859838Z npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+unit	Run npm ci	2026-12-18T17:53:40.5860679Z npm warn Found: eslint@10.17.0
+unit	Run npm ci	2026-12-18T17:53:40.5861300Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.5861775Z npm warn   dev eslint@"10.17.0" from the root project
+unit	Run npm ci	2026-12-18T17:53:40.5862213Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+unit	Run npm ci	2026-12-18T17:53:40.5862489Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.5862716Z npm warn Could not resolve dependency:
+unit	Run npm ci	2026-12-18T17:53:40.5863153Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+unit	Run npm ci	2026-12-18T17:53:40.5863671Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+unit	Run npm ci	2026-12-18T17:53:40.5864150Z npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.5864514Z npm warn   node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:40.5864748Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.5864998Z npm warn Conflicting peer dependency: eslint@9.39.5
+unit	Run npm ci	2026-12-18T17:53:40.5865290Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.5865685Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+unit	Run npm ci	2026-12-18T17:53:40.5866375Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+unit	Run npm ci	2026-12-18T17:53:40.5866842Z npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.5867213Z npm warn     node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:40.6237173Z npm warn ERESOLVE overriding peer dependency
+unit	Run npm ci	2026-12-18T17:53:40.6240205Z npm warn While resolving: eslint-plugin-react@7.37.5
+unit	Run npm ci	2026-12-18T17:53:40.6240728Z npm warn Found: eslint@10.17.0
+unit	Run npm ci	2026-12-18T17:53:40.6241140Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.6241621Z npm warn   dev eslint@"10.17.0" from the root project
+unit	Run npm ci	2026-12-18T17:53:40.6242199Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+unit	Run npm ci	2026-12-18T17:53:40.6242626Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.6243004Z npm warn Could not resolve dependency:
+unit	Run npm ci	2026-12-18T17:53:40.6244053Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+unit	Run npm ci	2026-12-18T17:53:40.6244854Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+unit	Run npm ci	2026-12-18T17:53:40.6245557Z npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.6246099Z npm warn   node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:40.6246339Z npm warn
+unit	Run npm ci	2026-12-18T17:53:40.6246610Z npm warn Conflicting peer dependency: eslint@9.39.5
+unit	Run npm ci	2026-12-18T17:53:40.6247096Z npm warn node_modules/eslint
+unit	Run npm ci	2026-12-18T17:53:40.6247644Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+unit	Run npm ci	2026-12-18T17:53:40.6248310Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+unit	Run npm ci	2026-12-18T17:53:40.6248767Z npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+unit	Run npm ci	2026-12-18T17:53:40.6249125Z npm warn     node_modules/eslint-config-next
+unit	Run npm ci	2026-12-18T17:53:46.5822977Z 
+unit	Run npm ci	2026-12-18T17:53:46.5823978Z added 373 packages, and audited 380 packages in 7s
+unit	Run npm ci	2026-12-18T17:53:46.5827177Z 
+unit	Run npm ci	2026-12-18T17:53:46.5827698Z 145 packages are looking for funding
+unit	Run npm ci	2026-12-18T17:53:46.5828122Z   run `npm fund` for details
+unit	Run npm ci	2026-12-18T17:53:46.5834827Z 
+unit	Run npm ci	2026-12-18T17:53:46.5835078Z found 0 vulnerabilities
+unit	Run npm test	﻿2026-12-18T17:53:46.6632518Z ##[group]Run npm test
+unit	Run npm test	2026-12-18T17:53:46.6632765Z [36;1mnpm test[0m
+unit	Run npm test	2026-12-18T17:53:46.6669794Z shell: /usr/bin/bash -e {0}
+unit	Run npm test	2026-12-18T17:53:46.6670021Z env:
+unit	Run npm test	2026-12-18T17:53:46.6670203Z   NEXT_TELEMETRY_DISABLED: 1
+unit	Run npm test	2026-12-18T17:53:46.6670416Z ##[endgroup]
+unit	Run npm test	2026-12-18T17:53:46.7568298Z 
+unit	Run npm test	2026-12-18T17:53:46.7568817Z > test
+unit	Run npm test	2026-12-18T17:53:46.7569067Z > vitest run
+unit	Run npm test	2026-12-18T17:53:46.7569223Z 
+unit	Run npm test	2026-12-18T17:53:47.0056984Z 
+unit	Run npm test	2026-12-18T17:53:47.0058555Z [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/runner/work/cho-may/cho-may[39m
+unit	Run npm test	2026-12-18T17:53:47.0059064Z 
+unit	Run npm test	2026-12-18T17:53:47.2546606Z  [32m✓[39m scripts/guards/plan-scope.test.mjs [2m([22m[2m24 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.6286221Z  [32m✓[39m scripts/guards/agent-guard.test.mjs [2m([22m[2m148 tests[22m[2m)[22m[33m 378[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.6382513Z  [32m✓[39m scripts/guards/no-comments.test.mjs [2m([22m[2m32 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.7626372Z  [32m✓[39m scripts/qa/save-logs.test.mjs [2m([22m[2m9 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 528[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.7676671Z  [32m✓[39m scripts/guards/pr-title.test.mjs [2m([22m[2m42 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.8952594Z  [32m✓[39m scripts/qa/planted-defects.test.mjs [2m([22m[2m7 tests[22m[2m)[22m[32m 150[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.9037392Z  [32m✓[39m scripts/guards/deps.test.mjs [2m([22m[2m20 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:47.9524948Z  [32m✓[39m scripts/guards/secrets.test.mjs [2m([22m[2m5 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[32m 62[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:48.2075197Z  [32m✓[39m scripts/guards/lib.test.mjs [2m([22m[2m6 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:48.2318925Z  [32m✓[39m scripts/guards/brand.test.mjs [2m([22m[2m21 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:48.2426936Z  [32m✓[39m scripts/guards/doc-links.test.mjs [2m([22m[2m13 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:48.3527676Z  [32m✓[39m src/app/globals.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:48.3557118Z  [32m✓[39m scripts/guards/list.test.mjs [2m([22m[2m11 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:49.8988961Z  [32m✓[39m scripts/wait-for-load.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[33m 1532[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:49.8989720Z    [33m[2m✓[22m[39m keeps waiting, and says why, while the load is above the limit[33m 1501[2mms[22m[39m
+unit	Run npm test	2026-12-18T17:53:49.9028538Z 
+unit	Run npm test	2026-12-18T17:53:49.9046982Z [2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+unit	Run npm test	2026-12-18T17:53:49.9047862Z [2m      Tests [22m [1m[32m345 passed[39m[22m[2m | [22m[33m7 skipped[39m[90m (352)[39m
+unit	Run npm test	2026-12-18T17:53:49.9048491Z [2m   Start at [22m 17:53:47
+unit	Run npm test	2026-12-18T17:53:49.9049157Z [2m   Duration [22m 2.89s[2m (tests 76%, transform 13%, import 10%, worker 2%)[22m
+unit	Run npm test	2026-12-18T17:53:49.9049582Z 
+unit	Run npm test	2026-12-18T17:53:49.9050244Z [2m    Isolate [22m [33m14 workers spawned[39m[2m · ~114ms startup each (spawn + environment, per file)[22m
+unit	Run npm test	2026-12-18T17:53:49.9051553Z [2m            [22m [2mat least ~417ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+unit	Run npm test	2026-12-18T17:53:49.9052190Z 
+unit	Post Run actions/setup-node@v7	﻿2026-12-18T17:53:49.9398083Z Post job cleanup.
+unit	Post Run actions/setup-node@v7	2026-12-18T17:53:50.0284200Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59, not saving cache.
+unit	Post Run actions/checkout@v7	﻿2026-12-18T17:53:50.0430755Z Post job cleanup.
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1182808Z [command]/usr/bin/git version
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1220975Z git version 2.56.1
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1248836Z Temporarily overriding HOME='/home/runner/work/_temp/9e61c655-ffe4-4761-b476-972fce04f7cc' before making global git config changes
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1250056Z Adding repository directory to the temporary git global config as a safe directory
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1251873Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1281906Z Removing SSH command configuration
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1287063Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1318100Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1584765Z Removing HTTP extra header
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1590562Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1627453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1900412Z Removing includeIf entries pointing to credentials config files
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1906854Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+unit	Post Run actions/checkout@v7	2026-12-18T17:53:50.1938584Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+unit	Complete job	﻿2026-12-18T17:53:50.2291946Z Cleaning up orphan processes
+lint	Set up job	﻿2026-12-18T17:53:35.9381589Z Current runner version: '2.338.2'
+lint	Set up job	2026-12-18T17:53:35.9417707Z ##[group]Runner Image Provisioner
+lint	Set up job	2026-12-18T17:53:35.9419011Z Hosted Compute Agent
+lint	Set up job	2026-12-18T17:53:35.9419958Z Version: 20261207.648
+lint	Set up job	2026-12-18T17:53:35.9420900Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+lint	Set up job	2026-12-18T17:53:35.9422060Z Build Date: 2026-12-07T12:11:09Z
+lint	Set up job	2026-12-18T17:53:35.9423320Z Worker ID: {a55124a8-4472-4cc9-b417-607a6db9ec69}
+lint	Set up job	2026-12-18T17:53:35.9424443Z Region: eastus2
+lint	Set up job	2026-12-18T17:53:35.9425307Z Cloud: Azure
+lint	Set up job	2026-12-18T17:53:35.9426078Z ##[endgroup]
+lint	Set up job	2026-12-18T17:53:35.9428884Z ##[group]Operating System
+lint	Set up job	2026-12-18T17:53:35.9429918Z Ubuntu
+lint	Set up job	2026-12-18T17:53:35.9430761Z 26.04.1
+lint	Set up job	2026-12-18T17:53:35.9431647Z LTS
+lint	Set up job	2026-12-18T17:53:35.9432582Z ##[endgroup]
+lint	Set up job	2026-12-18T17:53:35.9433536Z ##[group]Runner Image
+lint	Set up job	2026-12-18T17:53:35.9434456Z Image: ubuntu-26.04
+lint	Set up job	2026-12-18T17:53:35.9435315Z Version: 20261214.36.1
+lint	Set up job	2026-12-18T17:53:35.9437061Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+lint	Set up job	2026-12-18T17:53:35.9439756Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+lint	Set up job	2026-12-18T17:53:35.9441336Z ##[endgroup]
+lint	Set up job	2026-12-18T17:53:35.9443351Z ##[group]GITHUB_TOKEN Permissions
+lint	Set up job	2026-12-18T17:53:35.9446450Z Contents: read
+lint	Set up job	2026-12-18T17:53:35.9447402Z Metadata: read
+lint	Set up job	2026-12-18T17:53:35.9448352Z ##[endgroup]
+lint	Set up job	2026-12-18T17:53:35.9451090Z Secret source: Actions
+lint	Set up job	2026-12-18T17:53:35.9452882Z Cache mode: write
+lint	Set up job	2026-12-18T17:53:35.9454725Z Prepare workflow directory
+lint	Set up job	2026-12-18T17:53:35.9875368Z Prepare all required actions
+lint	Set up job	2026-12-18T17:53:35.9948187Z Getting action download info
+lint	Set up job	2026-12-18T17:53:36.1256399Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+lint	Set up job	2026-12-18T17:53:36.2111731Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+lint	Set up job	2026-12-18T17:53:36.5188312Z Complete job name: lint
+lint	Run actions/checkout@v7	﻿2026-12-18T17:53:36.6199842Z ##[group]Run actions/checkout@v7
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6200702Z with:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6201118Z   persist-credentials: false
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6201667Z   repository: KaneNguyen03/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6205748Z   token: ***
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6206142Z   ssh-strict: true
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6206534Z   ssh-user: git
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6206914Z   clean: true
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6207316Z   sparse-checkout-cone-mode: true
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6207789Z   fetch-depth: 1
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6208183Z   fetch-tags: false
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6208589Z   show-progress: true
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6208996Z   lfs: false
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6209372Z   submodules: false
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6209773Z   set-safe-directory: true
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6210233Z   allow-unsafe-pr-checkout: false
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6210979Z env:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6211366Z   NEXT_TELEMETRY_DISABLED: 1
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.6211810Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7299899Z Syncing repository: KaneNguyen03/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7301779Z ##[group]Getting Git version info
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7302788Z Working directory is '/home/runner/work/cho-may/cho-may'
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7303717Z [command]/usr/bin/git version
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7304179Z git version 2.56.1
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7319189Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7331243Z Temporarily overriding HOME='/home/runner/work/_temp/304499f2-b85c-48f1-9687-0552224ce5b7' before making global git config changes
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7332781Z Adding repository directory to the temporary git global config as a safe directory
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7337677Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7405056Z Deleting the contents of '/home/runner/work/cho-may/cho-may'
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7407890Z ##[group]Determining repository object format
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7414234Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7415866Z ##[group]Initializing the repository
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7417357Z [command]/usr/bin/git init /home/runner/work/cho-may/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7540510Z hint: Using 'master' as the name for the initial branch. This default branch name
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7542996Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7544526Z hint: to use in all of your new repositories, which will suppress this warning,
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7545828Z hint: call:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7546563Z hint:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7547452Z hint: 	git config --global init.defaultBranch <name>
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7548511Z hint:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7549508Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7551078Z hint: 'development'. The just-created branch can be renamed via this command:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7552323Z hint:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7553194Z hint: 	git branch -m <name>
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7554023Z hint:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7555131Z hint: Disable this message with "git config set advice.defaultBranchName false"
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7556884Z Initialized empty Git repository in /home/runner/work/cho-may/cho-may/.git/
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7559536Z [command]/usr/bin/git remote add origin https://github.com/KaneNguyen03/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7621218Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7623429Z ##[group]Disabling automatic garbage collection
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7639039Z [command]/usr/bin/git config --local gc.auto 0
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7672718Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7674827Z ##[group]Setting up auth
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7684163Z Removing SSH command configuration
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7688626Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.7732296Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8173400Z Removing HTTP extra header
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8187621Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8218699Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8454106Z Removing includeIf entries pointing to credentials config files
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8459917Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8488320Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8706564Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8741726Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git.path /home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8772900Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8804455Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8831047Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8856364Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8857149Z ##[group]Fetching the repository
+lint	Run actions/checkout@v7	2026-12-18T17:53:36.8863362Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2c17293a5b9c6b8bf24b60fc2487ca4c8c341785:refs/remotes/pull/4/merge
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1814766Z From https://github.com/KaneNguyen03/cho-may
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1816191Z  * [new ref]         2c17293a5b9c6b8bf24b60fc2487ca4c8c341785 -> pull/4/merge
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1819280Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1820472Z ##[group]Determining the checkout info
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1821722Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1825299Z [command]/usr/bin/git sparse-checkout disable
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1874274Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1903429Z ##[group]Checking out the ref
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.1908311Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4/merge
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2293750Z Note: switching to 'refs/remotes/pull/4/merge'.
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2294744Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2295399Z You are in 'detached HEAD' state. You can look around, make experimental
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2296547Z changes and commit them, and you can discard any commits you make in this
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2297896Z state without impacting any branches by switching back to a branch.
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2298817Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2299444Z If you want to create a new branch to retain commits you create, you may
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2301153Z do so (now or later) by using -c with the switch command. Example:
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2301891Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2302206Z   git switch -c <new-branch-name>
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2302879Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2303375Z Or undo this operation with:
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2304043Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2304641Z   git switch -
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2305047Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2305704Z Turn off this advice by setting config variable advice.detachedHead to false
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2306685Z 
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2307733Z HEAD is now at 2c17293 Merge b99f2c3db9d516b95ccb2e002bbedefa1c95051b into f97b01e427b749a166403cb27570a5db917408f4
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2311009Z ##[endgroup]
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2351568Z [command]/usr/bin/git log -1 --format=%H
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2375159Z 2c17293a5b9c6b8bf24b60fc2487ca4c8c341785
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2383996Z ##[group]Removing auth
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2384808Z Removing SSH command configuration
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2389440Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2417636Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2648768Z Removing HTTP extra header
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2652068Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2679137Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2903088Z Removing includeIf entries pointing to credentials config files
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2906762Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2927978Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2929489Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2930710Z includeif.gitdir:/github/workspace/.git.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2931885Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2937519Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2956548Z /home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.2971977Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e23736eb\-8294\-4ee5\-a66d\-d13badf63b57\.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3010832Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3031862Z /home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3039901Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e23736eb\-8294\-4ee5\-a66d\-d13badf63b57\.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3069624Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3090286Z /github/runner_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3097266Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e23736eb\-8294\-4ee5\-a66d\-d13badf63b57\.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3134711Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3155884Z /github/runner_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3162717Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e23736eb\-8294\-4ee5\-a66d\-d13badf63b57\.config
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3190294Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3417261Z Removing credentials config '/home/runner/work/_temp/git-credentials-e23736eb-8294-4ee5-a66d-d13badf63b57.config'
+lint	Run actions/checkout@v7	2026-12-18T17:53:37.3426232Z ##[endgroup]
+lint	Run actions/setup-node@v7	﻿2026-12-18T17:53:37.3672120Z ##[group]Run actions/setup-node@v7
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3672863Z with:
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3673257Z   node-version-file: .nvmrc
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3673695Z   cache: npm
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3674080Z   check-latest: false
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3674494Z   allow-alpha: false
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3678121Z   token: ***
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3678527Z   package-manager-cache: true
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3678965Z env:
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3679339Z   NEXT_TELEMETRY_DISABLED: 1
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.3679773Z ##[endgroup]
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.4931948Z Node version file is not TOML file
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.4933584Z Resolved .nvmrc as 26
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.4991359Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+lint	Run actions/setup-node@v7	2026-12-18T17:53:37.5796358Z ##[group]Environment details
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.0476407Z node: v26.15.0
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.0477049Z npm: 11.21.3
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.0477378Z yarn: 1.22.22
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.0478212Z ##[endgroup]
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.0495054Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.1620478Z /home/runner/.npm
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.2439180Z Cache hit for: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.9492722Z Received 133887776 of 133887776 (100.0%), 195.2 MBs/sec
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.9493833Z Cache Size: ~128 MB (133887776 B)
+lint	Run actions/setup-node@v7	2026-12-18T17:53:38.9586782Z [command]/usr/bin/tar -xf /home/runner/work/_temp/b0dffda5-6ca7-4090-8720-544dea3bbdec/cache.tzst -P -C /home/runner/work/cho-may/cho-may --use-compress-program unzstd
+lint	Run actions/setup-node@v7	2026-12-18T17:53:39.1265818Z Cache restored successfully
+lint	Run actions/setup-node@v7	2026-12-18T17:53:39.1323346Z Cache restored from key: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+lint	Run npm ci	﻿2026-12-18T17:53:39.1517237Z ##[group]Run npm ci
+lint	Run npm ci	2026-12-18T17:53:39.1517644Z [36;1mnpm ci[0m
+lint	Run npm ci	2026-12-18T17:53:39.1547170Z shell: /usr/bin/bash -e {0}
+lint	Run npm ci	2026-12-18T17:53:39.1547506Z env:
+lint	Run npm ci	2026-12-18T17:53:39.1547727Z   NEXT_TELEMETRY_DISABLED: 1
+lint	Run npm ci	2026-12-18T17:53:39.1547970Z ##[endgroup]
+lint	Run npm ci	2026-12-18T17:53:39.9043701Z npm warn ERESOLVE overriding peer dependency
+lint	Run npm ci	2026-12-18T17:53:39.9047236Z npm warn While resolving: eslint-plugin-import@2.32.0
+lint	Run npm ci	2026-12-18T17:53:39.9047730Z npm warn Found: eslint@10.17.0
+lint	Run npm ci	2026-12-18T17:53:39.9048037Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9048410Z npm warn   dev eslint@"10.17.0" from the root project
+lint	Run npm ci	2026-12-18T17:53:39.9048861Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+lint	Run npm ci	2026-12-18T17:53:39.9049178Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9049482Z npm warn Could not resolve dependency:
+lint	Run npm ci	2026-12-18T17:53:39.9050781Z npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+lint	Run npm ci	2026-12-18T17:53:39.9051406Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+lint	Run npm ci	2026-12-18T17:53:39.9052608Z npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9053408Z npm warn   node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:39.9054104Z npm warn   1 more (eslint-import-resolver-typescript)
+lint	Run npm ci	2026-12-18T17:53:39.9054442Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9054753Z npm warn Conflicting peer dependency: eslint@9.39.5
+lint	Run npm ci	2026-12-18T17:53:39.9055121Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9055691Z npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+lint	Run npm ci	2026-12-18T17:53:39.9056413Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+lint	Run npm ci	2026-12-18T17:53:39.9056985Z npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9057464Z npm warn     node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:39.9057893Z npm warn     1 more (eslint-import-resolver-typescript)
+lint	Run npm ci	2026-12-18T17:53:39.9357385Z npm warn ERESOLVE overriding peer dependency
+lint	Run npm ci	2026-12-18T17:53:39.9365360Z npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+lint	Run npm ci	2026-12-18T17:53:39.9366179Z npm warn Found: eslint@10.17.0
+lint	Run npm ci	2026-12-18T17:53:39.9366713Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9367405Z npm warn   dev eslint@"10.17.0" from the root project
+lint	Run npm ci	2026-12-18T17:53:39.9368227Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+lint	Run npm ci	2026-12-18T17:53:39.9368819Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9369307Z npm warn Could not resolve dependency:
+lint	Run npm ci	2026-12-18T17:53:39.9370201Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+lint	Run npm ci	2026-12-18T17:53:39.9371313Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+lint	Run npm ci	2026-12-18T17:53:39.9372677Z npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9373569Z npm warn   node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:39.9374091Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9374648Z npm warn Conflicting peer dependency: eslint@9.39.5
+lint	Run npm ci	2026-12-18T17:53:39.9375315Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9376187Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+lint	Run npm ci	2026-12-18T17:53:39.9377216Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+lint	Run npm ci	2026-12-18T17:53:39.9378266Z npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9379056Z npm warn     node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:39.9680894Z npm warn ERESOLVE overriding peer dependency
+lint	Run npm ci	2026-12-18T17:53:39.9687368Z npm warn While resolving: eslint-plugin-react@7.37.5
+lint	Run npm ci	2026-12-18T17:53:39.9687788Z npm warn Found: eslint@10.17.0
+lint	Run npm ci	2026-12-18T17:53:39.9688091Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9688727Z npm warn   dev eslint@"10.17.0" from the root project
+lint	Run npm ci	2026-12-18T17:53:39.9689278Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+lint	Run npm ci	2026-12-18T17:53:39.9689759Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9690297Z npm warn Could not resolve dependency:
+lint	Run npm ci	2026-12-18T17:53:39.9691451Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+lint	Run npm ci	2026-12-18T17:53:39.9692337Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+lint	Run npm ci	2026-12-18T17:53:39.9693340Z npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9694010Z npm warn   node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:39.9694560Z npm warn
+lint	Run npm ci	2026-12-18T17:53:39.9695162Z npm warn Conflicting peer dependency: eslint@9.39.5
+lint	Run npm ci	2026-12-18T17:53:39.9695759Z npm warn node_modules/eslint
+lint	Run npm ci	2026-12-18T17:53:39.9696603Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+lint	Run npm ci	2026-12-18T17:53:39.9697877Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+lint	Run npm ci	2026-12-18T17:53:39.9698818Z npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+lint	Run npm ci	2026-12-18T17:53:39.9699262Z npm warn     node_modules/eslint-config-next
+lint	Run npm ci	2026-12-18T17:53:46.9123042Z 
+lint	Run npm ci	2026-12-18T17:53:46.9123926Z added 373 packages, and audited 380 packages in 8s
+lint	Run npm ci	2026-12-18T17:53:46.9127006Z 
+lint	Run npm ci	2026-12-18T17:53:46.9127555Z 145 packages are looking for funding
+lint	Run npm ci	2026-12-18T17:53:46.9128320Z   run `npm fund` for details
+lint	Run npm ci	2026-12-18T17:53:46.9142927Z 
+lint	Run npm ci	2026-12-18T17:53:46.9143886Z found 0 vulnerabilities
+lint	Run npm run lint	﻿2026-12-18T17:53:46.9779994Z ##[group]Run npm run lint
+lint	Run npm run lint	2026-12-18T17:53:46.9780294Z [36;1mnpm run lint[0m
+lint	Run npm run lint	2026-12-18T17:53:46.9808793Z shell: /usr/bin/bash -e {0}
+lint	Run npm run lint	2026-12-18T17:53:46.9809086Z env:
+lint	Run npm run lint	2026-12-18T17:53:46.9809292Z   NEXT_TELEMETRY_DISABLED: 1
+lint	Run npm run lint	2026-12-18T17:53:46.9809540Z ##[endgroup]
+lint	Run npm run lint	2026-12-18T17:53:47.0814393Z 
+lint	Run npm run lint	2026-12-18T17:53:47.0815490Z > lint
+lint	Run npm run lint	2026-12-18T17:53:47.0816254Z > eslint .
+lint	Run npm run lint	2026-12-18T17:53:47.0816758Z 
+lint	Post Run actions/setup-node@v7	﻿2026-12-18T17:53:49.3514013Z Post job cleanup.
+lint	Post Run actions/setup-node@v7	2026-12-18T17:53:49.4610179Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59, not saving cache.
+lint	Post Run actions/checkout@v7	﻿2026-12-18T17:53:49.4842665Z Post job cleanup.
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5721310Z [command]/usr/bin/git version
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5772924Z git version 2.56.1
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5820804Z Temporarily overriding HOME='/home/runner/work/_temp/a5d89aec-b166-4557-91eb-caf3e88f682e' before making global git config changes
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5822373Z Adding repository directory to the temporary git global config as a safe directory
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5827441Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5864620Z Removing SSH command configuration
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5872791Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.5911408Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6266419Z Removing HTTP extra header
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6277291Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6279961Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6558643Z Removing includeIf entries pointing to credentials config files
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6578956Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+lint	Post Run actions/checkout@v7	2026-12-18T17:53:49.6627382Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+lint	Complete job	﻿2026-12-18T17:53:49.7003832Z Cleaning up orphan processes
+audit	Set up job	﻿2026-12-18T17:53:35.7576159Z Current runner version: '2.338.2'
+audit	Set up job	2026-12-18T17:53:35.7604422Z ##[group]Runner Image Provisioner
+audit	Set up job	2026-12-18T17:53:35.7605397Z Hosted Compute Agent
+audit	Set up job	2026-12-18T17:53:35.7606068Z Version: 20261207.648
+audit	Set up job	2026-12-18T17:53:35.7606712Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+audit	Set up job	2026-12-18T17:53:35.7607497Z Build Date: 2026-12-07T12:11:09Z
+audit	Set up job	2026-12-18T17:53:35.7608195Z Worker ID: {ecc9f91f-c3f8-4dc7-8a19-3d795adb9bc2}
+audit	Set up job	2026-12-18T17:53:35.7608901Z Region: eastus
+audit	Set up job	2026-12-18T17:53:35.7609505Z Cloud: Azure
+audit	Set up job	2026-12-18T17:53:35.7610122Z ##[endgroup]
+audit	Set up job	2026-12-18T17:53:35.7611903Z ##[group]Operating System
+audit	Set up job	2026-12-18T17:53:35.7612647Z Ubuntu
+audit	Set up job	2026-12-18T17:53:35.7613163Z 26.04.1
+audit	Set up job	2026-12-18T17:53:35.7613783Z LTS
+audit	Set up job	2026-12-18T17:53:35.7614295Z ##[endgroup]
+audit	Set up job	2026-12-18T17:53:35.7614883Z ##[group]Runner Image
+audit	Set up job	2026-12-18T17:53:35.7615508Z Image: ubuntu-26.04
+audit	Set up job	2026-12-18T17:53:35.7616090Z Version: 20261214.36.1
+audit	Set up job	2026-12-18T17:53:35.7617196Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+audit	Set up job	2026-12-18T17:53:35.7619010Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+audit	Set up job	2026-12-18T17:53:35.7620021Z ##[endgroup]
+audit	Set up job	2026-12-18T17:53:35.7621163Z ##[group]GITHUB_TOKEN Permissions
+audit	Set up job	2026-12-18T17:53:35.7623350Z Contents: read
+audit	Set up job	2026-12-18T17:53:35.7623994Z Metadata: read
+audit	Set up job	2026-12-18T17:53:35.7624653Z ##[endgroup]
+audit	Set up job	2026-12-18T17:53:35.7627103Z Secret source: Actions
+audit	Set up job	2026-12-18T17:53:35.7628297Z Cache mode: write
+audit	Set up job	2026-12-18T17:53:35.7629278Z Prepare workflow directory
+audit	Set up job	2026-12-18T17:53:35.8031022Z Prepare all required actions
+audit	Set up job	2026-12-18T17:53:35.8100989Z Getting action download info
+audit	Set up job	2026-12-18T17:53:36.0505004Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+audit	Set up job	2026-12-18T17:53:36.1651615Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+audit	Set up job	2026-12-18T17:53:36.4381121Z Complete job name: audit
+audit	Run actions/checkout@v7	﻿2026-12-18T17:53:36.5241103Z ##[group]Run actions/checkout@v7
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5242234Z with:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5242707Z   persist-credentials: false
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5243260Z   repository: KaneNguyen03/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5247148Z   token: ***
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5247596Z   ssh-strict: true
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5248055Z   ssh-user: git
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5248517Z   clean: true
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5249009Z   sparse-checkout-cone-mode: true
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5249544Z   fetch-depth: 1
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5249988Z   fetch-tags: false
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5250436Z   show-progress: true
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5250912Z   lfs: false
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5251467Z   submodules: false
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5251936Z   set-safe-directory: true
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5252456Z   allow-unsafe-pr-checkout: false
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5253348Z env:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5253786Z   NEXT_TELEMETRY_DISABLED: 1
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.5254281Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6273843Z Syncing repository: KaneNguyen03/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6276206Z ##[group]Getting Git version info
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6277134Z Working directory is '/home/runner/work/cho-may/cho-may'
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6278264Z [command]/usr/bin/git version
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6278784Z git version 2.56.1
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6302777Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6312536Z Temporarily overriding HOME='/home/runner/work/_temp/364d811c-a001-4424-86e0-deb24cbabb66' before making global git config changes
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6314884Z Adding repository directory to the temporary git global config as a safe directory
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6318830Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6387152Z Deleting the contents of '/home/runner/work/cho-may/cho-may'
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6390697Z ##[group]Determining repository object format
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6407667Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6408809Z ##[group]Initializing the repository
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6409623Z [command]/usr/bin/git init /home/runner/work/cho-may/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6529464Z hint: Using 'master' as the name for the initial branch. This default branch name
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6531923Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6533544Z hint: to use in all of your new repositories, which will suppress this warning,
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6534993Z hint: call:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6535687Z hint:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6536530Z hint: 	git config --global init.defaultBranch <name>
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6537633Z hint:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6538570Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6540316Z hint: 'development'. The just-created branch can be renamed via this command:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6541790Z hint:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6542494Z hint: 	git branch -m <name>
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6543292Z hint:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6544307Z hint: Disable this message with "git config set advice.defaultBranchName false"
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6546041Z Initialized empty Git repository in /home/runner/work/cho-may/cho-may/.git/
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6554707Z [command]/usr/bin/git remote add origin https://github.com/KaneNguyen03/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6612240Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6613631Z ##[group]Disabling automatic garbage collection
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6616252Z [command]/usr/bin/git config --local gc.auto 0
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6657420Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6658662Z ##[group]Setting up auth
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6659525Z Removing SSH command configuration
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6661758Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.6699087Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7263825Z Removing HTTP extra header
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7271617Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7315168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7594158Z Removing includeIf entries pointing to credentials config files
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7599173Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7635091Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7920701Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.7965200Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git.path /home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8014481Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8054709Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8089114Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8123365Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8125531Z ##[group]Fetching the repository
+audit	Run actions/checkout@v7	2026-12-18T17:53:36.8128809Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2c17293a5b9c6b8bf24b60fc2487ca4c8c341785:refs/remotes/pull/4/merge
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0771729Z From https://github.com/KaneNguyen03/cho-may
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0773751Z  * [new ref]         2c17293a5b9c6b8bf24b60fc2487ca4c8c341785 -> pull/4/merge
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0777756Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0779413Z ##[group]Determining the checkout info
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0780842Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0783775Z [command]/usr/bin/git sparse-checkout disable
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0841869Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0876387Z ##[group]Checking out the ref
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.0877683Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4/merge
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1280509Z Note: switching to 'refs/remotes/pull/4/merge'.
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1281776Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1282772Z You are in 'detached HEAD' state. You can look around, make experimental
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1284714Z changes and commit them, and you can discard any commits you make in this
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1286450Z state without impacting any branches by switching back to a branch.
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1287430Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1288381Z If you want to create a new branch to retain commits you create, you may
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1290121Z do so (now or later) by using -c with the switch command. Example:
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1291061Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1291627Z   git switch -c <new-branch-name>
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1292279Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1292659Z Or undo this operation with:
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1293109Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1293491Z   git switch -
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1294054Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1294991Z Turn off this advice by setting config variable advice.detachedHead to false
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1295756Z 
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1296640Z HEAD is now at 2c17293 Merge b99f2c3db9d516b95ccb2e002bbedefa1c95051b into f97b01e427b749a166403cb27570a5db917408f4
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1299967Z ##[endgroup]
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1349417Z [command]/usr/bin/git log -1 --format=%H
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1376213Z 2c17293a5b9c6b8bf24b60fc2487ca4c8c341785
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1386299Z ##[group]Removing auth
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1387348Z Removing SSH command configuration
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1389991Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1422682Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1695659Z Removing HTTP extra header
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1697942Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1729712Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1995701Z Removing includeIf entries pointing to credentials config files
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.1998690Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2023605Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2025224Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2026475Z includeif.gitdir:/github/workspace/.git.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2027816Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2033713Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2058064Z /home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2072070Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-417ae3ae\-5e98\-4ab7\-bfde\-2c3c1e391bc5\.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2114104Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2137515Z /home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2146662Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-417ae3ae\-5e98\-4ab7\-bfde\-2c3c1e391bc5\.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2178970Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2202776Z /github/runner_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2210823Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-417ae3ae\-5e98\-4ab7\-bfde\-2c3c1e391bc5\.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2246756Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2270756Z /github/runner_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2280352Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-417ae3ae\-5e98\-4ab7\-bfde\-2c3c1e391bc5\.config
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2315592Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2578244Z Removing credentials config '/home/runner/work/_temp/git-credentials-417ae3ae-5e98-4ab7-bfde-2c3c1e391bc5.config'
+audit	Run actions/checkout@v7	2026-12-18T17:53:37.2590029Z ##[endgroup]
+audit	Run actions/setup-node@v7	﻿2026-12-18T17:53:37.2944450Z ##[group]Run actions/setup-node@v7
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2945166Z with:
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2945677Z   node-version-file: .nvmrc
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2946253Z   cache: npm
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2946756Z   check-latest: false
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2947302Z   allow-alpha: false
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2951163Z   token: ***
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2951922Z   package-manager-cache: true
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2952494Z env:
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2952997Z   NEXT_TELEMETRY_DISABLED: 1
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.2953569Z ##[endgroup]
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.4209495Z Node version file is not TOML file
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.4211395Z Resolved .nvmrc as 26
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.4276864Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.5161934Z ##[group]Environment details
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.8644072Z node: v26.15.0
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.8645601Z npm: 11.21.3
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.8646905Z yarn: 1.22.22
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.8649799Z ##[endgroup]
+audit	Run actions/setup-node@v7	2026-12-18T17:53:37.8665443Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+audit	Run actions/setup-node@v7	2026-12-18T17:53:38.0018608Z /home/runner/.npm
+audit	Run actions/setup-node@v7	2026-12-18T17:53:38.1097058Z Cache hit for: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+audit	Run actions/setup-node@v7	2026-12-18T17:53:38.8176088Z Received 133887776 of 133887776 (100.0%), 197.7 MBs/sec
+audit	Run actions/setup-node@v7	2026-12-18T17:53:38.8177037Z Cache Size: ~128 MB (133887776 B)
+audit	Run actions/setup-node@v7	2026-12-18T17:53:38.8242559Z [command]/usr/bin/tar -xf /home/runner/work/_temp/0dddf3e1-f6ed-4baa-8940-de15285043e9/cache.tzst -P -C /home/runner/work/cho-may/cho-may --use-compress-program unzstd
+audit	Run actions/setup-node@v7	2026-12-18T17:53:39.0888885Z Cache restored successfully
+audit	Run actions/setup-node@v7	2026-12-18T17:53:39.0950707Z Cache restored from key: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+audit	Run npm ci	﻿2026-12-18T17:53:39.1260589Z ##[group]Run npm ci
+audit	Run npm ci	2026-12-18T17:53:39.1260952Z [36;1mnpm ci[0m
+audit	Run npm ci	2026-12-18T17:53:39.1303809Z shell: /usr/bin/bash -e {0}
+audit	Run npm ci	2026-12-18T17:53:39.1304140Z env:
+audit	Run npm ci	2026-12-18T17:53:39.1304358Z   NEXT_TELEMETRY_DISABLED: 1
+audit	Run npm ci	2026-12-18T17:53:39.1304609Z ##[endgroup]
+audit	Run npm ci	2026-12-18T17:53:40.5054476Z npm warn ERESOLVE overriding peer dependency
+audit	Run npm ci	2026-12-18T17:53:40.5059204Z npm warn While resolving: eslint-plugin-import@2.32.0
+audit	Run npm ci	2026-12-18T17:53:40.5059996Z npm warn Found: eslint@10.17.0
+audit	Run npm ci	2026-12-18T17:53:40.5060561Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5061479Z npm warn   dev eslint@"10.17.0" from the root project
+audit	Run npm ci	2026-12-18T17:53:40.5062370Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+audit	Run npm ci	2026-12-18T17:53:40.5063014Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5063624Z npm warn Could not resolve dependency:
+audit	Run npm ci	2026-12-18T17:53:40.5065344Z npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+audit	Run npm ci	2026-12-18T17:53:40.5066632Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+audit	Run npm ci	2026-12-18T17:53:40.5067909Z npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5068840Z npm warn   node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:40.5069710Z npm warn   1 more (eslint-import-resolver-typescript)
+audit	Run npm ci	2026-12-18T17:53:40.5070349Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5070977Z npm warn Conflicting peer dependency: eslint@9.39.5
+audit	Run npm ci	2026-12-18T17:53:40.5071887Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5072901Z npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+audit	Run npm ci	2026-12-18T17:53:40.5074161Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+audit	Run npm ci	2026-12-18T17:53:40.5075354Z npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5076293Z npm warn     node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:40.5077116Z npm warn     1 more (eslint-import-resolver-typescript)
+audit	Run npm ci	2026-12-18T17:53:40.5371080Z npm warn ERESOLVE overriding peer dependency
+audit	Run npm ci	2026-12-18T17:53:40.5372272Z npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+audit	Run npm ci	2026-12-18T17:53:40.5373035Z npm warn Found: eslint@10.17.0
+audit	Run npm ci	2026-12-18T17:53:40.5373601Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5374302Z npm warn   dev eslint@"10.17.0" from the root project
+audit	Run npm ci	2026-12-18T17:53:40.5375191Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+audit	Run npm ci	2026-12-18T17:53:40.5375846Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5376359Z npm warn Could not resolve dependency:
+audit	Run npm ci	2026-12-18T17:53:40.5377346Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+audit	Run npm ci	2026-12-18T17:53:40.5378569Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+audit	Run npm ci	2026-12-18T17:53:40.5379771Z npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5380716Z npm warn   node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:40.5381493Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5382114Z npm warn Conflicting peer dependency: eslint@9.39.5
+audit	Run npm ci	2026-12-18T17:53:40.5382814Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5383777Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+audit	Run npm ci	2026-12-18T17:53:40.5385017Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+audit	Run npm ci	2026-12-18T17:53:40.5386208Z npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5387151Z npm warn     node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:40.5678123Z npm warn ERESOLVE overriding peer dependency
+audit	Run npm ci	2026-12-18T17:53:40.5684765Z npm warn While resolving: eslint-plugin-react@7.37.5
+audit	Run npm ci	2026-12-18T17:53:40.5685196Z npm warn Found: eslint@10.17.0
+audit	Run npm ci	2026-12-18T17:53:40.5685496Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5685876Z npm warn   dev eslint@"10.17.0" from the root project
+audit	Run npm ci	2026-12-18T17:53:40.5686358Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+audit	Run npm ci	2026-12-18T17:53:40.5686961Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5687505Z npm warn Could not resolve dependency:
+audit	Run npm ci	2026-12-18T17:53:40.5688712Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+audit	Run npm ci	2026-12-18T17:53:40.5689350Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+audit	Run npm ci	2026-12-18T17:53:40.5689939Z npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5690757Z npm warn   node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:40.5691471Z npm warn
+audit	Run npm ci	2026-12-18T17:53:40.5692358Z npm warn Conflicting peer dependency: eslint@9.39.5
+audit	Run npm ci	2026-12-18T17:53:40.5692844Z npm warn node_modules/eslint
+audit	Run npm ci	2026-12-18T17:53:40.5693376Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+audit	Run npm ci	2026-12-18T17:53:40.5694039Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+audit	Run npm ci	2026-12-18T17:53:40.5694878Z npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+audit	Run npm ci	2026-12-18T17:53:40.5695370Z npm warn     node_modules/eslint-config-next
+audit	Run npm ci	2026-12-18T17:53:48.6253315Z 
+audit	Run npm ci	2026-12-18T17:53:48.6254362Z added 373 packages, and audited 380 packages in 9s
+audit	Run npm ci	2026-12-18T17:53:48.6256482Z 
+audit	Run npm ci	2026-12-18T17:53:48.6257662Z 145 packages are looking for funding
+audit	Run npm ci	2026-12-18T17:53:48.6258480Z   run `npm fund` for details
+audit	Run npm ci	2026-12-18T17:53:48.6274032Z 
+audit	Run npm ci	2026-12-18T17:53:48.6274245Z found 0 vulnerabilities
+audit	Run npm audit --audit-level=high	﻿2026-12-18T17:53:48.7204409Z ##[group]Run npm audit --audit-level=high
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:48.7204800Z [36;1mnpm audit --audit-level=high[0m
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:48.7248171Z shell: /usr/bin/bash -e {0}
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:48.7248447Z env:
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:48.7248644Z   NEXT_TELEMETRY_DISABLED: 1
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:48.7248893Z ##[endgroup]
+audit	Run npm audit --audit-level=high	2026-12-18T17:53:49.2066066Z found 0 vulnerabilities
+audit	Post Run actions/setup-node@v7	﻿2026-12-18T17:53:49.2272336Z Post job cleanup.
+audit	Post Run actions/setup-node@v7	2026-12-18T17:53:49.3386061Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59, not saving cache.
+audit	Post Run actions/checkout@v7	﻿2026-12-18T17:53:49.3554411Z Post job cleanup.
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4453639Z [command]/usr/bin/git version
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4502747Z git version 2.56.1
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4545685Z Temporarily overriding HOME='/home/runner/work/_temp/f9372e7c-4d08-4dce-a2f7-309404c5c961' before making global git config changes
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4546795Z Adding repository directory to the temporary git global config as a safe directory
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4550474Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4592834Z Removing SSH command configuration
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4594727Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4633103Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4974975Z Removing HTTP extra header
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.4981919Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.5029360Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.5360086Z Removing includeIf entries pointing to credentials config files
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.5368320Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+audit	Post Run actions/checkout@v7	2026-12-18T17:53:49.5405919Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+audit	Complete job	﻿2026-12-18T17:53:49.5824785Z Cleaning up orphan processes
+build	Set up job	﻿2026-12-18T17:53:34.6005169Z Current runner version: '2.338.2'
+build	Set up job	2026-12-18T17:53:34.6024469Z ##[group]Runner Image Provisioner
+build	Set up job	2026-12-18T17:53:34.6025276Z Hosted Compute Agent
+build	Set up job	2026-12-18T17:53:34.6025708Z Version: 20261207.648
+build	Set up job	2026-12-18T17:53:34.6026143Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+build	Set up job	2026-12-18T17:53:34.6026587Z Build Date: 2026-12-07T12:11:09Z
+build	Set up job	2026-12-18T17:53:34.6027055Z Worker ID: {2acf408b-6017-4195-af0d-9a060dd352ac}
+build	Set up job	2026-12-18T17:53:34.6027512Z Region: northcentralus
+build	Set up job	2026-12-18T17:53:34.6027890Z Cloud: Azure
+build	Set up job	2026-12-18T17:53:34.6028265Z ##[endgroup]
+build	Set up job	2026-12-18T17:53:34.6029094Z ##[group]Operating System
+build	Set up job	2026-12-18T17:53:34.6029507Z Ubuntu
+build	Set up job	2026-12-18T17:53:34.6029831Z 26.04.1
+build	Set up job	2026-12-18T17:53:34.6030138Z LTS
+build	Set up job	2026-12-18T17:53:34.6030527Z ##[endgroup]
+build	Set up job	2026-12-18T17:53:34.6030866Z ##[group]Runner Image
+build	Set up job	2026-12-18T17:53:34.6031251Z Image: ubuntu-26.04
+build	Set up job	2026-12-18T17:53:34.6031642Z Version: 20261214.36.1
+build	Set up job	2026-12-18T17:53:34.6032267Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+build	Set up job	2026-12-18T17:53:34.6033347Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+build	Set up job	2026-12-18T17:53:34.6033994Z ##[endgroup]
+build	Set up job	2026-12-18T17:53:34.6034641Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-12-18T17:53:34.6036369Z Contents: read
+build	Set up job	2026-12-18T17:53:34.6036741Z Metadata: read
+build	Set up job	2026-12-18T17:53:34.6037087Z ##[endgroup]
+build	Set up job	2026-12-18T17:53:34.6038526Z Secret source: Actions
+build	Set up job	2026-12-18T17:53:34.6039100Z Cache mode: write
+build	Set up job	2026-12-18T17:53:34.6039633Z Prepare workflow directory
+build	Set up job	2026-12-18T17:53:34.7188097Z Prepare all required actions
+build	Set up job	2026-12-18T17:53:34.7243560Z Getting action download info
+build	Set up job	2026-12-18T17:53:35.0160617Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+build	Set up job	2026-12-18T17:53:35.1242563Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+build	Set up job	2026-12-18T17:53:35.6122030Z Complete job name: build
+build	Run actions/checkout@v7	﻿2026-12-18T17:53:35.6719060Z ##[group]Run actions/checkout@v7
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6719596Z with:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6719865Z   persist-credentials: false
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6720180Z   repository: KaneNguyen03/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6722486Z   token: ***
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6722734Z   ssh-strict: true
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6722997Z   ssh-user: git
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6723244Z   clean: true
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6723506Z   sparse-checkout-cone-mode: true
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6723805Z   fetch-depth: 1
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6724066Z   fetch-tags: false
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6724325Z   show-progress: true
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6724603Z   lfs: false
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6724844Z   submodules: false
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6725270Z   set-safe-directory: true
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6725564Z   allow-unsafe-pr-checkout: false
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6725942Z env:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6726191Z   NEXT_TELEMETRY_DISABLED: 1
+build	Run actions/checkout@v7	2026-12-18T17:53:35.6726484Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7499729Z Syncing repository: KaneNguyen03/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7501508Z ##[group]Getting Git version info
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7502290Z Working directory is '/home/runner/work/cho-may/cho-may'
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7503193Z [command]/usr/bin/git version
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7503653Z git version 2.56.1
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7505255Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7509412Z Temporarily overriding HOME='/home/runner/work/_temp/1bbe9c5a-9938-420d-ae23-68a4f66e9f50' before making global git config changes
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7510982Z Adding repository directory to the temporary git global config as a safe directory
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7512025Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7558687Z Deleting the contents of '/home/runner/work/cho-may/cho-may'
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7560978Z ##[group]Determining repository object format
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7562082Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7562715Z ##[group]Initializing the repository
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7565184Z [command]/usr/bin/git init /home/runner/work/cho-may/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7662854Z hint: Using 'master' as the name for the initial branch. This default branch name
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7664509Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7665715Z hint: to use in all of your new repositories, which will suppress this warning,
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7666556Z hint: call:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7667013Z hint:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7667642Z hint: 	git config --global init.defaultBranch <name>
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7668360Z hint:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7669194Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7670160Z hint: 'development'. The just-created branch can be renamed via this command:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7670826Z hint:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7671203Z hint: 	git branch -m <name>
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7671671Z hint:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7672218Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7677884Z Initialized empty Git repository in /home/runner/work/cho-may/cho-may/.git/
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7688601Z [command]/usr/bin/git remote add origin https://github.com/KaneNguyen03/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7752077Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7753105Z ##[group]Disabling automatic garbage collection
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7756627Z [command]/usr/bin/git config --local gc.auto 0
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7815836Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7816567Z ##[group]Setting up auth
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7817085Z Removing SSH command configuration
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7817771Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v7	2026-12-18T17:53:35.7850258Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8241445Z Removing HTTP extra header
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8246327Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8278238Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8511371Z Removing includeIf entries pointing to credentials config files
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8515570Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8546545Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8780206Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8816126Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git.path /home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8845678Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8875566Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8903359Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8929506Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8930194Z ##[group]Fetching the repository
+build	Run actions/checkout@v7	2026-12-18T17:53:35.8934311Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2c17293a5b9c6b8bf24b60fc2487ca4c8c341785:refs/remotes/pull/4/merge
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4196231Z From https://github.com/KaneNguyen03/cho-may
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4198722Z  * [new ref]         2c17293a5b9c6b8bf24b60fc2487ca4c8c341785 -> pull/4/merge
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4202075Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4203106Z ##[group]Determining the checkout info
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4204319Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4205319Z [command]/usr/bin/git sparse-checkout disable
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4438046Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4473021Z ##[group]Checking out the ref
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4476262Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4/merge
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4786679Z Note: switching to 'refs/remotes/pull/4/merge'.
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4787722Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4788416Z You are in 'detached HEAD' state. You can look around, make experimental
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4790298Z changes and commit them, and you can discard any commits you make in this
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4791642Z state without impacting any branches by switching back to a branch.
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4792451Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4793357Z If you want to create a new branch to retain commits you create, you may
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4794645Z do so (now or later) by using -c with the switch command. Example:
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4795550Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4795881Z   git switch -c <new-branch-name>
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4796507Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4796982Z Or undo this operation with:
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4797525Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4797928Z   git switch -
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4798380Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4799212Z Turn off this advice by setting config variable advice.detachedHead to false
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4800208Z 
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4801295Z HEAD is now at 2c17293 Merge b99f2c3db9d516b95ccb2e002bbedefa1c95051b into f97b01e427b749a166403cb27570a5db917408f4
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4805127Z ##[endgroup]
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4840821Z [command]/usr/bin/git log -1 --format=%H
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4867734Z 2c17293a5b9c6b8bf24b60fc2487ca4c8c341785
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4876760Z ##[group]Removing auth
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4878639Z Removing SSH command configuration
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4880613Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v7	2026-12-18T17:53:36.4913087Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5158264Z Removing HTTP extra header
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5160770Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5192019Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5424228Z Removing includeIf entries pointing to credentials config files
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5426956Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5450658Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5452873Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5454652Z includeif.gitdir:/github/workspace/.git.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5456183Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5459161Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5480196Z /home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5489652Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-75be56a2\-34cd\-4fd5\-81a8\-25d876509e0a\.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5527876Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5548157Z /home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5555349Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-75be56a2\-34cd\-4fd5\-81a8\-25d876509e0a\.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5584759Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5605581Z /github/runner_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5612361Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-75be56a2\-34cd\-4fd5\-81a8\-25d876509e0a\.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5645673Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5682470Z /github/runner_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5696965Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-75be56a2\-34cd\-4fd5\-81a8\-25d876509e0a\.config
+build	Run actions/checkout@v7	2026-12-18T17:53:36.5740677Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Run actions/checkout@v7	2026-12-18T17:53:36.6055232Z Removing credentials config '/home/runner/work/_temp/git-credentials-75be56a2-34cd-4fd5-81a8-25d876509e0a.config'
+build	Run actions/checkout@v7	2026-12-18T17:53:36.6063112Z ##[endgroup]
+build	Run actions/setup-node@v7	﻿2026-12-18T17:53:36.6479135Z ##[group]Run actions/setup-node@v7
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6480282Z with:
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6481095Z   node-version-file: .nvmrc
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6482038Z   cache: npm
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6482852Z   check-latest: false
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6483769Z   allow-alpha: false
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6493427Z   token: ***
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6494359Z   package-manager-cache: true
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6495482Z env:
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6496261Z   NEXT_TELEMETRY_DISABLED: 1
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.6497222Z ##[endgroup]
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.7425401Z Node version file is not TOML file
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.7426697Z Resolved .nvmrc as 26
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.7466907Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+build	Run actions/setup-node@v7	2026-12-18T17:53:36.8107385Z ##[group]Environment details
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.0716332Z node: v26.15.0
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.0717415Z npm: 11.21.3
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.0718189Z yarn: 1.22.22
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.0719752Z ##[endgroup]
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.0730793Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.1549693Z /home/runner/.npm
+build	Run actions/setup-node@v7	2026-12-18T17:53:37.2806509Z Cache hit for: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+build	Run actions/setup-node@v7	2026-12-18T17:53:38.3618017Z Received 133887776 of 133887776 (100.0%), 137.6 MBs/sec
+build	Run actions/setup-node@v7	2026-12-18T17:53:38.3618767Z Cache Size: ~128 MB (133887776 B)
+build	Run actions/setup-node@v7	2026-12-18T17:53:38.3664876Z [command]/usr/bin/tar -xf /home/runner/work/_temp/697037de-a97a-4ef1-861d-45bb506c8310/cache.tzst -P -C /home/runner/work/cho-may/cho-may --use-compress-program unzstd
+build	Run actions/setup-node@v7	2026-12-18T17:53:38.5547888Z Cache restored successfully
+build	Run actions/setup-node@v7	2026-12-18T17:53:38.5611471Z Cache restored from key: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+build	Run npm ci	﻿2026-12-18T17:53:38.5880562Z ##[group]Run npm ci
+build	Run npm ci	2026-12-18T17:53:38.5880810Z [36;1mnpm ci[0m
+build	Run npm ci	2026-12-18T17:53:38.5920104Z shell: /usr/bin/bash -e {0}
+build	Run npm ci	2026-12-18T17:53:38.5920309Z env:
+build	Run npm ci	2026-12-18T17:53:38.5920452Z   NEXT_TELEMETRY_DISABLED: 1
+build	Run npm ci	2026-12-18T17:53:38.5920613Z ##[endgroup]
+build	Run npm ci	2026-12-18T17:53:39.2102113Z npm warn ERESOLVE overriding peer dependency
+build	Run npm ci	2026-12-18T17:53:39.2102885Z npm warn While resolving: eslint-plugin-import@2.32.0
+build	Run npm ci	2026-12-18T17:53:39.2104205Z npm warn Found: eslint@10.17.0
+build	Run npm ci	2026-12-18T17:53:39.2104613Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.2105198Z npm warn   dev eslint@"10.17.0" from the root project
+build	Run npm ci	2026-12-18T17:53:39.2105672Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+build	Run npm ci	2026-12-18T17:53:39.2106026Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.2106734Z npm warn Could not resolve dependency:
+build	Run npm ci	2026-12-18T17:53:39.2107297Z npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+build	Run npm ci	2026-12-18T17:53:39.2107947Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+build	Run npm ci	2026-12-18T17:53:39.2109016Z npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.2109487Z npm warn   node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:39.2109912Z npm warn   1 more (eslint-import-resolver-typescript)
+build	Run npm ci	2026-12-18T17:53:39.2110240Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.2110560Z npm warn Conflicting peer dependency: eslint@9.39.5
+build	Run npm ci	2026-12-18T17:53:39.2110920Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.2111413Z npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+build	Run npm ci	2026-12-18T17:53:39.2112024Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+build	Run npm ci	2026-12-18T17:53:39.2112663Z npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.2113182Z npm warn     node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:39.2113636Z npm warn     1 more (eslint-import-resolver-typescript)
+build	Run npm ci	2026-12-18T17:53:39.2661786Z npm warn ERESOLVE overriding peer dependency
+build	Run npm ci	2026-12-18T17:53:39.2664879Z npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+build	Run npm ci	2026-12-18T17:53:39.2665614Z npm warn Found: eslint@10.17.0
+build	Run npm ci	2026-12-18T17:53:39.2666229Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.2666740Z npm warn   dev eslint@"10.17.0" from the root project
+build	Run npm ci	2026-12-18T17:53:39.2667270Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+build	Run npm ci	2026-12-18T17:53:39.2667614Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.2667899Z npm warn Could not resolve dependency:
+build	Run npm ci	2026-12-18T17:53:39.2668441Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+build	Run npm ci	2026-12-18T17:53:39.2669046Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+build	Run npm ci	2026-12-18T17:53:39.2669660Z npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.2670163Z npm warn   node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:39.2670462Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.2670777Z npm warn Conflicting peer dependency: eslint@9.39.5
+build	Run npm ci	2026-12-18T17:53:39.2671138Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.2671650Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+build	Run npm ci	2026-12-18T17:53:39.2672249Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+build	Run npm ci	2026-12-18T17:53:39.2672831Z npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.2673293Z npm warn     node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:39.3166283Z npm warn ERESOLVE overriding peer dependency
+build	Run npm ci	2026-12-18T17:53:39.3168120Z npm warn While resolving: eslint-plugin-react@7.37.5
+build	Run npm ci	2026-12-18T17:53:39.3168565Z npm warn Found: eslint@10.17.0
+build	Run npm ci	2026-12-18T17:53:39.3168856Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.3169235Z npm warn   dev eslint@"10.17.0" from the root project
+build	Run npm ci	2026-12-18T17:53:39.3169666Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+build	Run npm ci	2026-12-18T17:53:39.3169963Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.3170229Z npm warn Could not resolve dependency:
+build	Run npm ci	2026-12-18T17:53:39.3171259Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+build	Run npm ci	2026-12-18T17:53:39.3171858Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+build	Run npm ci	2026-12-18T17:53:39.3172417Z npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.3172865Z npm warn   node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:39.3173149Z npm warn
+build	Run npm ci	2026-12-18T17:53:39.3173473Z npm warn Conflicting peer dependency: eslint@9.39.5
+build	Run npm ci	2026-12-18T17:53:39.3173813Z npm warn node_modules/eslint
+build	Run npm ci	2026-12-18T17:53:39.3174547Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+build	Run npm ci	2026-12-18T17:53:39.3175291Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+build	Run npm ci	2026-12-18T17:53:39.3176042Z npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+build	Run npm ci	2026-12-18T17:53:39.3176467Z npm warn     node_modules/eslint-config-next
+build	Run npm ci	2026-12-18T17:53:44.1299037Z 
+build	Run npm ci	2026-12-18T17:53:44.1300078Z added 373 packages, and audited 380 packages in 5s
+build	Run npm ci	2026-12-18T17:53:44.1300666Z 
+build	Run npm ci	2026-12-18T17:53:44.1301201Z 145 packages are looking for funding
+build	Run npm ci	2026-12-18T17:53:44.1301939Z   run `npm fund` for details
+build	Run npm ci	2026-12-18T17:53:44.1309096Z 
+build	Run npm ci	2026-12-18T17:53:44.1309372Z found 0 vulnerabilities
+build	Run npm run build	﻿2026-12-18T17:53:44.2274249Z ##[group]Run npm run build
+build	Run npm run build	2026-12-18T17:53:44.2274462Z [36;1mnpm run build[0m
+build	Run npm run build	2026-12-18T17:53:44.2305683Z shell: /usr/bin/bash -e {0}
+build	Run npm run build	2026-12-18T17:53:44.2305886Z env:
+build	Run npm run build	2026-12-18T17:53:44.2306017Z   NEXT_TELEMETRY_DISABLED: 1
+build	Run npm run build	2026-12-18T17:53:44.2306167Z ##[endgroup]
+build	Run npm run build	2026-12-18T17:53:44.3004167Z 
+build	Run npm run build	2026-12-18T17:53:44.4927398Z > build
+build	Run npm run build	2026-12-18T17:53:44.4927639Z > next build
+build	Run npm run build	2026-12-18T17:53:44.4927762Z 
+build	Run npm run build	2026-12-18T17:53:44.4928169Z ▲ Next.js 16.5.3 (Turbopack)
+build	Run npm run build	2026-12-18T17:53:44.5231418Z ✓ Running next.config.ts took 30ms
+build	Run npm run build	2026-12-18T17:53:44.5236503Z ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+build	Run npm run build	2026-12-18T17:53:44.5331178Z - Experiments (use with caution):
+build	Run npm run build	2026-12-18T17:53:44.5332103Z   ⨯ agentUpgrade
+build	Run npm run build	2026-12-18T17:53:44.5332437Z 
+build	Run npm run build	2026-12-18T17:53:44.5503130Z   Creating an optimized production build ...
+build	Run npm run build	2026-12-18T17:53:46.1571309Z ✓ Compiled successfully in 1598ms
+build	Run npm run build	2026-12-18T17:53:46.1606441Z   Running TypeScript ...
+build	Run npm run build	2026-12-18T17:53:47.4764930Z   Finished TypeScript in 1318ms ...
+build	Run npm run build	2026-12-18T17:53:47.4777807Z   Collecting page data using 3 workers ...
+build	Run npm run build	2026-12-18T17:53:47.7166675Z   Generating static pages using 3 workers (0/4) ...
+build	Run npm run build	2026-12-18T17:53:47.7280012Z   Generating static pages using 3 workers (1/4) 
+build	Run npm run build	2026-12-18T17:53:47.7943869Z   Generating static pages using 3 workers (2/4) 
+build	Run npm run build	2026-12-18T17:53:47.7967606Z   Generating static pages using 3 workers (3/4) 
+build	Run npm run build	2026-12-18T17:53:47.7969409Z ✓ Generating static pages using 3 workers (4/4) in 83ms
+build	Run npm run build	2026-12-18T17:53:47.7992501Z   Finalizing page optimization ...
+build	Run npm run build	2026-12-18T17:53:47.8103335Z 
+build	Run npm run build	2026-12-18T17:53:47.8117159Z Route (app)
+build	Run npm run build	2026-12-18T17:53:47.8117662Z ┌ ○ /
+build	Run npm run build	2026-12-18T17:53:47.8117883Z ├ ○ /_not-found
+build	Run npm run build	2026-12-18T17:53:47.8118126Z └ ƒ /healthz
+build	Run npm run build	2026-12-18T17:53:47.8118253Z 
+build	Run npm run build	2026-12-18T17:53:47.8118261Z 
+build	Run npm run build	2026-12-18T17:53:47.8118428Z ○  (Static)   prerendered as static content
+build	Run npm run build	2026-12-18T17:53:47.8118707Z ƒ  (Dynamic)  server-rendered on demand
+build	Run npm run build	2026-12-18T17:53:47.8118837Z 
+build	Post Run actions/setup-node@v7	﻿2026-12-18T17:53:47.8391417Z Post job cleanup.
+build	Post Run actions/setup-node@v7	2026-12-18T17:53:47.9190172Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59, not saving cache.
+build	Post Run actions/checkout@v7	﻿2026-12-18T17:53:47.9339841Z Post job cleanup.
+build	Post Run actions/checkout@v7	2026-12-18T17:53:47.9977705Z [command]/usr/bin/git version
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0018105Z git version 2.56.1
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0044114Z Temporarily overriding HOME='/home/runner/work/_temp/cfc5e07b-c8dc-45da-8a84-fb41de927ccc' before making global git config changes
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0045114Z Adding repository directory to the temporary git global config as a safe directory
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0048051Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0085688Z Removing SSH command configuration
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0102965Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0138408Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0443000Z Removing HTTP extra header
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0448772Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0492822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0745287Z Removing includeIf entries pointing to credentials config files
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0750755Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Post Run actions/checkout@v7	2026-12-18T17:53:48.0780981Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Complete job	﻿2026-12-18T17:53:48.1130541Z Cleaning up orphan processes
+typecheck	Set up job	﻿2026-12-18T17:53:34.8047853Z Current runner version: '2.338.2'
+typecheck	Set up job	2026-12-18T17:53:34.8070762Z ##[group]Runner Image Provisioner
+typecheck	Set up job	2026-12-18T17:53:34.8071559Z Hosted Compute Agent
+typecheck	Set up job	2026-12-18T17:53:34.8072086Z Version: 20261207.648
+typecheck	Set up job	2026-12-18T17:53:34.8072601Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+typecheck	Set up job	2026-12-18T17:53:34.8073483Z Build Date: 2026-12-07T12:11:09Z
+typecheck	Set up job	2026-12-18T17:53:34.8074045Z Worker ID: {6ed1e2d2-6603-46f1-b191-67e12015433a}
+typecheck	Set up job	2026-12-18T17:53:34.8074683Z Region: eastus2
+typecheck	Set up job	2026-12-18T17:53:34.8075206Z Cloud: Azure
+typecheck	Set up job	2026-12-18T17:53:34.8075648Z ##[endgroup]
+typecheck	Set up job	2026-12-18T17:53:34.8076814Z ##[group]Operating System
+typecheck	Set up job	2026-12-18T17:53:34.8077329Z Ubuntu
+typecheck	Set up job	2026-12-18T17:53:34.8077746Z 26.04.1
+typecheck	Set up job	2026-12-18T17:53:34.8078243Z LTS
+typecheck	Set up job	2026-12-18T17:53:34.8078675Z ##[endgroup]
+typecheck	Set up job	2026-12-18T17:53:34.8079142Z ##[group]Runner Image
+typecheck	Set up job	2026-12-18T17:53:34.8079652Z Image: ubuntu-26.04
+typecheck	Set up job	2026-12-18T17:53:34.8080148Z Version: 20261214.36.1
+typecheck	Set up job	2026-12-18T17:53:34.8081072Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+typecheck	Set up job	2026-12-18T17:53:34.8082453Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+typecheck	Set up job	2026-12-18T17:53:34.8083508Z ##[endgroup]
+typecheck	Set up job	2026-12-18T17:53:34.8084497Z ##[group]GITHUB_TOKEN Permissions
+typecheck	Set up job	2026-12-18T17:53:34.8086337Z Contents: read
+typecheck	Set up job	2026-12-18T17:53:34.8086827Z Metadata: read
+typecheck	Set up job	2026-12-18T17:53:34.8087363Z ##[endgroup]
+typecheck	Set up job	2026-12-18T17:53:34.8089061Z Secret source: Actions
+typecheck	Set up job	2026-12-18T17:53:34.8089901Z Cache mode: write
+typecheck	Set up job	2026-12-18T17:53:34.8090673Z Prepare workflow directory
+typecheck	Set up job	2026-12-18T17:53:34.8427113Z Prepare all required actions
+typecheck	Set up job	2026-12-18T17:53:34.8481703Z Getting action download info
+typecheck	Set up job	2026-12-18T17:53:35.0848115Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+typecheck	Set up job	2026-12-18T17:53:35.3229590Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+typecheck	Set up job	2026-12-18T17:53:35.6251061Z Complete job name: typecheck
+typecheck	Run actions/checkout@v7	﻿2026-12-18T17:53:35.6913619Z ##[group]Run actions/checkout@v7
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6914367Z with:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6914735Z   persist-credentials: false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6915173Z   repository: KaneNguyen03/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6918463Z   token: ***
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6918818Z   ssh-strict: true
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6919174Z   ssh-user: git
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6919516Z   clean: true
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6919872Z   sparse-checkout-cone-mode: true
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6920297Z   fetch-depth: 1
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6920642Z   fetch-tags: false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6920998Z   show-progress: true
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6921352Z   lfs: false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6921695Z   submodules: false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6922056Z   set-safe-directory: true
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6922458Z   allow-unsafe-pr-checkout: false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6923114Z env:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6923461Z   NEXT_TELEMETRY_DISABLED: 1
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.6923850Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7760570Z Syncing repository: KaneNguyen03/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7762608Z ##[group]Getting Git version info
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7763804Z Working directory is '/home/runner/work/cho-may/cho-may'
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7765008Z [command]/usr/bin/git version
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7765636Z git version 2.56.1
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7769722Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7787555Z Temporarily overriding HOME='/home/runner/work/_temp/a247dfe2-a3e3-403f-a63e-213a68bd6030' before making global git config changes
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7789858Z Adding repository directory to the temporary git global config as a safe directory
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7793514Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7912757Z Deleting the contents of '/home/runner/work/cho-may/cho-may'
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7915369Z ##[group]Determining repository object format
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7916690Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7917660Z ##[group]Initializing the repository
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.7920170Z [command]/usr/bin/git init /home/runner/work/cho-may/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8043892Z hint: Using 'master' as the name for the initial branch. This default branch name
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8045722Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8046922Z hint: to use in all of your new repositories, which will suppress this warning,
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8047885Z hint: call:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8048436Z hint:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8049116Z hint: 	git config --global init.defaultBranch <name>
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8049921Z hint:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8050931Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8052395Z hint: 'development'. The just-created branch can be renamed via this command:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8053517Z hint:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8054089Z hint: 	git branch -m <name>
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8054930Z hint:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8055827Z hint: Disable this message with "git config set advice.defaultBranchName false"
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8061827Z Initialized empty Git repository in /home/runner/work/cho-may/cho-may/.git/
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8069293Z [command]/usr/bin/git remote add origin https://github.com/KaneNguyen03/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8128029Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8129194Z ##[group]Disabling automatic garbage collection
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8130888Z [command]/usr/bin/git config --local gc.auto 0
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8191514Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8192890Z ##[group]Setting up auth
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8194312Z Removing SSH command configuration
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8196023Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8216061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8686355Z Removing HTTP extra header
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8692627Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8727751Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8983906Z Removing includeIf entries pointing to credentials config files
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.8989212Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9019823Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9255705Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9287452Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git.path /home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9314659Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9344249Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9371967Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9398699Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9399961Z ##[group]Fetching the repository
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:35.9405227Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2c17293a5b9c6b8bf24b60fc2487ca4c8c341785:refs/remotes/pull/4/merge
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3539910Z From https://github.com/KaneNguyen03/cho-may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3541785Z  * [new ref]         2c17293a5b9c6b8bf24b60fc2487ca4c8c341785 -> pull/4/merge
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3545593Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3546782Z ##[group]Determining the checkout info
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3549782Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3554279Z [command]/usr/bin/git sparse-checkout disable
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3599051Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3629549Z ##[group]Checking out the ref
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3630966Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/4/merge
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3983218Z Note: switching to 'refs/remotes/pull/4/merge'.
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3984348Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3985051Z You are in 'detached HEAD' state. You can look around, make experimental
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3986759Z changes and commit them, and you can discard any commits you make in this
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3987967Z state without impacting any branches by switching back to a branch.
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3988572Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3989224Z If you want to create a new branch to retain commits you create, you may
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3990351Z do so (now or later) by using -c with the switch command. Example:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3991222Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3991606Z   git switch -c <new-branch-name>
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3992226Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3992580Z Or undo this operation with:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3993281Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3993632Z   git switch -
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3994035Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3994731Z Turn off this advice by setting config variable advice.detachedHead to false
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3995520Z 
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3996501Z HEAD is now at 2c17293 Merge b99f2c3db9d516b95ccb2e002bbedefa1c95051b into f97b01e427b749a166403cb27570a5db917408f4
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.3999659Z ##[endgroup]
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4035280Z [command]/usr/bin/git log -1 --format=%H
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4058073Z 2c17293a5b9c6b8bf24b60fc2487ca4c8c341785
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4066006Z ##[group]Removing auth
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4067484Z Removing SSH command configuration
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4069157Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4095740Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4332944Z Removing HTTP extra header
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4335698Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4363888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4591671Z Removing includeIf entries pointing to credentials config files
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4594363Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4616422Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4618744Z includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4620540Z includeif.gitdir:/github/workspace/.git.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4622152Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4626162Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4644434Z /home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4654687Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-eae4b73e\-cda8\-4d90\-b364\-b51fed986749\.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4690072Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4710453Z /home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4718015Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/cho-may/cho-may/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-eae4b73e\-cda8\-4d90\-b364\-b51fed986749\.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4746699Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4769351Z /github/runner_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4776534Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-eae4b73e\-cda8\-4d90\-b364\-b51fed986749\.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4806519Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4826905Z /github/runner_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4833760Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-eae4b73e\-cda8\-4d90\-b364\-b51fed986749\.config
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.4862432Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.5092580Z Removing credentials config '/home/runner/work/_temp/git-credentials-eae4b73e-cda8-4d90-b364-b51fed986749.config'
+typecheck	Run actions/checkout@v7	2026-12-18T17:53:36.5100235Z ##[endgroup]
+typecheck	Run actions/setup-node@v7	﻿2026-12-18T17:53:36.5458965Z ##[group]Run actions/setup-node@v7
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5459910Z with:
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5460633Z   node-version-file: .nvmrc
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5461474Z   cache: npm
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5462204Z   check-latest: false
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5463180Z   allow-alpha: false
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5470363Z   token: ***
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5471216Z   package-manager-cache: true
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5472185Z env:
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5472904Z   NEXT_TELEMETRY_DISABLED: 1
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.5473957Z ##[endgroup]
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.6468916Z Node version file is not TOML file
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.6470470Z Resolved .nvmrc as 26
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.6714871Z Found in cache @ /opt/hostedtoolcache/node/26.15.0/x64
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:36.7531854Z ##[group]Environment details
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.0233631Z node: v26.15.0
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.0234160Z npm: 11.21.3
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.0234410Z yarn: 1.22.22
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.0235005Z ##[endgroup]
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.0248508Z [command]/opt/hostedtoolcache/node/26.15.0/x64/bin/npm config get cache
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.1183564Z /home/runner/.npm
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.2054909Z Cache hit for: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.7989573Z Received 133887776 of 133887776 (100.0%), 235.6 MBs/sec
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.7990540Z Cache Size: ~128 MB (133887776 B)
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:37.8039191Z [command]/usr/bin/tar -xf /home/runner/work/_temp/957d941c-ce86-4f9e-a826-4c3932a36327/cache.tzst -P -C /home/runner/work/cho-may/cho-may --use-compress-program unzstd
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:38.0007001Z Cache restored successfully
+typecheck	Run actions/setup-node@v7	2026-12-18T17:53:38.0062856Z Cache restored from key: node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59
+typecheck	Run npm ci	﻿2026-12-18T17:53:38.0321860Z ##[group]Run npm ci
+typecheck	Run npm ci	2026-12-18T17:53:38.0322149Z [36;1mnpm ci[0m
+typecheck	Run npm ci	2026-12-18T17:53:38.0360713Z shell: /usr/bin/bash -e {0}
+typecheck	Run npm ci	2026-12-18T17:53:38.0360952Z env:
+typecheck	Run npm ci	2026-12-18T17:53:38.0361133Z   NEXT_TELEMETRY_DISABLED: 1
+typecheck	Run npm ci	2026-12-18T17:53:38.0361339Z ##[endgroup]
+typecheck	Run npm ci	2026-12-18T17:53:38.7724905Z npm warn ERESOLVE overriding peer dependency
+typecheck	Run npm ci	2026-12-18T17:53:38.7726446Z npm warn While resolving: eslint-plugin-import@2.32.0
+typecheck	Run npm ci	2026-12-18T17:53:38.7726783Z npm warn Found: eslint@10.17.0
+typecheck	Run npm ci	2026-12-18T17:53:38.7727034Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.7727337Z npm warn   dev eslint@"10.17.0" from the root project
+typecheck	Run npm ci	2026-12-18T17:53:38.7727694Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+typecheck	Run npm ci	2026-12-18T17:53:38.7727982Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.7728613Z npm warn Could not resolve dependency:
+typecheck	Run npm ci	2026-12-18T17:53:38.7729166Z npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+typecheck	Run npm ci	2026-12-18T17:53:38.7729669Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+typecheck	Run npm ci	2026-12-18T17:53:38.7730222Z npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.7730600Z npm warn   node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:38.7730928Z npm warn   1 more (eslint-import-resolver-typescript)
+typecheck	Run npm ci	2026-12-18T17:53:38.7731185Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.7731446Z npm warn Conflicting peer dependency: eslint@9.39.5
+typecheck	Run npm ci	2026-12-18T17:53:38.7731840Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.7732249Z npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+typecheck	Run npm ci	2026-12-18T17:53:38.7732746Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+typecheck	Run npm ci	2026-12-18T17:53:38.7733388Z npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.7733756Z npm warn     node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:38.7734076Z npm warn     1 more (eslint-import-resolver-typescript)
+typecheck	Run npm ci	2026-12-18T17:53:38.7964834Z npm warn ERESOLVE overriding peer dependency
+typecheck	Run npm ci	2026-12-18T17:53:38.7970470Z npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+typecheck	Run npm ci	2026-12-18T17:53:38.7970834Z npm warn Found: eslint@10.17.0
+typecheck	Run npm ci	2026-12-18T17:53:38.7971087Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.7971382Z npm warn   dev eslint@"10.17.0" from the root project
+typecheck	Run npm ci	2026-12-18T17:53:38.7971771Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+typecheck	Run npm ci	2026-12-18T17:53:38.7972036Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.7972269Z npm warn Could not resolve dependency:
+typecheck	Run npm ci	2026-12-18T17:53:38.7972725Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+typecheck	Run npm ci	2026-12-18T17:53:38.7973443Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+typecheck	Run npm ci	2026-12-18T17:53:38.7973919Z npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.7974300Z npm warn   node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:38.7974527Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.7974788Z npm warn Conflicting peer dependency: eslint@9.39.5
+typecheck	Run npm ci	2026-12-18T17:53:38.7975072Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.7975448Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+typecheck	Run npm ci	2026-12-18T17:53:38.7975926Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+typecheck	Run npm ci	2026-12-18T17:53:38.7976386Z npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.7976745Z npm warn     node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:38.8194393Z npm warn ERESOLVE overriding peer dependency
+typecheck	Run npm ci	2026-12-18T17:53:38.8197250Z npm warn While resolving: eslint-plugin-react@7.37.5
+typecheck	Run npm ci	2026-12-18T17:53:38.8197727Z npm warn Found: eslint@10.17.0
+typecheck	Run npm ci	2026-12-18T17:53:38.8198062Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.8198509Z npm warn   dev eslint@"10.17.0" from the root project
+typecheck	Run npm ci	2026-12-18T17:53:38.8199035Z npm warn   10 more (@eslint-community/eslint-utils, ...)
+typecheck	Run npm ci	2026-12-18T17:53:38.8199446Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.8199792Z npm warn Could not resolve dependency:
+typecheck	Run npm ci	2026-12-18T17:53:38.8200843Z npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+typecheck	Run npm ci	2026-12-18T17:53:38.8201625Z npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+typecheck	Run npm ci	2026-12-18T17:53:38.8202358Z npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.8203328Z npm warn   node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:38.8203978Z npm warn
+typecheck	Run npm ci	2026-12-18T17:53:38.8204535Z npm warn Conflicting peer dependency: eslint@9.39.5
+typecheck	Run npm ci	2026-12-18T17:53:38.8204946Z npm warn node_modules/eslint
+typecheck	Run npm ci	2026-12-18T17:53:38.8205452Z npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+typecheck	Run npm ci	2026-12-18T17:53:38.8205930Z npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+typecheck	Run npm ci	2026-12-18T17:53:38.8206606Z npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.3
+typecheck	Run npm ci	2026-12-18T17:53:38.8206992Z npm warn     node_modules/eslint-config-next
+typecheck	Run npm ci	2026-12-18T17:53:44.7802180Z 
+typecheck	Run npm ci	2026-12-18T17:53:44.7803634Z added 373 packages, and audited 380 packages in 7s
+typecheck	Run npm ci	2026-12-18T17:53:44.7810218Z 
+typecheck	Run npm ci	2026-12-18T17:53:44.7810948Z 145 packages are looking for funding
+typecheck	Run npm ci	2026-12-18T17:53:44.7834830Z   run `npm fund` for details
+typecheck	Run npm ci	2026-12-18T17:53:44.7835103Z 
+typecheck	Run npm ci	2026-12-18T17:53:44.7835266Z found 0 vulnerabilities
+typecheck	Run npm run typecheck	﻿2026-12-18T17:53:44.8720212Z ##[group]Run npm run typecheck
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.8720605Z [36;1mnpm run typecheck[0m
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.8765717Z shell: /usr/bin/bash -e {0}
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.8766054Z env:
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.8766298Z   NEXT_TELEMETRY_DISABLED: 1
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.8766601Z ##[endgroup]
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.9696475Z 
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.9696848Z > typecheck
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.9697241Z > next typegen && tsc --noEmit
+typecheck	Run npm run typecheck	2026-12-18T17:53:44.9697517Z 
+typecheck	Run npm run typecheck	2026-12-18T17:53:45.1621567Z Generating route types...
+typecheck	Run npm run typecheck	2026-12-18T17:53:45.1765730Z ✓ Types generated successfully
+typecheck	Post Run actions/setup-node@v7	﻿2026-12-18T17:53:46.6924572Z Post job cleanup.
+typecheck	Post Run actions/setup-node@v7	2026-12-18T17:53:46.7864534Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-415c85d335c25c60e84a1e0c616e15d0c7ab171b41187de3cdd665ddd08edc59, not saving cache.
+typecheck	Post Run actions/checkout@v7	﻿2026-12-18T17:53:46.8053761Z Post job cleanup.
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8804782Z [command]/usr/bin/git version
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8847193Z git version 2.56.1
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8895439Z Temporarily overriding HOME='/home/runner/work/_temp/67019c69-d56b-4e5a-a0c9-ccc67eb4baae' before making global git config changes
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8896775Z Adding repository directory to the temporary git global config as a safe directory
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8902116Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/cho-may/cho-may
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8964834Z Removing SSH command configuration
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.8970798Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9011313Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9338808Z Removing HTTP extra header
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9339519Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9378663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9685553Z Removing includeIf entries pointing to credentials config files
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9686368Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+typecheck	Post Run actions/checkout@v7	2026-12-18T17:53:46.9719872Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+typecheck	Complete job	﻿2026-12-18T17:53:47.0214657Z Cleaning up orphan processes
