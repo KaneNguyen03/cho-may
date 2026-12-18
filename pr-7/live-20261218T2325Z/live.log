@@ -1,0 +1,126 @@
+# Third live run of plan PR 5 (pull request #7), after phin-ca-phe.jpg was replaced. Commit 5851d9f, 2026-12-18T23:20Z.
+# Same host and rules as the first two runs (pr-7/live-20261218T2227Z, pr-7/live-20261218T2306Z).
+
+$ scripts/wait-for-load.sh npm run db:reset
+ Container cho-may-dev-db-1 Healthy 
+migrations applied
+template 00000000-0000-4000-8000-000000000000
+  products: 18
+  product_images: 18
+
+$ env $(cat .env.example) scripts/wait-for-load.sh npm run build
+✓ Compiled successfully in 1711ms
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+
+$ BUILT_APP=1 scripts/wait-for-load.sh npx vitest run 'src/app/[locale]/page.test.ts'
+ ✓ src/app/[locale]/page.test.ts > the built home page answers every request without the database 953ms
+      Tests  1 passed (1)
+
+$ env $(cat .env.example) npm start -- -p 3105   (in the background)
+$ bash tools/live-checks.sh
+
+## 1. Addresses carry the language
+GET / with Accept-Language 'vi-VN,vi;q=0.9,en;q=0.8' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language 'en-US,en;q=0.9' -> 307 http://127.0.0.1:3105/en
+GET / with Accept-Language 'fr-FR,fr;q=0.9' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language '' -> 307 http://127.0.0.1:3105/vi
+GET /?ref=cv -> 307 http://127.0.0.1:3105/vi?ref=cv
+GET /vi -> 200
+GET /en -> 200
+GET /fr -> 404
+GET /vi/khong-co -> 404
+GET /styleguide -> 200
+GET /healthz -> 200
+GET /api/ready -> 200
+/vi: <html lang="vi", 18 product links, 8 category links, Chợ chớp|Mới về sạp
+/en: <html lang="en", 18 product links, 8 category links, Flash deals|New at the stalls
+response headers of /vi:
+Cache-Control: s-maxage=2592000, stale-while-revalidate=28944000
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000
+X-Content-Type-Options: nosniff
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+hero preload: </hero-cho.jpg>; rel=preload; as="image"
+
+## 2. A second anonymous request runs no database query
+[]
+[{"pg_reload_conf":true}]
+request 1: GET /vi -> 200 74277 bytes
+request 1: GET /en -> 200 73652 bytes
+request 2: GET /vi -> 200 74277 bytes
+request 2: GET /en -> 200 73652 bytes
+request 3: GET /vi -> 200 74277 bytes
+request 3: GET /en -> 200 73652 bytes
+statements the database logged since 2026-12-18T23:21:21Z, during those six requests: 0
+GET /api/ready -> 200
+statements logged after one GET /api/ready (the control: logging is on): 1
+2026-12-18 23:21:24.331 UTC [222] LOG:  statement: select 1
+
+## 3. With the database stopped the home page still answers; only the readiness probe fails
+ Container cho-may-dev-db-1 Stopped 
+database stopped: GET /vi -> 200
+database stopped: GET /en -> 200
+database stopped: GET /api/ready -> 503
+database stopped: GET /healthz -> 200
+database stopped: /vi carries 18 product links
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Healthy 
+database started again: GET /api/ready -> 200
+[]
+[{"pg_reload_conf":true}]
+
+## The footer credit as served by /vi and /en
+© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật. Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ ảnh ấm trà của [https://commons.wikimedia.org/wiki/File:Asian_styled_teapot_and_cups.jpg Gisela Francisco] ([https://creativecommons.org/licenses/by/3.0/ CC BY 3.0]); ảnh xà phòng của [https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg Malene Thyssen, simplified by HLHJ] ([https://creativecommons.org/licenses/by/2.5/ CC BY 2.5]).
+© 2026 Chợ Mây. A demo, not a real shop. Photos from Wikimedia Commons, in the public domain (CC0), except the tea set photo by [https://commons.wikimedia.org/wiki/File:Asian_styled_teapot_and_cups.jpg Gisela Francisco] ([https://creativecommons.org/licenses/by/3.0/ CC BY 3.0]); the soap photo by [https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg Malene Thyssen, simplified by HLHJ] ([https://creativecommons.org/licenses/by/2.5/ CC BY 2.5]).
+
+## The photograph as served
+GET /_next/static/media/phin-ca-phe.0crdzybhxb6j4.jpg -> 200 54244 bytes
+identical to design/looks/img/phin-ca-phe.jpg (600x600, sha256 d304a6ef09e931b5…)
+old photograph or its author anywhere in the two pages: 0
+
+## Automated checks on commit 5851d9f
+$ scripts/wait-for-load.sh npm test
+ Test Files  32 passed | 4 skipped (36)
+      Tests  536 passed | 20 skipped (556)
+$ scripts/wait-for-load.sh npm run test:db
+ Test Files  35 passed | 1 skipped (36)
+      Tests  555 passed | 1 skipped (556)
+$ scripts/wait-for-load.sh npm run planted
+button-focus-ring-hidden: caught
+dictionary-key-missing: caught
+muted-text-contrast: caught
+photo-credits-dropped-from-footer: caught
+pine-focus-ring: caught
+product-status-filter-removed: caught
+proxy-runs-on-every-address: caught
+search-button-focus-ring: caught
+tap-target-40px: caught
+vietnam-taken-as-utc-plus-8: caught
+$ scripts/wait-for-load.sh npm run lint        -> no finding
+$ scripts/wait-for-load.sh npm run typecheck   -> "Types generated successfully", tsc silent
+
+## The replacement of design/looks/img/phin-ca-phe.jpg
+New photograph: "Vietnamese Hot Drip Coffee - The Big Bowl" by Andy Li (User:Onthewings), own work, dated 2023-02-03.
+Page:    https://commons.wikimedia.org/wiki/File:Vietnamese_Hot_Drip_Coffee_-_The_Big_Bowl.jpg
+Licence: {{self|cc-zero}}; the API gives LicenseShortName "CC0", AttributionRequired "false", Restrictions empty (read 2026-12-18; the page's text is in evidence/big-bowl.wiki).
+Subject: a stainless-steel phin dripping coffee into a glass, which is what the product ("Phin cà phê inox kèm ly thủy tinh") and its alt text say. The seed and the three look pages are unchanged.
+Looked at before use: the original shows the lower face of a diner at its top-left edge and a maker's mark on the base of the glass. The crop leaves both out; no face, no brand mark and no text is in the file.
+How it was made: the 1920 x 2560 copy from Commons, cropped to the square at x=296, y=374, side 1404, scaled to 600 x 600 and encoded as JPEG at quality 0.82 on a canvas in the host's Chromium (tools/crop.sh). That drops all metadata, the location included. 54,244 bytes; the file it replaces was 37,155.
+How it was found: tools/search.mjs asked the Commons API for the files of five categories and six searches, one request every four seconds under a generic client name; 315 files seen, 130 of them CC0 or public domain and at least 600 px. Three were looked at. The other two (Phương Huy, CC0) show an aluminium phin on a porcelain cup, which the product's name would contradict.
+Nothing of the owner's and nothing of the repository was in any request.
+
+## The other two photographs under CC BY
+am-tra.jpg   File:Asian styled teapot and cups.jpg, {{self|cc-by-3.0}}, own work of Gisela Francisco. API: AttributionRequired true, Attribution empty, Restrictions empty. Her user page says only "To use any of the photos please read their license".
+xa-phong.jpg File:Handmade soap cropped and simplified.jpg, CC BY 2.5 (one of three licences offered), Malene Thyssen, simplified by HLHJ. API: Attribution "I, Malene", Restrictions empty. The parent, File:Handmade soap.jpg, says the same. Her user page asks only that requests go by email.
+Neither asks for more than a credit with links on the page. Both are kept with the footer credit.
+
+## Screens captured again (the third card of "Mới về sạp" and the footer credit changed)
+home-vi-phone-390x844.png, home-vi-desktop-1440x900.png, home-en-phone-390x844.png, home-en-desktop-1440x900.png, and the three compare-*.jpg. Zero images failed to load and zero console errors or warnings in each.
+Look A's own shot, on the left of each comparison, still shows the first coffee photograph: design/looks/shots was not captured again.
+
+## One guard refusal
+A search of the whole repository for the file's name (grep -r from its top folder) was refused by the agent guard. It was not retried; git grep over src, seed, design, docs and evals was used.

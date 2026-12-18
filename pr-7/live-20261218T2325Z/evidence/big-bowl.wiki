@@ -1,0 +1,18 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Vietnamese Hot Drip Coffee - The Big Bowl}}
+|date=2023-02-03 14:28:35
+|source={{own}}
+|author=[[User:Onthewings|Andy Li]]
+|permission=
+|other versions=
+}}
+{{Location|50.824252|-0.150584}}
+
+=={{int:license-header}}==
+{{self|cc-zero}}
+
+[[Category:The Big Bowl, Brighton]]
+[[Category:Ca phe sua nong]]
+[[Category:Phin (coffee maker)]]
+[[Category:Vietnamese cuisine in the United Kingdom]]

@@ -1,0 +1,14 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=Handmade soap with the extract of stinging nettle (Urtica dioica). On a stone in Malene Thyssen's driveway, Randers in Denmark. Cropped, objects other than soap and stone roughly cloned out.}}
+|date=13 July 2005, simplified version 2020-04-26 21:05:28
+|source=Simplified version of [[:File:Handmade soap.jpg]]
+|author=[[User:Malene Thyssen|Malene Thyssen]], simplified by [[User:HLHJ|HLHJ]]
+|permission=
+|other versions=[[File:Handmade soap.jpg|thumb|]]
+}}
+
+=={{int:license-header}}==
+{{Self|GFDL|Cc-by-sa-3.0-migrated|cc-by-2.5|author=I, [[User:Malene|Malene]]}}
+
+[[Category:Bar soap]]

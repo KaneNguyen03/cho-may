@@ -1,0 +1,26 @@
+==Awards==
+{{Assessments|featured=1}}
+{{POTD viwiki}}
+{{Picture of the day|year=2027|month=07|day=13}}
+
+== {{int:filedesc}} ==
+{{Information
+|Description=
+{{en|1=Handmade soap with the extract of stinging nettle (''Urtica dioica''). On a stone in my driveway, Randers in Denmark.}}
+{{da|1=Håndlavet sæbe med ekstrakt af brændenælde (''Urtica dioica''). Sæben ligger på en sten i min indkørsel, Randers, Danmark.}}
+{{de|1=Selbstgemachte Seife aus Brennnesselextrakten (''Urtica dioica'').}}
+{{fr|1=Savon fait-maison avec des extrais de Grande ortie (''Urtica dioica'').}}
+{{tr|1=Ev yapımı sabun(''Urtica dioica'').}}
+{{zh-hant|1=置於丹麥[[:zh:蘭訥斯|蘭德斯]]的石頭上，添加[[:zh:异株荨麻|蕁麻]][[:zh:精炼|萃取物]]的手工皂和貝殼。}}
+|Source={{own}}
+|Date= 2005-07-13
+|Author=[[User:Malene|Malene Thyssen]]
+|Permission=
+|other_versions=[[:File:Handmade soap croped and simplified.jpg]] (showing only soap and stone)
+}}
+
+== {{int:license-header}} ==
+{{Self|GFDL|Cc-by-sa-3.0-migrated|cc-by-2.5|author=I, [[User:Malene|Malene]]}}
+
+[[Category:Bar soap]]
+[[Category:Featured pictures of Gastropoda]]
