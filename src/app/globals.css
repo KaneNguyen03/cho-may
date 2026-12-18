@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-paper: #f8f2e6;
+  --color-card: #fffcf5;
+  --color-wash: #efe6d3;
+  --color-ink: #2b2118;
+  --color-muted: #65574a;
+  --color-line: #d9cbb3;
+  --color-pine: #1e4a3b;
+  --color-on-pine: #f8f2e6;
+  --color-ochre: #e2b13c;
+  --color-brick: #9b2c1f;
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+
+  --breakpoint-lg: 60rem;
+}
