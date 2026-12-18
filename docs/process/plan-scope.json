@@ -1,0 +1,112 @@
+{
+  "1": {
+    "title": "chore(repo): Next.js skeleton, look A tokens and CI",
+    "mayTouch": ["package.json", ".nvmrc", ".gitignore", ".editorconfig", "tsconfig.json", "next.config.ts", "eslint.config.mjs", "postcss.config.mjs", "vitest.config.ts", "src/app/{layout.tsx,page.tsx,globals.css}", "src/app/healthz/route.ts", "public/hero-cho.jpg", "docs/{credits.md,README.md}", "LICENSE", "README.md", "AGENTS.md", "CLAUDE.md", ".github/workflows/ci.yml"],
+    "installs": ["next", "react", "react-dom", "typescript", "@types/node", "@types/react", "@types/react-dom", "tailwindcss", "@tailwindcss/postcss", "eslint", "eslint-config-next", "vitest"]
+  },
+  "2": {
+    "title": "chore(harness): agent rules, guards and kept test logs",
+    "mayTouch": ["AGENTS.md", "CLAUDE.md", ".claude/**", "scripts/{guards,qa}/**", "scripts/wait-for-load.sh", ".github/workflows/{guards.yml,test-logs.yml}", ".gitleaks.toml", "evals/planted/**", "docs/process/{pipeline.md,plan-scope.json}", "docs/quality/README.md", "docs/README.md", "package.json"],
+    "installs": []
+  },
+  "3": {
+    "title": "feat(db): catalogue schema, local Postgres and the template seed",
+    "mayTouch": ["src/server/db/**", "drizzle.config.ts", "seed/**", "infra/compose.dev.yml", "scripts/docker.sh", "scripts/guards/migrations.*", ".env.example", "src/app/api/ready/route.ts", ".github/workflows/ci.yml", "package.json"],
+    "installs": ["drizzle-orm", "drizzle-kit", "pg", "@types/pg", "zod"]
+  },
+  "4": {
+    "title": "feat(ui): design system from look A",
+    "mayTouch": ["src/ui/**", "src/app/{globals.css,layout.tsx}", "src/app/styleguide/**", "vitest.config.ts", "package.json"],
+    "installs": ["@testing-library/react", "@testing-library/dom", "jsdom"]
+  },
+  "5": {
+    "title": "feat(shop): app shell, languages and the home page",
+    "mayTouch": ["src/app/[locale]/{layout.tsx,page.tsx}", "src/proxy.ts", "src/i18n/**", "src/features/home/**", "src/server/data/{index.ts,catalog.ts}", "src/domain/time.ts", "next.config.ts", "eslint.config.mjs"],
+    "installs": []
+  },
+  "6": {
+    "title": "chore(deploy): Vercel configuration and the first deploy",
+    "mayTouch": ["vercel.json", "package.json", "scripts/build/**", "src/server/db/client.ts", "src/app/robots.ts", "next.config.ts", "docs/runbook.md", ".env.example"],
+    "installs": ["@vercel/functions"]
+  },
+  "7": {
+    "title": "feat(catalog): the full seed with licensed photos and a credits page",
+    "mayTouch": ["public/catalog/**", "seed/**", "docs/credits.md", "scripts/images/**", "scripts/guards/{credits,image-budget}.*", "src/app/[locale]/credits/**", "src/ui/Footer*", "src/i18n/**", "package.json"],
+    "installs": ["sharp"]
+  },
+  "8": {
+    "title": "feat(shop): category, shop and product pages",
+    "mayTouch": ["src/app/[locale]/{c,shop,p}/**", "src/features/{catalog,product}/**", "src/server/data/catalog.ts", "src/ui/{Gallery,FilterSheet}*", "src/i18n/**"],
+    "installs": []
+  },
+  "9": {
+    "title": "feat(search): product search without diacritics",
+    "mayTouch": ["src/domain/text.ts", "src/server/db/**", "seed/**", "src/server/data/search.ts", "src/app/[locale]/search/**", "src/features/search/**", "src/ui/Header*", "evals/golden/search.json", "evals/planted/**", "src/i18n/**"],
+    "installs": []
+  },
+  "10": {
+    "title": "feat(sandbox): a private demo sandbox for every visitor",
+    "mayTouch": ["src/server/data/{sandbox.ts,limits.ts,catalog.ts}", "src/server/db/**", "src/app/api/cron/cleanup/route.ts", "vercel.json", "evals/planted/**", "docs/quality/README.md"],
+    "installs": []
+  },
+  "11": {
+    "title": "feat(auth): sessions, demo roles, register and sign in",
+    "mayTouch": ["src/server/auth/**", "src/server/db/**", "src/server/data/**", "users.ts", "authz.matrix.test.ts", "src/features/{demo,account}/**", "src/ui/DemoBar*", "src/app/[locale]/{layout.tsx,sign-in,register}/**", "evals/planted/**", "src/i18n/**"],
+    "installs": []
+  },
+  "12": {
+    "title": "feat(cart): cart",
+    "mayTouch": ["src/server/db/**", "src/server/data/cart.ts", "src/features/{cart,product}/**", "src/app/[locale]/cart/**", "src/ui/Header*", "src/i18n/**"],
+    "installs": []
+  },
+  "13": {
+    "title": "feat(domain): pricing, vouchers and order states with the golden set",
+    "mayTouch": ["src/domain/**", "evals/golden/pricing.json", "evals/planted/**"],
+    "installs": []
+  },
+  "14": {
+    "title": "feat(orders): order tables and the checkout transaction",
+    "mayTouch": ["src/server/db/**", "src/server/data/{checkout,orders,wallet,address}.ts", "seed/**", "evals/planted/**"],
+    "installs": []
+  },
+  "15": {
+    "title": "feat(checkout): checkout page and the end-to-end harness",
+    "mayTouch": ["src/app/[locale]/checkout/**", "src/features/checkout/**", "src/ui/CheckoutSteps*", "e2e/**", "playwright.config.ts", ".github/workflows/ci.yml", "package.json", "src/i18n/**"],
+    "installs": ["@playwright/test", "@axe-core/playwright"]
+  },
+  "16": {
+    "title": "feat(orders): buyer orders, cancel and voucher codes",
+    "mayTouch": ["src/app/[locale]/orders/**", "src/features/{orders,checkout}/**", "src/ui/{Timeline,StatusBadge,Dialog}*", "src/server/db/**", "src/server/data/{orders,vouchers,checkout}.ts", "seed/**", "evals/golden/pricing.json", "evals/planted/**", "e2e/**", "src/i18n/**"],
+    "installs": []
+  },
+  "17": {
+    "title": "feat(seller): shop profile, products and stock",
+    "mayTouch": ["src/app/[locale]/seller/**", "src/features/seller/**", "src/server/data/{shops,products}.ts", "src/ui/List*", "evals/planted/**", "e2e/**", "src/i18n/**"],
+    "installs": []
+  },
+  "18": {
+    "title": "feat(media): product photo upload",
+    "mayTouch": ["src/server/media/**", "src/app/api/{upload,media}/**", "src/features/seller/**", "src/server/db/**", "src/app/api/cron/cleanup/route.ts", "evals/golden/uploads/**", "evals/planted/**", ".env.example", "docs/runbook.md", "src/i18n/**"],
+    "installs": ["@vercel/blob"]
+  },
+  "19": {
+    "title": "feat(orders): seller order handling and buyer reviews",
+    "mayTouch": ["src/app/[locale]/seller/orders/**", "src/features/{seller,orders,product}/**", "src/server/db/**", "src/server/data/{orders,reviews}.ts", "seed/**", "evals/planted/**", "e2e/**", "src/i18n/**"],
+    "installs": []
+  },
+  "20": {
+    "title": "feat(admin): admin area, users and the audit log",
+    "mayTouch": ["src/app/[locale]/admin/**", "src/features/admin/**", "src/server/data/{users,audit}.ts", "src/server/db/**", "evals/planted/**", "src/i18n/**"],
+    "installs": []
+  },
+  "21": {
+    "title": "feat(admin): moderation, categories, vouchers and orders",
+    "mayTouch": ["src/app/[locale]/admin/{shops,moderation,categories,vouchers,orders}/**", "src/features/admin/**", "src/server/data/{shops,products,reviews,categories,vouchers,orders}.ts", "e2e/**", "src/i18n/**"],
+    "installs": []
+  },
+  "22": {
+    "title": "chore(launch): trust-boundary review, README and launch",
+    "mayTouch": ["docs/{security.md,architecture.md,runbook.md,README.md}", "docs/shots/**", "README.md", "src/app/{robots.ts,sitemap.ts}", "src/ui/Footer*", "src/i18n/**", "evals/planted/**", "e2e/**"],
+    "installs": []
+  }
+}
