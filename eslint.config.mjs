@@ -2,7 +2,13 @@ import { defineConfig } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
 
-const database = ['pg', 'drizzle-orm', 'drizzle-orm/*', '**/server/db/*', '!**/server/db/env.mjs']
+const database = String.raw`^(pg|drizzle-orm)(/|$)|(^|/)db/(?!env\.mjs$)`
+const outsideDomain = String.raw`^(next|react|react-dom)(/|$)|(^|/)server(/|$)|${database}`
+const inSelector = (pattern) => pattern.replaceAll('/', String.raw`\x2F`)
+
+const onlyTheDataLayer = 'Only the data layer, src/server/data, reaches the database.'
+const pureRules = 'src/domain holds pure rules: nothing from Next.js, React, the database or src/server.'
+const readable = 'A dynamic import names its module in plain quotes, so that the import rules can read it.'
 
 export default defineConfig([
   ...nextVitals,
@@ -11,26 +17,20 @@ export default defineConfig([
     files: ['src/**'],
     ignores: ['src/server/data/**', 'src/server/db/**', '**/*.test.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': [
+      'no-restricted-imports': ['error', { patterns: [{ regex: database, message: onlyTheDataLayer }] }],
+      'no-restricted-syntax': [
         'error',
-        { patterns: [{ group: database, message: 'Only the data layer, src/server/data, reaches the database.' }] },
+        { selector: 'ImportExpression[source.type!="Literal"]', message: readable },
+        { selector: `ImportExpression[source.value=/${inSelector(database)}/]`, message: onlyTheDataLayer },
       ],
     },
   },
   {
     files: ['src/domain/**'],
+    ignores: ['**/*.test.ts'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: [...database, 'next', 'next/*', 'react', 'react/*', 'react-dom', 'react-dom/*', '**/server/**'],
-              message: 'src/domain holds pure rules: nothing from Next.js, React, the database or src/server.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [{ regex: outsideDomain, message: pureRules }] }],
+      'no-restricted-syntax': ['error', { selector: 'ImportExpression', message: pureRules }],
     },
   },
 ])

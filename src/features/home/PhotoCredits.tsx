@@ -20,6 +20,18 @@ export function PhotoCredits({ text }: { text: Dictionary['shell'] }) {
           <a href={credit.licenceUrl} className={link}>
             {credit.licence}
           </a>
+          {'askedByAuthor' in credit && (
+            <>
+              ,{' '}
+              <a href={credit.askedByAuthor.site} className={link}>
+                {new URL(credit.askedByAuthor.site).hostname}
+              </a>
+              ,{' '}
+              <a href={credit.askedByAuthor.originalPost} className={link}>
+                {text.originalPost}
+              </a>
+            </>
+          )}
           )
         </Fragment>
       ))}

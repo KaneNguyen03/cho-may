@@ -68,10 +68,14 @@ export const ccBy = [
     source: 'https://commons.wikimedia.org/wiki/File:Vietnamese_coffee_brewing_with_metal_filter.jpg',
     licence: 'CC BY 2.0',
     licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    askedByAuthor: {
+      site: 'https://www.hungryhuy.com/',
+      originalPost: 'https://www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-recipe/',
+    },
   },
   {
     photo: 'xa-phong.jpg',
-    author: 'Malene Thyssen, HLHJ',
+    author: 'Malene Thyssen, simplified by HLHJ',
     source: 'https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg',
     licence: 'CC BY 2.5',
     licenceUrl: 'https://creativecommons.org/licenses/by/2.5/',

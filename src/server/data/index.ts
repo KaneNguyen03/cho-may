@@ -8,7 +8,7 @@ export type { Home, HomeProduct } from './catalog'
 
 export async function templateHome() {
   'use cache'
-  cacheLife('hours')
+  cacheLife('max')
   return readHome(getDb(), templateId)
 }
 
