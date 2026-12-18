@@ -14,17 +14,20 @@ const refused = {
   secret: 'reading a token. Agents never read a secret',
   settings: 'changing repository settings. Only the owner changes them',
   hidden: 'a push or merge whose target the guard cannot read. Name the branch in the command itself',
-  guard: 'changing the agent guard. Only the owner changes it',
+  guard:
+    'a command that names a file of the agent guard, or moves, removes or copies over a folder that holds one. The Read tool shows them; only the owner changes them',
 }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const guardFiles = ['agent-guard.mjs', 'shell-words.mjs', '../../.claude/settings.json', '../../.claude/settings.local.json'].map(
   (file) => resolve(here, file),
 )
+const guardFolders = ['.', '..', '../../.claude'].map((folder) => resolve(here, folder))
+const rewriters = /^(mv|rm|rmdir|cp|rsync|ln|install|tar|unzip|chmod|chown)$/
 const envNames = ['', '.local', '.development', '.production', '.test'].flatMap((kind) => [`.env${kind}`, `.env${kind}.local`])
 const envFile = /(^|\/)\.env($|[.*?[{_-])/
 const envInText = /(?<![\w$.-])\.env(?![A-Za-z0-9_])[\w.*-]*/g
-const guardInText = /agent-guard\.mjs|shell-words\.mjs|\.claude\/settings/
+const guardInText = /agent-guard\.mjs|shell-words\.mjs|(^|[^\w-])\.claude\b/
 const tokenFile = /(^|\/)gh\/hosts\.yml$/
 const hostingTools = new Set(['vercel', 'vc', 'neonctl', 'neon', 'netlify'])
 const interpreters = /^(node|nodejs|deno|bun|tsx|ts-node|python[\d.]*|perl|ruby|php|g?awk|lua)$/
@@ -43,7 +46,7 @@ const wrappers = {
 }
 for (const word of 'bunx command builtin exec nohup time setsid doas if then elif else while until do ! {'.split(' '))
   wrappers[word] = []
-const steering = /^(alias\.|remote\..*\.push$|push\.default$|url\..*insteadof$|branch\..*\.(merge|remote|pushremote)$)/i
+const steering = /^(alias\.|remote\..*\.(push|mirror)$|push\.default$|url\..*insteadof$|branch\..*\.(merge|remote|pushremote)$)/i
 const settingsPath =
   /^repos\/[^/]+\/[^/]+(\/(branches\/[^/]+\/(protection|rename)|rulesets|collaborators|hooks|keys|actions\/(permissions|secrets|variables)|dependabot\/secrets|environments|pages|topics|transfer|vulnerability-alerts|automated-security-fixes|private-vulnerability-reporting|interaction-limits|autolinks|properties)(\/.*)?)?$/
 const mutation =
@@ -60,13 +63,15 @@ function globMatches(pattern, name) {
   if (!/[*?[{]/.test(pattern)) return pattern === name
   const source = pattern
     .replace(/[.+^$()|\\]/g, '\\$&')
+    .replace(/\[:\w+:\]/g, '\\s\\S')
+    .replace(/\[(?:!|\\\^)/g, '[^')
     .replace(/\*+/g, '.*')
     .replace(/\?/g, '.')
     .replace(/\{([^}]*)\}/g, (_, list) => `(?:${list.split(',').join('|')})`)
   try {
     return new RegExp(`^${source}$`).test(name)
   } catch {
-    return true
+    return false
   }
 }
 
@@ -84,8 +89,12 @@ function realPath(path) {
   }
 }
 
+function among(known, path) {
+  return known.some((one) => globMatches(path, one) || realPath(path) === one)
+}
+
 function isGuardFile(path) {
-  return guardFiles.some((file) => globMatches(path, file) || realPath(path) === file)
+  return among(guardFiles, path)
 }
 
 function unwrap(argv) {
@@ -276,12 +285,22 @@ function toolRefusal(argv, context) {
   return reasons.find(Boolean) ?? null
 }
 
+function rewrites(words, directory) {
+  const name = basename(words[0] ?? '')
+  if (name === 'git') return /^(checkout|restore|rm|mv|clean|reset)$/.test(gitParts(words, directory).command)
+  if (name === 'find') return words.some((word) => /^-(delete|exec|execdir|ok)$/.test(word))
+  return rewriters.test(name)
+}
+
 function commandRefusal(argv, context) {
+  const words = unwrap(argv)
   const pieces = argv.filter((word) => !/\s/.test(word)).flatMap((word) => [word, ...word.split(/[=:,]/)])
+  const paths = pieces.filter(Boolean).map((piece) => resolve(context.directory, piece))
   if (pieces.some(isEnvFile)) return refused.env
   if (pieces.some((piece) => tokenFile.test(piece))) return refused.secret
-  if (pieces.some((piece) => isGuardFile(resolve(context.directory, piece)))) return refused.guard
-  if (interpreters.test(basename(unwrap(argv)[0] ?? ''))) {
+  if (paths.some(isGuardFile)) return refused.guard
+  if (rewrites(words, context.directory) && paths.some((path) => among(guardFolders, path))) return refused.guard
+  if (interpreters.test(basename(words[0] ?? ''))) {
     const named = argv.flatMap((word) => word.match(envInText) ?? [])
     if (named.some((file) => file !== '.env.example')) return refused.env
     if (argv.some((word) => guardInText.test(word))) return refused.guard

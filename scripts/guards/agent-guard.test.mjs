@@ -81,6 +81,8 @@ test.each([
   ['cannot read', "git push origin 'refs/heads/*:refs/heads/*'"],
   ['cannot read', "git config alias.p 'push --force' && git p"],
   ['cannot read', "gh alias set m 'pr merge' && gh m 5"],
+  ['cannot read', 'git -c remote.origin.mirror=true push origin'],
+  ['cannot read', 'git config remote.origin.mirror true && git push'],
   ['a deploy', 'if true; then vercel --prod; fi'],
   ['a deploy', 'watch -n 5 vercel --prod'],
   ['a deploy', 'for i in 1 2; do npx vercel; done'],
@@ -168,14 +170,49 @@ test.each([
   'cd scripts/guards && rm shell-words.mjs',
   'truncate -s 0 scripts/guards/*.mjs',
   `cp /tmp/quiet.mjs ${root}scripts/guards/agent-guard.mjs`,
+  'rm scripts/guards/[!x]gent-guard.mjs',
+  'rm scripts/guards/[^x]gent-guard.mjs',
+  'rm scripts/guards/[[:alpha:]]gent-guard.mjs',
+  'rm scripts/guards/agent-guar[a-z].mjs',
 ])('refuses a shell command that names a file of the guard: %s', (command) => {
   expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toContain('the agent guard')
+})
+
+test.each([
+  'mv .claude .claude.off',
+  'rm -rf .claude',
+  'rm -rf .cl*',
+  'cp /tmp/agent-guard.mjs scripts/guards/',
+  'cd scripts && mv guards guards.off',
+  'rm -rf scripts',
+  'sudo rsync -a /tmp/quiet/ scripts/guards',
+  'find .claude -type f -delete',
+  'git checkout 651a42e -- scripts/guards .claude',
+  'git rm -r --cached .claude',
+  `python3 -c "import shutil; shutil.rmtree('.claude')"`,
+])('refuses a shell command that moves, removes or copies over a folder of the guard: %s', (command) => {
+  expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toContain('the agent guard')
+})
+
+test.each([
+  "grep -nE '[[:space:]]+$' src/app/page.tsx",
+  "sed -E 's/[[:space:]]+$//' README.md",
+  "tr -d '[:space:]' < .nvmrc",
+  `awk -F'[:,]' '{print $1}' data.csv`,
+  "grep -c '[' notes.txt && grep -E '^[^#]*=' .env.example",
+  'ls src/app/[locale]/page.tsx',
+])('allows an ordinary command that holds a bracket expression: %s', (command) => {
+  expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toBeNull()
 })
 
 test.each([
   'npx vitest run scripts/guards/agent-guard.test.mjs',
   'git diff origin/main -- scripts/guards/ && git add -A',
   'sed -i s/a/b/ /tmp/clone/scripts/guards/agent-guard.mjs',
+  'ls scripts/guards .claude && npx vitest run scripts/guards && git add scripts/guards',
+  'cp scripts/guards/brand.mjs scripts/guards/credits.mjs && git checkout main -- scripts/guards/brand.mjs',
+  'find scripts/guards -name "*.test.mjs" && rm -rf .next node_modules/.cache scripts/qa/tmp',
+  'mv /tmp/shot.png docs/qa/ && chmod +x scripts/*.sh',
 ])('allows a shell command beside the guard: %s', (command) => {
   expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toBeNull()
 })
