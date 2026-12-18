@@ -4,33 +4,52 @@ How Chợ Mây holds its quality, and where the record of every test run is kept
 
 ## The guards
 
-Small scripts in `scripts/guards/`. Each has a self-test beside it, run by `npm test`. `npm run guards` runs all seven against the commits between `origin/main` and `HEAD`; CI runs each as its own check on every pull request (`.github/workflows/guards.yml`).
+Small scripts in `scripts/guards/`. Each has a self-test beside it, run by `npm test`. The list of guards is the `guards` entry of `package.json`. `npm run guards` runs every guard on it against the commits between `origin/main` and `HEAD`. CI runs each as its own check and sums them up in one check named `guards` (`.github/workflows/guards.yml`). A later pull request adds a guard by adding its script, its self-test and its name on that list; CI joins the base commit's list with the pull request's, so a pull request can add a guard and cannot take one off.
 
 | Guard | Fails when |
 |---|---|
-| `pr-title` | The title is not `type(scope): subject`, or a plan pull request's title is not the plan's |
-| `plan-scope` | A plan pull request changes a path outside its "May touch" line that its description does not name, in backticks, with a reason on the same line |
+| `pr-title` | The title is not `type(scope): subject`; the description has no line that starts `Plan PR <n>` and none that starts `Not a plan PR`; or a plan pull request's title is not the plan's |
+| `plan-scope` | A plan pull request changes a path outside its "May touch" line that its description does not name, in backticks, with a reason on the same line; or the description does not say what the pull request is |
 | `no-comments` | A script, stylesheet, shell or YAML file has a comment that is not a licence header, a link, a lint suppression with its reason, a doc comment on an export, or a tool directive |
 | `secrets` | `gitleaks` finds a secret in the pull request's commits, or cannot read them |
-| `brand` | The name or a brand colour of a real marketplace appears in code, copy or styles |
-| `deps` | `package.json` gains a package that the plan section's "Installs" line does not list |
+| `brand` | The name or a brand colour of a real marketplace appears in code, copy or styles. A colour is found as six, three or eight hex digits and as `rgb()` |
+| `deps` | `package.json` gains a package that the plan section's "Installs" line does not list, sets a package to anything but one exact version, or adds or changes a script that npm runs on install |
 | `doc-links` | A relative link in `docs/` or in a document at the top of the repository does not resolve |
 
-A pull request is a plan pull request when its description starts with `Plan PR <n>`, or when its title is one of the plan's. The three guards that need a pull request (`pr-title`, `plan-scope`, `deps`) read `PR_TITLE` and `PR_BODY`, or ask `gh` for the open pull request of the branch; with neither they say "skipped". `docs/process/plan-scope.json` holds the plan's titles, paths and installs for them, and a test fails when it allows something [the plan](../plan.md) does not name.
+Every pull request says what it is, on a line of its own in the description: `Plan PR <n>`, or `Not a plan PR`. A title that is one of the plan's also makes it that plan pull request. The three guards that need a pull request (`pr-title`, `plan-scope`, `deps`) read `PR_TITLE` and `PR_BODY`, or ask `gh` for the open pull request of the branch; with neither they say "skipped".
 
-Known limits. `no-comments` does not read `design/`, which is reference material; a `#` inside a quoted string that runs over several lines can be misread. `brand` does not read `docs/`, `design/` or Markdown, where the rule itself has to name names. `doc-links` checks that the file exists, not the section after `#`.
+`docs/process/plan-scope.json` holds the plan's titles, paths and installs, and a test fails when it allows something [the plan](../plan.md) does not name. The guards read that file, and the `secrets` guard reads `.gitleaks.toml`, as the base commit has them, so a pull request cannot widen its own scope or excuse its own secret. Only a pull request whose base has neither file yet is judged by its own copy.
+
+Known limits.
+
+- The guard scripts and the workflow run from the pull request's own commit, as every `pull_request` workflow does. A change under `scripts/guards/` or `.github/workflows/` is the reviewer's to read; no later plan section lists either.
+- `no-comments` does not read `design/`, which is reference material. A `#` inside a quoted string that runs over several lines can be misread, and a quoted `<<` on a shell line hides the lines after it. Any comment that carries a link is allowed, whatever else it says.
+- `brand` does not read `docs/`, `design/` or Markdown, where the rule itself has to name names, and does not see a colour written as `hsl()` or by name. The colours of Tiki, Shopee, Lazada and TikTok Shop were checked against a source in the review of pull request #4 (Tiki's developer documentation, Shopee's seller pages, a copy of Lazada's guidelines, TikTok's business guidelines). Those of Amazon, eBay, Alibaba, Taobao, Temu, Etsy and Mercado Libre are written from memory and are not checked.
+- `deps` reads `package.json`, not the lockfile.
+- `doc-links` checks that the file exists, not the section after `#`.
 
 ## The agent guard
 
-`.claude/settings.json` refuses seven actions in every Claude Code session opened in this repository, whatever its prompt says: merging a pull request, pushing to `main`, force-pushing, deleting a branch, any deploy or hosting command, touching an `.env` file other than `.env.example`, and changing repository settings. The deny rules catch the plain forms; `scripts/guards/agent-guard.mjs` reads every shell command, file read and connector (MCP) call before it runs, and looks inside `bash -c`, `$(...)`, a here-document or a pipe that feeds a shell, quoted strings handed to another program, wrappers such as `nice` and `npx`, and `gh api`. If the guard itself fails, the call is refused.
+`.claude/settings.json` hands every tool call of a Claude Code session opened in this repository to `scripts/guards/agent-guard.mjs` before it runs, and holds deny rules for the plain forms. Whatever the prompt says, the guard refuses:
 
-It errs towards refusing. A quoted sentence that spells out a forbidden command, in a commit message or a search, is refused as well: put such text in a file (`git commit -F`, `gh pr create --body-file`) or use the editor's own search. An `.env` file is created with the editor's write tool, never through the shell.
+- merging a pull request, pushing to `main`, force-pushing, deleting a branch;
+- a push or merge whose target it cannot read: a wildcard refspec, a git or `gh` alias, a `-c` setting or an `--input` file that decides it;
+- any deploy or hosting command;
+- touching an `.env` file other than `.env.example`, and reading a token;
+- changing repository settings;
+- changing the guard itself: `scripts/guards/agent-guard.mjs`, `scripts/guards/shell-words.mjs` and `.claude/settings*.json`. Reading them with the editor is allowed; naming them in a shell command is not.
 
-It is a guard against mistakes and injected instructions, not a sandbox: a script that hides the command, or a recursive search that happens to cross an `.env` file, gets past it. A session opened outside the repository does not load it.
+It reads the `command` of any tool, not only of the shell tool, and every path a tool is given. In a command it looks inside `bash -c`, `$(...)`, a here-document, a here-string, a pipe that feeds a shell, quoted commands handed to another program, wrappers such as `nice`, `npx` and `watch`, the words `then` and `do`, `gh api` and `curl` to GitHub's API. After `git switch main`, a bare `git push` counts as a push to `main`. If the guard itself fails, the call is refused.
+
+Text handed to `git`, `gh`, `orca`, `grep`, `rg`, `echo`, `printf`, `cat` and `tee` is read as text, so a commit message, a description, a report to the coordinator and a search may spell out a forbidden command. That stops as soon as a shell stands on the same command line. An `.env` file is created with the editor's write tool, never through the shell. To change the guard, the owner edits it, or a pull request does: a session in the repository cannot.
+
+It is a guard against mistakes and injected instructions, not a sandbox. It does not see a command hidden in a script file or built from variables, a recursive search that crosses an `.env` file, or a git command that rewrites files without naming them, such as a checkout of another commit. A session opened outside the repository does not load it.
+
+Tried in a real session, an Orca worker opened in the repository: the hook receives the tool names `Bash`, `Monitor`, `Read` and `Edit`; a forbidden command is refused through the shell tool and through `Monitor`; the deny rules written for `Bash` also stop `Monitor`. Not tried: a tool of a connector that takes a command, which no session here has.
 
 ## Planted defects
 
-Each folder of `evals/planted/` is one case: `defect.patch` breaks one rule, and `case.json` names the rule and the check that must then fail. `npm run planted` (the `planted-defects` check in CI) applies each patch to a copy of the last commit and fails when the check still passes, when the check fails before the patch, or when the patch no longer applies. A reviewer's break that the tests catch is added here as a new case.
+Each folder of `evals/planted/` is one case: `defect.patch` breaks one rule, and `case.json` names the rule and the check that must then fail. `npm run planted` (the `planted-defects` check in CI) applies each patch to a copy of the last commit and fails when the check still passes, when the check fails before the patch, or when the patch no longer applies; for a case that is not caught it prints the check's output. On the shared host it starts through `scripts/wait-for-load.sh`, like every test run. A reviewer's break that the tests catch is added here as a new case.
 
 ## Kept logs
 
@@ -40,14 +59,15 @@ GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: i
 |---|---|---|
 | `pr-<n>/ci-<workflow>-<run>-<attempt>/` | `run.json` (jobs and results), `log.txt` (every job's log) and `artifacts/` of one CI run of that pull request | `.github/workflows/test-logs.yml`, after every run of `ci` and `guards` |
 | `main/ci-<workflow>-<run>-<attempt>/` | The same, for a run on `main` | the same workflow |
-| `forks/ci-<workflow>-<run>-<attempt>/` | The same, for a pull request from a fork | the same workflow |
 | `pr-<n>/live-<UTC time>/` | A builder's live-run log and captures | `scripts/qa/save-logs.sh` |
 | `pr-<n>/review-<UTC time>/` | A reviewer's log and captures | `scripts/qa/save-logs.sh` |
 
 `<n>` is the pull request's number on GitHub, which is not its number in the plan. To find a run: `git fetch origin qa-logs`, then `git ls-tree --name-only origin/qa-logs pr-<n>/`. The run number is the one in the run's address on GitHub.
 
-`scripts/qa/save-logs.sh <folder> <file or folder>...` adds one commit to `qa-logs` and leaves the checkout as it was. It refuses a folder that is already there, and, where `gitleaks` is installed, a file that seems to hold a secret. The branch is public: save nothing that should not be read by anyone.
+A run of a pull request from a fork is not kept: the fork chooses what its log and its artifacts say, and `qa-logs` is public. `run.json` is written first, so a log that cannot be fetched still leaves the record of the run.
+
+`scripts/qa/save-logs.sh <folder> <file or folder>...` adds one commit to `qa-logs` and leaves the checkout as it was. It refuses a folder that is already there and a file that seems to hold a secret, and it saves nothing where `gitleaks` is not installed to check. The branch is public: save nothing that should not be read by anyone.
 
 ## CI checks
 
-`ci`: `lint`, `typecheck`, `unit`, `build`, `audit`. `guards`: the seven guards and `planted-defects`. All are required for a merge, once the owner has protected `main`. `test-logs` runs after them and is not a check of the pull request.
+`ci`: `lint`, `typecheck`, `unit`, `build`, `audit`. `guards`: one check per guard, the summary check `guards`, and `planted-defects`. Seven are required for a merge once the owner has protected `main`: the five of `ci`, `guards` and `planted-defects`. The summary is the one to require, because it stays the same when a later pull request adds a guard. `test-logs` runs after them and is not a check of the pull request.

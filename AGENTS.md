@@ -10,19 +10,21 @@ The rules every agent loads in this repository. The reasons are in [docs/design.
 
 ## What is never yours to do
 
-The agent guard in `.claude/settings.json` refuses these whatever the prompt says. When it refuses, stop and report; do not look for another way.
+The agent guard in `.claude/settings.json` refuses these whatever the prompt says. When it refuses, stop and report; do not look for another way. The report may quote the command that was refused.
 
 - Merging a pull request, pushing to `main`, force-pushing, deleting a branch.
 - Any deploy or hosting command. Agents never touch Vercel or Neon.
-- Reading an `.env` file other than `.env.example`. Agents never read a secret.
+- Reading an `.env` file other than `.env.example`, or a token. Agents never read a secret.
 - Changing repository settings.
+- Changing the guard itself: `.claude/settings*.json`, `scripts/guards/agent-guard.mjs` and `scripts/guards/shell-words.mjs`.
 
 Anything that publishes under the owner's name, changes what the public can do on the site, deletes something or cannot be undone is the owner's decision. Stop and report it; never assume it.
 
 ## Ask first
 
 - **Installs.** Only the packages on the "Installs" line of your plan section. Anything else, ask first.
-- **GitHub writes.** A builder pushes its branch, opens one draft pull request (ready for review only when its task says so) and pushes follow-up commits to it. Builder and reviewer save logs to `qa-logs` with `scripts/qa/save-logs.sh`. A reviewer posts one review. Anything else, ask first.
+- **GitHub writes.** A builder pushes its branch, opens one draft pull request (ready for review only when its task says so), pushes follow-up commits to it and keeps its description true. Builder and reviewer save logs to `qa-logs` with `scripts/qa/save-logs.sh`. A reviewer posts one review, as a comment. Anything else, ask first.
+- **What the pull request is.** Its description says so on a line of its own: `Plan PR <n>`, or `Not a plan PR`. The guards fail without it.
 - **Scope.** Only the paths on the "May touch" line of your plan section. A test file beside a listed file counts, and so does the lockfile when `package.json` changes. Name anything else in the description, with its reason.
 
 ## How the code is written
@@ -43,7 +45,7 @@ scripts/wait-for-load.sh npm run typecheck
 scripts/wait-for-load.sh npm test
 scripts/wait-for-load.sh npm run build
 npm run guards
-npm run planted
+scripts/wait-for-load.sh npm run planted
 ```
 
 What each guard checks, and where every test run's log is kept, is in [docs/quality/README.md](docs/quality/README.md).
