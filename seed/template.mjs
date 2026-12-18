@@ -5,83 +5,95 @@ export const templateId = '00000000-0000-4000-8000-000000000000'
 const seededAt = Date.parse('2026-12-01T00:00:00Z')
 const hoursBefore = (hours) => new Date(seededAt - hours * 3_600_000).toISOString()
 
-const key = (table, index) => ({
+const key = (table, number) => ({
   sandbox_id: templateId,
-  id: `00000000-0000-4000-8000-${String(table).padStart(4, '0')}${String(index + 1).padStart(8, '0')}`,
+  id: `00000000-0000-4000-8000-${String(table).padStart(4, '0')}${String(number).padStart(8, '0')}`,
 })
 
 const users = [
-  { email: 'mua@chomay.example', display_name: 'Người mua thử', role: 'buyer', is_demo: true },
-  { email: 'ban@chomay.example', display_name: 'Người bán thử', role: 'seller', is_demo: true },
-  { email: 'quantri@chomay.example', display_name: 'Quản trị thử', role: 'admin', is_demo: true },
-  { email: 'vuon@chomay.example', display_name: 'Chủ vườn Cao Nguyên', role: 'seller', is_demo: false },
-  { email: 'tiem@chomay.example', display_name: 'Chủ tiệm Phố Nhỏ', role: 'seller', is_demo: false },
-].map((user, index) => ({ ...key(1, index), ...user, created_at: hoursBefore(720) }))
+  { id: 1, email: 'mua@chomay.example', display_name: 'Người mua thử', role: 'buyer', is_demo: true },
+  { id: 2, email: 'ban@chomay.example', display_name: 'Người bán thử', role: 'seller', is_demo: true },
+  { id: 3, email: 'quantri@chomay.example', display_name: 'Quản trị thử', role: 'admin', is_demo: true },
+  { id: 4, email: 'vuon@chomay.example', display_name: 'Chủ vườn Cao Nguyên', role: 'seller', is_demo: false },
+  { id: 5, email: 'tiem@chomay.example', display_name: 'Chủ tiệm Phố Nhỏ', role: 'seller', is_demo: false },
+].map(({ id, ...user }) => ({ ...key(1, id), ...user, created_at: hoursBefore(720) }))
 
 const shops = [
   {
-    owner_id: users[1].id,
+    id: 1,
+    owner: 2,
     name: 'Mây Tre Lá',
     slug: 'may-tre-la',
     description: 'Đồ đan lát, gốm sứ và vật dụng trong nhà làm thủ công, gom từ các làng nghề miền Bắc.',
     province: 'Hà Nội',
   },
   {
-    owner_id: users[3].id,
+    id: 2,
+    owner: 4,
     name: 'Vườn Cao Nguyên',
     slug: 'vuon-cao-nguyen',
     description: 'Nông sản và đặc sản đóng gói tại vườn: cà phê, tiêu, mật ong và trái cây theo mùa.',
     province: 'Lâm Đồng',
   },
   {
-    owner_id: users[4].id,
+    id: 3,
+    owner: 5,
     name: 'Tiệm Phố Nhỏ',
     slug: 'tiem-pho-nho',
     description: 'Đồ da, phụ kiện và vài món đồ dùng hằng ngày cho người ở phố.',
     province: 'TP. Hồ Chí Minh',
   },
-].map((shop, index) => ({ ...key(2, index), ...shop, status: 'active', created_at: hoursBefore(700) }))
+].map(({ id, owner, ...shop }) => ({
+  ...key(2, id),
+  owner_id: key(1, owner).id,
+  ...shop,
+  status: 'active',
+  created_at: hoursBefore(700),
+}))
 
 const categories = [
-  ['thoi-trang', 'Thời trang', 'Fashion'],
-  ['nha-cua', 'Nhà cửa', 'Home'],
-  ['dac-san', 'Đặc sản', 'Regional food'],
-  ['dien-tu', 'Điện tử', 'Electronics'],
-  ['lam-dep', 'Làm đẹp', 'Beauty'],
-  ['thu-cong', 'Thủ công', 'Handicraft'],
-  ['van-phong-pham', 'Văn phòng phẩm', 'Stationery'],
-  ['cay-canh', 'Cây cảnh', 'Plants'],
-].map(([slug, name_vi, name_en], position) => ({ ...key(3, position), slug, name_vi, name_en, position }))
+  { id: 1, slug: 'thoi-trang', name_vi: 'Thời trang', name_en: 'Fashion' },
+  { id: 2, slug: 'nha-cua', name_vi: 'Nhà cửa', name_en: 'Home' },
+  { id: 3, slug: 'dac-san', name_vi: 'Đặc sản', name_en: 'Regional food' },
+  { id: 4, slug: 'dien-tu', name_vi: 'Điện tử', name_en: 'Electronics' },
+  { id: 5, slug: 'lam-dep', name_vi: 'Làm đẹp', name_en: 'Beauty' },
+  { id: 6, slug: 'thu-cong', name_vi: 'Thủ công', name_en: 'Handicraft' },
+  { id: 7, slug: 'van-phong-pham', name_vi: 'Văn phòng phẩm', name_en: 'Stationery' },
+  { id: 8, slug: 'cay-canh', name_vi: 'Cây cảnh', name_en: 'Plants' },
+].map(({ id, ...category }, position) => ({ ...key(3, id), ...category, position }))
 
 const bySlug = (list, slug) => list.find((row) => row.slug === slug)?.id
 
-const listed = products.map(({ photo, alt, shop, category, ...product }, index) => ({
-  product: {
-    ...key(4, index),
-    shop_id: bySlug(shops, shop),
-    category_id: bySlug(categories, category),
-    deal_price_vnd: null,
-    ...product,
-    status: 'active',
-    created_at: hoursBefore(index),
-  },
-  image: {
-    ...key(5, index),
-    product_id: key(4, index).id,
-    position: 0,
-    kind: 'library',
-    path: photo,
-    width: 600,
-    height: 600,
-    alt,
-  },
-}))
-
-export const template = {
-  sandboxes: [{ id: templateId, is_template: true, created_at: hoursBefore(720), expires_at: null }],
-  users,
-  shops,
-  categories,
-  products: listed.map(({ product }) => product),
-  product_images: listed.map(({ image }) => image),
+export function templateOf(list = products) {
+  const listed = list.map(({ id, photo, alt, shop, category, ...product }, newestFirst) => ({
+    product: {
+      ...key(4, id),
+      shop_id: bySlug(shops, shop),
+      category_id: bySlug(categories, category),
+      deal_price_vnd: null,
+      ...product,
+      status: 'active',
+      created_at: hoursBefore(newestFirst),
+    },
+    image: {
+      ...key(5, id),
+      product_id: key(4, id).id,
+      position: 0,
+      kind: 'library',
+      path: photo,
+      width: 600,
+      height: 600,
+      alt,
+    },
+  }))
+  return {
+    sandboxes: [{ id: templateId, is_template: true, created_at: hoursBefore(720), expires_at: null }],
+    users,
+    shops,
+    categories,
+    products: listed.map(({ product }) => product),
+    product_images: listed.map(({ image }) => image),
+  }
 }
+
+export const template = templateOf()

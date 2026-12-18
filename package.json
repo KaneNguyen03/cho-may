@@ -11,11 +11,11 @@
     "test": "vitest run",
     "guards": "node scripts/guards/list.mjs --run",
     "planted": "node scripts/qa/planted-defects.mjs",
-    "db:up": "scripts/docker.sh compose -f infra/compose.dev.yml up -d --wait db",
+    "db:up": "scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db",
     "db:migrate": "node --env-file=.env.example src/server/db/migrate.mjs",
     "db:seed": "node --env-file=.env.example seed/run.mjs",
-    "db:reset": "scripts/docker.sh compose -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed",
-    "test:db": "node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/db seed src/app/api/ready"
+    "db:reset": "scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed",
+    "test:db": "node --env-file=.env.example node_modules/vitest/vitest.mjs run"
   },
   "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations"],
   "dependencies": {

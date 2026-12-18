@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { template, templateId } from './template.mjs'
+import { products } from './products.mjs'
+import { template, templateId, templateOf } from './template.mjs'
 
 const ids = (rows: { id: string }[]) => new Set(rows.map((row) => row.id))
 
@@ -20,6 +21,15 @@ test('holds the three demo accounts, one for each role, and none of them has a p
 test('gives every row its own id, and every shop its own owner', () => {
   for (const rows of Object.values(template)) expect(ids(rows).size).toBe(rows.length)
   expect(new Set(template.shops.map((shop) => shop.owner_id)).size).toBe(template.shops.length)
+})
+
+test('takes the id of a product and of its photograph from the data, not from its place in the list', () => {
+  const moved = templateOf(products.toReversed())
+  const slugs = (rows: typeof template.products) => new Map(rows.map((row) => [row.id, row.slug]))
+  const photographs = (rows: typeof template.product_images) => new Map(rows.map((row) => [row.id, `${row.product_id} ${row.path}`]))
+  expect(slugs(moved.products)).toEqual(slugs(template.products))
+  expect(photographs(moved.product_images)).toEqual(photographs(template.product_images))
+  expect(moved.products[0].slug).not.toBe(template.products[0].slug)
 })
 
 test('puts every product in a shop and a category of the template, and uses every category', () => {

@@ -1,5 +1,6 @@
 export const products = [
   {
+    id: 1,
     photo: 'non-la.jpg',
     alt: 'Chiếc nón lá cọ màu vàng nâu nhìn từ trên xuống',
     shop: 'may-tre-la',
@@ -14,6 +15,7 @@ export const products = [
     stock: 40,
   },
   {
+    id: 2,
     photo: 'am-tra.jpg',
     alt: 'Ấm trà sứ trắng vẽ cành trúc cùng hai chiếc chén',
     shop: 'may-tre-la',
@@ -21,13 +23,14 @@ export const products = [
     slug: 'bo-am-chen-su-ve-truc',
     title: 'Bộ ấm chén sứ vẽ trúc',
     title_en: 'Porcelain tea set with painted bamboo',
-    description: 'Một ấm 500 ml và hai chén sứ trắng, cành trúc vẽ tay dưới men. Rửa tay để giữ nét vẽ.',
+    description: 'Một ấm 500 ml và hai chén sứ trắng, cành trúc vẽ tay dưới men. Nên rửa bằng tay để giữ nét vẽ.',
     description_en:
       'A 500 ml pot and two white porcelain cups, with a bamboo branch painted by hand under the glaze. Wash by hand to keep the painting.',
     price_vnd: 320000,
     stock: 15,
   },
   {
+    id: 3,
     photo: 'phin-ca-phe.jpg',
     alt: 'Phin cà phê inox đặt trên ly thủy tinh đang nhỏ giọt',
     shop: 'vuon-cao-nguyen',
@@ -42,6 +45,7 @@ export const products = [
     stock: 60,
   },
   {
+    id: 4,
     photo: 'gio-may.jpg',
     alt: 'Giỏ mây đan đựng đầy táo xanh trên bàn gỗ',
     shop: 'may-tre-la',
@@ -56,6 +60,7 @@ export const products = [
     stock: 22,
   },
   {
+    id: 5,
     photo: 'binh-gom.jpg',
     alt: 'Những chiếc bình gốm men xanh ngọc xếp cạnh nhau',
     shop: 'may-tre-la',
@@ -70,6 +75,7 @@ export const products = [
     stock: 9,
   },
   {
+    id: 6,
     photo: 'tai-nghe.jpg',
     alt: 'Tai nghe chụp tai màu đen đặt trên mặt bàn gỗ',
     shop: 'tiem-pho-nho',
@@ -84,6 +90,7 @@ export const products = [
     stock: 14,
   },
   {
+    id: 7,
     photo: 'giay-da.jpg',
     alt: 'Đôi giày tây da đen bóng trên sàn gỗ',
     shop: 'tiem-pho-nho',
@@ -97,6 +104,7 @@ export const products = [
     stock: 6,
   },
   {
+    id: 8,
     photo: 'sen-da.jpg',
     alt: 'Cây sen đá móng rồng lá nhọn trong chậu sứ trắng',
     shop: 'may-tre-la',
@@ -110,6 +118,7 @@ export const products = [
     stock: 30,
   },
   {
+    id: 9,
     photo: 'mat-ong.jpg',
     alt: 'Hũ mật ong thủy tinh đặt trên thớt gỗ',
     shop: 'vuon-cao-nguyen',
@@ -124,6 +133,7 @@ export const products = [
     stock: 25,
   },
   {
+    id: 10,
     photo: 'but-may.jpg',
     alt: 'Bút máy mở nắp đặt trên trang giấy viết tay',
     shop: 'tiem-pho-nho',
@@ -138,6 +148,7 @@ export const products = [
     stock: 18,
   },
   {
+    id: 11,
     photo: 'tui-da.jpg',
     alt: 'Túi du lịch da nâu đặt trên nền đất',
     shop: 'tiem-pho-nho',
@@ -152,6 +163,7 @@ export const products = [
     stock: 4,
   },
   {
+    id: 12,
     photo: 'kinh-mat.jpg',
     alt: 'Kính mát gọng gỗ màu sáng nhìn cận cảnh',
     shop: 'tiem-pho-nho',
@@ -165,6 +177,7 @@ export const products = [
     stock: 20,
   },
   {
+    id: 13,
     photo: 'dau-tay.jpg',
     alt: 'Khay dâu tây chín đỏ nhìn từ trên xuống',
     shop: 'vuon-cao-nguyen',
@@ -179,6 +192,7 @@ export const products = [
     stock: 18,
   },
   {
+    id: 14,
     photo: 'ca-phe-hat.jpg',
     alt: 'Hạt cà phê rang nâu trên mặt gỗ',
     shop: 'vuon-cao-nguyen',
@@ -194,6 +208,7 @@ export const products = [
     stock: 42,
   },
   {
+    id: 15,
     photo: 'tieu-den.jpg',
     alt: 'Hạt tiêu đen đựng trong bát đá',
     shop: 'vuon-cao-nguyen',
@@ -208,6 +223,7 @@ export const products = [
     stock: 27,
   },
   {
+    id: 16,
     photo: 'ot.jpg',
     alt: 'Rổ ớt chỉ thiên đỏ và xanh',
     shop: 'vuon-cao-nguyen',
@@ -223,6 +239,7 @@ export const products = [
     stock: 64,
   },
   {
+    id: 17,
     photo: 'coc-su.jpg',
     alt: 'Cốc sứ sọc vàng trắng đang bốc hơi trên bàn',
     shop: 'may-tre-la',
@@ -237,6 +254,7 @@ export const products = [
     stock: 12,
   },
   {
+    id: 18,
     photo: 'xa-phong.jpg',
     alt: 'Bánh xà phòng thủ công màu kem nổi bọt',
     shop: 'may-tre-la',

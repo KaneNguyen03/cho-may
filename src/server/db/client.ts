@@ -4,7 +4,7 @@ import { readEnv } from './env.mjs'
 import * as schema from './schema'
 
 function connect() {
-  const pool = new Pool({ connectionString: readEnv().DATABASE_URL })
+  const pool = new Pool({ connectionString: readEnv().DATABASE_URL, connectionTimeoutMillis: 5_000 })
   pool.on('error', (error) => console.error(`database: an idle connection was lost: ${error.message}`))
   return drizzle({ client: pool, schema })
 }

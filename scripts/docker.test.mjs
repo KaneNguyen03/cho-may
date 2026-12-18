@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +26,15 @@ afterAll(() => {
 function docker(env, ...args) {
   return spawnSync(script, args, { encoding: 'utf8', env: { ...env, PATH: `${bin}:${process.env.PATH}` } })
 }
+
+const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts
+
+test.each(Object.keys(scripts).filter((name) => scripts[name].includes('docker.sh compose')))(
+  'npm run %s names its compose project, so the COMPOSE_PROJECT_NAME of another project cannot aim it elsewhere',
+  (name) => {
+    expect(scripts[name]).not.toMatch(/docker\.sh compose(?! -p cho-may-dev )/)
+  },
+)
 
 test('calls docker directly when the session can reach it', () => {
   expect(docker({ HAS_GROUP: '1' }, 'compose', 'up').stdout).toBe('compose\nup\n')

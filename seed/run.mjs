@@ -15,17 +15,19 @@ function upsert(table, row) {
   }
 }
 
-export async function writeTemplate(databaseUrl) {
+export async function writeTemplate(databaseUrl, data = template) {
   const client = new pg.Client({ connectionString: databaseUrl })
   await client.connect()
   try {
     await client.query('begin')
+    for (const [table, rows] of Object.entries(data)) for (const row of rows) await client.query(upsert(table, row))
     const counts = []
-    for (const [table, rows] of Object.entries(template)) {
-      for (const row of rows) await client.query(upsert(table, row))
-      const scope = table === 'sandboxes' ? 'id' : 'sandbox_id'
-      const counted = await client.query(`select count(*)::int from ${name(table)} where ${scope} = $1`, [templateId])
-      counts.push([table, counted.rows[0].count])
+    for (const [table, rows] of Object.entries(data).reverse()) {
+      const ofTheTemplate = `${name(table)} where ${table === 'sandboxes' ? 'id' : 'sandbox_id'} = $1`
+      const kept = rows.map((row) => row.id)
+      await client.query(`delete from ${ofTheTemplate} and id <> all($2::uuid[])`, [templateId, kept])
+      const counted = await client.query(`select count(*)::int from ${ofTheTemplate}`, [templateId])
+      counts.unshift([table, counted.rows[0].count])
     }
     await client.query('commit')
     return Object.fromEntries(counts)
