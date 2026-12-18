@@ -10,10 +10,11 @@ import { Section, Specimen } from './Specimen'
 export function Details() {
   return (
     <Section title="Giá, nhãn và sao">
-      <Specimen name="Giá: thường, đang giảm kèm giá gốc" className="flex flex-wrap items-start gap-x-10 gap-y-4">
-        <Price vnd={95000} />
-        <Price vnd={79000} was={{ vnd: 120000, label: 'Giá gốc' }} />
-        <Price vnd={1890000} />
+      <Specimen name="Giá: thường, đang giảm kèm giá gốc, viết theo tiếng Anh" className="flex flex-wrap items-start gap-x-10 gap-y-4">
+        <Price locale="vi" vnd={95000} />
+        <Price locale="vi" vnd={79000} was={{ vnd: 120000, label: 'Giá gốc' }} />
+        <Price locale="vi" vnd={1890000} />
+        <Price locale="en" vnd={1890000} />
       </Specimen>
       <Specimen name="Nhãn: giảm giá, trung tính, số đếm">
         <Badge>−34%</Badge>
@@ -21,7 +22,7 @@ export function Details() {
         <Badge count>3</Badge>
         <Badge count>12</Badge>
       </Specimen>
-      <Specimen name="Sao đánh giá: đủ năm sao, và một sao kèm điểm">
+      <Specimen name="Sao đánh giá: sao đặc và sao rỗng, và một sao kèm điểm">
         <Stars value={5} label="5 trên 5 sao" />
         <Stars value={4.2} label="4,2 trên 5 sao">
           4,2 (128)

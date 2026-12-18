@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { Badge } from './Badge'
 
 type HeaderProps = {
@@ -14,6 +15,7 @@ type HeaderProps = {
     cartSummary: string
   }
   cartCount: number
+  children?: ReactNode
 }
 
 const icon = {
@@ -31,7 +33,7 @@ const icon = {
 const tool = 'tap relative inline-flex min-h-control min-w-control items-center justify-center gap-2 text-md font-medium'
 const toolLabel = 'sr-only lg:not-sr-only'
 
-export function Header({ hrefs, labels, cartCount }: HeaderProps) {
+export function Header({ hrefs, labels, cartCount, children }: HeaderProps) {
   return (
     <header className="border-b border-line">
       <div className="mx-auto grid max-w-290 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-5 pt-2 pb-3.5 lg:grid-cols-[auto_minmax(0,520px)_auto] lg:justify-between lg:gap-8 lg:px-8 lg:py-4">
@@ -67,6 +69,7 @@ export function Header({ hrefs, labels, cartCount }: HeaderProps) {
           </button>
         </form>
         <nav aria-label={labels.tools} className="col-start-2 row-start-1 flex gap-1 lg:col-start-3 lg:gap-5">
+          {children}
           <Link href={hrefs.account} className={tool}>
             <svg {...icon}>
               <circle cx="12" cy="8" r="3.5" />

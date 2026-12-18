@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
 import { Header } from '../../ui/Header'
 import { Pagination } from '../../ui/Pagination'
@@ -52,8 +53,25 @@ export function Navigation() {
         <Pagination {...pages(2)} />
         <Pagination {...pages(4)} />
       </Specimen>
-      <Specimen name="Đầu trang khi giỏ trống" className="-mx-5 border-t border-line lg:-mx-8">
-        <Header {...header} labels={{ ...header.labels, cartSummary: 'Giỏ hàng, chưa có sản phẩm' }} cartCount={0} />
+      <Specimen name="Đầu trang khi giỏ trống, có thêm nút đổi ngôn ngữ" className="-mx-5 border-t border-line lg:-mx-8">
+        <Header
+          {...header}
+          labels={{
+            ...header.labels,
+            search: 'Tìm sản phẩm, mẫu thứ hai',
+            tools: 'Ngôn ngữ, tài khoản và giỏ hàng, mẫu thứ hai',
+            cartSummary: 'Giỏ hàng, chưa có sản phẩm',
+          }}
+          cartCount={0}
+        >
+          <Link
+            href={href}
+            lang="en"
+            className="tap inline-flex min-h-control items-center px-1 text-md font-medium underline-offset-4 hover:underline"
+          >
+            English
+          </Link>
+        </Header>
       </Specimen>
     </Section>
   )

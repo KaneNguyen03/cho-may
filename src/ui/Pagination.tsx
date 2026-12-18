@@ -16,16 +16,14 @@ export function Pagination({ page, pages, href, labels }: PaginationProps) {
         {label}
       </Link>
     ) : (
-      <span aria-disabled="true" className={`${cell} text-muted`}>
+      <span className={`${cell} text-muted`}>
         {label}
       </span>
     )
   return (
     <nav aria-label={labels.nav} className="flex items-center justify-between gap-4 border-t border-ink pt-2">
       {step(page - 1, labels.previous)}
-      <span aria-current="page" className="font-serif text-lg">
-        {labels.status}
-      </span>
+      <span className="font-serif text-lg">{labels.status}</span>
       {step(page + 1, labels.next)}
     </nav>
   )

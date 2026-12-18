@@ -1,7 +1,7 @@
-import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
+import { Photo, type PhotoFile } from './Photo'
 
-type CategoryChipProps = { href: string; photo: string | StaticImageData; name: string }
+type CategoryChipProps = { href: string; photo: PhotoFile; name: string }
 
 export function CategoryChip({ href, photo, name }: CategoryChipProps) {
   return (
@@ -9,8 +9,8 @@ export function CategoryChip({ href, photo, name }: CategoryChipProps) {
       href={href}
       className="tap group flex w-20 shrink-0 flex-col items-center gap-2 py-0.5 text-center text-sm/name lg:w-28 lg:text-md/name"
     >
-      <Image
-        src={photo}
+      <Photo
+        photo={photo}
         alt=""
         width={84}
         height={84}

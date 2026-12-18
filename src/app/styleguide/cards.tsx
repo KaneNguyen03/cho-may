@@ -24,12 +24,12 @@ const href = '/styleguide'
 const was = (vnd: number) => ({ vnd, label: 'Giá gốc' })
 
 const products = [
-  { photo: nonLa, alt: 'Chiếc nón lá cọ màu vàng nâu nhìn từ trên xuống', name: 'Nón lá cọ đan tay', place: 'Yên Bái', price: <Price vnd={95000} />, rating: '4,9', sold: 'Đã bán 3,2k' },
-  { photo: gioMay, alt: 'Giỏ mây đan đựng đầy táo xanh trên bàn gỗ', name: 'Giỏ mây đan có quai', place: 'Quảng Nam', price: <Price vnd={185000} />, rating: '4,8', sold: 'Đã bán 920' },
-  { photo: binhGom, alt: 'Những chiếc bình gốm men xanh ngọc xếp cạnh nhau', name: 'Bình gốm men ngọc cổ nhỏ', place: 'Bình Dương', price: <Price vnd={240000} />, rating: '4,9', sold: 'Đã bán 640' },
-  { photo: taiNghe, alt: 'Tai nghe chụp tai màu đen đặt trên mặt bàn gỗ', name: 'Tai nghe chụp tai đệm da', place: 'Hà Nội', price: <Price vnd={690000} />, rating: '4,6', sold: 'Đã bán 1,5k' },
-  { photo: senDa, alt: 'Cây sen đá móng rồng lá nhọn trong chậu sứ trắng', name: 'Sen đá móng rồng chậu sứ', place: 'Đà Lạt', price: <Price vnd={49000} was={was(65000)} />, rating: '4,9', sold: 'Đã bán 5,7k' },
-  { photo: tuiDa, alt: 'Túi du lịch da nâu đặt trên nền đất', name: 'Túi du lịch da bò sáp', place: 'Đà Nẵng', price: <Price vnd={1890000} /> },
+  { photo: nonLa, alt: 'Chiếc nón lá cọ màu vàng nâu nhìn từ trên xuống', name: 'Nón lá cọ đan tay', place: 'Yên Bái', price: <Price locale="vi" vnd={95000} />, rating: '4,9', sold: 'Đã bán 3,2k' },
+  { photo: gioMay, alt: 'Giỏ mây đan đựng đầy táo xanh trên bàn gỗ', name: 'Giỏ mây đan có quai', place: 'Quảng Nam', price: <Price locale="vi" vnd={185000} />, rating: '4,8', sold: 'Đã bán 920' },
+  { photo: binhGom, alt: 'Những chiếc bình gốm men xanh ngọc xếp cạnh nhau', name: 'Bình gốm men ngọc cổ nhỏ', place: 'Bình Dương', price: <Price locale="vi" vnd={240000} />, rating: '4,9', sold: 'Đã bán 640' },
+  { photo: taiNghe, alt: 'Tai nghe chụp tai màu đen đặt trên mặt bàn gỗ', name: 'Tai nghe chụp tai đệm da', place: 'Hà Nội', price: <Price locale="vi" vnd={690000} />, rating: '4,6', sold: 'Đã bán 1,5k' },
+  { photo: senDa, alt: 'Cây sen đá móng rồng lá nhọn trong chậu sứ trắng', name: 'Sen đá móng rồng chậu sứ', place: 'Đà Lạt', price: <Price locale="vi" vnd={49000} was={was(65000)} />, rating: '4,9', sold: 'Đã bán 5,7k' },
+  { photo: tuiDa, alt: 'Túi du lịch da nâu đặt trên nền đất', name: 'Túi du lịch da bò sáp', place: 'Đà Nẵng', price: <Price locale="vi" vnd={1890000} /> },
 ]
 
 const deals = [
@@ -84,7 +84,7 @@ export function Cards() {
           <div className="-mx-5 mt-5.5 flex gap-3.5 overflow-x-auto px-5 py-1.5 [scrollbar-width:none] lg:mx-0 lg:mt-7.5 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:p-0">
             {deals.map((deal) => (
               <div key={deal.name} className="w-41 shrink-0 lg:w-auto">
-                <DealCard href={href} {...deal} />
+                <DealCard href={href} locale="vi" {...deal} />
               </div>
             ))}
           </div>
