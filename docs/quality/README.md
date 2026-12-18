@@ -33,17 +33,17 @@ Known limits.
 `.claude/settings.json` hands every tool call of a Claude Code session opened in this repository to `scripts/guards/agent-guard.mjs` before it runs, and holds deny rules for the plain forms. Whatever the prompt says, the guard refuses:
 
 - merging a pull request, pushing to `main`, force-pushing, deleting a branch;
-- a push or merge whose target it cannot read: a wildcard refspec, a git or `gh` alias, a `-c` setting or an `--input` file that decides it;
+- a push or merge whose target it cannot read: a wildcard refspec, a mirror setting, a git or `gh` alias, a `-c` setting or an `--input` file that decides it;
 - any deploy or hosting command;
 - touching an `.env` file other than `.env.example`, and reading a token;
 - changing repository settings;
-- changing the guard itself: `scripts/guards/agent-guard.mjs`, `scripts/guards/shell-words.mjs` and `.claude/settings*.json`. Reading them with the editor is allowed; naming them in a shell command is not.
+- changing the guard itself: `scripts/guards/agent-guard.mjs`, `scripts/guards/shell-words.mjs` and `.claude/settings*.json`. Reading them with the editor is allowed; naming them in a shell command is not. Nor is a command that moves, removes or copies over a folder that holds them (`.claude`, `scripts/guards`, `scripts`) with `mv`, `rm`, `cp`, `rsync`, `find -delete`, `git checkout -- <folder>` and the like: name the single file you mean. Listing, searching, testing and staging those folders is allowed.
 
 It reads the `command` of any tool, not only of the shell tool, and every path a tool is given. In a command it looks inside `bash -c`, `$(...)`, a here-document, a here-string, a pipe that feeds a shell, quoted commands handed to another program, wrappers such as `nice`, `npx` and `watch`, the words `then` and `do`, `gh api` and `curl` to GitHub's API. After `git switch main`, a bare `git push` counts as a push to `main`. If the guard itself fails, the call is refused.
 
-Text handed to `git`, `gh`, `orca`, `grep`, `rg`, `echo`, `printf`, `cat` and `tee` is read as text, so a commit message, a description, a report to the coordinator and a search may spell out a forbidden command. That stops as soon as a shell stands on the same command line. An `.env` file is created with the editor's write tool, never through the shell. To change the guard, the owner edits it, or a pull request does: a session in the repository cannot.
+Text handed to `git`, `gh`, `orca`, `grep`, `rg`, `echo`, `printf`, `cat` and `tee` is read as text, so a commit message, a description, a report to the coordinator and a search may spell out a forbidden command. That stops as soon as a shell stands on the same command line. An `.env` file is created with the editor's write tool, never through the shell. A session in the repository cannot change the guard in place. The owner edits it, or a pull request does: when a task asks for a change to the guard, it is built in a clone outside this folder and comes in through review, as the fixes after the two reviews of pull request #4 did.
 
-It is a guard against mistakes and injected instructions, not a sandbox. It does not see a command hidden in a script file or built from variables, a recursive search that crosses an `.env` file, or a git command that rewrites files without naming them, such as a checkout of another commit. A session opened outside the repository does not load it.
+It is a guard against mistakes and injected instructions, not a sandbox. It does not see a command hidden in a script file or built from variables, a recursive search that crosses an `.env` file, or a command that rewrites the guard's files without naming them or their folders, such as a checkout of another commit, an archive unpacked over the repository, or `rm -rf` on a folder above `scripts`. A session opened outside the repository does not load it.
 
 Tried in a real session, an Orca worker opened in the repository: the hook receives the tool names `Bash`, `Monitor`, `Read` and `Edit`; a forbidden command is refused through the shell tool and through `Monitor`; the deny rules written for `Bash` also stop `Monitor`. Not tried: a tool of a connector that takes a command, which no session here has.
 

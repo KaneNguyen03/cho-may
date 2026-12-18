@@ -142,3 +142,11 @@ A builder's call, made under the plan's instruction to step back one major versi
 |---|---|---|
 | B1 | TypeScript is pinned at 6.0.3, not the 7.0.2 of design §12. This replaces that row of the design's version table until `typescript-eslint` accepts TypeScript 7. Every other package the design gives a version for is pinned at that version. | Next.js 16.5.3 itself builds with TypeScript 7 ([TypeScript](https://nextjs.org/docs/app/api-reference/config/typescript)). Its lint configuration does not: `eslint-config-next` 16.5.3 asks for TypeScript below 6.1.0, npm refuses to install the two together, and the [ESLint page](https://nextjs.org/docs/app/api-reference/config/eslint) says ESLint fails to load its configuration with TypeScript 7 installed as `typescript`. The same page offers running 6 and 7 side by side through a second package, `@typescript/typescript6`; that is an install the plan does not list and two compilers to keep in step, so it was not taken. |
 | B2 | ESLint stays at 10.17.0, as the design names. | `eslint-config-next` supports ESLint 10 from 16.4.0. Three of its plugins do not yet list ESLint 10 as a peer, so `npm install` prints three peer-dependency warnings and still succeeds; lint runs clean. |
+
+## The coordinator's call of 2026-12-18
+
+Recorded by the builder of plan PR 2 from the coordinator's task, after the second review of pull request #4 asked for a yes or a no. It is the coordinator's call, not the owner's, and he can overturn it. It adds to the calls C1 to C3 above and replaces none of them.
+
+| # | Call | Where it shows |
+|---|---|---|
+| C4 | A builder may change the description of its own pull request without asking first, to keep it true: once its live-run record is saved, and after every later commit. This is one more GitHub write than the plan names under "GitHub writes" in its rules for every pull request. A comment on a pull request, and every other write the plan does not name, still needs asking. | `AGENTS.md`, "Ask first"; [process/pipeline.md](process/pipeline.md), procedures 1 and 3 |

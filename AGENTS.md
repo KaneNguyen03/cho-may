@@ -16,7 +16,7 @@ The agent guard in `.claude/settings.json` refuses these whatever the prompt say
 - Any deploy or hosting command. Agents never touch Vercel or Neon.
 - Reading an `.env` file other than `.env.example`, or a token. Agents never read a secret.
 - Changing repository settings.
-- Changing the guard itself: `.claude/settings*.json`, `scripts/guards/agent-guard.mjs` and `scripts/guards/shell-words.mjs`.
+- Changing the guard itself: `.claude/settings*.json`, `scripts/guards/agent-guard.mjs` and `scripts/guards/shell-words.mjs`, or moving, removing or copying over a folder that holds them.
 
 Anything that publishes under the owner's name, changes what the public can do on the site, deletes something or cannot be undone is the owner's decision. Stop and report it; never assume it.
 
