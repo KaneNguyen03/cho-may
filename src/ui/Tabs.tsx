@@ -5,7 +5,7 @@ type TabsProps = { label: string; tabs: { href: string; label: string; current?:
 export function Tabs({ label, tabs }: TabsProps) {
   return (
     <nav aria-label={label} className="border-b border-line">
-      <ul className="flex overflow-x-auto mask-r-from-[calc(100%-2rem)] pr-8 [scrollbar-width:none]">
+      <ul className="flex overflow-x-auto mask-r-from-[calc(100%-4rem)] pr-16 [scrollbar-width:none]">
         {tabs.map((tab) => (
           <li key={tab.label}>
             <Link
