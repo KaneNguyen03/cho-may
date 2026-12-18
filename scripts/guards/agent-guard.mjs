@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { basename, resolve } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
+import { basename, dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { commands, isShell } from './shell-words.mjs'
 
 const refused = {
@@ -10,27 +11,39 @@ const refused = {
   branch: 'deleting a branch',
   deploy: 'a deploy or hosting command. Agents never deploy and never touch Vercel or Neon',
   env: 'touching an .env file other than .env.example. Agents never read a secret',
+  secret: 'reading a token. Agents never read a secret',
   settings: 'changing repository settings. Only the owner changes them',
+  hidden: 'a push or merge whose target the guard cannot read. Name the branch in the command itself',
+  guard: 'changing the agent guard. Only the owner changes it',
 }
 
+const here = dirname(fileURLToPath(import.meta.url))
+const guardFiles = ['agent-guard.mjs', 'shell-words.mjs', '../../.claude/settings.json', '../../.claude/settings.local.json'].map(
+  (file) => resolve(here, file),
+)
+const envNames = ['', '.local', '.development', '.production', '.test'].flatMap((kind) => [`.env${kind}`, `.env${kind}.local`])
 const envFile = /(^|\/)\.env($|[.*?[{_-])/
+const envInText = /(?<![\w$.-])\.env(?![A-Za-z0-9_])[\w.*-]*/g
+const guardInText = /agent-guard\.mjs|shell-words\.mjs|\.claude\/settings/
+const tokenFile = /(^|\/)gh\/hosts\.yml$/
 const hostingTools = new Set(['vercel', 'vc', 'neonctl', 'neon', 'netlify'])
+const interpreters = /^(node|nodejs|deno|bun|tsx|ts-node|python[\d.]*|perl|ruby|php|g?awk|lua)$/
+const textTakers = new Set(['grep', 'egrep', 'fgrep', 'rg', 'echo', 'printf', 'cat', 'tee'])
+const readers = /(^|_)(Read|Grep|Glob|LS)$/
 const wrappers = {
   sudo: ['-u', '-g'],
   env: ['-u', '-C'],
   nice: ['-n'],
   ionice: ['-c', '-n'],
   timeout: ['-s', '-k'],
+  watch: ['-n'],
   xargs: ['-I', '-n', '-P', '-L', '-d'],
   npx: ['-p', '--package'],
-  bunx: [],
-  command: [],
-  builtin: [],
-  exec: [],
-  nohup: [],
-  time: [],
   'wait-for-load.sh': [],
 }
+for (const word of 'bunx command builtin exec nohup time setsid doas if then elif else while until do ! {'.split(' '))
+  wrappers[word] = []
+const steering = /^(alias\.|remote\..*\.push$|push\.default$|url\..*insteadof$|branch\..*\.(merge|remote|pushremote)$)/i
 const settingsPath =
   /^repos\/[^/]+\/[^/]+(\/(branches\/[^/]+\/(protection|rename)|rulesets|collaborators|hooks|keys|actions\/(permissions|secrets|variables)|dependabot\/secrets|environments|pages|topics|transfer|vulnerability-alerts|automated-security-fixes|private-vulnerability-reporting|interaction-limits|autolinks|properties)(\/.*)?)?$/
 const mutation =
@@ -43,8 +56,28 @@ function isAssignment(word) {
   return /^[A-Za-z_]\w*=/.test(word)
 }
 
+function globMatches(pattern, name) {
+  if (!/[*?[{]/.test(pattern)) return pattern === name
+  const source = pattern
+    .replace(/[.+^$()|\\]/g, '\\$&')
+    .replace(/\*+/g, '.*')
+    .replace(/\?/g, '.')
+    .replace(/\{([^}]*)\}/g, (_, list) => `(?:${list.split(',').join('|')})`)
+  try {
+    return new RegExp(`^${source}$`).test(name)
+  } catch {
+    return true
+  }
+}
+
 function isEnvFile(path) {
-  return envFile.test(path) && basename(path) !== '.env.example'
+  const name = basename(path)
+  if (name === '.env.example') return false
+  return envFile.test(path) || (name.startsWith('.') && envNames.some((env) => globMatches(name, env)))
+}
+
+function isGuardFile(path) {
+  return guardFiles.some((file) => globMatches(path, file))
 }
 
 function unwrap(argv) {
@@ -79,6 +112,29 @@ function currentBranch(directory) {
   }
 }
 
+function gitParts(words, directory) {
+  const config = []
+  let index = 1
+  while (index < words.length && words[index].startsWith('-')) {
+    const takesValue = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env'].includes(words[index])
+    if (words[index] === '-C') directory = resolve(directory, words[index + 1] ?? '')
+    if (words[index] === '-c' || words[index] === '--config-env') config.push(words[index + 1] ?? '')
+    if (words[index].startsWith('--config-env=')) config.push(words[index].slice(13))
+    index += takesValue ? 2 : 1
+  }
+  return { command: words[index], args: words.slice(index + 1), directory, config }
+}
+
+function branchAfter(argv, directory) {
+  if (basename(argv[0] ?? '') !== 'git') return undefined
+  const { command, args } = gitParts(argv, directory)
+  if (!/^(checkout|switch)$/.test(command) || args.includes('--')) return undefined
+  const created = args.findIndex((word) => /^(-b|-B|-c|-C|--create|--force-create|--orphan)$/.test(word))
+  if (created >= 0) return args[created + 1]
+  const [target] = args.filter((word) => !word.startsWith('-'))
+  return target === undefined || target === 'main' || command === 'switch' ? (target ?? 'main') : undefined
+}
+
 function pushRefusal(args, branch) {
   const positional = []
   for (let index = 0; index < args.length; index++) {
@@ -95,6 +151,7 @@ function pushRefusal(args, branch) {
   const refspecs = positional.slice(1)
   if (refspecs.some((refspec) => refspec.startsWith('+'))) return refused.force
   if (refspecs.some((refspec) => refspec.startsWith(':'))) return refused.branch
+  if (refspecs.some((refspec) => refspec.includes('*'))) return refused.hidden
   const targets = (refspecs.length > 0 ? refspecs : ['HEAD'])
     .map((refspec) => refspec.split(':').at(-1))
     .map((target) => (target === 'HEAD' || target === '@' ? branch() : target))
@@ -102,14 +159,12 @@ function pushRefusal(args, branch) {
 }
 
 function gitRefusal(words, directory, branchOf) {
-  let index = 1
-  while (index < words.length && words[index].startsWith('-')) {
-    if (words[index] === '-C') directory = resolve(directory, words[index + 1] ?? '')
-    index += ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env'].includes(words[index]) ? 2 : 1
-  }
-  const [command, ...args] = words.slice(index)
+  const { command, args, directory: where, config } = gitParts(words, directory)
   const short = (letters) => args.some((word) => /^-[A-Za-z]+$/.test(word) && letters.test(word))
-  if (command === 'push') return pushRefusal(args, () => branchOf(directory))
+  if (config.some((setting) => steering.test(setting.split('=')[0]))) return refused.hidden
+  if (command === 'config' && args.some((word) => steering.test(word))) return refused.hidden
+  if (command === 'credential') return refused.secret
+  if (command === 'push') return pushRefusal(args, () => branchOf(where))
   if (command === 'branch' && (args.includes('--delete') || short(/[dD]/))) return refused.branch
   if (command === 'update-ref' && (args.includes('--delete') || short(/d/))) return refused.branch
   return null
@@ -117,8 +172,9 @@ function gitRefusal(words, directory, branchOf) {
 
 function apiCall(args) {
   const takesValue = /^(-[XfFHqtp]|--(method|raw-field|field|header|input|jq|template|hostname|preview|cache))$/
+  const fields = []
   let method = null
-  let sendsFields = false
+  let input = false
   let endpoint = null
   for (let index = 0; index < args.length; index++) {
     const [, flag, attached] = /^(--[a-z-]+)=(.*)$/s.exec(args[index]) ??
@@ -126,13 +182,40 @@ function apiCall(args) {
     if (takesValue.test(flag)) {
       const value = attached ?? args[++index] ?? ''
       if (flag === '-X' || flag === '--method') method = value.toUpperCase()
-      if (/^(-[fF]|--(raw-field|field|input))$/.test(flag)) sendsFields = true
+      if (/^(-[fF]|--(raw-field|field))$/.test(flag)) fields.push(value)
+      if (flag === '--input') input = true
     } else if (!flag.startsWith('-')) endpoint ??= flag
   }
-  return {
-    method: method ?? (sendsFields ? 'POST' : 'GET'),
-    endpoint: (endpoint ?? '').replace(/^(https:\/\/api\.github\.com)?\//, '').replace(/[?#].*$/, ''),
+  return { method: method ?? (input || fields.length > 0 ? 'POST' : 'GET'), endpoint: endpoint ?? '', fields, input }
+}
+
+function httpCall(argv) {
+  const input = argv.some((word) => /^(-d|--data.*|-F|--form.*|--json|-T|--upload-file)$/.test(word))
+  let method = null
+  argv.forEach((word, index) => {
+    const named = /^(?:-X|--request|--method)(?:=(.+))?$/.exec(word)
+    if (named) method = named[1] ?? argv[index + 1] ?? ''
+    else if (/^-X./.test(word)) method = word.slice(2)
+    else if (/^(PUT|POST|PATCH|DELETE)$/i.test(word)) method ??= word
+  })
+  return { method: (method ?? (input ? 'POST' : 'GET')).toUpperCase(), fields: [], input }
+}
+
+function endpointRefusal({ method, fields, input }, address) {
+  const endpoint = address.replace(/^(https?:\/\/api\.github\.com)?\//, '').replace(/[?#].*$/, '')
+  if (method === 'GET') return null
+  if (/^repos\/[^/]+\/[^/]+\/(pulls\/\d+\/merge|merges)$/.test(endpoint)) return refused.merge
+  const ref = /^repos\/[^/]+\/[^/]+\/git\/refs\/(.+)$/.exec(endpoint)?.[1]
+  if (ref && method === 'DELETE') return refused.branch
+  if (ref === 'heads/main') return refused.main
+  if (ref && fields.includes('force=true')) return refused.force
+  if (ref && input) return refused.hidden
+  if (/^repos\/[^/]+\/[^/]+\/contents\//.test(endpoint)) {
+    const branch = fields.find((field) => field.startsWith('branch='))?.slice(7)
+    if (input) return refused.hidden
+    if (!branch || /^(refs\/heads\/)?main$/.test(branch)) return refused.main
   }
+  return settingsPath.test(endpoint) ? refused.settings : null
 }
 
 function ghRefusal(words) {
@@ -145,81 +228,98 @@ function ghRefusal(words) {
     return refused.branch
   if (/^repo (edit|delete|rename|archive|unarchive|deploy-key|autolink)\b/.test(path)) return refused.settings
   if (/^(secret|variable) (set|delete|remove)\b/.test(path)) return refused.settings
+  if (/^alias (set|import)\b/.test(path)) return refused.hidden
+  if (/^auth token\b/.test(path) || (/^auth\b/.test(path) && args.some((word) => /^(--show-token|-t)$/.test(word))))
+    return refused.secret
   if (args[0] !== 'api') return null
-  const [found] = args.map((word) => mutation.exec(word)?.[0]).filter(Boolean)
-  if (found) return /merge/i.test(found) ? refused.merge : /Ref$/.test(found) ? refused.branch : refused.settings
-  const { method, endpoint } = apiCall(args.slice(1))
-  if (method === 'GET') return null
-  if (/^repos\/[^/]+\/[^/]+\/(pulls\/\d+\/merge|merges)$/.test(endpoint)) return refused.merge
-  if (/^repos\/[^/]+\/[^/]+\/git\/refs\/heads\/main$/.test(endpoint))
-    return method === 'DELETE' ? refused.branch : refused.main
-  if (/^repos\/[^/]+\/[^/]+\/git\/refs\//.test(endpoint)) {
-    if (method === 'DELETE') return refused.branch
-    if (args.includes('force=true')) return refused.force
-  }
-  return settingsPath.test(endpoint) ? refused.settings : null
+  const call = apiCall(args.slice(1))
+  return endpointRefusal(call, call.endpoint)
 }
 
-function toolRefusal(argv, directory, branchOf) {
+function takesText(words, directory) {
+  const name = basename(words[0] ?? '')
+  const [first] = words.slice(1).filter((word) => !word.startsWith('-'))
+  if (name === 'git')
+    return /^(commit|tag|notes|merge|stash|log|grep|show|revert|cherry-pick)$/.test(gitParts(words, directory).command)
+  if (name === 'gh') return /^(pr|issue|release|search|api|repo|label|gist)$/.test(first)
+  return name === 'orca' ? first === 'orchestration' : textTakers.has(name)
+}
+
+function toolRefusal(argv, context) {
   if (argv.some((word) => /\bapi\.vercel\.com\b/.test(word))) return refused.deploy
+  const address = argv.find((word) => /api\.github\.com\//.test(word))
+  const graph = argv.map((word) => mutation.exec(word)?.[0]).find(Boolean)
+  if (graph && (address || argv.includes('graphql')))
+    return /merge/i.test(graph) ? refused.merge : /Ref$/.test(graph) ? refused.branch : refused.settings
   const words = unwrap(argv)
   const name = basename(words[0] ?? '').replace(/@[^/]*$/, '')
   if (hostingTools.has(name)) return refused.deploy
-  const scripts = isShell(name) || name === 'eval' ? words.slice(1) : []
-  const quoted = argv.filter((word) => /\s/.test(word) && !scripts.includes(word))
-  for (const [texts, rule] of [
-    [scripts, commandRefusal],
-    [quoted, toolRefusal],
-  ])
-    for (const text of texts) {
-      const reason = scriptRefusal(text, directory, branchOf, rule)
-      if (reason) return reason
-    }
-  for (let index = 0; index < argv.length; index++) {
-    const tool = basename(argv[index])
-    const reason =
-      tool === 'git'
-        ? gitRefusal(argv.slice(index), directory, branchOf)
-        : tool === 'gh'
-          ? ghRefusal(argv.slice(index))
-          : null
-    if (reason) return reason
-  }
-  return null
+  const runsText = isShell(name) || name === 'eval'
+  const texts = runsText ? words.slice(1) : argv.filter((word) => /\s/.test(word))
+  const rule = runsText || context.piped ? commandRefusal : takesText(words, context.directory) ? null : toolRefusal
+  const reasons = [
+    address && endpointRefusal(httpCall(argv), address),
+    ...texts.map((text) => rule && scriptRefusal(text, context.directory, context.branchOf, rule)),
+    ...argv.map((word, index) => {
+      if (basename(word) === 'git') return gitRefusal(argv.slice(index), context.directory, context.branchOf)
+      return basename(word) === 'gh' ? ghRefusal(argv.slice(index)) : null
+    }),
+  ]
+  return reasons.find(Boolean) ?? null
 }
 
-function commandRefusal(argv, directory, branchOf) {
-  if (argv.some((word) => word.split(/[=:,]/).some(isEnvFile))) return refused.env
-  return toolRefusal(argv, directory, branchOf)
+function commandRefusal(argv, context) {
+  const pieces = argv.filter((word) => !/\s/.test(word)).flatMap((word) => [word, ...word.split(/[=:,]/)])
+  if (pieces.some(isEnvFile)) return refused.env
+  if (pieces.some((piece) => tokenFile.test(piece))) return refused.secret
+  if (pieces.some((piece) => isGuardFile(resolve(context.directory, piece)))) return refused.guard
+  if (interpreters.test(basename(unwrap(argv)[0] ?? ''))) {
+    const named = argv.flatMap((word) => word.match(envInText) ?? [])
+    if (named.some((file) => file !== '.env.example')) return refused.env
+    if (argv.some((word) => guardInText.test(word))) return refused.guard
+  }
+  return toolRefusal(argv, context)
 }
 
 function scriptRefusal(script, directory, branchOf, rule = commandRefusal) {
-  for (const argv of commands(script)) {
+  const all = commands(script)
+  const piped = all.some((argv) => argv.some((word) => isShell(word) || /^(eval|source)$/.test(word)))
+  for (const argv of all) {
     if (argv[0] === 'cd' || argv[0] === 'pushd') directory = resolve(directory, argv[1] ?? '')
-    if (argv[0] === 'git' && /^(checkout|switch)$/.test(argv[1]) && argv[2] === 'main') branchOf = () => 'main'
-    const reason = rule(argv, directory, branchOf)
+    const branch = branchAfter(argv, directory)
+    if (branch !== undefined) branchOf = () => branch
+    const reason = rule(argv, { directory, branchOf, piped })
     if (reason) return reason
   }
   return null
+}
+
+function strings(value, key = '', found = []) {
+  if (typeof value === 'string') found.push([key, value])
+  else if (Array.isArray(value)) for (const item of value) strings(item, key, found)
+  else if (value && typeof value === 'object')
+    for (const [name, inner] of Object.entries(value)) strings(inner, name, found)
+  return found
 }
 
 export function refusal(call, branchOf = currentBranch) {
   const { tool_name: tool = '', tool_input: input = {}, cwd = process.cwd() } = call
-  if (tool === 'Bash') return scriptRefusal(input.command ?? '', cwd, branchOf)
-  if (tool.startsWith('mcp__')) {
-    const [found] = mcpTool.exec(tool) ?? []
-    if (mcpWrite.test(tool) && /^(refs\/heads\/)?main$/.test(input.branch ?? 'main')) return refused.main
-    if (!found) return null
-    if (/merge/i.test(found)) return refused.merge
-    return /delete/i.test(found) ? refused.branch : /update/i.test(found) ? refused.settings : refused.deploy
+  for (const [key, text] of strings(input)) {
+    const reason = /^(command|cmd)$/i.test(key) ? scriptRefusal(text, cwd, branchOf) : null
+    if (reason) return reason
+    if (!/path|file|glob/i.test(key)) continue
+    if (tool !== 'Write' && isEnvFile(text)) return refused.env
+    if (!readers.test(tool) && isGuardFile(resolve(cwd, text))) return refused.guard
   }
-  const paths = [input.file_path, input.notebook_path, input.path, input.glob]
-  return tool !== 'Write' && paths.some((path) => typeof path === 'string' && isEnvFile(path))
-    ? refused.env
-    : null
+  if (!tool.startsWith('mcp__')) return null
+  const [found] = mcpTool.exec(tool) ?? []
+  if (mcpWrite.test(tool) && /^(refs\/heads\/)?main$/.test(input.branch ?? 'main')) return refused.main
+  if (!found) return null
+  if (/merge/i.test(found)) return refused.merge
+  return /delete/i.test(found) ? refused.branch : /update/i.test(found) ? refused.settings : refused.deploy
 }
 
-if (import.meta.main) {
+if (import.meta.main ?? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let reason
   try {
     reason = refusal(JSON.parse(readFileSync(0, 'utf8')))

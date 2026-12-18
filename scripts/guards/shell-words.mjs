@@ -19,16 +19,15 @@ export function isShell(word) {
   return /(^|\/)(ba|z|da|k)?sh$/.test(word)
 }
 
-function heredocBodies(source, newline, delimiters) {
-  const bodies = []
+function afterHeredocs(source, newline, heredocs) {
   let index = newline
-  for (const delimiter of delimiters) {
+  for (const { delimiter, owner } of heredocs) {
     const lines = source.slice(index + 1).split('\n')
     const last = lines.findIndex((line) => line.trim() === delimiter)
-    bodies.push(lines.slice(0, last < 0 ? lines.length : last).join('\n'))
+    owner.push(lines.slice(0, last < 0 ? lines.length : last).join('\n'))
     index = last < 0 ? source.length : index + lines.slice(0, last + 1).join('\n').length + 1
   }
-  return { index, bodies }
+  return index
 }
 
 export function commands(source) {
@@ -36,13 +35,11 @@ export function commands(source) {
   let words = []
   let word = null
   let heredocs = []
-  let shellOnLine = false
   const add = (text) => {
     word = (word ?? '') + text
   }
   const endWord = () => {
     if (word !== null) words.push(word)
-    if (word !== null && isShell(word)) shellOnLine = true
     word = null
   }
   const endCommand = () => {
@@ -81,18 +78,18 @@ export function commands(source) {
       index = substitution(index + 1, endOf(source, '`', index))
     } else if (character === '#' && word === null) {
       index = endOf(source, '\n', index) - 1
-    } else if (character === '<' && next === '<' && source[index + 2] !== '<') {
+    } else if (source.startsWith('<<<', index)) {
+      endWord()
+      index += 2
+    } else if (character === '<' && next === '<') {
       const heredoc = /^<<-?[ \t]*(["']?)([^\s"'<>|;&()]+)\1/.exec(source.slice(index))
       endWord()
-      if (heredoc) heredocs.push(heredoc[2])
+      if (heredoc) heredocs.push({ delimiter: heredoc[2], owner: words })
       index += heredoc ? heredoc[0].length - 1 : 1
     } else if (character === '\n') {
       endCommand()
-      const after = heredocBodies(source, index, heredocs)
-      if (shellOnLine) for (const body of after.bodies) found.push(...commands(body))
-      index = after.index
+      index = afterHeredocs(source, index, heredocs)
       heredocs = []
-      shellOnLine = false
     } else if (';&|()'.includes(character)) endCommand()
     else if (character === '<' || character === '>' || /\s/.test(character)) endWord()
     else add(character)

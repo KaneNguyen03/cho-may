@@ -20,7 +20,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Read|Edit|MultiEdit|NotebookEdit|Grep|mcp__.*",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",

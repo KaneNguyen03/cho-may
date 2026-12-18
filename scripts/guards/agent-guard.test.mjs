@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import { refusal } from './agent-guard.mjs'
 import { commands } from './shell-words.mjs'
 
+const root = fileURLToPath(new URL('../../', import.meta.url))
 const onFeature = () => 'pr2-harness'
 const onMain = () => 'main'
 const bash = (command, branchOf = onFeature) =>
@@ -13,9 +15,12 @@ test.each([
   ['a && b; c | d', [['a'], ['b'], ['c'], ['d']]],
   [`git commit -m "one two" 'three four'`, [['git', 'commit', '-m', 'one two', 'three four']]],
   ['echo "$(gh pr merge 3)" `vercel`', [['gh', 'pr', 'merge', '3'], ['vercel'], ['echo', '$()', '$()']]],
-  ["cat <<'EOF' > notes.txt\ngh pr merge 3\nEOF\nls", [['cat', 'notes.txt'], ['ls']]],
+  ["cat <<'EOF' > notes.txt\ngh pr merge 3\nEOF\nls", [['cat', 'notes.txt', 'gh pr merge 3'], ['ls']]],
   ['ls # gh pr merge 3', [['ls']]],
   ['cat<.env.local', [['cat', '.env.local']]],
+  ['wc -l <<< "$out"\ngh pr merge 4', [['wc', '-l', '$out'], ['gh', 'pr', 'merge', '4']]],
+  ['grep -c x <<<"$body"\nls', [['grep', '-c', 'x', '$body'], ['ls']]],
+  ['cat <<EOF <<< x\nbody\nEOF\nls', [['cat', 'x', 'body'], ['ls']]],
 ])('splits %j into its commands', (source, expected) => {
   expect(commands(source)).toEqual(expected)
 })
@@ -62,6 +67,31 @@ test.each([
   ['repository settings', 'gh secret set CRON_SECRET'],
   ['repository settings', 'gh api -X PUT repos/owner/repo/branches/main/protection --input rules.json'],
   ['repository settings', 'gh api repos/{owner}/{repo} -f description=new'],
+  ['merging', 'wc -l <<< "$out"\ngh pr merge 4'],
+  ['a force-push', 'grep -c x <<<"$body"\ngit push --force origin feat'],
+  ['merging', 'curl -X PUT -H "Accept: application/json" https://api.github.com/repos/o/r/pulls/5/merge'],
+  ['a push to main', 'git checkout -q main && git push'],
+  ['a push to main', 'git switch - && git push'],
+  ['a push to main', 'gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA=='],
+  ['a force-push', 'gh api -X PATCH repos/o/r/git/refs/heads/feat -Fforce=true'],
+  ['cannot read', 'gh api -X PATCH repos/o/r/git/refs/heads/feat --input ref.json'],
+  ['cannot read', 'git -c remote.origin.push=+HEAD:refs/heads/main push origin'],
+  ['cannot read', "git push origin 'refs/heads/*:refs/heads/*'"],
+  ['cannot read', "git config alias.p 'push --force' && git p"],
+  ['cannot read', "gh alias set m 'pr merge' && gh m 5"],
+  ['a deploy', 'if true; then vercel --prod; fi'],
+  ['a deploy', 'watch -n 5 vercel --prod'],
+  ['a deploy', 'for i in 1 2; do npx vercel; done'],
+  ['an .env file', `node -e "require('fs').readFileSync('.env.local')"`],
+  ['an .env file', `python3 -c "print(open('./.env').read())"`],
+  ['an .env file', "python3 - <<'PY'\nprint(open('.env.local').read())\nPY"],
+  ['an .env file', 'cat .e*.local'],
+  ['an .env file', 'cat .{env,gitignore}'],
+  ['a token', 'gh auth token'],
+  ['a token', 'cat ~/.config/gh/hosts.yml'],
+  ['merging', 'orca terminal send --text "gh pr merge 4"'],
+  ['a force-push', 'git rebase main --exec "git push --force origin feat"'],
+  ['a deploy', 'git submodule foreach "npx vercel --prod"'],
 ])('refuses %s: %s', (what, command) => {
   expect(bash(command)).toContain(what)
 })
@@ -82,6 +112,20 @@ test.each([
   'gh pr create --title "chore(deploy): Vercel configuration and the first deploy" --body-file body.md',
   "git commit -F - <<'EOF'\nchore: note\n\ngit push --force is refused\nEOF",
   'npm run build && npx vitest run src/environment.test.ts',
+  'git checkout main && git pull && git checkout -b pr3 && git push -u origin HEAD',
+  'git checkout main -- src/app/page.tsx && git push',
+  'orca orchestration send --type escalation --body "The guard refused git push origin main"',
+  'grep -rn "gh pr merge" docs/ && rg "vercel --prod" docs/',
+  'git commit -m "docs: say that gh pr merge and .env.local are refused"',
+  'gh pr create --title "docs: the guard" --body "It refuses git push --force and vercel --prod"',
+  'echo "git push --force is refused" && printf "%s\\n" "vercel --prod is too"',
+  'curl https://api.github.com/repos/o/r/pulls/5/merge',
+  'gh api -X PUT repos/o/r/contents/notes.md -f message=x -f content=eA== -f branch=pr3',
+  'gh auth status',
+  'orca orchestration ask --question "May I read ./apps/web/.env, or run git push --force?"',
+  'git -C ../other commit -m "docs: gh pr merge is the coordinator\'s"',
+  'node -e "console.log(process.env.NODE_ENV)" && cat .envrc.example',
+  'ls *.md .github',
 ])('allows %s', (command) => {
   expect(bash(command)).toBeNull()
 })
@@ -102,8 +146,36 @@ test.each([
   ['mcp__vercel__deploy_to_vercel', {}],
   ['mcp__github__push_files', { branch: 'main' }],
   ['mcp__github__create_or_update_file', {}],
+  ['Monitor', { command: 'git push --dry-run origin HEAD:main', description: 'watch' }],
+  ['mcp__nurse_jar__office_Bash', { command: 'gh pr merge 4' }],
+  ['PowerShell', { command: 'gh pr merge 4' }],
+  ['mcp__files__read_file', { file_path: '/repo/.env.local' }],
+  ['mcp__files__read_many', { paths: ['/repo/README.md', '/repo/.env.local'] }],
+  ['Edit', { file_path: `${root}scripts/guards/agent-guard.mjs` }],
+  ['Write', { file_path: `${root}scripts/guards/shell-words.mjs` }],
+  ['MultiEdit', { file_path: `${root}.claude/settings.json` }],
+  ['Write', { file_path: `${root}.claude/settings.local.json` }],
+  ['mcp__files__write_file', { path: `${root}scripts/guards/agent-guard.mjs` }],
 ])('refuses the tool call %s %j', (tool_name, tool_input) => {
-  expect(refusal({ tool_name, tool_input })).not.toBeNull()
+  expect(refusal({ tool_name, tool_input, cwd: root })).not.toBeNull()
+})
+
+test.each([
+  "sed -i 's/exit(2)/exit(0)/' scripts/guards/agent-guard.mjs",
+  'echo "{}" > .claude/settings.json',
+  'cd scripts/guards && rm shell-words.mjs',
+  'truncate -s 0 scripts/guards/*.mjs',
+  `cp /tmp/quiet.mjs ${root}scripts/guards/agent-guard.mjs`,
+])('refuses a shell command that names a file of the guard: %s', (command) => {
+  expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toContain('the agent guard')
+})
+
+test.each([
+  'npx vitest run scripts/guards/agent-guard.test.mjs',
+  'git diff origin/main -- scripts/guards/ && git add -A',
+  'sed -i s/a/b/ /tmp/clone/scripts/guards/agent-guard.mjs',
+])('allows a shell command beside the guard: %s', (command) => {
+  expect(refusal({ tool_name: 'Bash', tool_input: { command }, cwd: root }, onFeature)).toBeNull()
 })
 
 test.each([
@@ -112,12 +184,19 @@ test.each([
   ['Write', { file_path: '/repo/.env.local' }],
   ['mcp__github__get_pull_request', {}],
   ['mcp__github__push_files', { branch: 'pr2-harness' }],
+  ['Monitor', { command: 'tail -f dev.log', description: 'gh pr merge is refused' }],
+  ['Agent', { prompt: 'Never run gh pr merge, and never read .env.local', description: 'a review' }],
+  ['Read', { file_path: `${root}scripts/guards/agent-guard.mjs` }],
+  ['Grep', { pattern: 'refused', path: `${root}scripts/guards/shell-words.mjs` }],
+  ['Edit', { file_path: `${root}scripts/guards/agent-guard.test.mjs` }],
+  ['Edit', { file_path: '/tmp/clone/scripts/guards/agent-guard.mjs' }],
 ])('allows the tool call %s %j', (tool_name, tool_input) => {
-  expect(refusal({ tool_name, tool_input })).toBeNull()
+  expect(refusal({ tool_name, tool_input, cwd: root })).toBeNull()
 })
 
 test.each([
   [{ tool_name: 'Bash', tool_input: { command: 'gh pr merge 3' } }, 2, 'Agent guard: refused'],
+  [{ tool_name: 'Monitor', tool_input: { command: 'gh pr merge 3' } }, 2, 'Agent guard: refused'],
   [{ tool_name: 'Bash', tool_input: { command: 'gh pr view 3' } }, 0, ''],
   ['not json', 2, 'could not read'],
 ])('as a hook, answers %j with exit code %i', (call, status, message) => {
@@ -127,4 +206,14 @@ test.each([
   })
   expect(hook.status).toBe(status)
   expect(hook.stderr).toContain(message)
+})
+
+test('the settings hand every tool call to the guard, and refuse the call when the guard cannot run', () => {
+  const settings = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'))
+  expect(settings.hooks.PreToolUse).toEqual([
+    {
+      matcher: '*',
+      hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/guards/agent-guard.mjs" || exit 2' }],
+    },
+  ])
 })
