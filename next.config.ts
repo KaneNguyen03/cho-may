@@ -14,6 +14,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
   async headers() {

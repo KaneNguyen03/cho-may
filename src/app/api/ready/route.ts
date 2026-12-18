@@ -1,9 +1,10 @@
-import { sql } from 'drizzle-orm'
-import { getDb } from '../../../server/db/client'
+import { connection } from 'next/server'
+import { databaseAnswers } from '../../../server/data'
 
 export async function GET() {
+  await connection()
   try {
-    await getDb().execute(sql`select 1`)
+    await databaseAnswers()
     return new Response('ready')
   } catch (error) {
     const cause = error instanceof Error ? (error.cause ?? error) : error
