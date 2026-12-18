@@ -1,0 +1,74 @@
+CAUGHT  contrast: brick lightened  (src/app/globals.css)
+          brick on paper has a contrast of at least 4.5:1 7ms
+          card on brick has a contrast of at least 4.5:1 1ms
+          brick on card has a contrast of at least 4.5:1 1ms
+CAUGHT  contrast: ochre ring darkened towards pine  (src/app/globals.css)
+          ink on ochre has a contrast of at least 4.5:1 6ms
+          the ochre focus ring has a contrast of at least 3:1 on pine 1ms
+          src/app/globals.test.ts > ink on ochre has a contrast of at least 4.5:1
+CAUGHT  type token: 17 px becomes 18 px  (src/app/globals.css)
+          globals.css defines the ten type sizes and two line heights of design §8.3 10ms
+          src/app/globals.test.ts > globals.css defines the ten type sizes and two line heights of design §8.3
+CAUGHT  shape token: a third corner radius  (src/app/globals.css)
+          globals.css keeps the shapes of design §8.4: two corners, 48 px controls, no shadows 9ms
+          src/app/globals.test.ts > globals.css keeps the shapes of design §8.4: two corners, 48 px controls, no shadows
+CAUGHT  tap target utility shrunk to 40 px  (src/app/globals.css)
+          globals.css gives every control a 44 px tap target and a 3 px focus ring 8ms
+          src/app/globals.test.ts > globals.css gives every control a 44 px tap target and a 3 px focus ring
+CAUGHT  focus ring thinned to 2 px  (src/app/globals.css)
+          globals.css gives every control a 44 px tap target and a 3 px focus ring 6ms
+          src/app/globals.test.ts > globals.css gives every control a 44 px tap target and a 3 px focus ring
+CAUGHT  button: pending no longer locks it  (src/ui/Button.tsx)
+          a primary button is locked while disabled or pending 147ms
+          a quiet button is locked while disabled or pending 8ms
+          a danger button is locked while disabled or pending 11ms
+CAUGHT  field: error no longer marks the input invalid  (src/ui/Field.tsx)
+          a field is named by its label and described by its hint or its error 27ms
+          a select is named by its label and described by its hint or its error 16ms
+          src/ui/controls.test.tsx > a field is named by its label and described by its hint or its error
+CAUGHT  stepper: value no longer kept inside its bounds  (src/ui/QuantityStepper.tsx)
+          a quantity above the most allowed is shown as the most, also when the most shrinks, and a disabled stepper locks every control 19ms
+          src/ui/controls.test.tsx > a quantity above the most allowed is shown as the most, also when the most shrinks, and a disabled stepper locks every cont
+CAUGHT  stepper: minus stays enabled at the bottom  (src/ui/QuantityStepper.tsx)
+          the quantity stepper stays between its bounds and reports each change 31ms
+          src/ui/controls.test.tsx > the quantity stepper stays between its bounds and reports each change
+CAUGHT  stepper: plus stays enabled at the top  (src/ui/QuantityStepper.tsx)
+          the quantity stepper stays between its bounds and reports each change 31ms
+          src/ui/controls.test.tsx > the quantity stepper stays between its bounds and reports each change
+CAUGHT  price: no longer written in đồng  (src/ui/Price.tsx)
+          a price is written in đồng, and only a deal carries its named, struck-through original 37ms
+          a product card is one link with its photo, name, place and price, and its rating when it has one 14ms
+          src/ui/content.test.tsx > a price is written in đồng, and only a deal carries its named, struck-through original
+CAUGHT  deal card: percentage rounded down  (src/ui/DealCard.tsx)
+          a deal card at 119000 ₫ down from 160000 ₫ is badged −26% 26ms
+          src/ui/content.test.tsx > a deal card at 119000 ₫ down from 160000 ₫ is badged −26%
+CAUGHT  header: cart badge shown at zero  (src/ui/Header.tsx)
+          the header with 0 in the cart 22ms
+          src/ui/content.test.tsx > the header with 0 in the cart
+CAUGHT  pagination: links back from page 1  (src/ui/Pagination.tsx)
+          pagination on page 1 of 3 links back to undefined and on to /c?page=2 18ms
+          src/ui/content.test.tsx > pagination on page 1 of 3 links back to undefined and on to /c?page=2
+CAUGHT  tabs: current tab no longer marked  (src/ui/Tabs.tsx)
+          tabs mark the current one, an empty state offers its action, an alert is announced by its tone 22ms
+          src/ui/content.test.tsx > tabs mark the current one, an empty state offers its action, an alert is announced by its tone
+CAUGHT  alert: an error is no longer announced  (src/ui/Alert.tsx)
+          tabs mark the current one, an empty state offers its action, an alert is announced by its tone 28ms
+          src/ui/content.test.tsx > tabs mark the current one, an empty state offers its action, an alert is announced by its tone
+CAUGHT  stars: filled by rounding up  (src/ui/Stars.tsx)
+          rating stars fill to the nearest star, a badge shows its text, a skeleton is hidden from readers 23ms
+          src/ui/content.test.tsx > rating stars fill to the nearest star, a badge shows its text, a skeleton is hidden from readers
+CAUGHT  tap target: taken off the tabs  (src/ui/Tabs.tsx)
+          every control, or the label of a checkbox or a radio, carries the 44 px tap target 22ms
+          src/app/styleguide/page.test.tsx > every control, or the label of a checkbox or a radio, carries the 44 px tap target
+CAUGHT  tap target: taken off the checkbox label  (src/ui/Choice.tsx)
+          every control, or the label of a checkbox or a radio, carries the 44 px tap target 27ms
+          src/app/styleguide/page.test.tsx > every control, or the label of a checkbox or a radio, carries the 44 px tap target
+CAUGHT  focus ring: hidden on every button  (src/ui/Button.tsx)
+          no control hides its focus ring unless the frame around it shows one 11ms
+          src/app/styleguide/page.test.tsx > no control hides its focus ring unless the frame around it shows one
+CAUGHT  a photo without alt text  (src/ui/CategoryChip.tsx)
+          the style guide has one main landmark, headings in order, an alt on every photo and a name on every input 16ms
+          src/app/styleguide/page.test.tsx > the style guide has one main landmark, headings in order, an alt on every photo and a name on every input
+
+22 of 22 breaks caught
+working tree clean after the run

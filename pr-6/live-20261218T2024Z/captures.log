@@ -1,0 +1,42 @@
+shots/styleguide-phone-390x844.png
+shots/styleguide-phone-full.png
+shots/header-phone-390x844.png {"x":0,"y":0,"width":390,"height":125}
+shots/product-card-phone-390x844.png {"x":12,"y":4644.3125,"width":183,"height":336.03125}
+shots/deal-card-phone-390x844.png {"x":12,"y":6241.140625,"width":180,"height":312.78125}
+phone-390x844: sideways overflow 0px
+shots/styleguide-desktop-1440x900.png
+shots/styleguide-desktop-full.png
+shots/header-desktop-1440x900.png {"x":0,"y":0,"width":1440,"height":83}
+shots/product-card-desktop-1440x900.png {"x":164,"y":3281.0625,"width":266,"height":469.6875}
+shots/deal-card-desktop-1440x900.png {"x":164,"y":4487.234375,"width":182,"height":314.78125}
+desktop-1440x900: sideways overflow 0px
+shots/home-phone-390x844.png
+shots/home-desktop-1440x900.png
+review/states/focus-button-phone-390x844.png
+review/states/focus-field-phone-390x844.png
+review/states/focus-search-phone-390x844.png
+review/states/focus-search-submit-phone-390x844.png
+review/states/focus-select-phone-390x844.png
+review/states/focus-checkbox-phone-390x844.png
+review/states/focus-radio-phone-390x844.png
+review/states/focus-stepper-phone-390x844.png
+review/states/focus-product-card-phone-390x844.png
+review/states/focus-deal-card-on-pine-phone-390x844.png
+review/states/focus-category-chip-phone-390x844.png
+review/states/focus-breadcrumb-phone-390x844.png
+review/states/focus-tab-phone-390x844.png
+review/states/focus-pagination-phone-390x844.png
+review/states/focus-footer-link-phone-390x844.png
+headless (hover: hover) before emulation: true
+review/states/hover-product-card-desktop-1440x900.png
+review/states/hover-button-desktop-1440x900.png
+review/states/hover-quiet-button-desktop-1440x900.png
+review/states/hover-category-chip-desktop-1440x900.png
+shots/look-a-beside-header-phone-390x844.png
+shots/look-a-beside-product-card-phone-390x844.png
+shots/look-a-beside-deal-card-phone-390x844.png
+shots/look-a-beside-header-desktop-1440x900.png
+shots/look-a-beside-product-card-desktop-1440x900.png
+shots/look-a-beside-deal-card-desktop-1440x900.png
+shots/focus-rings-phone-390x844.png
+shots/hover-states-desktop-1440x900.png

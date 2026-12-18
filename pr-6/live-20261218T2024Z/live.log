@@ -1,0 +1,101 @@
+Plan PR 4, feat(ui): design system from look A. Builder's live run.
+
+Commit    3e03310cfaa9edfaf3db4f89c2f510b93392dbc2 (branch KaneNguyen03/pr4-ui, from main at 42a92c8)
+When      2026-12-18, about 20:10 to 20:25 UTC
+Host      the shared 2-core build host, Node 26.13.1, npm 11.20.0
+Browser   the Chromium already on the host: ~/.cache/ms-playwright/chromium_headless_shell-1255 (no download)
+Load      every heavy command through scripts/wait-for-load.sh (1-minute load 4 or lower, nice 19)
+
+Files beside this one
+  lint.log typecheck.log test.log build.log planted.log audit.log   the automated checks at 3e03310
+  guards.log        npm run guards, with the pull request's title and description
+  db-reset.log      npm run db:reset
+  captures.log      what each capture script wrote, with the clip of each part
+  measure.log       tap targets, Tab order and focus rings, measured in the browser
+  network.log       every request the page makes, and console errors
+  failing-first.log 22 breaks, one per rule, and the test that caught each
+  shots/            the captures
+  tools/            the scripts that took them, so a reviewer can run the same
+
+1. Automated checks at 3e03310
+  npm run lint        passes
+  npm run typecheck   passes
+  npm test            452 pass, 16 skipped (the database tests, no DATABASE_URL), 24 files
+  npm run build       passes; / and /styleguide are static, /healthz and /api/ready dynamic
+  npm run planted     muted-text-contrast: caught
+  npm audit --audit-level=high   passes (4 moderate, all through drizzle-kit's esbuild, as on main)
+  npm run guards      all eight ok (see guards.log)
+
+2. The live run, on the built app
+  npm run db:reset    sandboxes 1, users 5, shops 3, categories 8, products 18, product_images 18.
+                      Before it: no other client was connected to the dev database.
+  node --env-file=.env.example node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3104
+  GET /styleguide 200, GET / 200, GET /healthz 200 "ok", GET /api/ready 200.
+  The four response headers of design §7.2 are on / and on /styleguide.
+
+3. What the plan's "Checks" line asks
+
+  "The contrast test covers every pair of §8.2."
+    src/app/globals.test.ts: the nine pairs §8.2 measures, six more that the components use
+    (ink on card, ink on wash, pine on card, brick on card, on-pine on ink, card on ink), each at 4.5:1,
+    and the ochre focus ring on pine at 3:1.
+
+  "Each component renders each state."
+    src/ui/controls.test.tsx and src/ui/content.test.tsx, 23 tests over the 20 components.
+    Seen on /styleguide in the browser, phone first: shots/styleguide-phone-full.png and
+    shots/styleguide-desktop-full.png. Focus and hover, which a still page cannot show, are in
+    shots/focus-rings-phone-390x844.png and shots/hover-states-desktop-1440x900.png.
+
+  "At 390 px every control measures at least 44 x 44 and shows the focus ring."
+    Measured in the browser (measure.log), at 390 x 844 and again at 1440 x 900:
+      87 controls; smallest width 48 px, smallest height 44 px; none under 44 x 44.
+      For a checkbox or a radio the label is measured, which is what a finger taps.
+      Tab reaches 70 controls, which is every enabled one (a radio group is one stop).
+      All 70 show a 3 px solid ring: pine on 62, ochre on the 8 that sit on pine
+      (six deal cards, two search buttons). The search box shows its ring on its frame.
+      No sideways overflow.
+    In the tests, where no browser runs: src/app/styleguide/page.test.tsx fails when a control on
+    the style guide lacks the tap class or hides its ring, and src/app/globals.test.ts fails when
+    the tap class is under 44 px or the ring under 3 px.
+
+4. Tried by hand (failing-first.log)
+  22 breaks, each made in the working tree, tested and put back: contrast, a type size, a corner,
+  the tap target, the ring, and one or two per component with logic. 22 of 22 were caught.
+  The first run caught 21: the stepper clamped its value in two places, and removing one changed
+  nothing. Commit 3e03310 keeps one clamp, at render, and tests it with a maximum that shrinks.
+
+5. Other things looked at
+  network.log: 84 requests over both sizes, every one to the site's own origin; 17 font files and
+  14 photographs; no failed request, no console error. The page's HTML names no other origin.
+  The home page of plan PR 1 is unchanged by the new tokens: shots/home-phone-390x844.png and
+  shots/home-desktop-1440x900.png.
+
+6. Look A beside the build (shots/look-a-beside-*.png)
+  Left: a crop of design/looks/shots/a-phone-full.jpg or a-desktop-full.jpg. Right: /styleguide.
+  Header, phone      no difference seen.
+  Product card, phone  no difference seen.
+  Deal card, phone   intended: the photo and the badge have 4 px corners, look A draws 3 px (§8.4 has 4 and 6).
+  Header, desktop    intended: wordmark 40 px, look A 36 px; "Đăng nhập" and "Giỏ hàng" 15 px,
+                     look A 14 px. §8.3 has ten sizes and neither 36 nor 14 is one of them.
+  Product card, desktop  intended: name 20 px, look A 19 px, for the same reason.
+  Deal card, desktop intended: the 4 px corner again. Nothing else.
+  Content: the style guide shows six of look A's products and a seventh deal (honey), and
+  seven of its eight categories, because it serves only the CC0 photographs.
+  No defect remains that I could see.
+
+7. How the captures were taken
+  The headless Chromium is driven over its debugging port by tools/cdp.mjs, with Node's own
+  WebSocket: no package was installed. It starts with --no-sandbox, as Playwright starts this
+  same build, because the host does not allow it a sandbox; and with
+  --host-resolver-rules that leave only localhost resolvable. Look A's reference shots were
+  served to it from a local python3 -m http.server on 127.0.0.1:3105 for the side-by-side sheets.
+  The headless shell reports no hover-capable pointer, and Tailwind's hover styles need one, so it
+  is started with --blink-settings that give it a mouse; without them the hover captures show the
+  resting state.
+
+8. Not verified
+  No real phone and no browser but this Chromium. No screen reader. No axe scan: axe arrives with
+  the end-to-end harness in plan PR 15. The measurements in measure.log are a live run, not a CI
+  check; CI holds the class and token tests only, until PR 15 can measure in a browser.
+  prefers-reduced-motion: reduce was not captured; the transitions sit behind Tailwind's
+  motion-safe variant.

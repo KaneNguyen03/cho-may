@@ -1,0 +1,10 @@
+
+390 x 844: 87 controls; smallest width 48 px, smallest height 44 px; under 44 x 44: 0
+390 x 844: Tab reaches 70 controls of 70 enabled; without a 3 px solid ring: 0; ring colours: rgb(30, 74, 59) on 62 | rgb(226, 177, 60) on 8
+390 x 844: sideways overflow 0 px
+
+1440 x 900: 87 controls; smallest width 48 px, smallest height 44 px; under 44 x 44: 0
+1440 x 900: Tab reaches 70 controls of 70 enabled; without a 3 px solid ring: 0; ring colours: rgb(30, 74, 59) on 62 | rgb(226, 177, 60) on 8
+1440 x 900: sideways overflow 0 px
+
+PASSED
