@@ -1,0 +1,4 @@
+{
+  "rule": "No control hides its focus ring unless the frame around it shows one (design §8.6)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/styleguide/page.test.tsx"]
+}

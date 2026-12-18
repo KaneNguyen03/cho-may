@@ -1,0 +1,15 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index b1199fc..6ee9a53 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -49,8 +49,8 @@
+ }
+ 
+ @utility tap {
+-  min-width: 2.75rem;
+-  min-height: 2.75rem;
++  min-width: 2.5rem;
++  min-height: 2.5rem;
+ }
+ 
+ @custom-variant locked (&:is(:disabled, [aria-disabled='true']));

@@ -1,0 +1,4 @@
+{
+  "rule": "A pine control that draws its focus ring inside itself draws it in ochre (design §8.2)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/styleguide/page.test.tsx"]
+}

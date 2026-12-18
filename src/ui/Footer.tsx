@@ -1,0 +1,36 @@
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+
+type FooterProps = {
+  tagline: string
+  columns: { title: string; links: { href: string; label: string }[] }[]
+  children: ReactNode
+}
+
+export function Footer({ tagline, columns, children }: FooterProps) {
+  return (
+    <footer className="border-t border-ink bg-card pt-9 pb-7">
+      <div className="mx-auto grid max-w-290 grid-cols-2 gap-x-4 gap-y-6 px-5 sm:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
+        <div className="col-span-full sm:col-auto">
+          <p className="mb-2 font-serif text-2xl/none font-semibold tracking-[-0.01em] text-pine italic">Chợ Mây</p>
+          <p>{tagline}</p>
+        </div>
+        {columns.map(({ title, links }) => (
+          <nav key={title} aria-label={title}>
+            <h2 className="mb-1 text-sm font-semibold tracking-[0.12em] text-pine uppercase">{title}</h2>
+            <ul>
+              {links.map(({ href, label }) => (
+                <li key={label}>
+                  <Link href={href} className="tap inline-flex items-center underline-offset-4 hover:underline">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <p className="col-span-full border-t border-line pt-4 text-sm text-muted">{children}</p>
+      </div>
+    </footer>
+  )
+}

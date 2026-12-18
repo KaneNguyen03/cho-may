@@ -1,0 +1,4 @@
+{
+  "rule": "Every control keeps a tap target of at least 44 × 44 px (design §8.6)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/globals.test.ts"]
+}

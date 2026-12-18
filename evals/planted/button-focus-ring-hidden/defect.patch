@@ -1,0 +1,13 @@
+diff --git a/src/ui/Button.tsx b/src/ui/Button.tsx
+index 5fb48ee..0c5a673 100644
+--- a/src/ui/Button.tsx
++++ b/src/ui/Button.tsx
+@@ -4,7 +4,7 @@ import Link from 'next/link'
+ import type { ComponentProps } from 'react'
+ 
+ const base =
+-  'tap inline-flex min-h-control items-center justify-center rounded-sm font-semibold motion-safe:transition-colors locked:cursor-not-allowed locked:aria-busy:cursor-progress'
++  'tap inline-flex outline-none min-h-control items-center justify-center rounded-sm font-semibold motion-safe:transition-colors locked:cursor-not-allowed locked:aria-busy:cursor-progress'
+ 
+ const variants = {
+   primary: 'bg-pine px-6 text-on-pine hover:bg-ink locked:bg-wash locked:text-muted',

@@ -1,0 +1,13 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index b1199fc..7b29258 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -64,8 +64,4 @@
+     outline: 3px solid var(--color-pine);
+     outline-offset: 3px;
+   }
+-
+-  .bg-pine :focus-visible {
+-    outline-color: var(--color-ochre);
+-  }
+ }

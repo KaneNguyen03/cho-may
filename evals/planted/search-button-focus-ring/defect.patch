@@ -1,0 +1,13 @@
+diff --git a/src/ui/Header.tsx b/src/ui/Header.tsx
+index d13b216..a3a13c2 100644
+--- a/src/ui/Header.tsx
++++ b/src/ui/Header.tsx
+@@ -60,7 +60,7 @@ export function Header({ hrefs, labels, cartCount, children }: HeaderProps) {
+           <button
+             type="submit"
+             aria-label={labels.submit}
+-            className="tap grid w-13 place-items-center bg-pine text-on-pine focus-visible:-outline-offset-5 focus-visible:outline-ochre"
++            className="tap grid w-13 place-items-center bg-pine text-on-pine focus-visible:-outline-offset-5"
+           >
+             <svg {...icon}>
+               <circle cx="11" cy="11" r="6.5" />
