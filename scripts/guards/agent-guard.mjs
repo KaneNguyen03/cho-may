@@ -76,8 +76,16 @@ function isEnvFile(path) {
   return envFile.test(path) || (name.startsWith('.') && envNames.some((env) => globMatches(name, env)))
 }
 
+function realPath(path) {
+  try {
+    return realpathSync(path)
+  } catch {
+    return path
+  }
+}
+
 function isGuardFile(path) {
-  return guardFiles.some((file) => globMatches(path, file))
+  return guardFiles.some((file) => globMatches(path, file) || realPath(path) === file)
 }
 
 function unwrap(argv) {

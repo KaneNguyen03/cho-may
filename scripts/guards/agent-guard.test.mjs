@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import { refusal } from './agent-guard.mjs'
@@ -208,6 +210,17 @@ test.each([
   expect(hook.stderr).toContain(message)
 })
 
+test('knows a file of the guard through a link to it', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'guard-link-'))
+  symlinkSync(`${root}scripts/guards/agent-guard.mjs`, join(folder, 'notes.txt'))
+  try {
+    expect(refusal({ tool_name: 'Edit', tool_input: { file_path: join(folder, 'notes.txt') } })).toContain('the agent guard')
+    expect(bash(`sed -i s/a/b/ ${join(folder, 'notes.txt')}`)).toContain('the agent guard')
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
+})
+
 test('the settings hand every tool call to the guard, and refuse the call when the guard cannot run', () => {
   const settings = JSON.parse(readFileSync(new URL('../../.claude/settings.json', import.meta.url), 'utf8'))
   expect(settings.hooks.PreToolUse).toEqual([
@@ -216,4 +229,12 @@ test('the settings hand every tool call to the guard, and refuse the call when t
       hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/guards/agent-guard.mjs" || exit 2' }],
     },
   ])
+  expect(settings.permissions.deny).toEqual(
+    expect.arrayContaining([
+      'Edit(/.claude/settings.json)',
+      'Edit(/.claude/settings.local.json)',
+      'Edit(/scripts/guards/agent-guard.mjs)',
+      'Edit(/scripts/guards/shell-words.mjs)',
+    ]),
+  )
 })

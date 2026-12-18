@@ -14,7 +14,11 @@
       "Read(**/.env.*.local)",
       "Read(**/.env.development)",
       "Read(**/.env.production)",
-      "Read(**/.env.test)"
+      "Read(**/.env.test)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/scripts/guards/agent-guard.mjs)",
+      "Edit(/scripts/guards/shell-words.mjs)"
     ]
   },
   "hooks": {
