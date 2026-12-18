@@ -32,6 +32,16 @@ test.skipIf(noDatabase)('the template home has the eight categories, six deals a
   expect(home.fresh[0]).toMatchObject({ province: 'Hà Nội', photo: 'non-la.jpg', titleEn: 'Hand-woven palm-leaf hat' })
 })
 
+test.skipIf(noDatabase)('a product with a second photograph is listed once, with its first one', async () => {
+  await database.db.execute(sql`
+    insert into product_images (sandbox_id, product_id, position, kind, path, width, height, alt)
+    select sandbox_id, id, 1, 'library', 'gio-may.jpg', 600, 600, 'Ảnh thứ hai'
+    from products where sandbox_id = ${templateId} and slug = 'non-la-co-dan-tay'`)
+  const home = await readHome(database.db, templateId)
+  expect(slugs(home.fresh)).toEqual(seeded((product) => !onDeal(product)))
+  expect(home.fresh[0]).toMatchObject({ slug: 'non-la-co-dan-tay', photo: 'non-la.jpg' })
+})
+
 test.skipIf(noDatabase)('home lists only active products of active shops, and only from the sandbox asked for', async () => {
   const client = await database.db.$client.connect()
   try {
