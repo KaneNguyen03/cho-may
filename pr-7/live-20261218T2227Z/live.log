@@ -1,0 +1,186 @@
+# Live run of plan PR 5, commit fc0a865, 2026-12-18T22:16Z Pull request #7.
+# Host: shared 2-core builder host; every heavy command through scripts/wait-for-load.sh. Database: compose project cho-may-dev on 127.0.0.1:54329 (.env.example).
+
+$ scripts/wait-for-load.sh npm run db:reset
+ Network cho-may-dev_default Removed 
+> db:up
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db
+ Network cho-may-dev_default Creating 
+ Volume cho-may-dev_pgdata Creating 
+ Volume cho-may-dev_pgdata Created 
+ Network cho-may-dev_default Created 
+ Container cho-may-dev-db-1 Creating 
+ Container cho-may-dev-db-1 Created 
+ Container cho-may-dev-db-1 Starting 
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Waiting 
+ Container cho-may-dev-db-1 Healthy 
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+migrations applied
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+
+$ DATABASE_URL=<.env.example> scripts/wait-for-load.sh npm run build
+  Creating an optimized production build ...
+✓ Compiled successfully in 323ms
+  Running TypeScript ...
+  Finished TypeScript in 3.3s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/8) ...
+  Generating static pages using 1 worker (2/8) 
+  Generating static pages using 1 worker (4/8) 
+  Generating static pages using 1 worker (6/8) 
+✓ Generating static pages using 1 worker (8/8) in 703ms
+  Finalizing page optimization ...
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+ƒ Proxy (Middleware)
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+$ DATABASE_URL=<.env.example> npm start -- -p 3105   (in the background)
+$ bash /tmp/cho-may-pr5/live-checks.sh   (curl against the built app; saved here as tools/live-checks.sh)
+
+## 1. Addresses carry the language
+GET / with Accept-Language 'vi-VN,vi;q=0.9,en;q=0.8' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language 'en-US,en;q=0.9' -> 307 http://127.0.0.1:3105/en
+GET / with Accept-Language 'fr-FR,fr;q=0.9' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language '' -> 307 http://127.0.0.1:3105/vi
+GET /vi -> 200
+GET /en -> 200
+GET /fr -> 404
+GET /vi/khong-co -> 404
+GET /styleguide -> 200
+GET /healthz -> 200
+GET /api/ready -> 200
+/vi: <html lang="vi", 18 product links, 8 category links, Chợ chớp|Mới về sạp
+/en: <html lang="en", 18 product links, 8 category links, Flash deals|New at the stalls
+response headers of /vi:
+Cache-Control: s-maxage=3600, stale-while-revalidate=82800
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000
+X-Content-Type-Options: nosniff
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+hero preload: </hero-cho.jpg>; rel=preload; as="image"
+
+## 2. A second anonymous request runs no database query
+[]
+[{"pg_reload_conf":true}]
+request 1: GET /vi -> 200 75130 bytes
+request 1: GET /en -> 200 74507 bytes
+request 2: GET /vi -> 200 75130 bytes
+request 2: GET /en -> 200 74507 bytes
+request 3: GET /vi -> 200 75130 bytes
+request 3: GET /en -> 200 74507 bytes
+statements the database logged since 2026-12-18T22:17:00Z, during those six requests: 0
+GET /api/ready -> 200
+statements logged after one GET /api/ready (the control: logging is on): 1
+2026-12-18 22:17:03.953 UTC [246] LOG:  statement: select 1
+
+## 3. With the database stopped the home page still answers; only the readiness probe fails
+ Container cho-may-dev-db-1 Stopped 
+database stopped: GET /vi -> 200
+database stopped: GET /en -> 200
+database stopped: GET /api/ready -> 503
+database stopped: GET /healthz -> 200
+database stopped: /vi carries 18 product links
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Healthy 
+database started again: GET /api/ready -> 200
+[]
+[{"pg_reload_conf":true}]
+
+## 4. Automated checks on commit fc0a865
+$ scripts/wait-for-load.sh npm test
+ Test Files  30 passed | 3 skipped (33)
+      Tests  506 passed | 19 skipped (525)
+$ scripts/wait-for-load.sh npm run test:db   (every test file, with the database)
+ Test Files  33 passed (33)
+      Tests  525 passed (525)
+$ the three checks the plan names, by test name (npm run test:db -- --reporter=verbose, filtered)
+ ✓ eslint.config.test.mjs > src/app/api/ready/route.ts may not say: import { getDb } from '../../../server/db/client'
+ ✓ eslint.config.test.mjs > src/features/home/HomeView.tsx may not say: import { products } from '../../server/db/schema'
+ ✓ eslint.config.test.mjs > src/app/[locale]/page.tsx may not say: import pg from 'pg'
+ ✓ eslint.config.test.mjs > src/proxy.ts may not say: import { sql } from 'drizzle-orm'
+ ✓ eslint.config.test.mjs > src/i18n/locales.ts may not say: import { drizzle } from 'drizzle-orm/node-postgres'
+ ✓ eslint.config.test.mjs > src/domain/time.ts may not say: import { cacheLife } from 'next/cache'
+ ✓ eslint.config.test.mjs > src/domain/time.ts may not say: import { useState } from 'react'
+ ✓ eslint.config.test.mjs > src/domain/time.ts may not say: import { templateHome } from '../server/data'
+ ✓ eslint.config.test.mjs > src/domain/time.ts may not say: import { getDb } from '../server/db/client'
+ ✓ eslint.config.test.mjs > src/server/data/catalog.ts may say: import { getDb } from '../db/client'
+ ✓ eslint.config.test.mjs > src/server/db/testing.ts may say: import { drizzle } from 'drizzle-orm/node-postgres'
+ ✓ eslint.config.test.mjs > src/app/[locale]/page.tsx may say: import { templateHome } from '../../server/data'
+ ✓ eslint.config.test.mjs > src/instrumentation.ts may say: import { readEnv } from './server/db/env.mjs'
+ ✓ eslint.config.test.mjs > src/app/api/ready/route.test.ts may say: import { noDatabase } from '../../../server/db/testing'
+ ✓ src/server/data/catalog.test.ts > the template home has the eight categories, six deals and twelve new arrivals, newest first
+ ✓ src/server/data/catalog.test.ts > a product with a second photograph is listed once, with its first one
+ ✓ src/server/data/catalog.test.ts > home lists only active products of active shops, and only from the sandbox asked for
+ ✓ src/i18n/dictionaries.test.ts > en has exactly the keys of the first dictionary
+ ✓ src/i18n/dictionaries.test.ts > en fills in the same placeholders as the first dictionary
+ ✓ src/i18n/dictionaries.test.ts > every entry of vi is a string with words in it
+ ✓ src/i18n/dictionaries.test.ts > every entry of en is a string with words in it
+ ✓ src/i18n/dictionaries.test.ts > fill puts each value in its place and leaves an unknown placeholder as it is
+ ✓ src/domain/time.test.ts > one second before midnight in Vietnam, one second is left
+ ✓ src/domain/time.test.ts > at midnight in Vietnam the deal ends, and a second later a full day starts again
+ ✓ src/domain/time.test.ts > midnight is Vietnam midnight whatever time zone the server runs in
+ ✓ src/domain/time.test.ts > the seconds left read as hours, minutes and seconds
+      Tests  26 passed (26)
+$ scripts/wait-for-load.sh npm run lint        -> no finding
+$ scripts/wait-for-load.sh npm run typecheck   -> "Types generated successfully", tsc silent
+$ npm run guards                               -> no-comments ok, secrets ok (no leaks), brand ok, doc-links ok, migrations ok; pr-title, plan-scope and deps skipped before the pull request existed
+$ scripts/wait-for-load.sh npm run planted     -> five cases, all "caught"
+$ env -u DATABASE_URL npm run build            -> exit 1, 'Error occurred prerendering page "/vi"', "Error: DATABASE_URL is not set" (src/server/db/env.mjs:11)
+
+## 5. Breaks tried by hand, each run against the test named in the plan's Checks (sed on the file, test, file restored)
+caught  src/domain/time.ts          midnight left as 86400 instead of 0            -> time.test.ts, 2 failed
+caught  src/domain/time.ts          Vietnam taken as UTC+8                          -> time.test.ts, 3 failed
+caught  src/domain/time.ts          one second short                               -> time.test.ts, 3 failed
+caught  src/i18n/en.json            key "seeAll" removed                           -> dictionaries.test.ts, key parity failed
+caught  src/i18n/en.json            placeholder {count} renamed                    -> dictionaries.test.ts, placeholders failed
+caught  src/i18n/vi.json            an entry emptied                               -> dictionaries.test.ts failed
+caught  src/server/data/catalog.ts  shop status filter removed                     -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  product status filter removed                  -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  sandbox filter removed from products           -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  sandbox dropped from the shop join             -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  sandbox filter removed from categories         -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  sandbox dropped from the photograph join       -> catalog.test.ts failed
+caught  src/server/data/catalog.ts  first-photograph filter removed                -> catalog.test.ts, 2 failed
+caught  src/server/data/catalog.ts  oldest first instead of newest first           -> catalog.test.ts, 2 failed
+caught  src/features/home/Shelves.tsx   English title ignored                      -> HomeView.test.tsx failed
+caught  src/features/home/Shelves.tsx   rating shown with no reviews               -> HomeView.test.tsx failed
+caught  src/features/home/HomeView.tsx  empty deal shelf still drawn               -> HomeView.test.tsx failed
+None of these is saved under evals/planted: that folder is outside the section's "May touch".
+
+## 6. Screens (built app of this commit, data of npm run db:reset, the host's Chromium 1255 headless over CDP, localhost only)
+home-vi-phone-390x844.png              /vi at 390 x 844, device scale 2, full page
+home-vi-desktop-1440x900.png           /vi at 1440 x 900, full page
+home-en-phone-390x844.png              /en at 390 x 844, device scale 2, full page
+home-en-desktop-1440x900.png           /en at 1440 x 900, full page (extra)
+home-vi-phone-390x844-first-screen.png and home-vi-desktop-1440x900-first-screen.png: the first screen only
+compare-home-vi-phone.jpg, compare-home-vi-desktop.jpg, compare-home-en-phone.jpg: look A's shot on the left, the capture on the right
+Every capture reported zero images that failed to load and zero console errors or warnings.
+Chromium needed --no-sandbox on this host (the kernel refuses its user-namespace sandbox); it loaded 127.0.0.1 only.
+
+## 7. Other things seen
+- next dev: /vi, /en, /styleguide, /api/ready answer 200 and /fr answers 404. For /fr the dev server logs "Could not validate `instant`" because the root layout calls notFound() for an unknown language; the built app answers a plain 404 (Next's bare error document until plan PR 8 builds the not-found page).
+- Open nit of plan PR 4, Tabs under the fade: probed on /styleguide at 390 px by focusing each tab in turn. "Đang giao" ends at x=356 while the fade starts at x=306, so a focused tab does sit under the fade in Chromium too, and "Đã giao" (x=356..450) was not scrolled into view at all. With scroll-padding-right on the list "Đã giao" scrolls clear but "Đang giao" still sits under the fade, so that one-class change is not a fix and was not kept. src/ui/Tabs.tsx is untouched; the home page has no tabs.
+- Open nit of plan PR 4, Photo.tsx fixes loading to lazy: the hero does not go through Photo. It is next/image with preload, as in plan PR 1: the response carries "link: </hero-cho.jpg>; rel=preload; as=image" and the img has no loading attribute. src/ui/Photo.tsx is untouched.
+- A read-only search of the other worktrees for an earlier capture script was refused by the agent guard (it named folders that hold guard files). It was not retried; the capture script was written fresh, outside the repository.
