@@ -23,7 +23,7 @@ test('answers 503, and says why in the log, when the database cannot be reached'
   const response = await ready()
   expect(response.status).toBe(503)
   expect(await response.text()).toBe('not ready')
-  expect(log).toHaveBeenCalledWith(expect.stringContaining('not ready: '))
+  expect(log).toHaveBeenCalledWith(expect.stringMatching(/^not ready: connect ECONNREFUSED/))
 })
 
 test.skipIf(noDatabase)('answers 200 when the database answers', async () => {

@@ -6,7 +6,8 @@ export async function GET() {
     await getDb().execute(sql`select 1`)
     return new Response('ready')
   } catch (error) {
-    console.error(`not ready: ${error instanceof Error ? error.message : error}`)
+    const cause = error instanceof Error ? (error.cause ?? error) : error
+    console.error(`not ready: ${cause instanceof Error ? cause.message : cause}`)
     return new Response('not ready', { status: 503 })
   }
 }
