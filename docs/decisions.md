@@ -1,0 +1,113 @@
+# Decisions
+
+The short record of what is settled for Chợ Mây and who settled it, and the list of choices only the owner can make. Reasons live in [design.md](design.md); the order of work lives in [plan.md](plan.md). An entry is never edited after it is recorded: a later entry replaces it and names the one it replaces.
+
+## Decided by the owner
+
+Recorded on 2026-12-17. Not reopened by the design or the plan.
+
+| # | Decision | Where it shows |
+|---|---|---|
+| D1 | Chợ Mây is a portfolio piece. Recruiters and engineers will open it. | design §1, §2 |
+| D2 | The first version has all three roles: buyer, seller and admin. | design §3 |
+| D3 | The name is Chợ Mây; the repository is `KaneNguyen03/cho-may` and is public. | — |
+| D4 | Next.js and Postgres, on Neon's free tier and Vercel's free tier. | design §6, §10 |
+| D5 | The look is A, "Mây Tre", from `design/looks/a`. | design §8 |
+
+## The coordinator's calls
+
+Told to the owner and not objected to. They are the coordinator's, not the owner's, and he can overturn any of them.
+
+| # | Call | Where it shows |
+|---|---|---|
+| C1 | Payment is simulated: cash on delivery and a demo wallet. No payment provider, nothing that costs money. | design §3.1, §5.3 |
+| C2 | Seeded demo accounts for all three roles and a seeded catalogue, so a visitor can use the site at once. | design §4, §5.5 |
+| C3 | At most one builder at a time on the shared 2-core host. | plan, first page |
+
+## The owner's standing rules
+
+They apply to every pull request, and this is where each is built in.
+
+| # | Rule | Built in at |
+|---|---|---|
+| R1 | No comments in agent-written code, except a licence header, a constraint forced by a dependency or platform with its link, a justified lint suppression, a public API doc comment, or an issue link. | design §9.5; the `no-comments` guard, plan PR 2 |
+| R2 | Quality is guaranteed by a golden dataset, guardrails, CI and QA. The log of every test run is kept. Every document lives in `docs/`. | design §9; plan PR 2 and each PR's checks |
+| R3 | A visual design track with real, freely licensed imagery from the first pull request, and screenshots, phone first, with every pull request that changes a screen. | design §8.7; plan rules ("Screens"), from PR 1 |
+| R4 | Agents ask before any install and before any GitHub write their task does not name. Agents never deploy and never read secrets. The owner connects Vercel and Neon himself. | plan rules ("Installs", "GitHub writes"); the agent guard; the owner's steps at PR 6 |
+| R5 | Nothing paid. Anything that publishes under his name, sets what the public can do on the site, deletes something or cannot be undone is his decision, never assumed. | "Needs the owner" below; design §10; the `migrations` guard |
+| R6 | An original shop: no name, logo, colour, layout, photo or copy of Shopee or any other real marketplace. | design §2; the `brand` guard |
+| R7 | Small pull requests, each with a visible result, its tests and its dependencies; a builder, then an independent reviewer, then merge by the coordinator. | plan rules; every plan entry |
+
+## Proposed by the design
+
+The worker's proposals. Approving the design approves them; any can be struck without touching the owner's decisions.
+
+- A private sandbox for every visitor (also N1 below, because it sets what the public can do).
+- Drizzle with `pg` for database access, Postgres 18, Tailwind 4 with no component library.
+- Sessions and password hashing written in the repository (also N4).
+- One flat shipping rule, one voucher per checkout, no product variants, no chat, no email (design §3.4).
+- Catalogue photographs served as ready-sized files, with Vercel's image optimiser switched off.
+- Production only: no staging site and, unless N8 says otherwise, no preview deployments.
+
+## Needs the owner
+
+Twelve choices only he can make. Each has the options, the recommendation, and the last moment it can wait until. A one-line answer per item is enough, for example "N1 A".
+
+**N1. What may a stranger do on the public site?** Needed before plan PR 3.
+- A. *Recommended.* Each visitor gets a private sandbox: everything works, nothing they write is ever shown to anyone else, and it is deleted after 24 hours.
+- B. One shared market with fixed demo accounts, wiped on a timer. Simpler to build, but a stranger's product title or photo is on the home page until the next wipe.
+- C. Read-only: no demo roles at all, and a short video instead.
+
+**N2. May strangers register accounts?** Needed before plan PR 11.
+- A. *Recommended.* Yes, inside their own sandbox: the account and everything typed are deleted within 24 hours, and no email is sent or checked.
+- B. No: the three demo accounts only.
+- C. Real, lasting accounts. This needs an email service, a privacy notice and someone to moderate; not recommended for the first version.
+
+**N3. May strangers upload photos?** Needed before plan PR 18.
+- A. *Recommended.* Yes: only they can see the photo, it is re-encoded on arrival, 6 per sandbox and 50 a day overall, deleted with the sandbox. Needs one free private Blob store, which he creates.
+- B. No: sellers choose from the licensed library; the upload code is built and tested but switched off on the public site. This is the zero-risk choice.
+
+**N4. How does a visitor sign in?** Needed before plan PR 11.
+- A. *Recommended.* One-click demo roles, plus email and password inside the sandbox, with the session code written in the repository on Node's built-in cryptography and tested like every other rule.
+- B. The same, on an authentication library. Less code of ours, but its account tables do not fit accounts that belong to a sandbox without workarounds.
+- C. Add "Sign in with GitHub or Google". He would create an OAuth app under his own account, and it only makes sense with lasting accounts (N2 C).
+
+**N5. Which language is the interface in?** Needed before plan PR 5.
+- A. *Recommended.* Vietnamese first, with an English switch, so a recruiter abroad can use it. Costs a second dictionary and English names in the seed.
+- B. Vietnamese only, as look A is drawn.
+- C. English only.
+
+**N6. Which licence does the code carry?** Needed before plan PR 1.
+- A. *Recommended.* MIT. Photographs keep their own licences, listed in the credits.
+- B. Apache-2.0: the same freedom with a patent grant and a longer text.
+- C. None: people may read the code but not reuse it.
+
+**N7. How does a change go live?** Needed before plan PR 6.
+- A. *Recommended.* Automatically when the coordinator merges into `main`. Every merged change has passed CI and an independent review, and agents still never deploy.
+- B. By hand: a merge builds, and he presses Promote. One more step per change; nothing goes public without him.
+
+**N8. Do branches get preview deployments?** Needed before plan PR 6.
+- A. *Recommended.* No: only `main` deploys. Unreviewed work is never on a public address, and builders' pushes do not use up the free plan's 100 deployments a day or its 10 database branches.
+- B. Yes, behind Vercel's sign-in wall, so he can open any branch on his phone before it merges.
+
+**N9. What is the site's address?** Needed before plan PR 22; the first deploy uses the free one either way.
+- A. *Recommended.* The free `vercel.app` address from the first deploy, and a subdomain of his own domain added at launch (one DNS record, free).
+- B. The `vercel.app` address only.
+
+**N10. May search engines list the site?** Needed before plan PR 22.
+- A. *Recommended.* Hidden until launch, then listed.
+- B. Always hidden: reachable only by its link.
+
+**N11. Does the site carry his name?** Needed before plan PR 22.
+- A. *Recommended.* A footer line "Built by" with his name, linking to the repository and to his own site; the README names him.
+- B. No name on the site; only the repository shows whose it is.
+
+**N12. Where do the database and the functions run?** Needed before plan PR 6. This cannot be changed once the database exists.
+- A. *Recommended.* Singapore for both (Vercel `sin1`, Neon `aws-ap-southeast-1`): fastest for visitors in Vietnam, where the shop is set. Cached pages are fast everywhere regardless.
+- B. Washington and Northern Virginia, both services' defaults: fastest for visitors in the United States.
+
+## Worth knowing, not a choice
+
+- Vercel's terms limit the free plan to personal or non-commercial use. A portfolio demo with simulated money fits that as the worker reads it; it is not legal advice.
+- The same terms let Vercel use free-plan content for model training unless the account opts out in its settings. The repository is public in any case.
+- Pull request #1 (the three looks) is still a draft. The plan needs it merged before plan PR 1, because the design refers to `design/looks/a` and PR 1 copies the hero photograph from it.
