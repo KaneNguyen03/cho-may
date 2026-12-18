@@ -99,9 +99,11 @@ test('the quantity stepper stays between its bounds and reports each change', ()
   expect(quantity.name).toBe('quantity')
 })
 
-test('a starting quantity outside the bounds is brought inside, and a disabled stepper locks every control', () => {
-  render(<QuantityStepper labels={stepper} max={5} defaultValue={9} disabled />)
+test('a quantity above the most allowed is shown as the most, also when the most shrinks, and a disabled stepper locks every control', () => {
+  const { rerender } = render(<QuantityStepper labels={stepper} max={5} defaultValue={9} disabled />)
   expect(screen.getByLabelText<HTMLInputElement>('Số lượng').value).toBe('5')
+  rerender(<QuantityStepper labels={stepper} max={3} defaultValue={9} disabled />)
+  expect(screen.getByLabelText<HTMLInputElement>('Số lượng').value).toBe('3')
   const controls = [...screen.getAllByRole<HTMLButtonElement>('button'), screen.getByLabelText<HTMLInputElement>('Số lượng')]
   expect(controls.map((control) => control.disabled)).toEqual([true, true, true])
 })

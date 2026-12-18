@@ -24,12 +24,11 @@ export function QuantityStepper({
   disabled = false,
   onChange,
 }: QuantityStepperProps) {
-  const within = (value: number) => Math.min(Math.max(value, min), max)
-  const [value, setValue] = useState(within(defaultValue))
+  const [chosen, setChosen] = useState(defaultValue)
+  const value = Math.min(Math.max(chosen, min), max)
   const step = (by: number) => {
-    const next = within(value + by)
-    setValue(next)
-    onChange?.(next)
+    setChosen(value + by)
+    onChange?.(value + by)
   }
   return (
     <div className="inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line">
