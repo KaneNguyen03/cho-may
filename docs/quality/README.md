@@ -15,10 +15,11 @@ Small scripts in `scripts/guards/`. Each has a self-test beside it, run by `npm 
 | `brand` | The name or a brand colour of a real marketplace appears in code, copy or styles. A colour is found as six, three or eight hex digits and as `rgb()` |
 | `deps` | `package.json` gains a package that the plan section's "Installs" line does not list, sets a package to anything but one exact version, or adds or changes a script that npm runs on install |
 | `doc-links` | A relative link in `docs/` or in a document at the top of the repository does not resolve |
+| `migrations` | `src/server/db/schema.ts` has a change that no migration file carries; a pull request changes or deletes a file under `src/server/db/migrations/` that is already merged, or does more to the journal than add entries after the merged ones; or a migration the pull request adds says `DROP`, `TRUNCATE` or `DELETE FROM`, and `docs/decisions.md` on `main` does not name that file as approved by the owner |
 
 Every pull request says what it is, on a line of its own in the description: `Plan PR <n>`, or `Not a plan PR`. A title that is one of the plan's also makes it that plan pull request. The three guards that need a pull request (`pr-title`, `plan-scope`, `deps`) read `PR_TITLE` and `PR_BODY`, or ask `gh` for the open pull request of the branch; with neither they say "skipped".
 
-`docs/process/plan-scope.json` holds the plan's titles, paths and installs, and a test fails when it allows something [the plan](../plan.md) does not name. The guards read that file, and the `secrets` guard reads `.gitleaks.toml`, as the base commit has them, so a pull request cannot widen its own scope or excuse its own secret. Only a pull request whose base has neither file yet is judged by its own copy.
+`docs/process/plan-scope.json` holds the plan's titles, paths and installs, and a test fails when it allows something [the plan](../plan.md) does not name. The guards read that file, and the `secrets` guard reads `.gitleaks.toml`, as the base commit has them, so a pull request cannot widen its own scope or excuse its own secret. Only a pull request whose base has neither file yet is judged by its own copy. The `migrations` guard reads `docs/decisions.md` the same way: the owner's approval of a migration that drops or deletes data, with the file's name in backticks, has to be on `main` before the pull request that carries the migration.
 
 Known limits.
 
@@ -27,6 +28,7 @@ Known limits.
 - `brand` does not read `docs/`, `design/` or Markdown, where the rule itself has to name names, and does not see a colour written as `hsl()` or by name. The colours of Tiki, Shopee, Lazada and TikTok Shop were checked against a source in the review of pull request #4 (Tiki's developer documentation, Shopee's seller pages, a copy of Lazada's guidelines, TikTok's business guidelines). Those of Amazon, eBay, Alibaba, Taobao, Temu, Etsy and Mercado Libre are written from memory and are not checked.
 - `deps` reads `package.json`, not the lockfile.
 - `doc-links` checks that the file exists, not the section after `#`.
+- `migrations` reads the SQL as text. Any `DROP` needs the approval, also one of a constraint or an index. It does not see rows emptied by an `UPDATE`, a column whose type is changed or that is renamed, or a new migration file edited by hand to differ from what the schema says; the `integration` check catches the last of these. A merged migration is never edited, because the migrator applies a migration by its place in the journal and never compares its content: the live database would keep the old statement.
 
 ## The agent guard
 
@@ -70,4 +72,4 @@ A run of a pull request from a fork is not kept: the fork chooses what its log a
 
 ## CI checks
 
-`ci`: `lint`, `typecheck`, `unit`, `build`, `audit`. `guards`: one check per guard, the summary check `guards`, and `planted-defects`. Seven are required for a merge once the owner has protected `main`: the five of `ci`, `guards` and `planted-defects`. The summary is the one to require, because it stays the same when a later pull request adds a guard. `test-logs` runs after them and is not a check of the pull request.
+`ci`: `lint`, `typecheck`, `unit`, `build`, `audit` and `integration`. `integration` applies the migrations to a `postgres:18` service, writes the template and runs every test file with `DATABASE_URL` set. A test that needs a database is skipped wherever the variable is not set, which is the `unit` check; because `integration` runs all of them and not a list of folders, such a test cannot be skipped in both, wherever its file is. On a builder's host `npm run test:db` does the same against the database of `npm run db:up`. Each of those test files makes a database of its own and removes it. `guards`: one check per guard, the summary check `guards`, and `planted-defects`. Seven are required for a merge once the owner has protected `main`: the five of `ci`, `guards` and `planted-defects`. The summary is the one to require, because it stays the same when a later pull request adds a guard. `integration` joins the required checks when the owner adds it to the protection of `main`; that is a repository setting. `test-logs` runs after them and is not a check of the pull request.

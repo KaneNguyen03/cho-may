@@ -1,0 +1,46 @@
+import pg from 'pg'
+import { readEnv } from '../src/server/db/env.mjs'
+import { template, templateId } from './template.mjs'
+
+const name = pg.escapeIdentifier
+
+function upsert(table, row) {
+  const key = table === 'sandboxes' ? ['id'] : ['sandbox_id', 'id']
+  const columns = Object.keys(row)
+  const updates = columns.filter((column) => !key.includes(column)).map((column) => `${name(column)} = excluded.${name(column)}`)
+  return {
+    text: `insert into ${name(table)} (${columns.map(name)}) values (${columns.map((_, index) => `$${index + 1}`)})
+      on conflict (${key.map(name)}) do update set ${updates}`,
+    values: Object.values(row),
+  }
+}
+
+export async function writeTemplate(databaseUrl, data = template) {
+  const client = new pg.Client({ connectionString: databaseUrl })
+  await client.connect()
+  try {
+    await client.query('begin')
+    for (const [table, rows] of Object.entries(data)) for (const row of rows) await client.query(upsert(table, row))
+    const counts = []
+    for (const [table, rows] of Object.entries(data).reverse()) {
+      const ofTheTemplate = `${name(table)} where ${table === 'sandboxes' ? 'id' : 'sandbox_id'} = $1`
+      const kept = rows.map((row) => row.id)
+      await client.query(`delete from ${ofTheTemplate} and id <> all($2::uuid[])`, [templateId, kept])
+      const counted = await client.query(`select count(*)::int from ${ofTheTemplate}`, [templateId])
+      counts.unshift([table, counted.rows[0].count])
+    }
+    await client.query('commit')
+    return Object.fromEntries(counts)
+  } catch (error) {
+    await client.query('rollback')
+    throw error
+  } finally {
+    await client.end()
+  }
+}
+
+if (import.meta.main) {
+  const counts = await writeTemplate(readEnv().DATABASE_URL)
+  console.log(`template ${templateId}`)
+  for (const [table, count] of Object.entries(counts)) console.log(`  ${table}: ${count}`)
+}
