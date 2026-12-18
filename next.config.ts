@@ -13,6 +13,8 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 const nextConfig: NextConfig = {
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: { unoptimized: true },
   async headers() {
     return [
