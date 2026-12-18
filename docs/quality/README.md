@@ -22,7 +22,9 @@ Known limits. `no-comments` does not read `design/`, which is reference material
 
 ## The agent guard
 
-`.claude/settings.json` refuses seven actions in every Claude Code session opened in this repository, whatever its prompt says: merging a pull request, pushing to `main`, force-pushing, deleting a branch, any deploy or hosting command, touching an `.env` file other than `.env.example`, and changing repository settings. The deny rules catch the plain forms; `scripts/guards/agent-guard.mjs` reads every shell command, file read and connector (MCP) call before it runs, and looks inside `bash -c`, `$(...)`, wrappers such as `nice` and `npx`, and `gh api`. If the guard itself fails, the call is refused.
+`.claude/settings.json` refuses seven actions in every Claude Code session opened in this repository, whatever its prompt says: merging a pull request, pushing to `main`, force-pushing, deleting a branch, any deploy or hosting command, touching an `.env` file other than `.env.example`, and changing repository settings. The deny rules catch the plain forms; `scripts/guards/agent-guard.mjs` reads every shell command, file read and connector (MCP) call before it runs, and looks inside `bash -c`, `$(...)`, a here-document or a pipe that feeds a shell, quoted strings handed to another program, wrappers such as `nice` and `npx`, and `gh api`. If the guard itself fails, the call is refused.
+
+It errs towards refusing. A quoted sentence that spells out a forbidden command, in a commit message or a search, is refused as well: put such text in a file (`git commit -F`, `gh pr create --body-file`) or use the editor's own search. An `.env` file is created with the editor's write tool, never through the shell.
 
 It is a guard against mistakes and injected instructions, not a sandbox: a script that hides the command, or a recursive search that happens to cross an `.env` file, gets past it. A session opened outside the repository does not load it.
 

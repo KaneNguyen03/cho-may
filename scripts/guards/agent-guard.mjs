@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
-import { commands } from './shell-words.mjs'
+import { commands, isShell } from './shell-words.mjs'
 
 const refused = {
   merge: 'merging a pull request. The coordinator merges',
@@ -15,7 +15,6 @@ const refused = {
 
 const envFile = /(^|\/)\.env($|[.*?[{_-])/
 const hostingTools = new Set(['vercel', 'vc', 'neonctl', 'neon', 'netlify'])
-const shells = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh'])
 const wrappers = {
   sudo: ['-u', '-g'],
   env: ['-u', '-C'],
@@ -38,6 +37,7 @@ const mutation =
   /mergePullRequest|enablePullRequestAutoMerge|mergeBranch|deleteRef|updateRef|updateRepository|BranchProtectionRule|RepositoryRuleset/
 const mcpTool =
   /merge_(pull|branch)|auto_?merge|delete_(branch|ref|repo)|update_(repo|branch_protection|ruleset)|deploy|vercel|neon/i
+const mcpWrite = /push_files|create_or_update_file|delete_file/i
 
 function isAssignment(word) {
   return /^[A-Za-z_]\w*=/.test(word)
@@ -53,7 +53,8 @@ function unwrap(argv) {
     while (isAssignment(words[0] ?? '')) words = words.slice(1)
     const name = basename(words[0] ?? '')
     let skip = 0
-    if (name in wrappers) {
+    if (name === 'command' && /^-[vV]$/.test(words[1] ?? '')) return []
+    if (Object.hasOwn(wrappers, name)) {
       skip = 1
       while (skip < words.length && (words[skip].startsWith('-') || isAssignment(words[skip])))
         skip += wrappers[name].includes(words[skip]) ? 2 : 1
@@ -138,6 +139,8 @@ function ghRefusal(words) {
   const args = words.slice(1)
   const path = args.filter((word) => !word.startsWith('-')).join(' ')
   if (/^(\S+ )?pr merge\b/.test(path)) return refused.merge
+  if (/^(\S+ )?pr close\b/.test(path) && args.some((word) => /^(--delete-branch|-[a-z]*d[a-z]*)$/.test(word)))
+    return refused.branch
   if (/^(\S+ )?repo (edit|delete|rename|archive|unarchive|deploy-key|autolink)\b/.test(path))
     return refused.settings
   if (/^(\S+ )?(secret|variable) (set|delete|remove)\b/.test(path)) return refused.settings
@@ -153,15 +156,21 @@ function ghRefusal(words) {
   return settingsPath.test(endpoint) ? refused.settings : null
 }
 
-function commandRefusal(argv, directory, branchOf) {
-  if (argv.some((word) => word.split(/[=:,]/).some(isEnvFile))) return refused.env
+function toolRefusal(argv, directory, branchOf) {
   if (argv.some((word) => /\bapi\.vercel\.com\b/.test(word))) return refused.deploy
   const words = unwrap(argv)
-  const name = basename(words[0] ?? '')
+  const name = basename(words[0] ?? '').replace(/@[^/]*$/, '')
   if (hostingTools.has(name)) return refused.deploy
-  const script = shells.has(name) ? words.findIndex((word) => /^-[A-Za-z]*c$/.test(word)) : -1
-  if (script > 0) return scriptRefusal(words[script + 1] ?? '', directory, branchOf)
-  if (name === 'eval') return scriptRefusal(words.slice(1).join(' '), directory, branchOf)
+  const scripts = isShell(name) || name === 'eval' ? words.slice(1) : []
+  const quoted = argv.filter((word) => /\s/.test(word) && !scripts.includes(word))
+  for (const [texts, rule] of [
+    [scripts, commandRefusal],
+    [quoted, toolRefusal],
+  ])
+    for (const text of texts) {
+      const reason = scriptRefusal(text, directory, branchOf, rule)
+      if (reason) return reason
+    }
   for (let index = 0; index < argv.length; index++) {
     const tool = basename(argv[index])
     const reason =
@@ -175,10 +184,16 @@ function commandRefusal(argv, directory, branchOf) {
   return null
 }
 
-function scriptRefusal(script, directory, branchOf) {
+function commandRefusal(argv, directory, branchOf) {
+  if (argv.some((word) => word.split(/[=:,]/).some(isEnvFile))) return refused.env
+  return toolRefusal(argv, directory, branchOf)
+}
+
+function scriptRefusal(script, directory, branchOf, rule = commandRefusal) {
   for (const argv of commands(script)) {
     if (argv[0] === 'cd' || argv[0] === 'pushd') directory = resolve(directory, argv[1] ?? '')
-    const reason = commandRefusal(argv, directory, branchOf)
+    if (argv[0] === 'git' && /^(checkout|switch)$/.test(argv[1]) && argv[2] === 'main') branchOf = () => 'main'
+    const reason = rule(argv, directory, branchOf)
     if (reason) return reason
   }
   return null
@@ -189,6 +204,7 @@ export function refusal(call, branchOf = currentBranch) {
   if (tool === 'Bash') return scriptRefusal(input.command ?? '', cwd, branchOf)
   if (tool.startsWith('mcp__')) {
     const [found] = mcpTool.exec(tool) ?? []
+    if (mcpWrite.test(tool) && /^(refs\/heads\/)?main$/.test(input.branch ?? 'main')) return refused.main
     if (!found) return null
     if (/merge/i.test(found)) return refused.merge
     return /delete/i.test(found) ? refused.branch : /update/i.test(found) ? refused.settings : refused.deploy
