@@ -23,6 +23,15 @@ test.each(listed(manifest))('the listed guard %s has its script and its self-tes
   expect(existsSync(new URL(`./${guard}.test.mjs`, import.meta.url))).toBe(true)
 })
 
-test('package.json lists the seven guards of plan PR 2', () => {
-  expect(listed(manifest)).toEqual(['pr-title', 'plan-scope', 'no-comments', 'secrets', 'brand', 'deps', 'doc-links'])
+test('package.json lists the seven guards of plan PR 2 and the migrations guard of plan PR 3', () => {
+  expect(listed(manifest)).toEqual([
+    'pr-title',
+    'plan-scope',
+    'no-comments',
+    'secrets',
+    'brand',
+    'deps',
+    'doc-links',
+    'migrations',
+  ])
 })
