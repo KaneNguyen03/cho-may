@@ -34,16 +34,16 @@ test('a price is written in đồng the way its language writes it, and only a d
 })
 
 test.each([
-  [79000, 120000, '−34%'],
-  [119000, 160000, '−26%'],
-  [45000, 60000, '−25%'],
-])('a deal card at %i ₫ down from %i ₫ is badged %s', (vnd, original, badge) => {
-  render(<DealCard href="/p/dau" photo="/dau.jpg" alt="Khay dâu" name="Dâu tây" locale="vi" vnd={vnd} was={{ ...was, vnd: original }} left="Còn 18 suất" />)
+  ['vi', 79000, 120000, '−34%', '79.000 ₫'],
+  ['vi', 119000, 160000, '−26%', '119.000 ₫'],
+  ['en', 45000, 60000, '−25%', '₫45,000'],
+])('a deal card in %s at %i ₫ down from %i ₫ is badged %s and priced %s', (locale, vnd, original, badge, price) => {
+  render(<DealCard href="/p/dau" photo="/dau.jpg" alt="Khay dâu" name="Dâu tây" locale={locale} vnd={vnd} was={{ ...was, vnd: original }} left="Còn 18 suất" />)
   const card = screen.getByRole('link')
   expect(card.getAttribute('href')).toBe('/p/dau')
   expect(within(card).getByText(badge)).toBeTruthy()
   expect(within(card).getByAltText('Khay dâu')).toBeTruthy()
-  expect(plain(card)).toContain('Dâu tây')
+  expect(plain(card)).toContain(`Dâu tây${price}`)
   expect(plain(card)).toContain('Còn 18 suất')
 })
 
