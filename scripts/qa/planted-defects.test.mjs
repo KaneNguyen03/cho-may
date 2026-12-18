@@ -26,7 +26,7 @@ beforeAll(() => {
   addCase('caught', ruleHolds, patch('rule.txt', 'limit = 10', 'limit = 11'))
   addCase('survives', ruleHolds, patch('other.txt', 'colour = pine', 'colour = ochre'))
   addCase('stale', ruleHolds, patch('rule.txt', 'limit = 9', 'limit = 11'))
-  addCase('broken-check', ['grep', '--quiet', 'limit = 12', 'rule.txt'], patch('rule.txt', 'limit = 10', 'limit = 11'))
+  addCase('broken-check', ['sh', '-c', 'echo the limit is not 12; exit 1'], patch('rule.txt', 'limit = 10', 'limit = 11'))
   execFileSync('git', ['init', '--quiet'], { cwd: repository })
   execFileSync('git', ['add', '--all'], { cwd: repository })
   execFileSync('git', [...identity, 'commit', '--quiet', '--message', 'cases'], { cwd: repository })
@@ -46,7 +46,12 @@ test.each([
   ['stale', 'the patch no longer applies'],
   ['broken-check', 'the check fails before the defect is planted'],
 ])('the case "%s" gives %j', (name, problem) => {
-  expect(plant(name, repository)).toBe(problem)
+  expect(plant(name, repository)?.problem ?? null).toBe(problem)
+})
+
+test('a case that is not caught comes with the output of its check', () => {
+  expect(plant('broken-check', repository).output).toBe('the limit is not 12\n')
+  expect(plant('stale', repository).output).toContain('patch failed')
 })
 
 test('planting leaves the repository as it was', () => {

@@ -10,18 +10,39 @@ permissions:
   contents: read
 
 env:
+  GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+  GUARD_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 
 jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      guards: ${{ steps.list.outputs.guards }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: list
+        run: echo "guards=$(node scripts/guards/list.mjs)" >> "${GITHUB_OUTPUT}"
+
   guard:
     name: ${{ matrix.guard }}
+    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        guard: [pr-title, plan-scope, no-comments, secrets, brand, deps, doc-links]
+        guard: ${{ fromJSON(needs.list.outputs.guards) }}
+    env:
+      GUARD: ${{ matrix.guard }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,13 +62,23 @@ jobs:
           tar --extract --gzip --file "${archive}" --directory "${RUNNER_TEMP}" gitleaks
           rm "${archive}"
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
-      - run: npx vitest run "scripts/guards/${{ matrix.guard }}.test.mjs"
-      - run: node "scripts/guards/${{ matrix.guard }}.mjs"
+      - run: npx vitest run "scripts/guards/${GUARD}.test.mjs"
+      - if: matrix.guard == 'secrets'
+        run: npx vitest run scripts/qa/save-logs.test.mjs
+      - run: node "scripts/guards/${GUARD}.mjs"
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          GUARD_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BODY: ${{ contains(fromJSON('["pr-title", "plan-scope", "deps"]'), matrix.guard) && github.event.pull_request.body || '' }}
+
+  guards:
+    needs: guard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${RESULT}" = success
+        env:
+          RESULT: ${{ needs.guard.result }}
 
   planted-defects:
     runs-on: ubuntu-latest

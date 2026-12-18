@@ -25,14 +25,17 @@ for path in "$@"; do
   fi
 done
 
-if command -v gitleaks > /dev/null; then
-  for path in "$@"; do
-    if ! gitleaks dir --no-banner --redact --log-level warn "$path"; then
-      echo "save-logs: $path seems to hold a secret; nothing was saved" >&2
-      exit 65
-    fi
-  done
+gitleaks="${GITLEAKS:-gitleaks}"
+if ! command -v "$gitleaks" > /dev/null; then
+  echo "save-logs: $gitleaks is not installed, so the files cannot be checked for secrets; nothing was saved" >&2
+  exit 69
 fi
+for path in "$@"; do
+  if ! "$gitleaks" dir --no-banner --redact --log-level warn "$path"; then
+    echo "save-logs: $path seems to hold a secret; nothing was saved" >&2
+    exit 65
+  fi
+done
 
 work="$(mktemp -d)"
 trap 'git worktree remove --force "$work" 2> /dev/null || true; rm -rf "$work"' EXIT
