@@ -1,0 +1,4 @@
+{
+  "rule": "Muted text keeps a contrast of at least 4.5:1 on paper, card and wash (design §8.2)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/globals.test.ts"]
+}

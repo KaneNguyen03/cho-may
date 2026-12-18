@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "guards": "for guard in pr-title plan-scope no-comments secrets brand deps doc-links; do node scripts/guards/$guard.mjs || failed=1; done; exit ${failed:-0}",
+    "planted": "node scripts/qa/planted-defects.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

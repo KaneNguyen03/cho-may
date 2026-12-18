@@ -1,0 +1,13 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index d47ce38..0498248 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -6,7 +6,7 @@
+   --color-card: #fffcf5;
+   --color-wash: #efe6d3;
+   --color-ink: #2b2118;
+-  --color-muted: #65574a;
++  --color-muted: #9a8c7e;
+   --color-line: #d9cbb3;
+   --color-pine: #1e4a3b;
+   --color-on-pine: #f8f2e6;
