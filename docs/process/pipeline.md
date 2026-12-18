@@ -8,8 +8,8 @@ Every heavy command below starts through `scripts/wait-for-load.sh`, which waits
 
 1. Read the plan's rules, your section, the design sections it points at, and [the decisions](../decisions.md). Check that every pull request and every owner's answer on your "Depends on" line is on `main`. If one is missing, stop and report.
 2. Branch from the current `main`. Build what the section's "Change" line says and nothing beyond it: only its "May touch" paths, only its "Installs".
-3. Run the automated checks. Five start through `scripts/wait-for-load.sh`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run planted`. `npm run guards` is light and starts as it is.
-4. Do the live run on the built app (`npm run build`, then `npm start`), starting from `npm run db:reset` once plan PR 3 has landed. Go through the section's "Checks" line item by item and write what you ran and what you saw into a log file.
+3. Run the automated checks. Five start through `scripts/wait-for-load.sh`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run planted`. `npm run guards` is light and starts as it is. From plan PR 5 the build writes the home page from the template's rows, so it needs the seeded database and `DATABASE_URL`, and one more check asks the built app for the home page with the database out of reach; the exact lines are under "Before a push" in [`AGENTS.md`](../../AGENTS.md).
+4. Do the live run on the built app, starting from `npm run db:reset` once plan PR 3 has landed: reset, then `npm run build`, then `npm start`, both with `DATABASE_URL` set as `.env.example` has it. Go through the section's "Checks" line item by item and write what you ran and what you saw into a log file.
 5. If the section is marked "Screens", capture them (procedure 4).
 6. Push the branch and open one draft pull request. Its title is exactly the plan's. Its description has a line of its own that starts `Plan PR <n>`, which is how the guards know which plan section to hold it to, and says:
    - what is in it, and what it installs;

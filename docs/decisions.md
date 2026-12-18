@@ -150,3 +150,11 @@ Recorded by the builder of plan PR 2 from the coordinator's task, after the seco
 | # | Call | Where it shows |
 |---|---|---|
 | C4 | A builder may change the description of its own pull request without asking first, to keep it true: once its live-run record is saved, and after every later commit. This is one more GitHub write than the plan names under "GitHub writes" in its rules for every pull request. A comment on a pull request, and every other write the plan does not name, still needs asking. | `AGENTS.md`, "Ask first"; [process/pipeline.md](process/pipeline.md), procedures 1 and 3 |
+
+## The coordinator's call of 2026-12-18 on the template's cache
+
+Recorded by the builder of plan PR 5 from the coordinator's task, after the review of pull request #7. It is the coordinator's call, not the owner's, and he can overturn it. It adds to the calls C1 to C4 and replaces one phrase of the design.
+
+| # | Call | Where it shows |
+|---|---|---|
+| C5 | The cached template lives until the next deploy, not for hours. `templateHome()` uses Next.js's longest lifetime, `cacheLife('max')`: the database is asked again in the background after 30 days at the earliest, and a visitor waits for it only after a year without a deploy or a visit. This replaces "with a lifetime in hours" in design §6.3, because an hourly lifetime asked the database again every hour for rows only a deploy can change, and needed it after a day, against the promise of §10.3 that the cached template keeps serving with no database. | `src/server/data/index.ts`; [design](design.md) §6.3 and §10.3 |

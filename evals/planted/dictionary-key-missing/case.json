@@ -1,0 +1,4 @@
+{
+  "rule": "The two dictionaries have the same keys (design §6.7)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/i18n/dictionaries.test.ts"]
+}

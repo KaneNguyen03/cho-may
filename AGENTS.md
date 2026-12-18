@@ -43,9 +43,13 @@ Start a build, a test suite or a browser only when the 1-minute load is 4 or low
 scripts/wait-for-load.sh npm run lint
 scripts/wait-for-load.sh npm run typecheck
 scripts/wait-for-load.sh npm test
-scripts/wait-for-load.sh npm run build
+npm run db:up && npm run db:migrate && npm run db:seed
+env $(cat .env.example) scripts/wait-for-load.sh npm run build
+BUILT_APP=1 scripts/wait-for-load.sh npx vitest run 'src/app/[locale]/page.test.ts'
 npm run guards
 scripts/wait-for-load.sh npm run planted
 ```
+
+The build writes the home page from the template's rows, so it needs the seeded database and `DATABASE_URL`, read here from `.env.example`; without them it stops with "DATABASE_URL is not set". The line after it asks the built app for the home page with the database out of reach. One planted case needs the same database running.
 
 What each guard checks, and where every test run's log is kept, is in [docs/quality/README.md](docs/quality/README.md).

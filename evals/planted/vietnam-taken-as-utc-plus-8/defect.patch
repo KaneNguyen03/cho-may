@@ -1,0 +1,11 @@
+diff --git a/src/domain/time.ts b/src/domain/time.ts
+index 4c7877d..caa72f5 100644
+--- a/src/domain/time.ts
++++ b/src/domain/time.ts
+@@ -1,5 +1,5 @@
+ const day = 86_400
+-const vietnamAheadOfUtc = 7 * 3_600
++const vietnamAheadOfUtc = 8 * 3_600
+ 
+ export function secondsToVietnamMidnight(epochMilliseconds: number) {
+   const secondOfVietnamDay = (Math.floor(epochMilliseconds / 1000) + vietnamAheadOfUtc) % day
