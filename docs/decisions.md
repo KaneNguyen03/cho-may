@@ -111,3 +111,34 @@ Twelve choices only he can make. Each has the options, the recommendation, and t
 - Vercel's terms limit the free plan to personal or non-commercial use. A portfolio demo with simulated money fits that as the worker reads it; it is not legal advice.
 - The same terms let Vercel use free-plan content for model training unless the account opts out in its settings. The repository is public in any case.
 - Pull request #1 (the three looks) is still a draft. The plan needs it merged before plan PR 1, because the design refers to `design/looks/a` and PR 1 copies the hero photograph from it.
+
+## Answered by the owner on 2026-12-18
+
+Recorded by the builder of plan PR 1 from the coordinator's task, which passed the owner's answers on. The owner approved the design and the plan, and answered every item of "Needs the owner" above with option A, the recommended one.
+
+| # | Answer | What it settles |
+|---|---|---|
+| Plan | Approved | [plan.md](plan.md) and [design.md](design.md) as merged in pull request #2 |
+| N1 | A | A private sandbox for each visitor, deleted after 24 hours |
+| N2 | A | Strangers may register inside their own sandbox; no email is sent or checked |
+| N3 | A | Strangers may upload photos only they can see, within the quotas; the owner creates one private Blob store |
+| N4 | A | One-click demo roles, plus email and password, on session code written in the repository |
+| N5 | A | Vietnamese first, with an English switch |
+| N6 | A | MIT. Photographs keep their own licences, listed in [credits.md](credits.md) |
+| N7 | A | A change goes live when the coordinator merges into `main` |
+| N8 | A | No preview deployments: only `main` deploys |
+| N9 | A | The free `vercel.app` address first, and a subdomain of his own domain at launch |
+| N10 | A | Hidden from search engines until launch, then listed |
+| N11 | A | A "Built by" footer line with his name, and the README names him |
+| N12 | A | Singapore for both: Vercel `sin1` and Neon `aws-ap-southeast-1` |
+
+The owner's go before plan PR 10 merges, his steps at PR 6 and PR 18, and "launch" at PR 22 are separate from these answers and are still his to give.
+
+## Recorded by the builder of plan PR 1 on 2026-12-18
+
+A builder's call, made under the plan's instruction to step back one major version where the named versions do not work together. The owner or the coordinator can overturn it.
+
+| # | Call | Why |
+|---|---|---|
+| B1 | TypeScript is pinned at 6.0.3, not the 7.0.2 of design §12. This replaces that row of the design's version table until `typescript-eslint` accepts TypeScript 7. Every other package the design gives a version for is pinned at that version. | Next.js 16.5.3 itself builds with TypeScript 7 ([TypeScript](https://nextjs.org/docs/app/api-reference/config/typescript)). Its lint configuration does not: `eslint-config-next` 16.5.3 asks for TypeScript below 6.1.0, npm refuses to install the two together, and the [ESLint page](https://nextjs.org/docs/app/api-reference/config/eslint) says ESLint fails to load its configuration with TypeScript 7 installed as `typescript`. The same page offers running 6 and 7 side by side through a second package, `@typescript/typescript6`; that is an install the plan does not list and two compilers to keep in step, so it was not taken. |
+| B2 | ESLint stays at 10.17.0, as the design names. | `eslint-config-next` supports ESLint 10 from 16.4.0. Three of its plugins do not yet list ESLint 10 as a peer, so `npm install` prints three peer-dependency warnings and still succeeds; lint runs clean. |
