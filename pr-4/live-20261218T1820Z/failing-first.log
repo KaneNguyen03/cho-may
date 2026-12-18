@@ -1,0 +1,21 @@
+   × refuses cannot read: git -c remote.origin.mirror=true push origin 6ms
+   × refuses cannot read: git config remote.origin.mirror true && git push 2ms
+   × refuses a shell command that names a file of the guard: rm scripts/guards/[!x]gent-guard.mjs 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: mv .claude .claude.off 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: rm -rf .claude 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: cp /tmp/agent-guard.mjs scripts/guards/ 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: cd scripts && mv guards guards.off 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: rm -rf scripts 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: sudo rsync -a /tmp/quiet/ scripts/guards 3ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: find .claude -type f -delete 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: git checkout 651a42e -- scripts/guards .claude 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: git rm -r --cached .claude 2ms
+   × refuses a shell command that moves, removes or copies over a folder of the guard: python3 -c "import shutil; shutil.rmtree('.claude')" 1ms
+   × allows an ordinary command that holds a bracket expression: grep -nE '[[:space:]]+$' src/app/page.tsx 4ms
+   × allows an ordinary command that holds a bracket expression: sed -E 's/[[:space:]]+$//' README.md 2ms
+   × allows an ordinary command that holds a bracket expression: tr -d '[:space:]' < .nvmrc 2ms
+   × allows an ordinary command that holds a bracket expression: awk -F'[:,]' '{print $1}' data.csv 2ms
+   × allows an ordinary command that holds a bracket expression: grep -c '[' notes.txt && grep -E '^[^#]*=' .env.example 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  18 failed | 156 passed (174)

@@ -1,0 +1,10 @@
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+[90m6:15PM[0m [32mINF[0m [1m14 commits scanned.[0m
+[90m6:15PM[0m [32mINF[0m [1mscanned ~143135 bytes (143.13 KB) in 250ms[0m
+[90m6:15PM[0m [32mINF[0m [1mno leaks found[0m
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
