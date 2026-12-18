@@ -1,0 +1,4 @@
+{
+  "rule": "On pine the focus ring is ochre, so that it can be seen (design §8.2)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/globals.test.ts"]
+}
