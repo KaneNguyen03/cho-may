@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -38,8 +38,20 @@ export function read(file) {
   return readFileSync(join(root, file), 'utf8')
 }
 
+export function atBase(file, { repository = root, commit = base } = {}) {
+  try {
+    return run('git', ['show', `${commit}:${file}`], { cwd: repository })
+  } catch {
+    return null
+  }
+}
+
 export function readPlan() {
-  return JSON.parse(read('docs/process/plan-scope.json'))
+  return JSON.parse(atBase('docs/process/plan-scope.json') ?? read('docs/process/plan-scope.json'))
+}
+
+export function isMain(meta) {
+  return meta.main ?? realpathSync(process.argv[1]) === fileURLToPath(meta.url)
 }
 
 export function pullRequest() {
@@ -52,10 +64,13 @@ export function pullRequest() {
   }
 }
 
-export function planNumber(title, body, plan) {
-  const marker = /^\s*Plan PR (\d+)\b/i.exec(body ?? '')
-  if (marker) return marker[1]
-  return Object.keys(plan).find((number) => plan[number].title === title)
+export function planEntry(title, body, plan) {
+  const marked = /^[ \t]*Plan PR (\d+)\b/im.exec(body ?? '')?.[1]
+  const number = marked ?? Object.keys(plan).find((candidate) => plan[candidate].title === title)
+  if (number !== undefined)
+    return plan[number] ? { number, entry: plan[number] } : { problem: `the plan has no PR ${number}` }
+  if (/^[ \t]*Not a plan PR\b/im.test(body ?? '')) return {}
+  return { problem: 'the description has no line that starts "Plan PR <n>", and none that starts "Not a plan PR"' }
 }
 
 export function finish(name, problems) {

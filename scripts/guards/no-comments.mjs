@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { finish, read, trackedFiles } from './lib.mjs'
+import { finish, isMain, read, trackedFiles } from './lib.mjs'
 
 const script = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 const stylesheet = /\.css$/
@@ -63,7 +63,7 @@ function hashComments(text) {
       const index = offset === 0 && line.startsWith('#!') ? -1 : hashIndex(line)
       if (index >= 0) found.push({ start: offset + index, end: offset + line.length })
       const code = index >= 0 ? line.slice(0, index) : line
-      heredocEnd = /<<-?\s*["']?([A-Za-z_]\w*)["']?/.exec(code)?.[1] ?? null
+      heredocEnd = /(?<!<)<<(?!<)-?\s*["']?([A-Za-z_]\w*)["']?/.exec(code)?.[1] ?? null
     }
     offset += line.length + 1
   }
@@ -111,7 +111,7 @@ export function check(text, file) {
   return problems
 }
 
-if (import.meta.main) {
+if (isMain(import.meta)) {
   const files = trackedFiles().filter(
     (file) => (script.test(file) || stylesheet.test(file) || hashed.test(file)) && !skipped.test(file),
   )

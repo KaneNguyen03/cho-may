@@ -8,6 +8,7 @@ test.each([
   'https://s3.amazonaws.com/bucket/photo.jpg',
   'const shopeeper = 1',
   'Một phiên chợ tốt, giá tốt',
+  'color: #fff; background: rgb(248, 242, 230); border: 1px solid #d9cbb3cc',
 ])('passes "%s"', (line) => {
   expect(check(line)).toEqual([])
 })
@@ -26,7 +27,11 @@ test.each([
 test.each([
   ['--color-accent: #EE4D2D;', '#EE4D2D', 'Shopee'],
   ['fill="#1a94ff"', '#1a94ff', 'Tiki'],
-  ['color: #ee4d2d80;', '#ee4d2d', 'Shopee'],
+  ['color: #ee4d2d80;', '#ee4d2d80', 'Shopee'],
+  ['color: #F63;', '#F63', 'Shopee'],
+  ['background: rgb(238, 77, 45);', 'rgb(238, 77, 45)', 'Shopee'],
+  ['fill: rgba(254 44 85 / 50%)', 'rgba(254 44 85 / 50%)', 'TikTok Shop'],
+  ['border-color: #1E71FF', '#1E71FF', 'Lazada'],
 ])('refuses the colour in "%s"', (line, found, owner) => {
   expect(check(line)).toEqual([`line 1: ${found} is a brand colour of ${owner}`])
 })

@@ -30,6 +30,7 @@ test.each([
   ['a.css', `a { color: red; } ${open} brand ${close}`, 1],
   ['a.sh', `#!/usr/bin/env bash\nset -e\n# wait here\nsleep 1`, 3],
   ['a.yml', `name: ci\non: push # every push`, 2],
+  ['a.sh', `wc -l <<< "$out"\ngrep -c x <<<word\n# after a here-string\nword`, 3],
   ['a.toml', `title = "x"\n# note`, 2],
 ])('refuses the comment in %s: %j', (file, text, line) => {
   const problems = check(text, file)

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { check, globToRegExp } from './plan-scope.mjs'
+import { check, globToRegExp, verdict } from './plan-scope.mjs'
 
 const mayTouch = [
   'package.json',
@@ -24,6 +24,9 @@ test.each([
   ['src/ui/Header*', 'src/ui/Header.test.tsx', true],
   ['src/ui/Header*', 'src/ui/Header/Menu.tsx', false],
   ['.env.example', 'xenv.example', false],
+  ['src/app/[locale]/{layout.tsx,sign-in,register}/**', 'src/app/[locale]/layout.tsx', true],
+  ['src/app/[locale]/{layout.tsx,sign-in,register}/**', 'src/app/[locale]/sign-in/page.tsx', true],
+  ['src/app/[locale]/{layout.tsx,sign-in,register}/**', 'src/app/[locale]/layout.tsx.bak', false],
 ])('%s against %s is %s', (glob, file, matches) => {
   expect(globToRegExp(glob).test(file)).toBe(matches)
 })
@@ -61,4 +64,29 @@ test('passes a file under a folder the description names with its reason', () =>
 
 test('refuses an outside file the description names without a reason', () => {
   expect(outside(['next.config.ts'], 'Also `next.config.ts`.')).toEqual(['next.config.ts'])
+})
+
+const plan = {
+  5: { title: 'feat(shop): app shell, languages and the home page', mayTouch: ['src/proxy.ts'], installs: [] },
+}
+
+test('judges a plan pull request whose marker is not on the first line and whose title is one word off', () => {
+  const pr = { title: 'feat(shop): app shell, languages and home page', body: 'What this does.\nPlan PR 5' }
+  expect(verdict(pr, plan, ['src/proxy.ts', 'next.config.ts'], [])).toEqual([
+    'next.config.ts is outside the plan section, and the description does not name it with a reason',
+  ])
+})
+
+test('refuses a pull request that does not say whether it is a plan one', () => {
+  expect(verdict({ title: 'fix: a typo', body: 'A typo.' }, plan, ['README.md'], [])).toEqual([
+    'the description has no line that starts "Plan PR <n>", and none that starts "Not a plan PR"',
+  ])
+})
+
+test('refuses a plan number the plan does not have', () => {
+  expect(verdict({ title: 'fix: a typo', body: 'Plan PR 99' }, plan, [], [])).toEqual(['the plan has no PR 99'])
+})
+
+test('has nothing to judge on a pull request that says it is not a plan one', () => {
+  expect(verdict({ title: 'fix: a typo', body: 'Not a plan PR.' }, plan, ['README.md'], [])).toBeNull()
 })

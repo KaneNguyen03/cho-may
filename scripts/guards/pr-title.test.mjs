@@ -24,8 +24,28 @@ test.each([
   'fix: a price rounded the wrong way',
   'docs: design and plan',
   'chore(deps): update vitest',
-])('accepts "%s"', (title) => {
-  expect(check(title, '', plan)).toEqual([])
+])('accepts "%s" on a pull request that says it is not a plan one', (title) => {
+  expect(check(title, 'A small fix.\n\nNot a plan PR.', plan)).toEqual([])
+})
+
+test('accepts a plan title without the marker, and still knows which plan PR it is', () => {
+  expect(check('feat(cart): cart', '', plan)).toEqual([])
+})
+
+test.each(['', 'Fixes the rounding.', 'This is for plan PR 5.', 'It is not a plan PR.'])(
+  'refuses a description that does not say what the pull request is: %j',
+  (body) => {
+    expect(check('fix: a price rounded the wrong way', body, plan)).toEqual([
+      'the description has no line that starts "Plan PR <n>", and none that starts "Not a plan PR"',
+    ])
+  },
+)
+
+test('finds the marker on any line, so a plan title that is one word off is refused', () => {
+  const title = 'feat(shop): app shell, languages and home page'
+  expect(check(title, 'What this does.\r\nPlan PR 5 of the plan.', plan)).toEqual([
+    `plan PR 5 is titled "feat(shop): app shell, languages and the home page", not "${title}"`,
+  ])
 })
 
 test.each([
@@ -36,7 +56,7 @@ test.each([
   'feat(cart):cart',
   'feat(cart): ',
 ])('refuses "%s"', (title) => {
-  expect(check(title, '', plan)).toHaveLength(1)
+  expect(check(title, 'Not a plan PR', plan)).toHaveLength(1)
 })
 
 test('accepts a plan pull request that carries the plan title', () => {

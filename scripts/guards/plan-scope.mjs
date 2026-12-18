@@ -1,7 +1,8 @@
 import {
   changedFiles,
   finish,
-  planNumber,
+  isMain,
+  planEntry,
   pullRequest,
   readPlan,
   skip,
@@ -14,7 +15,7 @@ export function globToRegExp(glob) {
   const source = glob
     .replace(/[.+?^$()|[\]\\]/g, '\\$&')
     .replace(/\{([^}]*)\}/g, (_, list) => `(?:${list.split(',').join('|')})`)
-    .replace(/\*\*|\*/g, (stars) => (stars === '**' ? '.*' : '[^/]*'))
+    .replace(/\/\*\*$|\*\*|\*/g, (stars) => ({ '/**': '(?:/.*)?', '**': '.*' })[stars] ?? '[^/]*')
   return new RegExp(`^${source}$`)
 }
 
@@ -42,20 +43,15 @@ export function check({ files, tree, mayTouch, body }) {
     .map((file) => `${file} is outside the plan section, and the description does not name it with a reason`)
 }
 
-if (import.meta.main) {
+export function verdict(pr, plan, files, tree) {
+  const { entry, problem } = planEntry(pr.title, pr.body, plan)
+  if (problem) return [problem]
+  return entry ? check({ files, tree, mayTouch: entry.mayTouch, body: pr.body }) : null
+}
+
+if (isMain(import.meta)) {
   const pr = pullRequest()
-  const plan = readPlan()
-  const number = pr && planNumber(pr.title, pr.body, plan)
-  if (!pr) skip('plan-scope', 'no pull request')
-  else if (!plan[number]) skip('plan-scope', 'not a plan pull request')
-  else
-    finish(
-      `plan-scope (PR ${number})`,
-      check({
-        files: changedFiles(),
-        tree: trackedFiles(),
-        mayTouch: plan[number].mayTouch,
-        body: pr.body,
-      }),
-    )
+  const problems = pr && verdict(pr, readPlan(), changedFiles(), trackedFiles())
+  if (problems) finish('plan-scope', problems)
+  else skip('plan-scope', pr ? 'not a plan pull request' : 'no pull request')
 }
