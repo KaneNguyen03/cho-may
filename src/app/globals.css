@@ -13,7 +13,9 @@
   --color-ochre: #e2b13c;
   --color-brick: #9b2c1f;
 
-  --font-serif: var(--font-fraunces), Georgia, serif;
-
   --breakpoint-lg: 60rem;
+}
+
+@theme inline {
+  --font-serif: var(--font-fraunces), Georgia, serif;
 }
