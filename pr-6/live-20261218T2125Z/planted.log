@@ -1,0 +1,9 @@
+
+> planted
+> node scripts/qa/planted-defects.mjs
+
+button-focus-ring-hidden: caught
+muted-text-contrast: caught
+pine-focus-ring: caught
+search-button-focus-ring: caught
+tap-target-40px: caught

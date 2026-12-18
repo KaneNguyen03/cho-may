@@ -1,0 +1,16 @@
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr4-ui
+
+
+ Test Files  24 passed | 2 skipped (26)
+      Tests  463 passed | 16 skipped (479)
+   Start at  21:11:21
+   Duration  35.56s (tests 69%, import 20%, environment 10%, transform 1%, worker 1%)
+
+    Isolate  26 workers spawned · ~268ms startup each (spawn + environment, per file)
+             at least ~6.70s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,11 @@
+MISSED  finding 1: the ochre ring rule on pine deleted  (src/app/globals.css)
+MISSED  finding 1: the ochre ring taken off the search button  (src/ui/Header.tsx)
+MISSED  finding 9: motion-safe taken off the button  (src/ui/Button.tsx)
+MISSED  finding 9: motion-safe taken off the stepper  (src/ui/QuantityStepper.tsx)
+MISSED  finding 9: motion-safe taken off the tabs  (src/ui/Tabs.tsx)
+MISSED  finding 9: motion-safe taken off the category chip  (src/ui/CategoryChip.tsx)
+MISSED  finding 9: a 19 px name written by hand  (src/ui/ProductCard.tsx)
+MISSED  finding 9: a 3 px corner written by hand  (src/ui/DealCard.tsx)
+
+0 of 8 breaks caught, at 3e03310
+working tree clean after the run

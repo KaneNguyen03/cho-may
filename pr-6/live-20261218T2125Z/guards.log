@@ -1,0 +1,15 @@
+
+> guards
+> node scripts/guards/list.mjs --run
+
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+9:25PM INF 11 commits scanned.
+9:25PM INF scanned ~99346 bytes (99.35 KB) in 234ms
+9:25PM INF no leaks found
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
+migrations: ok

@@ -1,0 +1,27 @@
+CAUGHT  finding 1: the ochre ring rule on pine deleted  (src/app/globals.css)
+          globals.css turns the focus ring ochre on everything that sits on pine 6ms
+          src/app/globals.test.ts > globals.css turns the focus ring ochre on everything that sits on pine
+CAUGHT  finding 1: the ochre ring taken off the search button  (src/ui/Header.tsx)
+          a control whose focus ring falls on pine draws it in ochre 20ms
+          src/app/styleguide/page.test.tsx > a control whose focus ring falls on pine draws it in ochre
+CAUGHT  finding 9: motion-safe taken off the button  (src/ui/Button.tsx)
+          the components are read: this test sees their classes 6ms
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4) 6ms
+CAUGHT  finding 9: motion-safe taken off the stepper  (src/ui/QuantityStepper.tsx)
+          the components are read: this test sees their classes 6ms
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4) 7ms
+CAUGHT  finding 9: motion-safe taken off the tabs  (src/ui/Tabs.tsx)
+          the components are read: this test sees their classes 7ms
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4) 7ms
+CAUGHT  finding 9: motion-safe taken off the category chip  (src/ui/CategoryChip.tsx)
+          the components are read: this test sees their classes 7ms
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4) 6ms
+CAUGHT  finding 9: a 19 px name written by hand  (src/ui/ProductCard.tsx)
+          no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4) 9ms
+          src/ui/scale.test.ts > no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4)
+CAUGHT  finding 9: a 3 px corner written by hand  (src/ui/DealCard.tsx)
+          no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4) 9ms
+          src/ui/scale.test.ts > no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4)
+
+8 of 8 breaks caught, at 9ea0e2c
+working tree clean after the run

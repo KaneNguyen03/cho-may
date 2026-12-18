@@ -1,0 +1,559 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr4-ui
+
+ ❯ src/ui/content.test.tsx (0 test)
+ ❯ src/ui/controls.test.tsx (8 tests | 6 failed) 189ms
+   × a primary button is locked while disabled or pending 93ms
+   × a quiet button is locked while disabled or pending 7ms
+   × a danger button is locked while disabled or pending 10ms
+   × a pending button keeps the focus it has and ignores a press, also as the submit of a form 10ms
+   × a field is named by its label and described by its error and its hint 12ms
+   × a select is named by its label and described by its error and its hint 12ms
+ ❯ src/ui/QuantityStepper.test.tsx (6 tests | 6 failed) 228ms
+   × the quantity stepper stays between its bounds and reports each change 177ms
+   × the quantity is spoken when it changes, inside a group named by its label 10ms
+   × a button at its bound keeps the focus it has: it is marked unavailable, never disabled 13ms
+   × given a value, the stepper shows the server's answer and not its own count 8ms
+   × a quantity outside its bounds is shown at the bound, also when the most allowed shrinks 6ms
+   × with a name, the quantity goes into the form; a disabled stepper sends nothing and takes no press 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ui/content.test.tsx [ src/ui/content.test.tsx ]
+Error: Failed to resolve import "./Photo" from "src/ui/content.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: src/ui/content.test.tsx:13:22
+  11 |  import { Footer } from "./Footer";
+  12 |  import { Header } from "./Header";
+  13 |  import { Photo } from "./Photo";
+     |                         ^
+  14 |  import { Pagination } from "./Pagination";
+  15 |  import { Price } from "./Price";
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8859:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8856:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:28062:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:28161:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:28134:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8625:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19367:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > the quantity stepper stays between its bounds and reports each change
+TestingLibraryElementError: Unable to find an accessible element with the role "status"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Bớt một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bớt một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Thêm một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Thêm một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Số lượng":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Số lượng"[39m
+    [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mreadonly[39m=[32m""[39m
+    [33mvalue[39m=[32m"3"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Bớt một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m−[0m
+      [36m</button>[39m
+      [36m<input[39m
+        [33maria-label[39m=[32m"Số lượng"[39m
+        [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+        [33minputmode[39m=[32m"numeric"[39m
+        [33mreadonly[39m=[32m""[39m
+        [33mvalue[39m=[32m"3"[39m
+      [36m/>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thêm một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mdisabled[39m=[32m""[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ shown src/ui/QuantityStepper.test.tsx:11:28
+      9| const less = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     10| const more = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     11| const shown = () => screen.getByRole('status').textContent
+       |                            ^
+     12| const locked = () => [less(), more()].map((button) => button.getAttrib…
+     13|
+ ❯ src/ui/QuantityStepper.test.tsx:19:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > the quantity is spoken when it changes, inside a group named by its label
+TestingLibraryElementError: Unable to find an accessible element with the role "group" and name "Số lượng"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Bớt một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bớt một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Thêm một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Thêm một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Số lượng":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Số lượng"[39m
+    [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mreadonly[39m=[32m""[39m
+    [33mvalue[39m=[32m"1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Bớt một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mdisabled[39m=[32m""[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m−[0m
+      [36m</button>[39m
+      [36m<input[39m
+        [33maria-label[39m=[32m"Số lượng"[39m
+        [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+        [33minputmode[39m=[32m"numeric"[39m
+        [33mreadonly[39m=[32m""[39m
+        [33mvalue[39m=[32m"1"[39m
+      [36m/>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thêm một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/ui/QuantityStepper.test.tsx:29:24
+     27| test('the quantity is spoken when it changes, inside a group named by …
+     28|   render(<QuantityStepper labels={labels} max={5} />)
+     29|   const group = screen.getByRole('group', { name: 'Số lượng' })
+       |                        ^
+     30|   expect(group.contains(screen.getByRole('status'))).toBe(true)
+     31|   expect(screen.getByRole('status').tagName).toBe('OUTPUT')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > a button at its bound keeps the focus it has: it is marked unavailable, never disabled
+TestingLibraryElementError: Unable to find an accessible element with the role "status"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Bớt một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bớt một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Thêm một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Thêm một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Số lượng":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Số lượng"[39m
+    [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mreadonly[39m=[32m""[39m
+    [33mvalue[39m=[32m"2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Bớt một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m−[0m
+      [36m</button>[39m
+      [36m<input[39m
+        [33maria-label[39m=[32m"Số lượng"[39m
+        [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+        [33minputmode[39m=[32m"numeric"[39m
+        [33mreadonly[39m=[32m""[39m
+        [33mvalue[39m=[32m"2"[39m
+      [36m/>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thêm một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mdisabled[39m=[32m""[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ shown src/ui/QuantityStepper.test.tsx:11:28
+      9| const less = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     10| const more = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     11| const shown = () => screen.getByRole('status').textContent
+       |                            ^
+     12| const locked = () => [less(), more()].map((button) => button.getAttrib…
+     13|
+ ❯ src/ui/QuantityStepper.test.tsx:40:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > given a value, the stepper shows the server's answer and not its own count
+TestingLibraryElementError: Unable to find an accessible element with the role "status"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Bớt một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bớt một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Thêm một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Thêm một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Số lượng":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Số lượng"[39m
+    [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mreadonly[39m=[32m""[39m
+    [33mvalue[39m=[32m"2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Bớt một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m−[0m
+      [36m</button>[39m
+      [36m<input[39m
+        [33maria-label[39m=[32m"Số lượng"[39m
+        [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+        [33minputmode[39m=[32m"numeric"[39m
+        [33mreadonly[39m=[32m""[39m
+        [33mvalue[39m=[32m"2"[39m
+      [36m/>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thêm một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ shown src/ui/QuantityStepper.test.tsx:11:28
+      9| const less = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     10| const more = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     11| const shown = () => screen.getByRole('status').textContent
+       |                            ^
+     12| const locked = () => [less(), more()].map((button) => button.getAttrib…
+     13|
+ ❯ src/ui/QuantityStepper.test.tsx:47:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > a quantity outside its bounds is shown at the bound, also when the most allowed shrinks
+TestingLibraryElementError: Unable to find an accessible element with the role "status"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Bớt một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Bớt một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Thêm một":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Thêm một"[39m
+    [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Số lượng":
+  [36m<input[39m
+    [33maria-label[39m=[32m"Số lượng"[39m
+    [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mreadonly[39m=[32m""[39m
+    [33mvalue[39m=[32m"5"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card has-[input:disabled]:border-line"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Bớt một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m−[0m
+      [36m</button>[39m
+      [36m<input[39m
+        [33maria-label[39m=[32m"Số lượng"[39m
+        [33mclass[39m=[32m"tap size-control border-x border-line text-center font-semibold -outline-offset-3 disabled:bg-wash disabled:text-muted"[39m
+        [33minputmode[39m=[32m"numeric"[39m
+        [33mreadonly[39m=[32m""[39m
+        [33mvalue[39m=[32m"5"[39m
+      [36m/>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Thêm một"[39m
+        [33mclass[39m=[32m"tap size-control text-xl -outline-offset-3 hover:bg-wash disabled:cursor-not-allowed disabled:bg-wash disabled:text-muted motion-safe:transition-colors"[39m
+        [33mdisabled[39m=[32m""[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ shown src/ui/QuantityStepper.test.tsx:11:28
+      9| const less = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     10| const more = () => screen.getByRole<HTMLButtonElement>('button', { nam…
+     11| const shown = () => screen.getByRole('status').textContent
+       |                            ^
+     12| const locked = () => [less(), more()].map((button) => button.getAttrib…
+     13|
+ ❯ src/ui/QuantityStepper.test.tsx:56:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/ui/QuantityStepper.test.tsx > with a name, the quantity goes into the form; a disabled stepper sends nothing and takes no press
+AssertionError: expected [ 'text', '3', false ] to deeply equal [ 'hidden', '3', false ]
+
+- Expected
++ Received
+
+  [
+-   "hidden",
++   "text",
+    "3",
+    false,
+  ]
+
+ ❯ src/ui/QuantityStepper.test.tsx:66:62
+     64|   const field = () => container.querySelector<HTMLInputElement>('input…
+     65|   fireEvent.click(more())
+     66|   expect([field()?.type, field()?.value, field()?.disabled]).toEqual([…
+       |                                                              ^
+     67|   rerender(<QuantityStepper labels={labels} max={5} defaultValue={2} n…
+     68|   fireEvent.click(more())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/ui/controls.test.tsx > a primary button is locked while disabled or pending
+ FAIL  src/ui/controls.test.tsx > a quiet button is locked while disabled or pending
+ FAIL  src/ui/controls.test.tsx > a danger button is locked while disabled or pending
+AssertionError: expected [ false, true, true ] to deeply equal [ false, true, false ]
+
+- Expected
++ Received
+
+  [
+    false,
+    true,
+-   false,
++   true,
+  ]
+
+ ❯ src/ui/controls.test.tsx:23:52
+     21|   )
+     22|   const buttons = screen.getAllByRole<HTMLButtonElement>('button')
+     23|   expect(buttons.map((button) => button.disabled)).toEqual([false, tru…
+       |                                                    ^
+     24|   expect(buttons.map((button) => button.getAttribute('aria-disabled'))…
+     25|   expect(buttons.map((button) => button.getAttribute('aria-busy'))).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/ui/controls.test.tsx > a pending button keeps the focus it has and ignores a press, also as the submit of a form
+AssertionError: expected [ false, +0, +0 ] to deeply equal [ true, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    0,
+    0,
+  ]
+
+ ❯ src/ui/controls.test.tsx:42:102
+     40|   button.focus()
+     41|   fireEvent.click(button)
+     42|   expect([document.activeElement === button, onClick.mock.calls.length…
+       |                                                                                                      ^
+     43| })
+     44|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/ui/controls.test.tsx > a field is named by its label and described by its error and its hint
+ FAIL  src/ui/controls.test.tsx > a select is named by its label and described by its error and its hint
+AssertionError: expected [ [ 'Như trên căn cước' ], …(2) ] to deeply equal [ [ 'Như trên căn cước' ], …(2) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,8 @@
+    [
+      "Như trên căn cước",
+    ],
+    [
+      "Email chưa đúng",
+-     "Dùng để đăng nhập",
+    ],
+    [],
+  ]
+
+ ❯ src/ui/controls.test.tsx:74:55
+     72|   const notes = (label: string) =>
+     73|     (control(label).getAttribute('aria-describedby')?.split(' ') ?? []…
+     74|   expect([notes('Tên'), notes('Email'), notes('Mã')]).toEqual([
+       |                                                       ^
+     75|     ['Như trên căn cước'],
+     76|     ['Email chưa đúng', 'Dùng để đăng nhập'],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  12 failed | 2 passed (14)
+   Start at  20:49:52
+   Duration  3.23s (environment 70%, tests 16%, import 11%, transform 2%, worker 1%)
+
+    Isolate  3 workers spawned · ~771ms startup each (spawn + environment, per file)
+             at least ~1.54s faster with isolate: false — reuses workers across files instead of one per file
+

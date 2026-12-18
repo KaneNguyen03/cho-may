@@ -1,0 +1,12 @@
+
+390 x 844: 84 controls; smallest width 48 px, smallest height 44 px; under 44 x 44: 0
+390 x 844: rings that fall on pine: 8, all of them ochre: true; rings of the wrong colour for their ground: 0
+390 x 844: Tab reaches 75 controls of 75 enabled; without a 3 px solid ring: 0; ring colours: rgb(30, 74, 59) on 67 | rgb(226, 177, 60) on 8
+390 x 844: sideways overflow 0 px
+
+1440 x 900: 84 controls; smallest width 48 px, smallest height 44 px; under 44 x 44: 0
+1440 x 900: rings that fall on pine: 8, all of them ochre: true; rings of the wrong colour for their ground: 0
+1440 x 900: Tab reaches 75 controls of 75 enabled; without a 3 px solid ring: 0; ring colours: rgb(30, 74, 59) on 67 | rgb(226, 177, 60) on 8
+1440 x 900: sideways overflow 0 px
+
+PASSED

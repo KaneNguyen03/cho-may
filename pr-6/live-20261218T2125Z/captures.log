@@ -1,0 +1,44 @@
+answer/shots/styleguide-phone-390x844.png
+answer/shots/styleguide-phone-full.png
+answer/shots/header-phone-390x844.png {"x":0,"y":0,"width":390,"height":125}
+answer/shots/product-card-phone-390x844.png {"x":12,"y":4751.078125,"width":183,"height":336.03125}
+answer/shots/deal-card-phone-390x844.png {"x":12,"y":6347.90625,"width":180,"height":312.78125}
+phone-390x844: sideways overflow 0px
+answer/shots/styleguide-desktop-1440x900.png
+answer/shots/styleguide-desktop-full.png
+answer/shots/header-desktop-1440x900.png {"x":0,"y":0,"width":1440,"height":83}
+answer/shots/product-card-desktop-1440x900.png {"x":164,"y":3307.859375,"width":266,"height":469.6875}
+answer/shots/deal-card-desktop-1440x900.png {"x":164,"y":4514.03125,"width":182,"height":314.78125}
+desktop-1440x900: sideways overflow 0px
+review/states/focus-button-phone-390x844.png
+review/states/focus-field-phone-390x844.png
+review/states/focus-search-phone-390x844.png
+review/states/focus-search-submit-phone-390x844.png
+review/states/focus-select-phone-390x844.png
+review/states/focus-checkbox-phone-390x844.png
+review/states/focus-radio-phone-390x844.png
+review/states/focus-stepper-at-its-bound-phone-390x844.png
+review/states/focus-pending-button-phone-390x844.png
+review/states/focus-language-switch-phone-390x844.png
+review/states/focus-product-card-phone-390x844.png
+review/states/focus-deal-card-on-pine-phone-390x844.png
+review/states/focus-category-chip-phone-390x844.png
+review/states/focus-breadcrumb-phone-390x844.png
+review/states/focus-tab-phone-390x844.png
+review/states/focus-pagination-phone-390x844.png
+review/states/focus-footer-link-phone-390x844.png
+headless (hover: hover) before emulation: true
+review/states/hover-product-card-desktop-1440x900.png
+review/states/hover-button-desktop-1440x900.png
+review/states/hover-quiet-button-desktop-1440x900.png
+review/states/hover-category-chip-desktop-1440x900.png
+answer/shots/look-a-beside-header-phone-390x844.png
+answer/shots/look-a-beside-product-card-phone-390x844.png
+answer/shots/look-a-beside-deal-card-phone-390x844.png
+answer/shots/look-a-beside-header-desktop-1440x900.png
+answer/shots/look-a-beside-product-card-desktop-1440x900.png
+answer/shots/look-a-beside-deal-card-desktop-1440x900.png
+390 {"mask":"linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(to right, rgb(0, 0, 0) calc(100% - 64px), rgba(0, 0, 0, 0) 100%), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))","client":350,"scroll":580,"lastRightBefore":516,"lastRightAtEnd":286,"fadeFrom":286}
+review2/tabs-at-end-390.png
+review2/tabs-at-rest-390.png
+1440 {"mask":"linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(to right, rgb(0, 0, 0) calc(100% - 64px), rgba(0, 0, 0, 0) 100%), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255)), linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))","client":1096,"scroll":1096,"lastRightBefore":516,"lastRightAtEnd":516,"fadeFrom":1032}

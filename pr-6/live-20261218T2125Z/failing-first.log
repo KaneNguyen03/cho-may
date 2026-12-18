@@ -1,0 +1,114 @@
+CAUGHT  contrast: brick lightened  (src/app/globals.css)
+          brick on paper has a contrast of at least 4.5:1
+          card on brick has a contrast of at least 4.5:1
+CAUGHT  contrast: ochre ring darkened towards pine  (src/app/globals.css)
+          ink on ochre has a contrast of at least 4.5:1
+          the ochre focus ring has a contrast of at least 3:1 on pine
+CAUGHT  type token: 17 px becomes 18 px  (src/app/globals.css)
+          globals.css defines the ten type sizes and two line heights of design §8.3
+CAUGHT  shape token: a third corner radius  (src/app/globals.css)
+          globals.css keeps the shapes of design §8.4: two corners, 48 px controls, no shadows
+CAUGHT  tap target utility shrunk to 40 px  (src/app/globals.css)
+          globals.css gives every control a 44 px tap target and a 3 px focus ring
+CAUGHT  focus ring thinned to 2 px  (src/app/globals.css)
+          globals.css gives every control a 44 px tap target and a 3 px focus ring
+CAUGHT  review 1: the ochre ring rule on pine deleted  (src/app/globals.css)
+          globals.css turns the focus ring ochre on everything that sits on pine
+CAUGHT  review 1: the ochre ring rule turned pine  (src/app/globals.css)
+          globals.css turns the focus ring ochre on everything that sits on pine
+CAUGHT  review 1: the ochre ring taken off the search button  (src/ui/Header.tsx)
+          a control whose focus ring falls on pine draws it in ochre
+CAUGHT  review 1: a pine ring written on the deal card  (src/ui/DealCard.tsx)
+          a control whose focus ring falls on pine draws it in ochre
+CAUGHT  review 2: the stepper ignores a given value  (src/ui/QuantityStepper.tsx)
+          given a value, the stepper shows the server's answer and not its own count
+CAUGHT  review 2: the stepper no longer kept inside its bounds  (src/ui/QuantityStepper.tsx)
+          given a value, the stepper shows the server's answer and not its own count
+          a quantity outside its bounds is shown at the bound, also when the most allowed shrinks
+CAUGHT  review 3: the quantity is no longer spoken  (src/ui/QuantityStepper.tsx)
+          the quantity stepper stays between its bounds and reports each change
+          the quantity is spoken when it changes, inside a group named by its label
+CAUGHT  review 3: a stepper button is disabled under the user  (src/ui/QuantityStepper.tsx)
+          the quantity stepper stays between its bounds and reports each change
+          a button at its bound keeps the focus it has: it is marked unavailable, never disabled
+CAUGHT  review 3: a stepper button at its bound still takes the press  (src/ui/QuantityStepper.tsx)
+          the quantity stepper stays between its bounds and reports each change
+          with a name, the quantity goes into the form; a disabled stepper sends nothing and takes no press
+CAUGHT  review 3: a disabled stepper still sends its quantity  (src/ui/QuantityStepper.tsx)
+          with a name, the quantity goes into the form; a disabled stepper sends nothing and takes no press
+CAUGHT  review 3: a pending button is disabled under the user  (src/ui/Button.tsx)
+          a primary button is locked while disabled or pending
+          a quiet button is locked while disabled or pending
+CAUGHT  review 3: a pending button still takes the press  (src/ui/Button.tsx)
+          a pending button keeps the focus it has and ignores a press, also as the submit of a form
+CAUGHT  review 4: the header drops what is put in its slot  (src/ui/Header.tsx)
+          the header with 3 in the cart
+          the header with 0 in the cart
+CAUGHT  review 5: prices fixed to Vietnamese again  (src/ui/Price.tsx)
+          a price is written in đồng the way its language writes it, and only a deal carries its named, struck-through original
+          a deal card in en at 45000 ₫ down from 60000 ₫ is badged −25% and priced ₫45,000
+CAUGHT  review 5: the deal card ignores the language  (src/ui/DealCard.tsx)
+          a deal card in vi at 79000 ₫ down from 120000 ₫ is badged −34% and priced 79.000 ₫
+          a deal card in vi at 119000 ₫ down from 160000 ₫ is badged −26% and priced 119.000 ₫
+CAUGHT  review 5: the deal card always writes Vietnamese  (src/ui/DealCard.tsx)
+          a deal card in en at 45000 ₫ down from 60000 ₫ is badged −25% and priced ₫45,000
+CAUGHT  review 6: the sized files are dropped  (src/ui/Photo.tsx)
+          a photo is one file, or the sized files with the width it is shown at; it loads when it nears the screen
+CAUGHT  review 6: the product card no longer says how wide it is shown  (src/ui/ProductCard.tsx)
+          a photo is one file, or the sized files with the width it is shown at; it loads when it nears the screen
+CAUGHT  review 6: photos load at once  (src/ui/Photo.tsx)
+          a photo is one file, or the sized files with the width it is shown at; it loads when it nears the screen
+CAUGHT  review 9: motion-safe taken off the button  (src/ui/Button.tsx)
+          the components are read: this test sees their classes
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4)
+CAUGHT  review 9: motion-safe taken off the stepper  (src/ui/QuantityStepper.tsx)
+          the components are read: this test sees their classes
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4)
+CAUGHT  review 9: motion-safe taken off the tabs  (src/ui/Tabs.tsx)
+          the components are read: this test sees their classes
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4)
+CAUGHT  review 9: motion-safe taken off the category chip  (src/ui/CategoryChip.tsx)
+          the components are read: this test sees their classes
+          every transition in src/ui waits for prefers-reduced-motion: no-preference (design §8.4)
+CAUGHT  review 9: a 19 px name written by hand  (src/ui/ProductCard.tsx)
+          no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4)
+CAUGHT  review 9: a 3 px corner written by hand  (src/ui/DealCard.tsx)
+          no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4)
+CAUGHT  review 9: a colour written by hand  (src/ui/Badge.tsx)
+          no size, line height, corner, shadow or colour in src/ui is written by hand, off the tokens (design §8.2 to §8.4)
+CAUGHT  field: an error no longer marks the input invalid  (src/ui/Field.tsx)
+          a field is named by its label and described by its error and its hint
+          a select is named by its label and described by its error and its hint
+CAUGHT  field: the hint goes when there is an error  (src/ui/Field.tsx)
+          a field is named by its label and described by its error and its hint
+          a select is named by its label and described by its error and its hint
+CAUGHT  price: no longer written in đồng  (src/ui/Price.tsx)
+          a price is written in đồng the way its language writes it, and only a deal carries its named, struck-through original
+          a deal card in vi at 79000 ₫ down from 120000 ₫ is badged −34% and priced 79.000 ₫
+CAUGHT  deal card: percentage rounded down  (src/ui/DealCard.tsx)
+          a deal card in vi at 119000 ₫ down from 160000 ₫ is badged −26% and priced 119.000 ₫
+CAUGHT  header: cart badge shown at zero  (src/ui/Header.tsx)
+          the header with 0 in the cart
+CAUGHT  pagination: links back from page 1  (src/ui/Pagination.tsx)
+          pagination on page 1 of 3 links back to undefined and on to /c?page=2
+CAUGHT  tabs: current tab no longer marked  (src/ui/Tabs.tsx)
+          tabs mark the current one, an empty state offers its action, an alert is announced by its tone
+CAUGHT  alert: an error is no longer announced  (src/ui/Alert.tsx)
+          tabs mark the current one, an empty state offers its action, an alert is announced by its tone
+CAUGHT  stars: filled by rounding up  (src/ui/Stars.tsx)
+          rating stars fill to the nearest star, a badge shows its text, a skeleton is hidden from readers
+CAUGHT  stars: an empty star is filled like a full one  (src/ui/Stars.tsx)
+          rating stars fill to the nearest star, a badge shows its text, a skeleton is hidden from readers
+CAUGHT  tap target: taken off the tabs  (src/ui/Tabs.tsx)
+          every control, or the label of a checkbox or a radio, carries the 44 px tap target
+CAUGHT  tap target: taken off the checkbox label  (src/ui/Choice.tsx)
+          every control, or the label of a checkbox or a radio, carries the 44 px tap target
+CAUGHT  focus ring: hidden on every button  (src/ui/Button.tsx)
+          no control hides its focus ring unless the frame around it shows one
+CAUGHT  a photo without alt text  (src/ui/Photo.tsx)
+          the style guide has one main landmark, headings in order, an alt on every photo and a name on every input
+          a deal card in vi at 79000 ₫ down from 120000 ₫ is badged −34% and priced 79.000 ₫
+
+46 of 46 breaks caught, at 9ea0e2c
+working tree clean after the run
+failing-first exit 0

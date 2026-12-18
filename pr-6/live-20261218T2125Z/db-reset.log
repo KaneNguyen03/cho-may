@@ -1,0 +1,42 @@
+
+> db:reset
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed
+
+ Container cho-may-dev-db-1 Stopping 
+ Container cho-may-dev-db-1 Stopped 
+ Container cho-may-dev-db-1 Removing 
+ Container cho-may-dev-db-1 Removed 
+ Network cho-may-dev_default Removing 
+ Volume cho-may-dev_pgdata Removing 
+ Volume cho-may-dev_pgdata Removed 
+ Network cho-may-dev_default Removed 
+
+> db:up
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db
+
+ Network cho-may-dev_default Creating 
+ Volume cho-may-dev_pgdata Creating 
+ Volume cho-may-dev_pgdata Created 
+ Network cho-may-dev_default Created 
+ Container cho-may-dev-db-1 Creating 
+ Container cho-may-dev-db-1 Created 
+ Container cho-may-dev-db-1 Starting 
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Waiting 
+ Container cho-may-dev-db-1 Healthy 
+
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+
+migrations applied
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18

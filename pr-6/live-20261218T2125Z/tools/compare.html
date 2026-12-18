@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Look A beside the build</title>
+<style>
+  body { margin: 0; padding: 24px; background: #fff; font: 13px/1.4 system-ui, sans-serif; color: #222; }
+  figure { display: inline-flex; gap: 24px; margin: 0 0 32px; padding: 16px; border: 1px solid #ccc; align-items: flex-start; }
+  figure.stack { flex-direction: column; }
+  figcaption { font-weight: 600; padding-bottom: 8px; }
+  .crop { overflow: hidden; position: relative; }
+  .crop img { position: absolute; display: block; }
+  .pane > img { display: block; }
+</style>
+<body>
+<script>
+  const phone = { shot: 'looka/a-phone-full.jpg', width: 390 }
+  const desktop = { shot: 'looka/a-desktop-full.jpg', width: 1440 }
+  const parts = [
+    ['header-phone-390x844', phone, { x: 0, y: 0, w: 390, h: 125 }, false],
+    ['product-card-phone-390x844', phone, { x: 12, y: 1757, w: 183, h: 340 }, false],
+    ['deal-card-phone-390x844', phone, { x: 12, y: 1299, w: 180, h: 313 }, false],
+    ['header-desktop-1440x900', desktop, { x: 0, y: 0, w: 1440, h: 83 }, true],
+    ['product-card-desktop-1440x900', desktop, { x: 164, y: 1654, w: 266, h: 450 }, false],
+    ['deal-card-desktop-1440x900', desktop, { x: 164, y: 1123, w: 182, h: 315 }, false],
+  ]
+  for (const [name, look, crop, stack] of parts) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<div><figure id="${name}" class="${stack ? 'stack' : ''}">
+        <div class="pane"><figcaption>Look A (design/looks/shots)</figcaption>
+          <div class="crop" style="width:${crop.w}px;height:${crop.h}px"><img src="${look.shot}" width="${look.width}" style="left:${-crop.x}px;top:${-crop.y}px"></div></div>
+        <div class="pane"><figcaption>Plan PR 4 (/styleguide)</figcaption>
+          <div class="crop" style="width:${crop.w}px;height:${crop.h}px"><img src="shots/${name}.png"></div></div>
+      </figure></div>`,
+    )
+  }
+</script>

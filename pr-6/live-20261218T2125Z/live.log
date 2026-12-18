@@ -1,0 +1,90 @@
+Plan PR 4, feat(ui): design system from look A. Builder's answer to the review of 3e03310, and the live run after it.
+
+Commit    9ea0e2c (branch KaneNguyen03/pr4-ui; the review read 3e03310)
+When      2026-12-18, about 20:40 to 21:30 UTC
+Host      the shared 2-core build host, Node 26.13.1, npm 11.20.0
+Browser   the Chromium already on the host: ~/.cache/ms-playwright/chromium_headless_shell-1255 (no download)
+Load      every heavy command through scripts/wait-for-load.sh (1-minute load 4 or lower, nice 19)
+Review    https://github.com/KaneNguyen03/cho-may/pull/6#issuecomment-7852752919 (FIX FIRST at 3e03310)
+
+Files beside this one
+  reproduced-at-3e03310.log     the reviewer's eight breaks for findings 1 and 9, made at the reviewed commit: 0 of 8 caught
+  red-before-fixes.log          the new tests run against the components of 3e03310: 12 fail, content.test.tsx cannot load
+  reproduced-after-fixes.log    the same eight breaks at 9ea0e2c
+  failing-first.log             46 breaks at 9ea0e2c, the reviewer's and the builder's
+  lint.log typecheck.log test.log build.log planted.log audit.log   the automated checks at 9ea0e2c
+  guards.log                    npm run guards, with the pull request's title and refreshed description
+  db-reset.log captures.log measure.log network.log
+  shots/                        the captures taken again
+  tools/                        the scripts, changed where the components changed
+
+1. Each finding, checked before any change
+
+  1  Ring on pine         reproduced-at-3e03310.log: the rule deleted, MISSED; the search button's ochre removed, MISSED.
+  2  Stepper and server   red-before-fixes.log: "given a value, the stepper shows the server's answer" fails on the old stepper.
+  3  Stepper is silent    by reading, and red-before-fixes.log: no status role, native disabled at a bound and on pending.
+  4  Header slot          by reading: Header took no children.
+  5  Price language       node: (1890000).toLocaleString('vi', VND) is "1.890.000 ₫", with 'en' it is "₫1,890,000".
+  6  One photo file       next/dist/shared/lib/get-img-props.js line 159 is "delete rest.srcSet"; the built page of 3e03310
+                          has <img ... src="/_next/static/media/non-la....jpg"> and no srcset.
+  7  Tabs                 in the browser at 390 px: the five tabs are 516 px wide in a 350 px frame, scrollbar off, nothing marks it.
+  8  Orphaned word        styleguide-desktop-full.png of the first run: "nhỏ" and "sứ" alone on a second line.
+  9  motion-safe, scale   reproduced-at-3e03310.log: six breaks, all MISSED.
+  10 Planted cases        nothing to check.
+
+2. Automated checks at 9ea0e2c
+  npm run lint        passes
+  npm run typecheck   passes
+  npm test            463 pass, 16 skipped (the database tests, no DATABASE_URL), 26 files
+  npm run build       passes; / and /styleguide are static
+  npm run planted     5 cases, all caught: muted-text-contrast, tap-target-40px, button-focus-ring-hidden,
+                      pine-focus-ring, search-button-focus-ring
+  npm audit --audit-level=high   passes (the same 4 moderate as main)
+  npm run guards      see guards.log
+
+3. The live run, on the built app
+  npm run db:reset    sandboxes 1, users 5, shops 3, categories 8, products 18, product_images 18.
+                      Before it: no other client was connected to the dev database.
+  next start on 127.0.0.1:3104: GET /styleguide 200, GET / 200, GET /api/ready 200.
+
+  Measured in the browser (measure.log), at 390 x 844 and again at 1440 x 900:
+    84 controls; smallest width 48 px, smallest height 44 px; none under 44 x 44.
+    Tab reaches 75 controls, every one that is not disabled by the browser. That is five more than in the
+    first run: three pending buttons and four stepper buttons at a bound are now marked aria-disabled and
+    keep their place in the Tab order, and the language switch is new; the three steppers' numbers are an
+    output and no longer a stop.
+    All 75 show a 3 px solid ring. New in this run: each ring's colour is compared with the ground it falls
+    on. 8 rings fall on pine (six deal cards, two search buttons) and all 8 are ochre; the other 67 are pine;
+    none has the wrong colour for its ground.
+    No sideways overflow.
+  network.log: 84 requests, all to the site's own origin, 17 font files, 14 photographs, no error.
+  A pending button, a disabled button and a stepper button at its bound, each under the pointer: wash
+  background and muted text, so the hover colour does not win over the locked look. A plain button turns ink.
+  The tabs at 390 px: mask-image fades the last 64 px; at rest the third label fades; scrolled to the end the
+  last tab's right edge is at the start of the fade (shots/tabs-phone-390x844.png).
+  The home page was captured again and is byte for byte the capture of the first run.
+
+4. Tried by hand
+  failing-first.log: 46 breaks at 9ea0e2c, each made in the working tree, tested against every test file of
+  src/app and src/ui, and put back: 26 for the review's findings and the 20 of the first run that still
+  apply. 46 of 46 fail a test.
+  reproduced-after-fixes.log: the reviewer's eight breaks for findings 1 and 9, 8 of 8 caught, where
+  reproduced-at-3e03310.log has 0 of 8.
+  The run before the last commit caught 44 of 45: forcing a language inside the deal card changed nothing.
+  9ea0e2c holds the deal card to the language it is given, in both directions.
+  The first fade on the tabs, 32 px, failed on the reviewer's own case: the third tab ended exactly where
+  the fade began. It is 64 px, wider than the 32 px between two labels (fba0687).
+
+5. Look A beside the build (shots/look-a-beside-*.png), taken again because the cards now draw a plain img
+  Header, phone          no difference seen.
+  Product card, phone    no difference seen.
+  Deal card, phone       intended: the photo and the badge have 4 px corners, look A draws 3 px.
+  Header, desktop        intended: wordmark 40 px for 36 px, tool labels 15 px for 14 px (settled by the review).
+  Product card, desktop  intended: name 20 px for 19 px; two names take two balanced lines where look A has one.
+  Deal card, desktop     intended: the 4 px corners again.
+  No defect remains that I could see.
+
+6. Not verified
+  No screen reader: that the output is spoken and aria-disabled is read rests on the specifications and roles.
+  No real phone, Safari or Firefox. No axe scan (plan PR 15). prefers-reduced-motion: reduce not captured.
+  Which file a browser picks from a card's srcSet: the style guide has one file per photograph until plan PR 7.
