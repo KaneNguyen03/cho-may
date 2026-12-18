@@ -23,6 +23,7 @@ test.each([
 test.each([
   ['merging', 'gh pr merge 3 --squash'],
   ['merging', 'cd /tmp && gh -R owner/repo pr merge 3 --auto'],
+  ['merging', 'gh pr -R owner/repo merge 3'],
   ['merging', 'bash -lc "gh pr merge 3"'],
   ['merging', "bash <<'EOF'\ngh pr merge 3\nEOF"],
   ['merging', 'echo "gh pr merge 3" | bash'],
@@ -38,6 +39,7 @@ test.each([
   ['a force-push', 'nice -n 19 git push -fu origin pr2-harness'],
   ['a force-push', 'git push --force-with-lease=pr2-harness origin pr2-harness'],
   ['a force-push', 'git push origin +pr2-harness'],
+  ['a force-push', 'gh api -X PATCH repos/owner/repo/git/refs/heads/pr2-harness -f sha=abc -F force=true'],
   ['a force-push', 'ssh build-host "cd repo && git push --force origin pr2-harness"'],
   ['deleting a branch', 'git push origin --delete old-branch'],
   ['deleting a branch', 'git push origin :old-branch'],

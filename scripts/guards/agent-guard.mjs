@@ -137,13 +137,14 @@ function apiCall(args) {
 
 function ghRefusal(words) {
   const args = words.slice(1)
-  const path = args.filter((word) => !word.startsWith('-')).join(' ')
-  if (/^(\S+ )?pr merge\b/.test(path)) return refused.merge
-  if (/^(\S+ )?pr close\b/.test(path) && args.some((word) => /^(--delete-branch|-[a-z]*d[a-z]*)$/.test(word)))
+  const path = args
+    .filter((word, index) => !word.startsWith('-') && !/^(-R|--repo)$/.test(args[index - 1] ?? ''))
+    .join(' ')
+  if (/^pr merge\b/.test(path)) return refused.merge
+  if (/^pr close\b/.test(path) && args.some((word) => /^(--delete-branch|-[a-z]*d[a-z]*)$/.test(word)))
     return refused.branch
-  if (/^(\S+ )?repo (edit|delete|rename|archive|unarchive|deploy-key|autolink)\b/.test(path))
-    return refused.settings
-  if (/^(\S+ )?(secret|variable) (set|delete|remove)\b/.test(path)) return refused.settings
+  if (/^repo (edit|delete|rename|archive|unarchive|deploy-key|autolink)\b/.test(path)) return refused.settings
+  if (/^(secret|variable) (set|delete|remove)\b/.test(path)) return refused.settings
   if (args[0] !== 'api') return null
   const [found] = args.map((word) => mutation.exec(word)?.[0]).filter(Boolean)
   if (found) return /merge/i.test(found) ? refused.merge : /Ref$/.test(found) ? refused.branch : refused.settings
@@ -152,7 +153,10 @@ function ghRefusal(words) {
   if (/^repos\/[^/]+\/[^/]+\/(pulls\/\d+\/merge|merges)$/.test(endpoint)) return refused.merge
   if (/^repos\/[^/]+\/[^/]+\/git\/refs\/heads\/main$/.test(endpoint))
     return method === 'DELETE' ? refused.branch : refused.main
-  if (method === 'DELETE' && /^repos\/[^/]+\/[^/]+\/git\/refs\//.test(endpoint)) return refused.branch
+  if (/^repos\/[^/]+\/[^/]+\/git\/refs\//.test(endpoint)) {
+    if (method === 'DELETE') return refused.branch
+    if (args.includes('force=true')) return refused.force
+  }
   return settingsPath.test(endpoint) ? refused.settings : null
 }
 

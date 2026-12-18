@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -21,20 +22,20 @@ export function git(...args) {
   return run('git', args)
 }
 
-export function lines(text) {
-  return text ? text.split('\n') : []
+function paths(listing) {
+  return listing.split('\0').filter(Boolean)
 }
 
 export function changedFiles() {
-  return lines(git('diff', '--name-only', '--no-renames', `${base}...${head}`))
+  return paths(git('diff', '--name-only', '--no-renames', '-z', `${base}...${head}`))
 }
 
 export function trackedFiles() {
-  return lines(git('ls-files'))
+  return paths(git('ls-files', '-z'))
 }
 
 export function read(file) {
-  return readFileSync(new URL(file, `file://${root}`), 'utf8')
+  return readFileSync(join(root, file), 'utf8')
 }
 
 export function readPlan() {
