@@ -3,6 +3,8 @@ import { type AddressInfo, createServer } from 'node:net'
 import { afterEach, expect, test, vi } from 'vitest'
 import { noDatabase } from '../../../server/db/testing'
 
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
+
 async function ready() {
   const { GET } = await import('./route')
   const { getDb } = await import('../../../server/db/client')
