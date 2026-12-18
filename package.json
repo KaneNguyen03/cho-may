@@ -8,8 +8,11 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "guards": "node scripts/guards/list.mjs --run",
+    "planted": "node scripts/qa/planted-defects.mjs"
   },
+  "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links"],
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
