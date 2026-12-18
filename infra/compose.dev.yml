@@ -1,0 +1,22 @@
+name: cho-may-dev
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: chomay
+      POSTGRES_PASSWORD: chomay
+      POSTGRES_DB: chomay
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      # https://github.com/docker-library/postgres/pull/1259 keeps the data of 18 and later under this folder
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chomay -d chomay']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
