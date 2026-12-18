@@ -10,10 +10,6 @@ permissions:
   contents: read
 
 env:
-  PR_TITLE: ${{ github.event.pull_request.title }}
-  PR_BODY: ${{ github.event.pull_request.body }}
-  GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-  GUARD_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 
@@ -47,6 +43,11 @@ jobs:
           echo "${RUNNER_TEMP}" >> "${GITHUB_PATH}"
       - run: npx vitest run "scripts/guards/${{ matrix.guard }}.test.mjs"
       - run: node "scripts/guards/${{ matrix.guard }}.mjs"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GUARD_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
 
   planted-defects:
     runs-on: ubuntu-latest
