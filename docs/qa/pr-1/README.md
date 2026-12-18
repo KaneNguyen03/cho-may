@@ -40,7 +40,7 @@ Against `design/looks/shots/a-phone-390x844.png` and `a-desktop-1440x900.png`. E
 |---|---|---|---|
 | Paper background, pine wordmark, ink headline | as designed | the same tokens | no difference |
 | Wordmark | Fraunces italic 600, 30 px on the phone and 36 px on the desktop, at the left edge of the frame | the same face, sizes and place | no difference |
-| Header | search field, sign-in and cart beside the wordmark | wordmark only, so the hairline sits 54 px higher on the phone and 2 px higher on the desktop | content: the header arrives with plan PR 4 and 5 |
+| Header | search field, sign-in and cart beside the wordmark | wordmark only, so the header is shorter and its hairline sits higher | content: the header arrives with plan PR 4 and 5 |
 | Category row | eight round photographs | none | content: plan PR 5 |
 | Headline | "Chợ họp trên mây, hàng về tận ngõ" | "Chợ đang dựng sạp, mời bạn quay lại sau", in the same face, sizes and two colours | content |
 | Kicker, lead paragraph, two buttons, three perks | present | none | content: plan PR 5 |
