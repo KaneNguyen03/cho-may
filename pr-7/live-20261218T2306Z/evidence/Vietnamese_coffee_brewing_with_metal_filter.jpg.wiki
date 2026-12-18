@@ -1,0 +1,21 @@
+=={{int:filedesc}}==
+{{Information
+|description={{en|1=You are free to:
+ 
+Share — copy and redistribute the material on your website on the internet in any format.
+ 
+Adapt — remix, transform, and build upon the material for any purpose on the internet, even commercially.
+ 
+However, you must give appropriate credit and provide a link next to the image you use to www.hungryhuy.com and the original post, here: www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-re...}}
+|date=2019-04-30
+|source=https://www.flickr.com/photos/142284085@N06/46829294495/
+|author=HungryHuy
+|permission=
+|other versions=
+}}
+
+=={{int:license-header}}==
+{{cc-by-2.0}}{{FlickreviewR|status=passed|author=HungryHuy|sourceurl=https://flickr.com/photos/142284085@N06/46829294495|archive=https://web.archive.org/web/20200228065305/https://flickr.com/photos/142284085@N06/46829294495|reviewdate=2020-02-28 06:53:06|reviewlicense=cc-by-2.0|reviewer=FlickreviewR 2}}
+
+[[Category:Ca phe sua nong]]
+[[Category:Phin (coffee maker)]]

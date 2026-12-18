@@ -1,0 +1,126 @@
+# Second live run of plan PR 5 (pull request #7), after the review at fc0a865. Commit db0567b, 2026-12-18T23:03Z.
+# Same host and rules as the first run (pr-7/live-20261218T2227Z). Database: compose project cho-may-dev on 127.0.0.1:54329.
+
+$ scripts/wait-for-load.sh npm run db:reset
+ Container cho-may-dev-db-1 Healthy 
+migrations applied
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+
+$ env $(cat .env.example) scripts/wait-for-load.sh npm run build
+  Finalizing page optimization ...
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+ƒ Proxy (Middleware)
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+$ BUILT_APP=1 scripts/wait-for-load.sh npx vitest run 'src/app/[locale]/page.test.ts'
+ ✓ src/app/[locale]/page.test.ts > the built home page answers every request without the database 846ms
+      Tests  1 passed (1)
+
+$ env $(cat .env.example) npm start -- -p 3105   (in the background)
+$ bash tools/live-checks.sh
+
+## 1. Addresses carry the language
+GET / with Accept-Language 'vi-VN,vi;q=0.9,en;q=0.8' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language 'en-US,en;q=0.9' -> 307 http://127.0.0.1:3105/en
+GET / with Accept-Language 'fr-FR,fr;q=0.9' -> 307 http://127.0.0.1:3105/vi
+GET / with Accept-Language '' -> 307 http://127.0.0.1:3105/vi
+GET /?ref=cv -> 307 http://127.0.0.1:3105/vi?ref=cv
+GET /vi -> 200
+GET /en -> 200
+GET /fr -> 404
+GET /vi/khong-co -> 404
+GET /styleguide -> 200
+GET /healthz -> 200
+GET /api/ready -> 200
+/vi: <html lang="vi", 18 product links, 8 category links, Chợ chớp|Mới về sạp
+/en: <html lang="en", 18 product links, 8 category links, Flash deals|New at the stalls
+response headers of /vi:
+Cache-Control: s-maxage=2592000, stale-while-revalidate=28944000
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000
+X-Content-Type-Options: nosniff
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+hero preload: </hero-cho.jpg>; rel=preload; as="image"
+
+## 2. A second anonymous request runs no database query
+[]
+[{"pg_reload_conf":true}]
+request 1: GET /vi -> 200 75840 bytes
+request 1: GET /en -> 200 75209 bytes
+request 2: GET /vi -> 200 75840 bytes
+request 2: GET /en -> 200 75209 bytes
+request 3: GET /vi -> 200 75840 bytes
+request 3: GET /en -> 200 75209 bytes
+statements the database logged since 2026-12-18T23:03:56Z, during those six requests: 0
+GET /api/ready -> 200
+statements logged after one GET /api/ready (the control: logging is on): 1
+2026-12-18 23:03:59.976 UTC [191] LOG:  statement: select 1
+
+## 3. With the database stopped the home page still answers; only the readiness probe fails
+ Container cho-may-dev-db-1 Stopped 
+database stopped: GET /vi -> 200
+database stopped: GET /en -> 200
+database stopped: GET /api/ready -> 503
+database stopped: GET /healthz -> 200
+database stopped: /vi carries 18 product links
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Healthy 
+database started again: GET /api/ready -> 200
+[]
+[{"pg_reload_conf":true}]
+
+## The footer credit as served by /vi and /en
+© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật. Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ ảnh ấm trà của [https://commons.wikimedia.org/wiki/File:Asian_styled_teapot_and_cups.jpg Gisela Francisco] ([https://creativecommons.org/licenses/by/3.0/ CC BY 3.0]); ảnh phin cà phê của [https://commons.wikimedia.org/wiki/File:Vietnamese_coffee_brewing_with_metal_filter.jpg HungryHuy] ([https://creativecommons.org/licenses/by/2.0/ CC BY 2.0], [https://www.hungryhuy.com/ www.hungryhuy.com], [https://www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-recipe/ bài viết gốc]); ảnh xà phòng của [https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg Malene Thyssen, simplified by HLHJ] ([https://creativecommons.org/licenses/by/2.5/ CC BY 2.5]).
+© 2026 Chợ Mây. A demo, not a real shop. Photos from Wikimedia Commons, in the public domain (CC0), except the tea set photo by [https://commons.wikimedia.org/wiki/File:Asian_styled_teapot_and_cups.jpg Gisela Francisco] ([https://creativecommons.org/licenses/by/3.0/ CC BY 3.0]); the coffee filter photo by [https://commons.wikimedia.org/wiki/File:Vietnamese_coffee_brewing_with_metal_filter.jpg HungryHuy] ([https://creativecommons.org/licenses/by/2.0/ CC BY 2.0], [https://www.hungryhuy.com/ www.hungryhuy.com], [https://www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-recipe/ original post]); the soap photo by [https://commons.wikimedia.org/wiki/File:Handmade_soap_cropped_and_simplified.jpg Malene Thyssen, simplified by HLHJ] ([https://creativecommons.org/licenses/by/2.5/ CC BY 2.5]).
+
+## Automated checks on commit db0567b
+$ scripts/wait-for-load.sh npm test
+ Test Files  32 passed | 4 skipped (36)
+      Tests  536 passed | 20 skipped (556)
+$ scripts/wait-for-load.sh npm run test:db
+ Test Files  35 passed | 1 skipped (36)
+      Tests  555 passed | 1 skipped (556)
+$ scripts/wait-for-load.sh npm run lint        -> no finding
+$ scripts/wait-for-load.sh npm run typecheck   -> "Types generated successfully", tsc silent
+$ scripts/wait-for-load.sh npm run planted     -> ten cases, all "caught": the five of main and dictionary-key-missing, photo-credits-dropped-from-footer, product-status-filter-removed, proxy-runs-on-every-address, vietnam-taken-as-utc-plus-8
+
+## Each finding of the review, checked before it was changed
+1 (credit of phin-ca-phe.jpg)  holds. The Commons page reads: "you must give appropriate credit and provide a link next to the image you use to www.hungryhuy.com and the original post, here: www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-re..." The full address of the post, https://www.hungryhuy.com/vietnamese-coffee-recipe-cafe-sua-da-recipe/, is the href on the archived Flickr page (web.archive.org/web/20200228065305). Both addresses answered 200 on 2026-12-18. The pages of am-tra.jpg and of xa-phong.jpg and its parent File:Handmade soap.jpg ask for nothing beyond author and licence.
+2 (lint rule walked past)       holds. Before the fix ESLint allowed: "import { getDb } from '../db/client'" in src/server/auth/session.ts, "./db/client" in src/server/x.ts, "await import('pg')", "await import('../../server/db/client')", "await import('next/cache')" in src/domain, and an import() of a variable. require('pg') was already refused by @typescript-eslint/no-require-imports.
+3 (proxy and layout untested)   holds. Now src/proxy.test.ts and src/app/[locale]/layout.test.tsx.
+4 (credit test checks the list) holds. The layout test now reads the rendered footer.
+5 (cache lifetime)              holds. Next's "hours" profile is revalidate 1 hour, expire 1 day; the first log shows s-maxage=3600. Now cacheLife('max'): s-maxage=2592000, stale-while-revalidate=28944000 (above).
+6 (no automated check)          holds. Now src/app/[locale]/page.test.ts, run by the build check with BUILT_APP=1. Tried against the regression the review describes (templateHome uncached, the page behind Suspense): the build stays green, /vi and /en become partial prerenders, and the check fails with "vi: expected +0 to be 18".
+7 (docs)                        holds. AGENTS.md "Before a push" was run as written, line by line, before this log.
+8 (planted cases)               holds. Saved; the status-filter case needs the database, so its check starts with node --env-file=.env.example and the planted-defects job in CI has a postgres:18 service.
+
+## Breaks tried by hand on the new tests (sed, test, file restored), beyond the planted cases
+caught  src/app/[locale]/layout.tsx         lang hard-coded to "vi"                 -> layout.test.tsx
+caught  src/app/[locale]/layout.tsx         hreflang of the switch set to the page's -> layout.test.tsx
+caught  src/proxy.ts                        Vary header removed                      -> proxy.test.ts
+caught  src/proxy.ts                        query dropped from the redirect          -> proxy.test.ts
+caught  src/features/home/photos.ts         author's site replaced by another address -> layout.test.tsx
+caught  src/features/home/PhotoCredits.tsx  "original post" pointing at Commons      -> layout.test.tsx
+caught  eslint.config.mjs                   dynamic-import rule removed              -> eslint.config.test.mjs
+caught  eslint.config.mjs                   pattern narrowed back to server/db       -> eslint.config.test.mjs
+
+## Screens captured again (the footer credit changed on every page, the headline on /en)
+home-vi-phone-390x844.png, home-vi-desktop-1440x900.png, home-en-phone-390x844.png, home-en-desktop-1440x900.png, and the three compare-*.jpg. Zero images failed to load and zero console errors or warnings in each.

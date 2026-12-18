@@ -1,0 +1,16 @@
+== {{int:filedesc}} ==
+{{Information
+|Description={{en|1=An Asian style teapot with two tea cups. Bamboo and butterfly design. In a white background.}}
+|Source={{own}}
+|Author=[[User:Gifrancis|Gisela Francisco]]
+|Date=2006-05-09
+|Permission=
+|other_versions=https://www.flickr.com/photos/gifrancis/144084905/
+}}
+
+== {{int:license-header}} ==
+{{self|cc-by-3.0}}
+
+[[Category:Ceramic tea pots]]
+[[Category:Tea cups]]
+[[Category:Taken with Olympus C-3100Z / C-3020Z]]
