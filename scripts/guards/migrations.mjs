@@ -1,7 +1,8 @@
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, relative } from 'node:path'
-import { atBase, changedFiles, finish, isMain, read, root, run } from './lib.mjs'
+import { isDeepStrictEqual } from 'node:util'
+import { atBase, base, changedFiles, finish, head, isMain, read, root, run } from './lib.mjs'
 
 const schema = 'src/server/db/schema.ts'
 const folder = 'src/server/db/migrations'
@@ -13,6 +14,32 @@ export function unapproved(migrations, decisions) {
     .map(
       ([file]) =>
         `${file} drops or deletes data, and docs/decisions.md on main does not name \`${basename(file)}\` as approved by the owner`,
+    )
+}
+
+function onlyAppends(before, after) {
+  try {
+    const [was, is] = [JSON.parse(before), JSON.parse(after)]
+    return isDeepStrictEqual({ ...is, entries: is.entries.slice(0, was.entries.length) }, was)
+  } catch {
+    return false
+  }
+}
+
+export function rewritten(migrationsFolder, { repository = root, from = base, to = head } = {}) {
+  const git = (...args) => run('git', args, { cwd: repository })
+  const fork = git('merge-base', from, to)
+  const journal = `${migrationsFolder}/meta/_journal.json`
+  const journalAt = (commit) => atBase(journal, { repository, commit })
+  return git('diff', '--name-status', '--no-renames', fork, to, '--', migrationsFolder)
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'))
+    .filter(([status]) => status !== 'A')
+    .filter(([status, file]) => !(status === 'M' && file === journal && onlyAppends(journalAt(fork), journalAt(to))))
+    .map(
+      ([status, file]) =>
+        `${file} is already merged, and the pull request ${status === 'D' ? 'deletes' : 'changes'} it: a merged migration is never edited, a new migration follows it`,
     )
 }
 
@@ -37,5 +64,9 @@ export function unmigrated(schemaFile, migrationsFolder, directory = root) {
 if (isMain(import.meta)) {
   const changed = changedFiles().filter((file) => file.startsWith(`${folder}/`) && file.endsWith('.sql'))
   const migrations = Object.fromEntries(changed.filter((file) => existsSync(join(root, file))).map((file) => [file, read(file)]))
-  finish('migrations', [...unmigrated(schema, folder), ...unapproved(migrations, atBase('docs/decisions.md') ?? '')])
+  finish('migrations', [
+    ...unmigrated(schema, folder),
+    ...rewritten(folder),
+    ...unapproved(migrations, atBase('docs/decisions.md') ?? ''),
+  ])
 }

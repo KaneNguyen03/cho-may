@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { afterAll, expect, test } from 'vitest'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
+import { afterAll, beforeAll, expect, test } from 'vitest'
 import { root, run } from './lib.mjs'
-import { unapproved, unmigrated } from './migrations.mjs'
+import { rewritten, unapproved, unmigrated } from './migrations.mjs'
 
 const adds = 'ALTER TABLE "shops" ADD CONSTRAINT "shops_owner" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE cascade;'
 const approval = '| D9 | The owner approved `0007_tidy.sql`, which drops the old column. |'
@@ -32,6 +34,76 @@ test('an approval of one migration does not cover another', () => {
   expect(unapproved({ 'migrations/0008_more.sql': 'DROP TABLE "shops";' }, approval)).toHaveLength(1)
 })
 
+const repository = mkdtempSync(join(tmpdir(), 'migrations-history-'))
+const git = (...args) =>
+  execFileSync('git', ['-c', 'user.name=guard', '-c', 'user.email=guard@example.com', '-c', 'commit.gpgsign=false', ...args], {
+    cwd: repository,
+  })
+const journal = (...whens) =>
+  JSON.stringify({ version: '7', dialect: 'postgresql', entries: whens.map((when, idx) => ({ idx, when, tag: `000${idx}_step` })) })
+
+function put(file, text) {
+  mkdirSync(dirname(join(repository, file)), { recursive: true })
+  writeFileSync(join(repository, file), text)
+}
+
+function pullRequest(change) {
+  git('checkout', '--quiet', '--force', '-B', 'work', 'merged')
+  change()
+  git('add', '--all')
+  git('commit', '--quiet', '--message', 'the pull request')
+  return rewritten('db/migrations', { repository, from: 'merged', to: 'HEAD' })
+}
+
+beforeAll(() => {
+  git('init', '--quiet')
+  put('db/schema.ts', 'stock >= 0')
+  put('db/migrations/0000_step.sql', 'CHECK ("stock" >= 0)')
+  put('db/migrations/meta/0000_snapshot.json', '{"value":"stock >= 0"}')
+  put('db/migrations/meta/_journal.json', journal(1000))
+  git('add', '--all')
+  git('commit', '--quiet', '--message', 'what is merged')
+  git('tag', 'merged')
+})
+
+const neverEdited = 'a merged migration is never edited, a new migration follows it'
+
+test('refuses an edit of a merged migration, even when the schema and the snapshot are edited to agree with it', () => {
+  const problems = pullRequest(() => {
+    put('db/schema.ts', 'stock >= -5')
+    put('db/migrations/0000_step.sql', 'CHECK ("stock" >= -5)')
+    put('db/migrations/meta/0000_snapshot.json', '{"value":"stock >= -5"}')
+  })
+  expect(problems).toEqual([
+    `db/migrations/0000_step.sql is already merged, and the pull request changes it: ${neverEdited}`,
+    `db/migrations/meta/0000_snapshot.json is already merged, and the pull request changes it: ${neverEdited}`,
+  ])
+})
+
+test('refuses the deletion of a merged migration', () => {
+  expect(pullRequest(() => rmSync(join(repository, 'db/migrations/0000_step.sql')))).toEqual([
+    `db/migrations/0000_step.sql is already merged, and the pull request deletes it: ${neverEdited}`,
+  ])
+})
+
+test.each([
+  ['runs the merged migration again', journal(2000)],
+  ['forgets the merged migration', journal()],
+  ['is not JSON', 'entries'],
+])('refuses a journal that %s', (_, text) => {
+  expect(pullRequest(() => put('db/migrations/meta/_journal.json', text))).toHaveLength(1)
+})
+
+test('passes a new migration that follows the merged one and only adds its entry to the journal', () => {
+  const problems = pullRequest(() => {
+    put('db/schema.ts', 'stock >= 0, size > 0')
+    put('db/migrations/0001_step.sql', 'ADD CHECK ("size" > 0)')
+    put('db/migrations/meta/0001_snapshot.json', '{"value":"size > 0"}')
+    put('db/migrations/meta/_journal.json', journal(1000, 3000))
+  })
+  expect(problems).toEqual([])
+})
+
 const fixture = mkdtempSync(join(root, 'node_modules/.migrations-guard-'))
 const schema = join(relative(root, fixture), 'schema.ts')
 const migrations = join(relative(root, fixture), 'migrations')
@@ -41,6 +113,7 @@ const generate = () => run('npx', ['--no-install', 'drizzle-kit', 'generate', '-
 
 afterAll(() => {
   rmSync(fixture, { recursive: true, force: true })
+  rmSync(repository, { recursive: true, force: true })
 })
 
 test('finds a schema change that no migration carries, and nothing once the migration is generated', { timeout: 120_000 }, () => {
