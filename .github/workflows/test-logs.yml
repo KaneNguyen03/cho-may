@@ -1,0 +1,40 @@
+name: test-logs
+
+on:
+  workflow_run:
+    workflows: [ci, guards]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir report
+          gh run view "${RUN_ID}" --attempt "${RUN_ATTEMPT}" \
+            --json workflowName,event,headBranch,headSha,conclusion,createdAt,url,jobs > report/run.json
+          gh run view "${RUN_ID}" --attempt "${RUN_ATTEMPT}" --log > report/log.txt
+          gh run download "${RUN_ID}" --dir report/artifacts || echo "this run uploaded no artifacts"
+      - run: |
+          case "${PR_NUMBER}:${EVENT}" in
+            ?*:*) origin="pr-${PR_NUMBER}" ;;
+            :push) origin=main ;;
+            *) origin=forks ;;
+          esac
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts/qa/save-logs.sh "${origin}/ci-${WORKFLOW}-${RUN_ID}-${RUN_ATTEMPT}" report/*
