@@ -1,0 +1,54 @@
+commit under test: 651a42e7f06f371f725f9880e3c8404bdbc921f2
+
+1. Every guard on the branch as it is (expected: exit 0)
+  pr-title: exit 0 (as-expected)
+      pr-title: ok
+  plan-scope: exit 0 (as-expected)
+      plan-scope (PR 2): ok
+  no-comments: exit 0 (as-expected)
+      no-comments: ok
+  secrets: exit 0 (as-expected)
+      secrets: ok
+  brand: exit 0 (as-expected)
+      brand: ok
+  deps: exit 0 (as-expected)
+      deps: ok
+  doc-links: exit 0 (as-expected)
+      doc-links: ok
+
+2. Each guard on a planted change (expected: exit 1)
+  pr-title: exit 1 (as-expected)
+      pr-title: 2 problems
+        "Add the harness" is not "type(scope): subject"
+        plan PR 2 is titled "chore(harness): agent rules, guards and kept test logs", not "Add the harness"
+  pr-title: exit 1 (as-expected)
+      pr-title: 1 problem
+        plan PR 2 is titled "chore(harness): agent rules, guards and kept test logs", not "chore(harness): guards"
+  plan-scope: exit 1 (as-expected)
+      plan-scope (PR 2): 1 problem
+        next.config.ts is outside the plan section, and the description does not name it with a reason
+  plan-scope: exit 0 (as-expected)
+      plan-scope (PR 2): ok
+  no-comments: exit 1 (as-expected)
+      no-comments: 1 problem
+        src/app/page.tsx:30: a comment that is not one of the allowed kinds: // planted: a comment in code
+  secrets: exit 1 (as-expected)
+      Finding:     token = "REDACTED
+      Secret:      REDACTED
+      RuleID:      github-pat
+      Entropy:     4.971928
+      File:        planted.txt
+      Line:        1
+  brand: exit 1 (as-expected)
+      brand: 1 problem
+        src/app/rival.ts, line 1: "Shopee" is the name of a real marketplace
+  deps: exit 1 (as-expected)
+      deps: 1 problem
+        left-pad is added, and the plan section does not list it under Installs
+  doc-links: exit 1 (as-expected)
+      doc-links: 1 problem
+        docs/README.md: the link to desing.md does not resolve
+
+3. Planted defects (expected: caught, exit 0)
+muted-text-contrast: caught
+  exit 0

@@ -1,0 +1,16 @@
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr2-harness
+
+
+ Test Files  12 passed (12)
+      Tests  232 passed (232)
+   Start at  15:59:32
+   Duration  10.70s (tests 83%, import 15%, transform 2%, worker 1%)
+
+    Isolate  12 workers spawned · ~131ms startup each (spawn + environment, per file)
+             at least ~1.44s faster with isolate: false — reuses workers across files instead of one per file
+
