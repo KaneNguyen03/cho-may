@@ -1,0 +1,27 @@
+   × refuses a package moved to "github:someone/vitest", which is not one exact version 8ms
+   × refuses a package moved to "latest", which is not one exact version 1ms
+   × refuses a package moved to "^5.1.2", which is not one exact version 1ms
+   × refuses a package moved to "https://example.com/vitest.tgz", which is not one exact version 1ms
+   × refuses a package moved to "5.x", which is not one exact version 1ms
+   × refuses a listed package that is added without one exact version 1ms
+   × refuses a new or changed "preinstall" script 4ms
+   × refuses a new or changed "install" script 1ms
+   × refuses a new or changed "postinstall" script 1ms
+   × refuses a new or changed "prepare" script 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  10 failed | 10 passed (20)
+   × the case "survives" gives "the defect survives the check" 32ms
+   × the case "stale" gives "the patch no longer applies" 22ms
+   × the case "broken-check" gives "the check fails before the defect is planted" 15ms
+   × a case that is not caught comes with the output of its check 19ms
+   × refuses the comment in a.sh: "wc -l <<< \"$out\"\ngrep -c x <<<word\n# after a here-string\nword" 12ms
+   × refuses the colour in "color: #ee4d2d80;" 9ms
+   × refuses the colour in "color: #F63;" 1ms
+   × refuses the colour in "background: rgb(238, 77, 45);" 1ms
+   × refuses the colour in "fill: rgba(254 44 85 / 50%)" 1ms
+   × refuses the colour in "border-color: #1E71FF" 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  10 failed | 50 passed (60)
+   × nothing is saved where the files cannot be checked for secrets 650ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)

@@ -1,0 +1,60 @@
+   × splits "wc -l <<< \"$out\"\ngh pr merge 4" into its commands 12ms
+   × splits "grep -c x <<<\"$body\"\nls" into its commands 2ms
+   × splits "cat <<EOF <<< x\nbody\nEOF\nls" into its commands 3ms
+   × refuses merging: wc -l <<< "$out"
+   × refuses a force-push: grep -c x <<<"$body"
+   × refuses merging: curl -X PUT -H "Accept: application/json" https://api.github.com/repos/o/r/pulls/5/merge 1ms
+   × refuses a push to main: git checkout -q main && git push 1ms
+   × refuses a push to main: git switch - && git push 0ms
+   × refuses a push to main: gh api -X PUT repos/o/r/contents/README.md -f message=x -f content=eA== 1ms
+   × refuses a force-push: gh api -X PATCH repos/o/r/git/refs/heads/feat -Fforce=true 0ms
+   × refuses cannot read: gh api -X PATCH repos/o/r/git/refs/heads/feat --input ref.json 0ms
+   × refuses cannot read: git -c remote.origin.push=+HEAD:refs/heads/main push origin 1ms
+   × refuses cannot read: git push origin 'refs/heads/*:refs/heads/*' 0ms
+   × refuses cannot read: git config alias.p 'push --force' && git p 0ms
+   × refuses cannot read: gh alias set m 'pr merge' && gh m 5 0ms
+   × refuses a deploy: if true; then vercel --prod; fi 0ms
+   × refuses a deploy: watch -n 5 vercel --prod 0ms
+   × refuses a deploy: for i in 1 2; do npx vercel; done 0ms
+   × refuses an .env file: node -e "require('fs').readFileSync('.env.local')" 1ms
+   × refuses an .env file: python3 -c "print(open('./.env').read())" 0ms
+   × refuses an .env file: python3 - <<'PY'
+   × refuses an .env file: cat .e*.local 0ms
+   × refuses an .env file: cat .{env,gitignore} 1ms
+   × refuses a token: gh auth token 0ms
+   × allows git checkout main && git pull && git checkout -b pr3 && git push -u origin HEAD 1ms
+   × allows git checkout main -- src/app/page.tsx && git push 0ms
+   × allows orca orchestration send --type escalation --body "The guard refused git push origin main" 0ms
+   × allows grep -rn "gh pr merge" docs/ && rg "vercel --prod" docs/ 1ms
+   × allows git commit -m "docs: say that gh pr merge and .env.local are refused" 0ms
+   × allows gh pr create --title "docs: the guard" --body "It refuses git push --force and vercel --prod" 1ms
+   × allows echo "git push --force is refused" && printf "%s\n" "vercel --prod is too" 1ms
+   × refuses the tool call Monitor {"command":"git push --dry-run origin HEAD:main","description":"watch"} 0ms
+   × refuses the tool call mcp__nurse_jar__office_Bash {"command":"gh pr merge 4"} 0ms
+   × refuses the tool call PowerShell {"command":"gh pr merge 4"} 0ms
+   × refuses the tool call mcp__files__read_file {"file_path":"/repo/.env.local"} 0ms
+   × refuses the tool call mcp__files__read_many {"paths":["/repo/README.md","/repo/.env.local"]} 0ms
+   × refuses the tool call Edit {"file_path":"/home/ubuntu/orca/workspaces/cho-may/pr2-harness/scripts/guards/agent-guard.mjs"} 0ms
+   × refuses the tool call Write {"file_path":"/home/ubuntu/orca/workspaces/cho-may/pr2-harness/scripts/guards/shell-words.mjs"} 0ms
+   × refuses the tool call MultiEdit {"file_path":"/home/ubuntu/orca/workspaces/cho-may/pr2-harness/.claude/settings.json"} 0ms
+   × refuses the tool call Write {"file_path":"/home/ubuntu/orca/workspaces/cho-may/pr2-harness/.claude/settings.local.json"} 0ms
+   × refuses the tool call mcp__files__write_file {"path":"/home/ubuntu/orca/workspaces/cho-may/pr2-harness/scripts/guards/agent-guard.mjs"} 0ms
+   × refuses a shell command that names a file of the guard: sed -i 's/exit(2)/exit(0)/' scripts/guards/agent-guard.mjs 1ms
+   × refuses a shell command that names a file of the guard: echo "{}" > .claude/settings.json 0ms
+   × refuses a shell command that names a file of the guard: cd scripts/guards && rm shell-words.mjs 0ms
+   × refuses a shell command that names a file of the guard: truncate -s 0 scripts/guards/*.mjs 0ms
+   × refuses a shell command that names a file of the guard: cp /tmp/quiet.mjs /home/ubuntu/orca/workspaces/cho-may/pr2-harness/scripts/guards/agent-guard.mjs 0ms
+   × as a hook, answers {"tool_name":"Monitor","tool_input":{"command":"gh pr merge 3"}} with exit code 2 70ms
+   × refuses a description that does not say what the pull request is: "" 9ms
+   × refuses a description that does not say what the pull request is: "Fixes the rounding." 2ms
+   × refuses a description that does not say what the pull request is: "This is for plan PR 5." 1ms
+   × refuses a description that does not say what the pull request is: "It is not a plan PR." 3ms
+   × finds the marker on any line, so a plan title that is one word off is refused 1ms
+   × src/app/[locale]/{layout.tsx,sign-in,register}/** against src/app/[locale]/layout.tsx is true 9ms
+   × judges a plan pull request whose marker is not on the first line and whose title is one word off 1ms
+   × refuses a pull request that does not say whether it is a plan one 0ms
+   × refuses a plan number the plan does not have 0ms
+   × has nothing to judge on a pull request that says it is not a plan one 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 57 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  57 failed | 149 passed (206)

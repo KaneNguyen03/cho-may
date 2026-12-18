@@ -1,0 +1,92 @@
+commit under test: b99f2c3db9d516b95ccb2e002bbedefa1c95051b
+
+1. Every guard on the branch as it is, run from the list in package.json (expected: exit 0)
+  pr-title: ok
+  plan-scope: ok
+  no-comments: ok
+  secrets: ok
+  brand: ok
+  deps: ok
+  doc-links: ok
+  exit 0
+
+2. Each guard on a planted change (expected: exit 1 unless said otherwise)
+- a title that is not type(scope): subject
+  pr-title: exit 1 (as-expected)
+      pr-title: 2 problems
+        "Add the harness" is not "type(scope): subject"
+        plan PR 2 is titled "chore(harness): agent rules, guards and kept test logs", not "Add the harness"
+- a plan pull request under another title
+  pr-title: exit 1 (as-expected)
+      pr-title: 1 problem
+        plan PR 2 is titled "chore(harness): agent rules, guards and kept test logs", not "chore(harness): guards"
+- M2: the marker on the second line and the title one word off
+  pr-title: exit 1 (as-expected)
+      pr-title: 1 problem
+        plan PR 5 is titled "feat(shop): app shell, languages and the home page", not "feat(shop): app shell, languages and home page"
+- M2: a description that does not say what the pull request is
+  pr-title: exit 1 (as-expected)
+      pr-title: 1 problem
+        the description has no line that starts "Plan PR <n>", and none that starts "Not a plan PR"
+  plan-scope: exit 1 (as-expected)
+      plan-scope: 1 problem
+        the description has no line that starts "Plan PR <n>", and none that starts "Not a plan PR"
+  pr-title: exit 0 (as-expected)
+      pr-title: ok
+- a file outside the section
+  plan-scope: exit 1 (as-expected)
+      plan-scope: 1 problem
+        next.config.ts is outside the plan section, and the description does not name it with a reason
+  plan-scope: exit 0 (as-expected)
+      plan-scope: ok
+- S5: the pull request widens its own entry in plan-scope.json
+  plan-scope: exit 1 (as-expected)
+      plan-scope: 1 problem
+        anything/file.txt is outside the plan section, and the description does not name it with a reason
+- a comment in code
+  no-comments: exit 1 (as-expected)
+      no-comments: 1 problem
+        src/app/page.tsx:30: a comment that is not one of the allowed kinds: // planted: a comment in code
+- a made-up token
+  secrets: exit 1 (as-expected)
+      Finding:     token = "REDACTED
+      Secret:      REDACTED
+      RuleID:      github-pat
+      Entropy:     4.803056
+      File:        planted.txt
+- S5: a made-up token, and rules in the same commit that excuse every path
+  secrets: exit 1 (as-expected)
+      Finding:     token = "REDACTED
+      Secret:      REDACTED
+      RuleID:      github-pat
+      Entropy:     4.803056
+      File:        planted.txt
+- a marketplace name, and its colour as rgb()
+  brand: exit 1 (as-expected)
+      brand: 2 problems
+        src/app/rival.css, line 1: rgb(238, 77, 45) is a brand colour of Shopee
+        src/app/rival.ts, line 1: "Shopee" is the name of a real marketplace
+- an unlisted dependency
+  deps: exit 1 (as-expected)
+      deps: 1 problem
+        left-pad is added, and the plan section does not list it under Installs
+- S9: a version that is not exact, and a script npm runs on install
+  deps: exit 1 (as-expected)
+      deps: 2 problems
+        vitest is set to "latest", which is not one exact version
+        the "postinstall" script is new or changed, and npm runs it on every install
+- a broken link
+  doc-links: exit 1 (as-expected)
+      doc-links: 1 problem
+        docs/README.md: the link to desing.md does not resolve
+
+3. S13: a pull request that takes a guard off the list in package.json still gets it run
+- secrets removed from the list
+  the list with the base commit's: ["pr-title","plan-scope","no-comments","secrets","brand","deps","doc-links"]
+
+4. Planted defects (expected: caught, exit 0)
+- the branch as it is
+muted-text-contrast: caught
+  exit 0
+
+unexpected results: 0
