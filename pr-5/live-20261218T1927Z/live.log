@@ -1,0 +1,330 @@
+Plan PR 3 live run after the review, 2026-12-18T19:27Z, commit 1e4f7da, v26.13.1, on the builder's host
+The session's groups: ubuntu adm cdrom sudo dip lxd. The docker group in the group database: docker:x:988:ubuntu
+
+$ docker ps
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+[exit 1]
+
+Finding 1: the reviewer's two cases, which the guard of a46ebf2 passed (49afbb3 edits the schema, the SQL and the snapshot; 9db65e0 also deletes the SQL)
+
+$ env GUARD_BASE=a46ebf2 GUARD_HEAD=49afbb3 node scripts/guards/migrations.mjs
+migrations: 2 problems
+  src/server/db/migrations/0000_catalogue.sql is already merged, and the pull request changes it: a merged migration is never edited, a new migration follows it
+  src/server/db/migrations/meta/0000_snapshot.json is already merged, and the pull request changes it: a merged migration is never edited, a new migration follows it
+[exit 1]
+
+$ env GUARD_BASE=a46ebf2 GUARD_HEAD=9db65e0 node scripts/guards/migrations.mjs
+migrations: 2 problems
+  src/server/db/migrations/0000_catalogue.sql is already merged, and the pull request deletes it: a merged migration is never edited, a new migration follows it
+  src/server/db/migrations/meta/0000_snapshot.json is already merged, and the pull request changes it: a merged migration is never edited, a new migration follows it
+[exit 1]
+
+Finding 2: db:reset in a shell that carries another project's COMPOSE_PROJECT_NAME
+
+$ env COMPOSE_PROJECT_NAME=someone-else scripts/wait-for-load.sh npm run db:reset
+
+> db:reset
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed
+
+ Container cho-may-dev-db-1 Stopping 
+ Container cho-may-dev-db-1 Stopped 
+ Container cho-may-dev-db-1 Removing 
+ Container cho-may-dev-db-1 Removed 
+ Volume cho-may-dev_pgdata Removing 
+ Network cho-may-dev_default Removing 
+ Volume cho-may-dev_pgdata Removed 
+ Network cho-may-dev_default Removed 
+
+> db:up
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db
+
+ Network cho-may-dev_default Creating 
+ Volume cho-may-dev_pgdata Creating 
+ Volume cho-may-dev_pgdata Created 
+ Network cho-may-dev_default Created 
+ Container cho-may-dev-db-1 Creating 
+ Container cho-may-dev-db-1 Created 
+ Container cho-may-dev-db-1 Starting 
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Waiting 
+ Container cho-may-dev-db-1 Healthy 
+
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+
+migrations applied
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+[exit 0]
+
+$ psql < live.sql (each statement, then the database's answer)
+select count(*) as products, min(stock) as least_stock from products;
+ products | least_stock 
+----------+-------------
+       18 |           4
+(1 row)
+
+update products set stock = -1 where slug = 'non-la-co-dan-tay';
+ERROR:  new row for relation "products" violates check constraint "products_stock_not_negative"
+DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000000, 00000000-0000-4000-8000-000400000001, 00000000-0000-4000-8000-000200000001, 00000000-0000-4000-8000-000300000006, non-la-co-dan-tay, Nón lá cọ đan tay, Nón lợp hai lớp lá cọ, vành nức mây, nhẹ đầu v..., Hand-woven palm-leaf hat, A hat of two layers of palm leaf on a rattan-bound rim, light an..., 95000, null, -1, active, null, 0, 0, 0, 2026-12-01 00:00:00+00).
+update products set deal_price_vnd = price_vnd where slug = 'non-la-co-dan-tay';
+ERROR:  new row for relation "products" violates check constraint "products_deal_below_price"
+DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000000, 00000000-0000-4000-8000-000400000001, 00000000-0000-4000-8000-000200000001, 00000000-0000-4000-8000-000300000006, non-la-co-dan-tay, Nón lá cọ đan tay, Nón lợp hai lớp lá cọ, vành nức mây, nhẹ đầu v..., Hand-woven palm-leaf hat, A hat of two layers of palm leaf on a rattan-bound rim, light an..., 95000, 95000, 40, active, null, 0, 0, 0, 2026-12-01 00:00:00+00).
+update products set deal_price_vnd = price_vnd + 1 where slug = 'non-la-co-dan-tay';
+ERROR:  new row for relation "products" violates check constraint "products_deal_below_price"
+DETAIL:  Failing row contains (00000000-0000-4000-8000-000000000000, 00000000-0000-4000-8000-000400000001, 00000000-0000-4000-8000-000200000001, 00000000-0000-4000-8000-000300000006, non-la-co-dan-tay, Nón lá cọ đan tay, Nón lợp hai lớp lá cọ, vành nức mây, nhẹ đầu v..., Hand-woven palm-leaf hat, A hat of two layers of palm leaf on a rattan-bound rim, light an..., 95000, 95001, 40, active, null, 0, 0, 0, 2026-12-01 00:00:00+00).
+update products set deal_price_vnd = price_vnd - 1 where slug = 'non-la-co-dan-tay' returning slug, price_vnd, deal_price_vnd;
+       slug        | price_vnd | deal_price_vnd 
+-------------------+-----------+----------------
+ non-la-co-dan-tay |     95000 |          94999
+(1 row)
+
+UPDATE 1
+insert into sandboxes (id, expires_at) values ('11111111-1111-4111-8111-111111111111', now() + interval '1 day');
+INSERT 0 1
+insert into users (sandbox_id, id, email, display_name, role) values ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 'other@example.com', 'Other seller', 'seller');
+INSERT 0 1
+insert into shops (sandbox_id, id, owner_id, name, slug, description, province) values ('11111111-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222', 'Other shop', 'other-shop', '', 'Huế');
+INSERT 0 1
+update products set shop_id = '33333333-3333-4333-8333-333333333333' where slug = 'non-la-co-dan-tay';
+ERROR:  insert or update on table "products" violates foreign key constraint "products_shop"
+DETAIL:  Key (sandbox_id, shop_id)=(00000000-0000-4000-8000-000000000000, 33333333-3333-4333-8333-333333333333) is not present in table "shops".
+delete from shops where slug = 'may-tre-la';
+ERROR:  update or delete on table "shops" violates RESTRICT setting of foreign key constraint "products_shop" on table "products"
+DETAIL:  Key (sandbox_id, id)=(00000000-0000-4000-8000-000000000000, 00000000-0000-4000-8000-000200000001) is referenced from table "products".
+delete from sandboxes where id = '11111111-1111-4111-8111-111111111111';
+DELETE 1
+select (select count(*) from sandboxes) as sandboxes, (select count(*) from users) as users, (select count(*) from shops) as shops;
+ sandboxes | users | shops 
+-----------+-------+-------
+         1 |     5 |     3
+(1 row)
+
+
+$ npm run db:seed
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+[exit 0]
+
+$ scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml exec -T db psql -U chomay -d chomay -At -c select 'products ' || md5(string_agg(t::text, '' order by id)) from products t union all select 'users ' || md5(string_agg(t::text, '' order by id)) from users t union all select 'product_images ' || md5(string_agg(t::text, '' order by id)) from product_images t
+products d9005ef082046af4e8301feeaf980031
+users 6296868cd3b992c833759ce85fa781b1
+product_images 324321658bb904460c267aae750eef5a
+[exit 0]
+
+$ npm run db:seed
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+[exit 0]
+
+$ scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml exec -T db psql -U chomay -d chomay -At -c select 'products ' || md5(string_agg(t::text, '' order by id)) from products t union all select 'users ' || md5(string_agg(t::text, '' order by id)) from users t union all select 'product_images ' || md5(string_agg(t::text, '' order by id)) from product_images t
+products d9005ef082046af4e8301feeaf980031
+users 6296868cd3b992c833759ce85fa781b1
+product_images 324321658bb904460c267aae750eef5a
+[exit 0]
+
+Finding 5: the same products in the opposite order, written over the template; then the data as it is
+
+$ node --env-file=.env.example --input-type=module -e import { products } from './seed/products.mjs'; import { writeTemplate } from './seed/run.mjs'; import { templateOf } from './seed/template.mjs'; console.log(await writeTemplate(process.env.DATABASE_URL, templateOf(products.toReversed())))
+{
+  sandboxes: 1,
+  users: 5,
+  shops: 3,
+  categories: 8,
+  products: 18,
+  product_images: 18
+}
+[exit 0]
+
+$ npm run db:seed
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+[exit 0]
+
+$ scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml exec -T db psql -U chomay -d chomay -At -c select 'products ' || md5(string_agg(t::text, '' order by id)) from products t union all select 'users ' || md5(string_agg(t::text, '' order by id)) from users t union all select 'product_images ' || md5(string_agg(t::text, '' order by id)) from product_images t
+products d9005ef082046af4e8301feeaf980031
+users 6296868cd3b992c833759ce85fa781b1
+product_images 324321658bb904460c267aae750eef5a
+[exit 0]
+
+$ scripts/wait-for-load.sh npm run build
+wait-for-load: the 1-minute load is 4.37, above 4; waiting
+wait-for-load: the 1-minute load is 4.33, above 4; waiting
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 141ms
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.6s
+  Running TypeScript ...
+  Finished TypeScript in 8.0s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/5) ...
+  Generating static pages using 1 worker (1/5) 
+  Generating static pages using 1 worker (2/5) 
+  Generating static pages using 1 worker (3/5) 
+✓ Generating static pages using 1 worker (5/5) in 494ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/ready
+└ ƒ /healthz
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+[exit 0]
+
+$ PORT=3111 npm start -- -H 127.0.0.1, with DATABASE_URL not set
+
+> start
+> next start -H 127.0.0.1
+
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3111
+- Network:       http://127.0.0.1:3111
+✓ Ready in 180ms
+✓ Running next.config.ts took 45ms
+DATABASE_URL is not set
+[exit 1]
+
+Finding 3: a server on 127.0.0.1:3113 that takes the connection and never speaks
+$ DATABASE_URL=postgres://127.0.0.1:3113/nowhere next start -H 127.0.0.1 -p 3111 &
+
+$ curl http://127.0.0.1:3111/api/ready
+503 after 5.127796 s
+
+$ curl http://127.0.0.1:3111/healthz
+200 after 0.009781 s
+
+The server's own log:
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3111
+- Network:       http://127.0.0.1:3111
+✓ Ready in 362ms
+✓ Running next.config.ts took 117ms
+not ready: Connection terminated due to connection timeout
+
+$ DATABASE_URL=<the line of .env.example> next start -H 127.0.0.1 -p 3111 &
+
+$ curl http://127.0.0.1:3111/healthz
+200 after 0.041773 s
+
+$ curl http://127.0.0.1:3111/api/ready
+200 after 0.070059 s
+
+$ scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml stop db
+ Container cho-may-dev-db-1 Stopping 
+ Container cho-may-dev-db-1 Stopped 
+[exit 0]
+
+$ curl http://127.0.0.1:3111/api/ready
+503 after 0.010049 s
+
+$ curl http://127.0.0.1:3111/healthz
+200 after 0.005252 s
+
+$ scripts/wait-for-load.sh npm run db:up
+wait-for-load: the 1-minute load is 4.04, above 4; waiting
+
+> db:up
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db
+
+ Container cho-may-dev-db-1 Starting 
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Waiting 
+ Container cho-may-dev-db-1 Healthy 
+[exit 0]
+
+$ curl http://127.0.0.1:3111/api/ready
+200 after 0.016107 s
+
+The server's own log:
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3111
+- Network:       http://127.0.0.1:3111
+✓ Ready in 170ms
+✓ Running next.config.ts took 56ms
+database: an idle connection was lost: terminating connection due to administrator command
+not ready: connect ECONNREFUSED 127.0.0.1:54329
+
+$ scripts/wait-for-load.sh npm run test:db
+
+> test:db
+> node --env-file=.env.example node_modules/vitest/vitest.mjs run
+
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr3-db
+
+
+ Test Files  21 passed (21)
+      Tests  431 passed (431)
+   Start at  19:29:42
+   Duration  32.25s (tests 77%, import 21%, transform 1%)
+
+    Isolate  21 workers spawned · ~153ms startup each (spawn + environment, per file)
+             at least ~3.06s faster with isolate: false — reuses workers across files instead of one per file
+
+[exit 0]
+
+$ npm run guards
+
+> guards
+> node scripts/guards/list.mjs --run
+
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+[90m7:30PM[0m [32mINF[0m [1m8 commits scanned.[0m
+[90m7:30PM[0m [32mINF[0m [1mscanned ~235565 bytes (235.57 KB) in 252ms[0m
+[90m7:30PM[0m [32mINF[0m [1mno leaks found[0m
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
+migrations: ok
+[exit 0]
