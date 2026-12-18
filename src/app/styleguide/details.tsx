@@ -21,13 +21,13 @@ export function Details() {
         <Badge count>3</Badge>
         <Badge count>12</Badge>
       </Specimen>
-      <Specimen name="Sao đánh giá: đủ năm sao và dạng thu gọn">
+      <Specimen name="Sao đánh giá: đủ năm sao, và một sao kèm điểm">
         <Stars value={5} label="5 trên 5 sao" />
         <Stars value={4.2} label="4,2 trên 5 sao">
           4,2 (128)
         </Stars>
         <Stars value={0} label="Chưa có đánh giá" />
-        <Stars compact value={4.9} label="4,9 trên 5 sao">
+        <Stars label="4,9 trên 5 sao">
           4,9
         </Stars>
       </Specimen>
@@ -43,7 +43,7 @@ export function Feedback() {
           Dạo một vòng chợ và chọn món bạn ưng.
         </EmptyState>
       </Specimen>
-      <Specimen name="Thông báo: tin thường, báo lỗi" className="grid gap-4 lg:grid-cols-2">
+      <Specimen name="Thông báo: tin thường, báo lỗi" className="grid items-start gap-4 lg:grid-cols-2">
         <Alert title="Đã lưu địa chỉ">Đơn sau sẽ giao về địa chỉ này.</Alert>
         <Alert tone="error" title="Chưa đặt được hàng">
           Ví demo không đủ tiền. Bạn có thể chọn thanh toán khi nhận hàng.

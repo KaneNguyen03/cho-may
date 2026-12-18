@@ -47,7 +47,7 @@ test.each([
 test('a product card is one link with its photo, name, place and price, and its rating when it has one', () => {
   render(
     <ProductCard href="/p/non" photo="/non.jpg" alt="Chiếc nón lá" name="Nón lá" place="Yên Bái" price={<Price vnd={95000} />}>
-      <Stars compact value={4.9} label="4,9 trên 5 sao">
+      <Stars label="4,9 trên 5 sao">
         4,9
       </Stars>
     </ProductCard>,

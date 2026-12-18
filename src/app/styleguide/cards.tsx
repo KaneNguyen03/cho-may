@@ -62,7 +62,7 @@ export function Cards() {
           {products.map(({ rating, sold, ...card }) => (
             <ProductCard key={card.name} href={href} {...card}>
               {rating && (
-                <Stars compact value={5} label={`${rating} trên 5 sao`}>
+                <Stars label={`${rating} trên 5 sao`}>
                   {rating}
                 </Stars>
               )}
