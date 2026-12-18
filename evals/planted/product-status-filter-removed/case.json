@@ -1,0 +1,4 @@
+{
+  "rule": "The home page lists only active products (plan PR 5; design §5.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/catalog.test.ts"]
+}

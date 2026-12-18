@@ -1,0 +1,10 @@
+diff --git a/src/proxy.ts b/src/proxy.ts
+index 1de4256..3015387 100644
+--- a/src/proxy.ts
++++ b/src/proxy.ts
+@@ -9,4 +9,4 @@ export function proxy(request: NextRequest) {
+   return response
+ }
+ 
+-export const config = { matcher: '/' }
++export const config = { matcher: '/:path*' }

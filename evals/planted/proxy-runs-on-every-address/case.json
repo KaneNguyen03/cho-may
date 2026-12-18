@@ -1,0 +1,4 @@
+{
+  "rule": "The proxy does one thing: it sends / to the visitor's language (design §6.3)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/proxy.test.ts"]
+}

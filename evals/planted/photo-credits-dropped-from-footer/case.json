@@ -1,0 +1,10 @@
+{
+  "rule": "Every photograph under CC BY is credited in the footer of the page that shows it (design §8.7)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/app/[locale]/layout.test.tsx"
+  ]
+}
