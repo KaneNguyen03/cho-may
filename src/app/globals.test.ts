@@ -80,3 +80,7 @@ test('globals.css gives every control a 44 px tap target and a 3 px focus ring',
   expect(css).toMatch(/@utility tap \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/)
   expect(css).toMatch(/:focus-visible \{\s*outline: 3px solid var\(--color-pine\);/)
 })
+
+test('globals.css turns the focus ring ochre on everything that sits on pine', () => {
+  expect(css).toMatch(/\n  \.bg-pine :focus-visible \{\s*outline-color: var\(--color-ochre\);\s*\}/)
+})

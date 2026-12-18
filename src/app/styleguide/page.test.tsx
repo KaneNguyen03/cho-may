@@ -8,7 +8,7 @@ let controls: HTMLElement[]
 
 beforeAll(() => {
   page = render(<StyleguidePage />).container
-  controls = [...page.querySelectorAll<HTMLElement>('a[href], button, input, select')]
+  controls = [...page.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden]), select')]
 })
 afterAll(cleanup)
 
@@ -42,6 +42,17 @@ test('no control hides its focus ring unless the frame around it shows one', () 
     (control) => /(^|\s)outline-(none|hidden|0)(\s|$)/.test(control.className) && !control.closest('.focus-within\\:outline-3'),
   )
   expect(hidden.map(describe)).toEqual([])
+})
+
+test('a control whose focus ring falls on pine draws it in ochre', () => {
+  const ring = (control: Element) => control.className.match(/(?:^|\s)(?:focus-visible:)?outline-([a-z]+(?:-[a-z]+)?)(?=\s|$)/)?.[1]
+  const onPine = controls.filter((control) => control.parentElement?.closest('.bg-pine'))
+  const pineWithRingInside = controls.filter(
+    (control) => control.classList.contains('bg-pine') && /(?:^|[\s:])-outline-offset-/.test(control.className),
+  )
+  expect([onPine.length, pineWithRingInside.length]).toEqual([6, 2])
+  expect(onPine.filter((control) => (ring(control) ?? 'ochre') !== 'ochre').map(describe)).toEqual([])
+  expect(pineWithRingInside.filter((control) => ring(control) !== 'ochre').map(describe)).toEqual([])
 })
 
 test('the style guide has one main landmark, headings in order, an alt on every photo and a name on every input', () => {
