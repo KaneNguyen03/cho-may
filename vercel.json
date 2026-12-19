@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:production",
+  "regions": ["sin1"],
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true }
+  }
+}

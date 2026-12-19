@@ -2,9 +2,11 @@
   "name": "cho-may",
   "private": true,
   "license": "MIT",
+  "engines": { "node": "26.x" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:production": "node scripts/build/production.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -19,6 +21,7 @@
   },
   "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations"],
   "dependencies": {
+    "@vercel/functions": "4.0.3",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "pg": "8.23.1",
