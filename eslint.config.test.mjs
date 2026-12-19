@@ -39,6 +39,16 @@ test.each([
 })
 
 test.each([
+  ['src/app/[locale]/page.tsx', "import { createRequire } from 'node:module'\nconst pg = createRequire(import.meta.url)('pg')"],
+  ['src/features/home/HomeView.tsx', "import module from 'module'\nconst load = module.createRequire(import.meta.url)\nload('pg')"],
+  ['src/app/api/ready/route.ts', "const client = process.getBuiltinModule('node:module').createRequire(import.meta.url)('../../../server/db/client')"],
+  ['src/proxy.ts', "const load = process.getBuiltinModule('module')['createRequire'](import.meta.url)"],
+  ['src/domain/time.ts', "import { createRequire } from 'node:module'\nconst pg = createRequire(import.meta.url)('pg')"],
+])('%s may not load a module behind the import rules: %s', { timeout: 20_000 }, async (file, line) => {
+  expect(await refusals(file, line)).not.toEqual([])
+})
+
+test.each([
   ['src/server/data/catalog.ts', "import { getDb } from '../db/client'"],
   ['src/server/data/index.ts', "const client = await import('../db/client')"],
   ['src/server/db/testing.ts', "import { drizzle } from 'drizzle-orm/node-postgres'"],
