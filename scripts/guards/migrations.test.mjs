@@ -104,7 +104,25 @@ test('passes a new migration that follows the merged one and only adds its entry
   expect(problems).toEqual([])
 })
 
-const fixture = mkdtempSync(join(root, 'node_modules/.migrations-guard-'))
+const skipped = (tag, when, before, then) =>
+  `db/migrations/meta/_journal.json dates ${tag} at ${when}, not after ${before} at ${then}: drizzle applies a migration only when it is newer than the last one applied, so production would skip it; generate it again`
+
+test.each([
+  ['at the same moment as', 1000],
+  ['before', 500],
+])('refuses a new migration dated %s the merged one', (_, when) => {
+  const problems = pullRequest(() => {
+    put('db/migrations/0001_step.sql', 'ADD CHECK ("size" > 0)')
+    put('db/migrations/meta/_journal.json', journal(1000, when))
+  })
+  expect(problems).toEqual([skipped('0001_step', when, '0000_step', 1000)])
+})
+
+test('two new migrations may follow the merged one in either order, since one run applies both', () => {
+  expect(pullRequest(() => put('db/migrations/meta/_journal.json', journal(1000, 3000, 2000)))).toEqual([])
+})
+
+const fixture =mkdtempSync(join(root, 'node_modules/.migrations-guard-'))
 const schema = join(relative(root, fixture), 'schema.ts')
 const migrations = join(relative(root, fixture), 'migrations')
 const table = (columns) =>
