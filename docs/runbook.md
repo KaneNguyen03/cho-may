@@ -6,7 +6,7 @@ The choices behind it are in [decisions](decisions.md): a change goes live when 
 
 ## The first deploy
 
-Labels were re-checked against Vercel's and Neon's documentation on 2026-12-19, not by clicking. If a screen differs, stop and ask rather than guess.
+Labels were re-checked against Vercel's and Neon's documentation on 2026-12-22, not by clicking. If a screen differs, stop and ask rather than guess.
 
 ### Neon: the database
 
@@ -17,7 +17,7 @@ Labels were re-checked against Vercel's and Neon's documentation on 2026-12-19, 
 
 ### Vercel: the site
 
-5. Open `vercel.com/new`. If `cho-may` is not in the list, press **Adjust GitHub App Permissions**, choose **Only select repositories**, add `cho-may` and press **Save**.
+5. Open `vercel.com/new`. If `cho-may` is not in the list, press **Adjust GitHub App Permissions** below it, or **Configure GitHub App** when the list is empty. Under **Repository access** choose **Only select repositories**, add `cho-may` and press **Save**.
 6. Select `cho-may`. Change no setting: the repository's `vercel.json` sets the build. Press **Deploy**.
 7. This first build fails with "build stopped: DATABASE_URL is not set". That is expected.
 
@@ -25,7 +25,7 @@ Labels were re-checked against Vercel's and Neon's documentation on 2026-12-19, 
 
 8. In the Neon Console open **Integrations** and press **Add** under Vercel, then **Install from Vercel Marketplace**.
 9. On Vercel press **Install**, choose **Link Existing Neon Account**, then **Continue**. When asked which projects may use it, give it the `cho-may` project only, not **All projects**.
-10. In **Integrate Neon** pick the Vercel project `cho-may`, the Neon project `cho-may`, and its default branch, database and role.
+10. In **Integrate Neon** pick the Vercel project `cho-may` and the Neon project `cho-may`. Leave **Production branch** as it is, the default branch. Pick its database and role.
 11. Leave **Create a branch for your development environment** off. Leave **Automatically delete obsolete Neon branches** on. Press **Connect**, then **Done**.
 12. Check: in the Vercel project, **Settings**, then **Environment Variables** in the sidebar, lists `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for Production.
 
@@ -41,7 +41,7 @@ Labels were re-checked against Vercel's and Neon's documentation on 2026-12-19, 
 
 ### Worth knowing
 
-- Vercel may use Hobby-plan content for model training unless you opt out: **Team Settings**, then **Data Preferences**.
+- Vercel may use Hobby-plan content for model training unless you opt out: **Team Settings** (not Account Settings), then **Data Preferences**, then switch from Opt-In to Opt-Out.
 - Uninstalling the Neon integration does not delete the database.
 
 ## After the first deploy
@@ -58,7 +58,7 @@ Each answers one of the checks of plan PR 6. Put your address in place of `<addr
 Past a free-tier limit a feature stops until the next month; nothing is charged. The limits are in [design](design.md), section 10.
 
 - Vercel: **Usage** in the dashboard sidebar. Each metric has its own chart.
-- Neon: the project's **Overview**, whose **Usage** panel shows **Compute**, **Storage** and **Network transfer** since the month began. **Monitoring** in the sidebar has the graphs.
+- Neon: the project's **Overview**, whose **Usage** panel shows **Compute**, **Storage**, **History** and **Network transfer** since the month began, up to an hour late. **Monitoring** in the sidebar has the graphs.
 
 ## When a build fails
 
