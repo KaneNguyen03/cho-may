@@ -20,6 +20,8 @@ if (import.meta.main) {
     await prepare()
   } catch (error) {
     console.error(`build stopped: ${error.message}`)
+    const cause = error.cause
+    if (cause) console.error(`because: ${cause.message || cause.errors?.map((each) => each.message).join('; ') || cause}`)
     process.exit(1)
   }
   process.exit(spawnSync('npm', ['run', 'build'], { stdio: 'inherit' }).status ?? 1)

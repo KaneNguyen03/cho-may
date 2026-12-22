@@ -21,6 +21,17 @@ test('stops before any step and names the variable when DATABASE_URL is missing'
   expect(run.stdout).toBe('')
 })
 
+test('names the cause when the database cannot be reached, not only the query that failed', () => {
+  const run = spawnSync(process.execPath, [script], {
+    env: { PATH: process.env.PATH, DATABASE_URL: unreachable },
+    encoding: 'utf8',
+  })
+  expect(run.status).toBe(1)
+  expect(run.stderr).toMatch(/^build stopped: Failed query: CREATE SCHEMA IF NOT EXISTS "drizzle"$/m)
+  expect(run.stderr).toMatch(/^because: connect ECONNREFUSED 127\.0\.0\.1:9$/m)
+  expect(run.stdout).toBe('')
+})
+
 test('stops at the first error: no template is written when the migrations cannot run', async () => {
   const { lines, log } = recorder()
   await expect(prepare({ DATABASE_URL: unreachable }, { log })).rejects.toThrow()
