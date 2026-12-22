@@ -1,0 +1,4 @@
+{
+  "rule": "Only main deploys, also for branch names with a slash (decision N8)",
+  "check": ["npx", "--no-install", "vitest", "run", "vercel.test.mjs"]
+}
