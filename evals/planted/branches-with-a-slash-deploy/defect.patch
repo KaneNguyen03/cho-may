@@ -1,0 +1,12 @@
+diff --git a/vercel.json b/vercel.json
+index 0e7c1d4..d74ab46 100644
+--- a/vercel.json
++++ b/vercel.json
+@@ -3,6 +3,6 @@
+   "buildCommand": "npm run build:production",
+   "regions": ["sin1"],
+   "git": {
+-    "deploymentEnabled": { "**": false, "main": true }
++    "deploymentEnabled": { "*": false, "main": true }
+   }
+ }

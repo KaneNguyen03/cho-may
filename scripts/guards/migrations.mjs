@@ -26,12 +26,28 @@ function onlyAppends(before, after) {
   }
 }
 
+function skipped(journal, before, after) {
+  try {
+    const merged = JSON.parse(before).entries
+    const latest = merged.reduce((last, entry) => (entry.when > last.when ? entry : last))
+    return JSON.parse(after)
+      .entries.slice(merged.length)
+      .filter((entry) => !(entry.when > latest.when))
+      .map(
+        (entry) =>
+          `${journal} dates ${entry.tag} at ${entry.when}, not after ${latest.tag} at ${latest.when}: drizzle applies a migration only when it is newer than the last one applied, so production would skip it; generate it again`,
+      )
+  } catch {
+    return []
+  }
+}
+
 export function rewritten(migrationsFolder, { repository = root, from = base, to = head } = {}) {
   const git = (...args) => run('git', args, { cwd: repository })
   const fork = git('merge-base', from, to)
   const journal = `${migrationsFolder}/meta/_journal.json`
   const journalAt = (commit) => atBase(journal, { repository, commit })
-  return git('diff', '--name-status', '--no-renames', fork, to, '--', migrationsFolder)
+  const changes = git('diff', '--name-status', '--no-renames', fork, to, '--', migrationsFolder)
     .split('\n')
     .filter(Boolean)
     .map((line) => line.split('\t'))
@@ -41,6 +57,7 @@ export function rewritten(migrationsFolder, { repository = root, from = base, to
       ([status, file]) =>
         `${file} is already merged, and the pull request ${status === 'D' ? 'deletes' : 'changes'} it: a merged migration is never edited, a new migration follows it`,
     )
+  return [...changes, ...skipped(journal, journalAt(fork), journalAt(to))]
 }
 
 export function unmigrated(schemaFile, migrationsFolder, directory = root) {

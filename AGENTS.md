@@ -45,7 +45,7 @@ scripts/wait-for-load.sh npm run typecheck
 scripts/wait-for-load.sh npm test
 npm run db:up && npm run db:migrate && npm run db:seed
 env $(cat .env.example) scripts/wait-for-load.sh npm run build
-BUILT_APP=1 scripts/wait-for-load.sh npx vitest run 'src/app/[locale]/page.test.ts'
+BUILT_APP=1 scripts/wait-for-load.sh npx --no-install vitest run 'src/app/[locale]/page.test.ts'
 npm run guards
 scripts/wait-for-load.sh npm run planted
 ```

@@ -1,0 +1,4 @@
+{
+  "rule": "Every response tells search engines not to index it until launch (plan PR 6)",
+  "check": ["npx", "--no-install", "vitest", "run", "next.config.test.ts"]
+}
