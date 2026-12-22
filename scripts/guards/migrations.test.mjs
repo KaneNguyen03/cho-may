@@ -122,7 +122,7 @@ test('two new migrations may follow the merged one in either order, since one ru
   expect(pullRequest(() => put('db/migrations/meta/_journal.json', journal(1000, 3000, 2000)))).toEqual([])
 })
 
-const fixture =mkdtempSync(join(root, 'node_modules/.migrations-guard-'))
+const fixture = mkdtempSync(join(root, 'node_modules/.migrations-guard-'))
 const schema = join(relative(root, fixture), 'schema.ts')
 const migrations = join(relative(root, fixture), 'migrations')
 const table = (columns) =>
