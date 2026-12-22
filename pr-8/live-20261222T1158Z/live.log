@@ -1,0 +1,291 @@
+# second live run of plan PR 6, after the review at 50e3539
+
+# automated checks at 2c123db, 2026-12-22T11:54:51Z, node v26.13.1
+
+## npm run lint
+
+> lint
+> eslint .
+
+exit 0
+
+## npm run typecheck
+
+> typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit 0
+
+## npm test
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  35 passed | 4 skipped (39)
+      Tests  550 passed | 22 skipped (572)
+   Start at  11:55:15
+   Duration  49.32s (tests 65%, import 22%, environment 11%, transform 1%, worker 1%)
+
+    Isolate  39 workers spawned · ~273ms startup each (spawn + environment, per file)
+             at least ~10.37s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+
+# database checks and the build at 2c123db, 2026-12-22T11:56:05Z, node v26.13.1
+
+## npm run db:reset
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+
+migrations applied
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+exit 0
+
+## the build script with DATABASE_URL missing: env -i PATH HOME npm run build:production
+stdout:
+
+> build:production
+> node scripts/build/production.mjs
+
+stderr:
+build stopped: DATABASE_URL is not set
+exit 1
+
+## npm run test:db
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  38 passed | 1 skipped (39)
+      Tests  571 passed | 1 skipped (572)
+   Start at  11:56:12
+   Duration  61.09s (tests 63%, import 19%, environment 15%, transform 1%, worker 1%)
+
+    Isolate  39 workers spawned · ~386ms startup each (spawn + environment, per file)
+             at least ~14.68s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+
+## the build end to end against the local database: env $(cat .env.example) npm run build:production
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 75ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1818ms
+  Running TypeScript ...
+  Finished TypeScript in 4.1s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/8) ...
+  Generating static pages using 1 worker (2/8) 
+  Generating static pages using 1 worker (4/8) 
+  Generating static pages using 1 worker (6/8) 
+✓ Generating static pages using 1 worker (8/8) in 1294ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+exit 0
+
+## the built app with the database out of reach: BUILT_APP=1 npx --no-install vitest run 'src/app/[locale]/page.test.ts'
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:57:26
+   Duration  1.30s (tests 97%, import 2%, transform 1%)
+
+exit 0
+
+## npm run guards
+
+> guards
+> node scripts/guards/list.mjs --run
+
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+[90m11:57AM[0m [32mINF[0m [1m11 commits scanned.[0m
+[90m11:57AM[0m [32mINF[0m [1mscanned ~29532 bytes (29.53 KB) in 587ms[0m
+[90m11:57AM[0m [32mINF[0m [1mno leaks found[0m
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
+migrations: ok
+exit 0
+
+## npm run planted
+
+> planted
+> node scripts/qa/planted-defects.mjs
+
+branches-with-a-slash-deploy: caught
+button-focus-ring-hidden: caught
+dictionary-key-missing: caught
+muted-text-contrast: caught
+noindex-header-dropped: caught
+photo-credits-dropped-from-footer: caught
+pine-focus-ring: caught
+product-status-filter-removed: caught
+proxy-runs-on-every-address: caught
+search-button-focus-ring: caught
+tap-target-40px: caught
+vietnam-taken-as-utc-plus-8: caught
+exit 0
+
+## what the build prints when it cannot reach the database (wrong password, unknown host, nothing listening)
+build stopped: Failed query: CREATE SCHEMA IF NOT EXISTS "drizzle"
+because: password authentication failed for user "chomay"
+exit 1
+build stopped: Failed query: CREATE SCHEMA IF NOT EXISTS "drizzle"
+because: getaddrinfo ENOTFOUND no-such-host.invalid
+exit 1
+build stopped: Failed query: CREATE SCHEMA IF NOT EXISTS "drizzle"
+because: connect ECONNREFUSED 127.0.0.1:9
+exit 1
+
+# live run of plan PR 6 at 2c123db, 2026-12-22T11:58:16Z, node v26.13.1
+DATABASE_URL as .env.example has it (the local dev database); DATABASE_URL_UNPOOLED not set
+
+## npm run db:reset
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+exit 0
+
+## npm run build:production (what vercel.json runs): migrate, write the template, then next build
+
+> build:production
+> node scripts/build/production.mjs
+
+migrations applied
+template written: sandboxes 1, users 5, shops 3, categories 8, products 18, product_images 18
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 85ms
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+exit 0
+
+## npm start -- -p 3116
+server pid 2742415 answers
+
+## home pages
+GET / -> 307 http://127.0.0.1:3116/vi
+GET /vi -> 200 
+GET /en -> 200 
+<html lang="vi"
+products named on /vi: 18
+
+## /api/ready answers 200
+ready -> 200
+
+## every response says no indexing
+/              307 X-Robots-Tag: noindex
+/vi            200 X-Robots-Tag: noindex
+/en            200 X-Robots-Tag: noindex
+/api/ready     200 X-Robots-Tag: noindex
+/healthz       200 X-Robots-Tag: noindex
+/styleguide    200 X-Robots-Tag: noindex
+/robots.txt    404 X-Robots-Tag: noindex
+/hero-cho.jpg  200 X-Robots-Tag: noindex
+/no-such-page  404 X-Robots-Tag: noindex
+
+## full headers of /vi
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000
+X-Robots-Tag: noindex
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+link: </_next/static/media/2580f6fa35283579-s.p.2sx7w1i-oeczu.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/25d341d5876d8ede-s.p.2wu4yy186g04j.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/4d759cc6bdbb85a5-s.p.3vazg7altfw31.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/6ac706d910f2bd04-s.p.25pbmqxk8u2s7.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/6bf0d8dd0c866b9f-s.p.10uaeld2xxvpt.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/77d9a04c69f7b11b-s.p.1uklb5el4zgvl.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7aea9a93fe64c98b-s.p.31-ru03j3j-kt.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7f1976624c2b6255-s.p.1hvvd1t-trplq.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/83940f62350fcaa7-s.p.13y-iz2lazqtb.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/b4fb5dfe9580f890-s.p.1zvg0ggiaivzo.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/c2fdca6ac55a909a-s.p.3mk6gxb87a-lw.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/dd018b41519c2d93-s.p.2g-0we2o5_ngd.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </hero-cho.jpg>; rel=preload; as="image"
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=2592000, stale-while-revalidate=28944000
+ETag: "tmyzj7f2dr1jyd"
+Content-Type: text/html; charset=utf-8
+Content-Length: 74277
+Date: Tue, 22 Dec 2026 11:58:32 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+## stop the server
+stopped
+after stop: next-server pid 2742432 (reparented from npm) stopped by its PID; port 3116 free
+
+# Documentation read for the review findings, 2026-12-22
+
+- https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps: profile picture, Settings, Applications (under Integrations), Installed GitHub Apps, Configure; Repository access, Only select repositories, Select repositories, Save.
+- https://vercel.com/docs/git/vercel-for-github (2026-12-15): the same path from GitHub's Settings, and Adjust GitHub App Permissions or Configure GitHub App on the import screen. The app holds read and write on Administration, Contents and Workflows.
+- https://vercel.com/docs/deployment-protection (2026-11-24): Standard Protection protects all deployments except production domains.
+- https://vercel.com/docs/deployments/generated-urls (2026-12-16): the default project domain is under Settings > Domains. Vercel itself adds x-robots-tag: noindex to the generated production URL <project-name>-<scope-slug>.vercel.app.
+- https://neon.com/docs/introduction/scale-to-zero (2026-12-19): an idle compute reactivates automatically within a few hundred milliseconds.
+- https://neon.com/docs/connect/connection-errors (2026-12-21): "password authentication failed for user". An idle compute wakes when you connect, usually within a few seconds.
+- https://neon.com/docs/introduction/plans (2026-12-19): past 100 CU-hours the compute is suspended until the next period. Connections fail with SQLSTATE 53000. No data is deleted.
+- https://neon.com/docs/guides/neon-managed-vercel-integration (2026-12-04): Disconnect, under Manage, stops syncing the variables and does not remove existing branches.
