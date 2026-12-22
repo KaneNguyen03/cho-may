@@ -1,0 +1,296 @@
+# automated checks at 50e3539, 2026-12-22T11:20:00Z, node v26.13.1
+
+## npm run lint
+
+> lint
+> eslint .
+
+exit 0
+
+## npm run typecheck
+
+> typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit 0
+
+## npm test
+
+> test
+> vitest run
+
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  35 passed | 4 skipped (39)
+      Tests  549 passed | 22 skipped (571)
+   Start at  11:22:03
+   Duration  65.04s (tests 61%, import 24%, environment 13%, transform 2%, worker 1%)
+
+    Isolate  39 workers spawned · ~408ms startup each (spawn + environment, per file)
+             at least ~15.49s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+
+# database checks and the build at 50e3539, 2026-12-22T11:23:28Z, node v26.13.1
+
+## npm run db:reset
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+
+migrations applied
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+exit 0
+
+## the build script with DATABASE_URL missing: env -i PATH HOME npm run build:production
+stdout:
+
+> build:production
+> node scripts/build/production.mjs
+
+stderr:
+build stopped: DATABASE_URL is not set
+exit 1
+
+## npm run test:db
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  38 passed | 1 skipped (39)
+      Tests  570 passed | 1 skipped (571)
+   Start at  11:23:36
+   Duration  64.48s (tests 57%, import 30%, environment 11%, transform 2%, worker 1%)
+
+     Import  162 modules were evaluated 221 times · 16.73s total, 30% of tracked time
+             ~4.47s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+exit 0
+
+## the build end to end against the local database: env $(cat .env.example) npm run build:production
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 282ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.2s
+  Running TypeScript ...
+  Finished TypeScript in 4.9s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/8) ...
+  Generating static pages using 1 worker (2/8) 
+  Generating static pages using 1 worker (4/8) 
+  Generating static pages using 1 worker (6/8) 
+✓ Generating static pages using 1 worker (8/8) in 663ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+exit 0
+
+## the built app with the database out of reach: BUILT_APP=1 npx --no-install vitest run 'src/app/[locale]/page.test.ts'
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr6-deploy
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:29:38
+   Duration  1.76s (tests 97%, import 2%, transform 1%, worker 1%)
+
+exit 0
+
+## npm run guards
+
+> guards
+> node scripts/guards/list.mjs --run
+
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+[90m11:29AM[0m [32mINF[0m [1m8 commits scanned.[0m
+[90m11:29AM[0m [32mINF[0m [1mscanned ~22476 bytes (22.48 KB) in 262ms[0m
+[90m11:29AM[0m [32mINF[0m [1mno leaks found[0m
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
+migrations: ok
+exit 0
+
+## npm run planted
+
+> planted
+> node scripts/qa/planted-defects.mjs
+
+button-focus-ring-hidden: caught
+dictionary-key-missing: caught
+muted-text-contrast: caught
+photo-credits-dropped-from-footer: caught
+pine-focus-ring: caught
+product-status-filter-removed: caught
+proxy-runs-on-every-address: caught
+search-button-focus-ring: caught
+tap-target-40px: caught
+vietnam-taken-as-utc-plus-8: caught
+exit 0
+
+# live run of plan PR 6 at 50e3539, 2026-12-22T11:31:08Z, node v26.13.1
+DATABASE_URL as .env.example has it (the local dev database); DATABASE_URL_UNPOOLED not set
+
+## npm run db:reset
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 5
+  shops: 3
+  categories: 8
+  products: 18
+  product_images: 18
+exit 0
+
+## npm run build:production (what vercel.json runs): migrate, write the template, then next build
+
+> build:production
+> node scripts/build/production.mjs
+
+migrations applied
+template written: sandboxes 1, users 5, shops 3, categories 8, products 18, product_images 18
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 72ms
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ○ /vi
+│ └ ○ /en
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+exit 0
+
+## npm start -- -p 3116
+server pid 2659927 answers
+
+## home pages
+GET / -> 307 http://127.0.0.1:3116/vi
+GET /vi -> 200 
+GET /en -> 200 
+<html lang="vi"
+products named on /vi: 18
+
+## /api/ready answers 200
+ready -> 200
+
+## every response says no indexing
+/            X-Robots-Tag: noindex
+/vi          X-Robots-Tag: noindex
+/en          X-Robots-Tag: noindex
+/api/ready   X-Robots-Tag: noindex
+/healthz     X-Robots-Tag: noindex
+/styleguide  X-Robots-Tag: noindex
+/robots.txt  X-Robots-Tag: noindex
+
+## full headers of /vi
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Strict-Transport-Security: max-age=63072000
+X-Robots-Tag: noindex
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+link: </_next/static/media/2580f6fa35283579-s.p.2sx7w1i-oeczu.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/25d341d5876d8ede-s.p.2wu4yy186g04j.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/4d759cc6bdbb85a5-s.p.3vazg7altfw31.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/6ac706d910f2bd04-s.p.25pbmqxk8u2s7.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/6bf0d8dd0c866b9f-s.p.10uaeld2xxvpt.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/77d9a04c69f7b11b-s.p.1uklb5el4zgvl.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7aea9a93fe64c98b-s.p.31-ru03j3j-kt.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/7f1976624c2b6255-s.p.1hvvd1t-trplq.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/83940f62350fcaa7-s.p.13y-iz2lazqtb.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/b4fb5dfe9580f890-s.p.1zvg0ggiaivzo.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/c2fdca6ac55a909a-s.p.3mk6gxb87a-lw.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/dd018b41519c2d93-s.p.2g-0we2o5_ngd.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </hero-cho.jpg>; rel=preload; as="image"
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=2592000, stale-while-revalidate=28944000
+ETag: "163cg2nchxv1jyd"
+Content-Type: text/html; charset=utf-8
+Content-Length: 74277
+Date: Tue, 22 Dec 2026 11:32:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+## stop the server
+stopped
+after stop: next-server pid 2659943 (reparented from npm) stopped by its PID; port 3116 free
+
+# Runbook labels re-checked against current documentation, 2026-12-22
+
+Read with a web fetch, not by clicking. Each line: the page, the date it was last updated, and what it says about the runbook's steps.
+
+## Vercel
+- https://vercel.com/docs/functions/runtimes/node-js/node-js-versions (2026-10-29): 26.x (default), 24.x and 22.x are supported, and `engines.node` "26.x" in package.json is honoured. Matches package.json.
+- https://vercel.com/docs/project-configuration/git-configuration (2026-08-25): git.deploymentEnabled uses minimatch; if a branch matches several rules and one is true, it deploys. Matches vercel.json `{ "**": false, "main": true }`.
+- https://vercel.com/docs/git/vercel-for-github (2026-12-15): "Adjust GitHub App Permissions" below the list, or "Configure GitHub App" if no repositories appear; "Repository access", "Only select repositories", "Save". CHANGED in runbook step 5: adds Configure GitHub App and Repository access.
+- https://vercel.com/docs/git (2026-12-16): New Project page, select the repository, configure, "Deploy". The production branch defaults to `main`. Matches step 6.
+- https://vercel.com/docs/environment-variables/managing-environment-variables (2026-11-18): "Environment Variables" in the project sidebar; "Name", "Value", environments, "Save". Matches steps 12 to 14.
+- https://vercel.com/docs/deployments/managing-deployments (2026-09-15): "Deployments" in the sidebar, the ellipsis, "Redeploy", the "Redeploy to Production" window, "Redeploy". Matches step 15.
+- https://vercel.com/docs/pricing/manage-and-optimize-usage (2026-12-16): "Usage" in the dashboard sidebar; Hobby teams see a chart for each metric. Matches "Every month".
+- https://vercel.com/changelog/updates-to-terms-of-service-march-2026: Hobby is opted in to training; opt out under "Team Settings" (not Account Settings), then "Data Preferences", then "Toggle from Opt-In to Opt-Out". CHANGED in "Worth knowing": adds "not Account Settings" and the switch.
+
+## Neon
+- https://neon.com/docs/manage/projects (2026-12-19): "New Project", "Project name", "Region", "Services", "Postgres database" (on by default), "Create project". Matches steps 1 to 3.
+- https://neon.com/docs/postgresql/postgres-version-policy (2026-12-14): "Postgres 18 is the default version for new projects." Matches step 3.
+- https://neon.com/docs/introduction/regions (2026-11-21): "AWS Asia Pacific (Singapore): aws-ap-southeast-1"; "You cannot change the region for an existing project." Matches step 2.
+- https://neon.com/pricing: "no credit card required" on the Free plan. Matches step 3.
+- https://neon.com/docs/manage/computes (2026-12-15): branch menu, "Postgres database", "Computes", "Edit", then "Save". The panel is the "Edit" drawer, not "Edit compute" as plan.md says. Matches runbook step 4.
+- https://neon.com/docs/guides/neon-managed-vercel-integration (2026-12-04): "Integrations", "Add" under Vercel, "Install from Vercel Marketplace", "Install", "Link Existing Neon Account", "Continue", "All projects", "Integrate Neon", "Production branch", "Create a branch for your development environment", "Automatically delete obsolete Neon branches", "Connect", "Done". Sets DATABASE_URL (pooled) and DATABASE_URL_UNPOOLED (direct) for Production by default. CHANGED in runbook step 10: the dialog now names "Production branch".
+- https://neon.com/docs/introduction/monitor-usage (2026-12-19): the project Overview "Usage" panel shows Compute, Storage, History and Network transfer since the period began, up to about an hour late. CHANGED in "Every month": adds History.
+- https://neon.com/docs/introduction/monitoring-page (2026-12-21): "Monitoring" dashboard in the sidebar. Matches "Every month".
+- https://neon.com/docs/introduction/plans (2026-12-19): 100 CU-hours per project a month; past it the compute is suspended until the next period; no data is deleted. Matches design section 10.1.
+- https://neon.com/docs/guides/vercel-connection-methods (2026-11-18): pg Pool on DATABASE_URL with attachDatabasePool(pool) from @vercel/functions. Matches src/server/db/client.ts.
+
+# note
+Port 3106 was held by a next-server (pid 1181736) left running in this workspace by the stopped builder on 2026-12-19 at 00:18:57 UTC. It is not this session's process and was not touched; the live run used port 3116.
