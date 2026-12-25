@@ -9,6 +9,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { FilterSheet } from '../../ui/FilterSheet'
 import { Pagination } from '../../ui/Pagination'
 import { Tabs } from '../../ui/Tabs'
+import { CurrentInView } from './CurrentInView'
 import { bandNames, list, listingHref, minRating, priceBands, sorts, type ListingQuery, type PriceBand } from './listing'
 import { ProductGrid } from './ProductGrid'
 
@@ -63,7 +64,9 @@ export function Listing({ products, path, query, locale, text: { catalog: text, 
         </FilterSheet>
       </div>
       <div className="mt-2">
-        <Tabs label={text.sort} tabs={sorts.map((sort) => ({ href: at({ sort }), label: text.sorts[sort], current: sort === query.sort }))} />
+        <CurrentInView>
+          <Tabs label={text.sort} tabs={sorts.map((sort) => ({ href: at({ sort }), label: text.sorts[sort], current: sort === query.sort }))} />
+        </CurrentInView>
       </div>
       <div className="mt-6 lg:mt-9">
         {shown.length > 0 ? (
