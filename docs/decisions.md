@@ -169,7 +169,7 @@ Recorded by the builder of plan PR 7 from the coordinator's task. It records wha
 
 What the coordinator did, in order:
 
-1. Created the Vercel project `cho-may` on the Hobby plan, in the team `xuankha1011s-projects`, connected to the GitHub repository.
+1. Created the Vercel project `cho-may` on the Hobby plan, in the owner's Vercel team, connected to the GitHub repository.
 2. Created the database through Vercel's Marketplace integration for Neon, plan Free, AWS `ap-southeast-1`, connected to Production only. This replaces steps 1, 2 and 4 of "The owner's steps at PR 6" in the [plan](plan.md): there is no separate Neon account, and the database is managed from the Vercel dashboard (**Storage**). With this integration, uninstalling it deletes the database, so the plan's "Uninstalling the Neon integration does not delete the database" no longer holds.
 3. Added `CRON_SECRET` and `IP_HASH_SECRET` as sensitive Production variables, without printing them.
 4. Deployed `main` at `096c87b` with Vercel's command-line tool.

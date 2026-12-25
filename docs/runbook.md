@@ -10,7 +10,7 @@ Done on 2026-12-24 (UTC) by the coordinator, after you asked for it and approved
 
 ### What exists
 
-- The Vercel project `cho-may`, on the Hobby plan, in the team `xuankha1011s-projects`, connected to the GitHub repository. `main` at `096c87b` was deployed with Vercel's command-line tool; every later change goes live when the coordinator merges it.
+- The Vercel project `cho-may`, on the Hobby plan, in your Vercel team, connected to the GitHub repository. `main` at `096c87b` was deployed with Vercel's command-line tool; every later change goes live when the coordinator merges it.
 - The database: Neon through Vercel's Marketplace, plan Free, AWS `ap-southeast-1` (Singapore), connected to the project for Production only. Vercel sets the connection variables the build reads.
 - `CRON_SECRET` and `IP_HASH_SECRET`, sensitive Production variables. Nobody printed them; nobody can read them back.
 - The coordinator logged out of Vercel and removed the tools afterwards.
@@ -26,7 +26,7 @@ Labels are as Vercel's and GitHub's documentation gave them on 2026-12-22, not c
 
 Labels are as Neon's documentation of the [Vercel-managed integration](https://neon.com/docs/guides/vercel-managed-integration) gave them on 2026-12-25, not checked by clicking. There is no Neon Console sign-in of your own: everything starts in Vercel.
 
-- **Storage**, then the database: its status, plan and connected projects. **Open in Neon** opens the same database in Neon's console, in an organization named `Vercel: xuankha1011s-projects`.
+- **Storage**, then the database: its status, plan and connected projects. **Open in Neon** opens the same database in Neon's console, in an organization named after your Vercel team.
 - Optional, so the month's free hours last longest: **Storage**, the database, **Settings**, **Change Configuration**, and set the compute size to the smallest. The change applies to every database of the integration.
 - To connect the database to the project again: **Storage**, the database, **Projects**, then **Update Project Connection** in the **⋮** menu, or **Connect to Project** when none is listed. Production only.
 
