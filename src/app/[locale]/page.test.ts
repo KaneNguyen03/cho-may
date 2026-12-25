@@ -38,6 +38,21 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
       expect(listed.size, locale).toBe(6 + 12)
       expect((await fetch(`${base}/${locale}/credits`)).status, locale).toBe(200)
     }
+    const listed = (page: string) => new Set(page.match(/href="\/vi\/p\/[^"]+"/g)).size
+    const shop = await fetch(`${base}/vi/shop/may-tre-la`)
+    expect([shop.status, listed(await shop.text())]).toEqual([200, 8])
+    for (const address of ['/vi/c/thu-cong?sort=price-asc&price=100-300', '/en/shop/may-tre-la?page=2', '/vi/c/dac-san?page=x&sort=%00&price[]=1']) {
+      const response = await fetch(`${base}${address}`)
+      expect([response.status, (await response.text()).includes('/p/')], address).toEqual([200, true])
+    }
+    const product = await fetch(`${base}/vi/p/non-la-co-dan-tay`)
+    expect([product.status, (await product.text()).includes('Nón lá')]).toEqual([200, true])
+    for (const address of ['/vi/c/khong-co', '/vi/shop/khong-co?page=2', '/en/p/khong-co', '/vi/p/%27%20or%201%3D1--', '/vi/gio-hang/la']) {
+      const response = await fetch(`${base}${address}`)
+      const title = address.startsWith('/en') ? 'This page is not here' : 'Không tìm thấy trang này'
+      expect([200, 404], address).toContain(response.status)
+      expect(await response.text(), address).toContain(title)
+    }
   } finally {
     app.kill()
   }
