@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/catalog/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+      },
+      {
         source: '/(.*)',
         headers: [
           { key: 'Content-Security-Policy', value: contentSecurityPolicy },

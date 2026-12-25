@@ -23,10 +23,21 @@
     "shopProducts": "Your shop's products",
     "shopOrders": "Orders to ship",
     "fine": "© 2026 Chợ Mây. A demo, not a real shop.",
+    "credits": "Photo credits and licences",
     "photos": "Photos from Wikimedia Commons, in the public domain (CC0), except",
     "photoBy": "the {subject} by",
-    "am-tra.jpg": "tea set photo",
-    "xa-phong.jpg": "soap photo"
+    "am-tra": "tea set photo",
+    "xa-phong": "soap photo"
+  },
+  "credits": {
+    "title": "Photo credits",
+    "lede": "Every photo on Chợ Mây is a real photograph from Wikimedia Commons, cropped square and resized, and reused under the licence given beside it. The names, prices and shops attached to each photo belong to this demo and say nothing about the objects or people in the original photographs.",
+    "products": "Product photos",
+    "hero": "Top of the home page",
+    "by": "Photo by {author}",
+    "original": "Original",
+    "fonts": "Fonts",
+    "fontsNote": "Fraunces and Be Vietnam Pro, under the SIL Open Font License 1.1, downloaded when the site is built and served from the site itself."
   },
   "home": {
     "categories": "Categories",

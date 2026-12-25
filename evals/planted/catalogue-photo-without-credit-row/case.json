@@ -1,0 +1,4 @@
+{
+  "rule": "Every catalogue photograph has a credit row in docs/credits.md (design §8.7)",
+  "check": ["node", "scripts/guards/credits.mjs"]
+}

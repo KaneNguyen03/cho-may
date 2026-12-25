@@ -19,7 +19,7 @@
     "db:reset": "scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed",
     "test:db": "node --env-file=.env.example node_modules/vitest/vitest.mjs run"
   },
-  "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations"],
+  "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations", "credits", "image-budget"],
   "dependencies": {
     "@vercel/functions": "4.0.3",
     "drizzle-orm": "0.45.4",
@@ -27,6 +27,7 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {

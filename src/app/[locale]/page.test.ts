@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { type AddressInfo, createServer } from 'node:net'
 import { expect, test } from 'vitest'
-import { products } from '../../../seed/products.mjs'
 
 const notBuilt = !process.env.BUILT_APP
 
@@ -36,7 +35,8 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
       const response = await fetch(`${base}/${locale}`)
       const listed = new Set((await response.text()).match(new RegExp(`href="/${locale}/p/[^"]+"`, 'g')))
       expect(response.status, locale).toBe(200)
-      expect(listed.size, locale).toBe(products.length)
+      expect(listed.size, locale).toBe(6 + 12)
+      expect((await fetch(`${base}/${locale}/credits`)).status, locale).toBe(200)
     }
   } finally {
     app.kill()

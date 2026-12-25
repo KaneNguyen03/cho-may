@@ -27,7 +27,7 @@ export function HomeView({ home, locale }: { home: Home; locale: Locale }) {
                   <li key={category.slug}>
                     <CategoryChip
                       href={`/${locale}/c/${category.slug}`}
-                      photo={file}
+                      photo={file.src}
                       name={locale === 'en' ? category.nameEn : category.nameVi}
                     />
                   </li>,

@@ -1,0 +1,4 @@
+{
+  "rule": "No catalogue photograph is over 120,000 bytes (design §8.7)",
+  "check": ["node", "scripts/guards/image-budget.mjs"]
+}

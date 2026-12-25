@@ -158,3 +158,30 @@ Recorded by the builder of plan PR 5 from the coordinator's task, after the revi
 | # | Call | Where it shows |
 |---|---|---|
 | C5 | The cached template lives until the next deploy, not for hours. `templateHome()` uses Next.js's longest lifetime, `cacheLife('max')`: the database is asked again in the background after 30 days at the earliest, and a visitor waits for it only after a year without a deploy or a visit. This replaces "with a lifetime in hours" in design §6.3, because an hourly lifetime asked the database again every hour for rows only a deploy can change, and needed it after a day, against the promise of §10.3 that the cached template keeps serving with no database. | `src/server/data/index.ts`; [design](design.md) §6.3 and §10.3 |
+
+## The first deploy, 2026-12-24
+
+Recorded by the builder of plan PR 7 from the coordinator's task. It records what happened on 2026-12-24 (UTC) and an exception the owner made once. It replaces no entry: R4 stands.
+
+| # | Decision | Where it shows |
+|---|---|---|
+| D6 | The owner asked the coordinator to do the first deploy for him ("làm giúp tôi đi") and approved a device login. This was a one-time exception to "agents never deploy" (R4), by the owner's word. The rule stands for everything else, and later changes go live by the coordinator's merge into `main` (N7). | [runbook](runbook.md), "The first deploy" |
+
+What the coordinator did, in order:
+
+1. Created the Vercel project `cho-may` on the Hobby plan, in the owner's Vercel team, connected to the GitHub repository.
+2. Created the database through Vercel's Marketplace integration for Neon, plan Free, AWS `ap-southeast-1`, connected to Production only. This replaces steps 1, 2 and 4 of "The owner's steps at PR 6" in the [plan](plan.md): there is no separate Neon account, and the database is managed from the Vercel dashboard (**Storage**). With this integration, uninstalling it deletes the database, so the plan's "Uninstalling the Neon integration does not delete the database" no longer holds.
+3. Added `CRON_SECRET` and `IP_HASH_SECRET` as sensitive Production variables, without printing them.
+4. Deployed `main` at `096c87b` with Vercel's command-line tool.
+5. Logged out and removed the tools.
+
+Still the owner's to do, in the dashboards: the training-data opt-out, and limiting Vercel's GitHub app to this repository. Both are in the [runbook](runbook.md).
+
+## Recorded by the builder of plan PR 7 on 2026-12-25
+
+Builder's calls, made after the review of pull request #9. The owner or the coordinator can overturn either.
+
+| # | Call | Why |
+|---|---|---|
+| B3 | The template's units sold and ratings (`sold_count`, `rating_sum`, `rating_count` in `seed/products.mjs`) have no order or review rows behind them yet. Plan PR 14 and plan PR 19, when they seed delivered orders and reviews, seed rows that add up to exactly these columns, or set the columns to what their rows add up to. | A product page must never show a count of ratings that its list of reviews does not match. |
+| B4 | A catalogue photograph that is replaced gets a new file name. | `next.config.ts` tells browsers to keep `/catalog/*` for 30 days, as design §10 asks of photos, and the names carry no hash: a file changed under the same name could stay old for a returning visitor. |
