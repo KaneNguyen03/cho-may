@@ -16,6 +16,8 @@ Small scripts in `scripts/guards/`. Each has a self-test beside it, run by `npm 
 | `deps` | `package.json` gains a package that the plan section's "Installs" line does not list, sets a package to anything but one exact version, or adds or changes a script that npm runs on install |
 | `doc-links` | A relative link in `docs/` or in a document at the top of the repository does not resolve |
 | `migrations` | `src/server/db/schema.ts` has a change that no migration file carries; a pull request changes or deletes a file under `src/server/db/migrations/` that is already merged, or does more to the journal than add entries after the merged ones; or a migration the pull request adds says `DROP`, `TRUNCATE` or `DELETE FROM`, and `docs/decisions.md` on `main` does not name that file as approved by the owner |
+| `credits` | A file in `public/catalog/` is not named `<photo>-400.webp` or `<photo>-800.webp`, a photo lacks one of the two sizes, a photo has no row in `docs/credits.md` or a row has no photo, a row lacks what it shows, its author or its source, or its licence is not CC0 1.0, public domain or CC BY |
+| `image-budget` | A file in `public/catalog/` is over 120,000 bytes, is not WebP, or is not the 400 or 800 px square its name says; or `next.config.ts` does not set `images: { unoptimized: true }`, which keeps the image optimiser off |
 
 Every pull request says what it is, on a line of its own in the description: `Plan PR <n>`, or `Not a plan PR`. A title that is one of the plan's also makes it that plan pull request. The three guards that need a pull request (`pr-title`, `plan-scope`, `deps`) read `PR_TITLE` and `PR_BODY`, or ask `gh` for the open pull request of the branch; with neither they say "skipped".
 
