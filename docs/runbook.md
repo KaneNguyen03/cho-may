@@ -1,59 +1,47 @@
 # Runbook
 
-How Chợ Mây goes on the internet, what to look at each month, and how to bring it up somewhere else. Every step here is yours; agents never deploy, never touch Vercel or Neon, and never see a value you type.
+How Chợ Mây goes on the internet, what to look at each month, and how to bring it up somewhere else. Every step here is yours; agents never deploy, never touch Vercel or Neon, and never see a value you type. The first deploy was the one exception, at your request; it is recorded in [decisions](decisions.md), D6.
 
 The choices behind it are in [decisions](decisions.md): a change goes live when the coordinator merges into `main` (N7), only `main` deploys (N8), and both halves run in Singapore (N12).
 
 ## The first deploy
 
-Labels were re-checked against GitHub's, Vercel's and Neon's documentation on 2026-12-22, not by clicking. If a screen differs, stop and ask rather than guess.
+Done on 2026-12-24 (UTC) by the coordinator, after you asked for it and approved a device login. It did not follow the steps the plan gave for PR 6: the database was created through Vercel's Marketplace integration for Neon, not in a Neon account of your own, so it is managed from the Vercel dashboard.
 
-### Neon: the database
+### What exists
 
-1. Sign in at `console.neon.tech` and press **New Project**.
-2. **Project name**: `cho-may`. **Region**: AWS Asia Pacific (Singapore), `aws-ap-southeast-1`. It cannot be changed later.
-3. Under **Services**, leave **Postgres database** on at version 18, the default, and leave the other services off. Press **Create project**. The Free plan asks for no card.
-4. Optional, so the month's free hours last longest: in the sidebar, **Postgres database**, then **Computes**, then **Edit**. Set the maximum size to the smallest, 0.25, and press **Save**.
+- The Vercel project `cho-may`, on the Hobby plan, in the team `xuankha1011s-projects`, connected to the GitHub repository. `main` at `096c87b` was deployed with Vercel's command-line tool; every later change goes live when the coordinator merges it.
+- The database: Neon through Vercel's Marketplace, plan Free, AWS `ap-southeast-1` (Singapore), connected to the project for Production only. Vercel sets the connection variables the build reads.
+- `CRON_SECRET` and `IP_HASH_SECRET`, sensitive Production variables. Nobody printed them; nobody can read them back.
+- The coordinator logged out of Vercel and removed the tools afterwards.
 
-### Vercel: the site
+### Still yours, in the dashboards
 
-5. Sign in at `vercel.com`, on the free **Hobby** plan. Before anything else: **Team Settings** (not Account Settings), then **Data Preferences**, and switch from Opt-In to Opt-Out. Vercel trains models on Hobby content until you do, and cannot take back what it has used.
-6. Open `vercel.com/new`. If `cho-may` is not in the list, press **Adjust GitHub App Permissions** below it, or **Configure GitHub App** when the list is empty, and add `cho-may`.
-7. On GitHub, in every case, even when `cho-may` was listed: your profile picture, **Settings**, **Applications**, **Installed GitHub Apps**, then **Configure** next to Vercel.
-8. Under **Repository access** choose **Only select repositories**. Leave only `cho-may` selected and press **Save**. A Vercel project of yours that deploys another repository stops deploying when you take that repository away; keeping it is your choice.
-9. Back on `vercel.com/new`, select `cho-may`. Change no setting: the repository's `vercel.json` sets the build. Press **Deploy**.
-10. This first build fails with "build stopped: DATABASE_URL is not set". That is expected.
+Labels are as Vercel's and GitHub's documentation gave them on 2026-12-22, not checked by clicking. If a screen differs, stop and ask rather than guess.
 
-### Link them
+1. **Training data.** On `vercel.com`: **Team Settings** (not Account Settings), then **Data Preferences**, and switch from Opt-In to Opt-Out. Vercel trains models on Hobby content until you do, and cannot take back what it has used.
+2. **Vercel's GitHub app.** On GitHub: your profile picture, **Settings**, **Applications**, **Installed GitHub Apps**, then **Configure** next to Vercel. Under **Repository access** choose **Only select repositories**, leave only `cho-may` selected and press **Save**. A Vercel project of yours that deploys another repository stops deploying when you take that repository away; keeping it is your choice.
 
-11. In the Neon Console open **Integrations** and press **Add** under Vercel, then **Install from Vercel Marketplace**.
-12. On Vercel press **Install**, choose **Link Existing Neon Account**, then **Continue**. When asked which projects may use it, give it the `cho-may` project only, not **All projects**.
-13. In **Integrate Neon** pick the Vercel project `cho-may` and the Neon project `cho-may`. Leave **Production branch** as it is, the default branch. Pick its database and role.
-14. Leave **Create a branch for your development environment** off. Leave **Automatically delete obsolete Neon branches** on. Press **Connect**, then **Done**.
-15. Check: in the Vercel project, **Settings**, then **Environment Variables** in the sidebar, lists `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for Production.
+### The database, from the Vercel dashboard
 
-### Two secrets
+Labels are as Neon's documentation of the [Vercel-managed integration](https://neon.com/docs/guides/vercel-managed-integration) gave them on 2026-12-25, not checked by clicking. There is no Neon Console sign-in of your own: everything starts in Vercel.
 
-16. On the same page add `CRON_SECRET`: **Name** `CRON_SECRET`, **Value** a random string of at least 32 characters made on your own machine, for example with `openssl rand -base64 32`. Tick **Production**; untick **Preview** and **Development**. Press **Save**.
-17. Do the same for `IP_HASH_SECRET`, with a different random string. Later pull requests read both.
-
-### Go live
-
-18. Open **Deployments** in the sidebar. On the newest one press **⋯**, then **Redeploy**, and **Redeploy** again in the **Redeploy to Production** window.
-19. When it finishes, find the public address: **Settings**, then **Domains**. It is the project's domain, like `cho-may.vercel.app`. A longer address with a random part, as in **Deployments**, belongs to one deployment and may ask strangers to sign in to Vercel.
-20. Open that domain in a private tab on your phone. The home page shows with no Vercel sign-in: that is the public site.
+- **Storage**, then the database: its status, plan and connected projects. **Open in Neon** opens the same database in Neon's console, in an organization named `Vercel: xuankha1011s-projects`.
+- Optional, so the month's free hours last longest: **Storage**, the database, **Settings**, **Change Configuration**, and set the compute size to the smallest. The change applies to every database of the integration.
+- To connect the database to the project again: **Storage**, the database, **Projects**, then **Update Project Connection** in the **⋮** menu, or **Connect to Project** when none is listed. Production only.
 
 ### Worth knowing
 
-- **Disconnect**, in the Neon integration's **Manage**, only stops it updating Vercel's variables. Neon says the branches stay.
+- **Uninstalling the integration deletes the database** and all its data, and so does **Delete Database** in its **Settings** (Neon keeps a deleted project for 7 days). **Remove Project Connection**, in the project's **⋮** menu under **Projects**, takes the variables away and keeps the database.
+- Each new secret is a random string of at least 32 characters made on your own machine, for example with `openssl rand -base64 32`, added in the project's **Settings**, **Environment Variables**, for **Production** only.
 
 ## After the first deploy
 
-Each answers one of the checks of plan PR 6. Put the domain of step 19 in place of `<address>`. Use a private tab, so that being signed in to Vercel cannot make a protected address look public.
+Each answers one of the checks of plan PR 6. Use a private tab, so that being signed in to Vercel cannot make a protected address look public. The address is `cho-may.vercel.app`; a longer address with a random part, as in **Deployments**, belongs to one deployment and may ask strangers to sign in to Vercel.
 
-- `https://<address>` shows the home page in Vietnamese, with no Vercel sign-in.
-- `https://<address>/api/ready` says `ready`.
-- On a computer, not the phone: `curl -sI https://<address>/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`. It prints the same for `https://<address>/hero-cho.jpg` and `https://<address>/no-such-page`.
+- `https://cho-may.vercel.app` shows the home page in Vietnamese, with no Vercel sign-in.
+- `https://cho-may.vercel.app/api/ready` says `ready`.
+- On a computer, not the phone: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`. It prints the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`.
 - After a push to a branch other than `main`, **Deployments** shows no deployment for it.
 
 ## Every month
@@ -61,7 +49,7 @@ Each answers one of the checks of plan PR 6. Put the domain of step 19 in place 
 Past a free-tier limit a feature stops until the next month; nothing is charged. The limits are in [design](design.md), section 10.
 
 - Vercel: **Usage** in the dashboard sidebar. Each metric has its own chart.
-- Neon: the project's **Overview**, whose **Usage** panel shows **Compute**, **Storage**, **History** and **Network transfer** since the month began, up to an hour late. **Monitoring** in the sidebar has the graphs.
+- Neon: in the Vercel dashboard, **Storage**, then **Usage**. The same numbers are in Neon's console, through **Open in Neon** (see "The database, from the Vercel dashboard"), where **Monitoring** has the graphs.
 
 ## When a build fails
 
@@ -69,10 +57,10 @@ A failed build leaves the previous deployment serving. Open the failed deploymen
 
 | The log says | What it means |
 |---|---|
-| `build stopped: DATABASE_URL is not set` | The integration is not linked, or not for Production: steps 11 to 15 |
+| `build stopped: DATABASE_URL is not set` | The database is not connected to the project, or not for Production: connect it again, as in "The database, from the Vercel dashboard" |
 | `build stopped: the template has no rows in …` | The merged change emptied the template; nothing was written. Revert it |
-| `because:` and the word `quota` | Neon's free compute or transfer for the month is used up. The change is not at fault: do not revert it. Builds stop until the month turns, and the site keeps serving its pages. Neon's **Usage** shows it |
-| `because:` and `password authentication failed`, `ENOTFOUND`, `ECONNREFUSED` or `ETIMEDOUT` | The build could not reach the database. The change is not at fault. If you changed anything in Neon, undo it or do steps 11 to 15 again. Then **Redeploy** |
+| `because:` and the word `quota` | Neon's free compute or transfer for the month is used up. The change is not at fault: do not revert it. Builds stop until the month turns, and the site keeps serving its pages. **Storage**, then **Usage**, shows it |
+| `because:` and `password authentication failed`, `ENOTFOUND`, `ECONNREFUSED` or `ETIMEDOUT` | The build could not reach the database. The change is not at fault. If you changed anything in **Storage**, undo it or connect the database again, as in "The database, from the Vercel dashboard". Then **Redeploy** |
 | `build stopped: Failed query:` and a migration's SQL, then `because:` and a Postgres error | A migration of the merged change failed, and none of its migrations was applied. Revert the change |
 | `build stopped:` after `migrations applied` | Writing the template failed and was rolled back. The migrations stay, and the previous deployment works with them. The rest of the line says why |
 | An error after `template written` | `next build` failed; the database is migrated and still works with the previous deployment |
@@ -88,4 +76,4 @@ Vercel may remove a Hobby deployment. The repository and these steps are enough 
 3. `read -rs DATABASE_URL && export DATABASE_URL`, then paste the string and press Enter. It stays out of the shell's history. If the host gives a pooled and a direct string, do the same for `DATABASE_URL_UNPOOLED` with the direct one.
 4. `npm run build:production` migrates, writes the template and builds.
 5. `npm start -- -p 3000`, behind the host's HTTPS.
-6. Set `CRON_SECRET` and `IP_HASH_SECRET` as in steps 16 and 17.
+6. Set `CRON_SECRET` and `IP_HASH_SECRET`, each a different random string of at least 32 characters, for example from `openssl rand -base64 32`.
