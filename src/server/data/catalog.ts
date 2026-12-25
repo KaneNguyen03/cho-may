@@ -60,3 +60,63 @@ export async function readHome(db: Database, sandboxId: string) {
 
 export type Home = Awaited<ReturnType<typeof readHome>>
 export type HomeProduct = Home['fresh'][number]
+
+export async function readCatalog(db: Database, sandboxId: string) {
+  const ofTheProduct = and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id))
+  const ofTheShop = and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))
+  const ofTheCategory = and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId))
+  const listed = and(eq(products.sandboxId, sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))
+  const [categoryRows, shopRows, productRows, photoRows] = await Promise.all([
+    db
+      .select({ slug: categories.slug, nameVi: categories.nameVi, nameEn: categories.nameEn })
+      .from(categories)
+      .where(eq(categories.sandboxId, sandboxId))
+      .orderBy(asc(categories.position)),
+    db
+      .select({ slug: shops.slug, name: shops.name, description: shops.description, province: shops.province })
+      .from(shops)
+      .where(and(eq(shops.sandboxId, sandboxId), eq(shops.status, 'active')))
+      .orderBy(asc(shops.createdAt), asc(shops.id)),
+    db
+      .select({
+        id: products.id,
+        slug: products.slug,
+        title: products.title,
+        titleEn: products.titleEn,
+        description: products.description,
+        descriptionEn: products.descriptionEn,
+        priceVnd: products.priceVnd,
+        dealPriceVnd: products.dealPriceVnd,
+        stock: products.stock,
+        ratingSum: products.ratingSum,
+        ratingCount: products.ratingCount,
+        soldCount: products.soldCount,
+        category: categories.slug,
+        shop: shops.slug,
+        province: shops.province,
+      })
+      .from(products)
+      .innerJoin(shops, ofTheShop)
+      .innerJoin(categories, ofTheCategory)
+      .where(listed)
+      .orderBy(desc(products.createdAt), asc(products.id)),
+    db
+      .select({ productId: productImages.productId, photo: productImages.path, alt: productImages.alt })
+      .from(productImages)
+      .innerJoin(products, ofTheProduct)
+      .innerJoin(shops, ofTheShop)
+      .where(listed)
+      .orderBy(asc(productImages.position)),
+  ])
+  return {
+    categories: categoryRows,
+    shops: shopRows,
+    products: productRows.map(({ id, ...product }) => ({
+      ...product,
+      photos: photoRows.filter((row) => row.productId === id).map(({ photo, alt }) => ({ photo, alt })),
+    })),
+  }
+}
+
+export type Catalog = Awaited<ReturnType<typeof readCatalog>>
+export type CatalogProduct = Catalog['products'][number]
