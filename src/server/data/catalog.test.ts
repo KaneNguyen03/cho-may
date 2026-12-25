@@ -10,6 +10,11 @@ const otherSandbox = '00000000-0000-4000-8000-0000000000ff'
 const slugs = (rows: { slug: string }[]) => rows.map((row) => row.slug)
 const seeded = (keep: (product: (typeof products)[number]) => boolean) => products.filter(keep).map((product) => product.slug)
 const onDeal = (product: (typeof products)[number]) => 'deal_price_vnd' in product
+const all = () => true
+const deals = (keep: typeof onDeal = all) => seeded((product) => onDeal(product) && keep(product)).slice(0, 6)
+const fresh = (keep: typeof onDeal = all) => seeded((product) => !onDeal(product) && keep(product)).slice(0, 12)
+const [firstDeal] = products.filter(onDeal)
+const [firstFresh] = products.filter((product) => !onDeal(product))
 
 let database: Awaited<ReturnType<typeof migratedDatabase>>
 
@@ -26,20 +31,25 @@ afterAll(async () => {
 test.skipIf(noDatabase)('the template home has the eight categories, six deals and twelve new arrivals, newest first', async () => {
   const home = await readHome(database.db, templateId)
   expect(slugs(home.categories)).toEqual(template.categories.map((category) => category.slug))
-  expect(slugs(home.deals)).toEqual(seeded(onDeal))
-  expect(slugs(home.fresh)).toEqual(seeded((product) => !onDeal(product)))
-  expect(home.deals[0]).toMatchObject({ title: 'Dâu tây Đà Lạt 500 g', priceVnd: 120000, dealPriceVnd: 79000, stock: 18 })
-  expect(home.fresh[0]).toMatchObject({ province: 'Hà Nội', photo: 'non-la.jpg', titleEn: 'Hand-woven palm-leaf hat' })
+  expect(slugs(home.deals)).toEqual(deals())
+  expect(slugs(home.fresh)).toEqual(fresh())
+  expect(home.deals[0]).toMatchObject({
+    title: firstDeal.title,
+    priceVnd: firstDeal.price_vnd,
+    dealPriceVnd: firstDeal.deal_price_vnd,
+    stock: firstDeal.stock,
+  })
+  expect(home.fresh[0]).toMatchObject({ photo: firstFresh.photo, titleEn: firstFresh.title_en, soldCount: firstFresh.sold_count ?? 0 })
 })
 
 test.skipIf(noDatabase)('a product with a second photograph is listed once, with its first one', async () => {
   await database.db.execute(sql`
     insert into product_images (sandbox_id, product_id, position, kind, path, width, height, alt)
-    select sandbox_id, id, 1, 'library', 'gio-may.jpg', 600, 600, 'Ảnh thứ hai'
-    from products where sandbox_id = ${templateId} and slug = 'non-la-co-dan-tay'`)
+    select sandbox_id, id, 1, 'library', 'gio-may', 800, 800, 'Ảnh thứ hai'
+    from products where sandbox_id = ${templateId} and slug = ${firstFresh.slug}`)
   const home = await readHome(database.db, templateId)
-  expect(slugs(home.fresh)).toEqual(seeded((product) => !onDeal(product)))
-  expect(home.fresh[0]).toMatchObject({ slug: 'non-la-co-dan-tay', photo: 'non-la.jpg' })
+  expect(slugs(home.fresh)).toEqual(fresh())
+  expect(home.fresh[0]).toMatchObject({ slug: firstFresh.slug, photo: firstFresh.photo })
 })
 
 test.skipIf(noDatabase)('home lists only active products of active shops, and only from the sandbox asked for', async () => {
@@ -63,11 +73,11 @@ test.skipIf(noDatabase)('home lists only active products of active shops, and on
   const home = await readHome(database.db, templateId)
   const gone = (product: (typeof products)[number]) =>
     product.shop === 'tiem-pho-nho' || ['non-la-co-dan-tay', 'dau-tay-da-lat-500-g'].includes(product.slug)
-  expect(slugs(home.deals)).toEqual(seeded((product) => onDeal(product) && !gone(product)))
-  expect(slugs(home.fresh)).toEqual(seeded((product) => !onDeal(product) && !gone(product)))
+  expect(slugs(home.deals)).toEqual(deals((product) => !gone(product)))
+  expect(slugs(home.fresh)).toEqual(fresh((product) => !gone(product)))
 
   const other = await readHome(database.db, otherSandbox)
-  expect(slugs(other.deals)).toEqual(seeded(onDeal))
-  expect(slugs(other.fresh)).toEqual(seeded((product) => !onDeal(product)))
+  expect(slugs(other.deals)).toEqual(deals())
+  expect(slugs(other.fresh)).toEqual(fresh())
   expect(await readHome(database.db, '00000000-0000-4000-8000-0000000000aa')).toEqual({ categories: [], deals: [], fresh: [] })
 })

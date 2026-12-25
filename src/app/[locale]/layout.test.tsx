@@ -39,6 +39,10 @@ test.each(['vi', 'en'])('the footer of /%s credits every photograph under CC BY 
   }
 })
 
+test.each(['vi', 'en'])('the footer of /%s links to the page of photo credits', async (locale) => {
+  expect(hrefs((await shell(locale)).querySelector('footer')!)).toContain(`/${locale}/credits`)
+})
+
 test('an address in a language the site does not have is not found', async () => {
   await expect(shell('fr')).rejects.toMatchObject({ digest: expect.stringContaining('404') })
 })
