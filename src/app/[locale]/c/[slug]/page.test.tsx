@@ -3,7 +3,7 @@ import { renderToReadableStream } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
 import { priceBands, priceOf } from '../../../../features/catalog/listing'
 import { seededCatalog } from '../../../../features/catalog/testing'
-import UnknownAddress from '../../[...rest]/page'
+import UnknownAddress, * as restRoute from '../../[...rest]/page'
 import ProductPage, * as productRoute from '../../p/[slug]/page'
 import ShopPage, * as shopRoute from '../../shop/[slug]/page'
 import CategoryPage, * as categoryRoute from './page'
@@ -22,15 +22,17 @@ const at = (locale: string, slug: string, search: Record<string, string | string
   searchParams: Promise.resolve(search),
 })
 
-async function listed(page: Promise<ReactNode>, locale = 'vi') {
+async function written(page: Promise<ReactNode>) {
   const stream = await renderToReadableStream(await page)
   await stream.allReady
-  const streamed = (await new Response(stream).text()).split('<div hidden id="S:0">')
-  const markup = streamed.at(-1) ?? ''
-  return [...markup.matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
+  return (await new Response(stream).text()).split('<div hidden id="S:0">').at(-1) ?? ''
 }
 
+const listed = async (page: Promise<ReactNode>, locale = 'vi') =>
+  [...(await written(page)).matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
+
 const notFound = { digest: expect.stringContaining('404') }
+const missing = { title: 'Không tìm thấy trang này · Chợ Mây', robots: { index: false } }
 const nonsense = ['khong-co', '', '__proto__', 'constructor', '../../etc/passwd', "thu-cong' or 1=1--", 'THU-CONG', 'x'.repeat(5000)]
 
 test('every category, shop and product of the template is built ahead of the first visit', async () => {
@@ -67,20 +69,29 @@ test.each([
   expect(await listed(ShopPage(at('vi', 'may-tre-la', search)))).toEqual(slugs(expected))
 })
 
-test.each(nonsense)('the slug %j is not found as a category, a shop or a product', async (slug) => {
-  await expect(CategoryPage(at('vi', slug))).rejects.toMatchObject(notFound)
-  await expect(ShopPage(at('vi', slug))).rejects.toMatchObject(notFound)
-  await expect(ProductPage(at('vi', slug))).rejects.toMatchObject(notFound)
-  expect(await categoryRoute.generateMetadata(at('vi', slug))).toEqual({})
-  expect(await productRoute.generateMetadata(at('vi', slug))).toEqual({})
+test.each(nonsense)('the slug %j gets the not-found page, written by the server, as a category, a shop or a product', async (slug) => {
+  for (const page of [CategoryPage, ShopPage, ProductPage]) {
+    const markup = await written(page(at('vi', slug)))
+    expect(markup).toContain('Không tìm thấy trang này</h1>')
+    expect(markup).toContain('href="/vi"')
+    expect(markup).not.toContain('/vi/p/')
+  }
+  expect(await categoryRoute.generateMetadata(at('vi', slug))).toEqual(missing)
+  expect(await shopRoute.generateMetadata(at('vi', slug))).toEqual(missing)
+  expect(await productRoute.generateMetadata(at('vi', slug))).toEqual(missing)
 })
 
-test('a language the site does not have, and an address no page has, are not found', async () => {
+test('an address no page has gets the not-found page in its language, and a language the site does not have is not found', async () => {
+  const unknown = (locale: string) => ({ params: Promise.resolve({ locale, rest: ['gio-hang', 'la'] }), searchParams: Promise.resolve({}) })
+  expect(await written(UnknownAddress(unknown('en')))).toContain('This page is not here</h1>')
+  expect(await restRoute.generateMetadata(unknown('vi'))).toEqual(missing)
+  expect(restRoute.generateStaticParams()).toHaveLength(1)
+  await expect(UnknownAddress(unknown('fr'))).rejects.toMatchObject(notFound)
   await expect(CategoryPage(at('fr', 'thu-cong'))).rejects.toMatchObject(notFound)
   await expect(ShopPage(at('fr', 'may-tre-la'))).rejects.toMatchObject(notFound)
   await expect(ProductPage(at('fr', products[0].slug))).rejects.toMatchObject(notFound)
-  const unknown = { params: Promise.resolve({ locale: 'vi', rest: ['gio-hang', 'la'] }), searchParams: Promise.resolve({}) }
-  await expect(UnknownAddress(unknown)).rejects.toMatchObject(notFound)
+  expect(await productRoute.generateMetadata(at('fr', products[0].slug))).toEqual({})
+  expect(await restRoute.generateMetadata(unknown('fr'))).toEqual({})
 })
 
 test('each page is titled after what it shows, in the language of the address', async () => {

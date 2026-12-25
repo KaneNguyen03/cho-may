@@ -50,8 +50,8 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     for (const address of ['/vi/c/khong-co', '/vi/shop/khong-co?page=2', '/en/p/khong-co', '/vi/p/%27%20or%201%3D1--', '/vi/gio-hang/la']) {
       const response = await fetch(`${base}${address}`)
       const title = address.startsWith('/en') ? 'This page is not here' : 'Không tìm thấy trang này'
-      expect([200, 404], address).toContain(response.status)
-      expect(await response.text(), address).toContain(title)
+      const page = await response.text()
+      expect([response.status, page.includes(`${title}</h1>`), page.includes('__next_error__')], address).toEqual([200, true, false])
     }
   } finally {
     app.kill()

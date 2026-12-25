@@ -1,14 +1,15 @@
-'use client'
-
-import { useParams } from 'next/navigation'
-import type { Dictionary } from '../../i18n/dictionaries'
-import { defaultLocale, isLocale, type Locale } from '../../i18n/locales'
+import type { Metadata } from 'next'
+import { dictionary } from '../../i18n/dictionaries'
+import type { Locale } from '../../i18n/locales'
 import { ButtonLink } from '../../ui/Button'
 
-export function NotFound({ texts }: { texts: Record<Locale, Dictionary['notFound']> }) {
-  const asked = useParams<{ locale?: string }>()?.locale ?? ''
-  const locale = isLocale(asked) ? asked : defaultLocale
-  const text = texts[locale]
+export const notFoundMetadata = (locale: Locale): Metadata => ({
+  title: `${dictionary(locale).notFound.title} · Chợ Mây`,
+  robots: { index: false },
+})
+
+export function NotFound({ locale }: { locale: Locale }) {
+  const text = dictionary(locale).notFound
   return (
     <main id="main" className="mx-auto max-w-290 px-5 py-14 lg:px-8 lg:py-22">
       <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.14em] text-pine uppercase before:h-px before:w-7 before:bg-current">
