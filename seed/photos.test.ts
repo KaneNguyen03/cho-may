@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { creditRows } from '../scripts/guards/credits.mjs'
 import { hero, licenceUrl, photos } from './photos.mjs'
 
-const credits = creditRows(readFileSync(new URL('../docs/credits.md', import.meta.url), 'utf8'))
+const credits: { photo: string; author: string; licence: string; source: string }[] = creditRows(readFileSync(new URL('../docs/credits.md', import.meta.url), 'utf8'))
 
 test('names every photograph once, with a licence the site may use and a page on Wikimedia Commons', () => {
   expect(new Set(photos.map((credit) => credit.photo)).size).toBe(photos.length)

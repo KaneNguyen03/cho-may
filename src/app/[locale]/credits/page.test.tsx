@@ -6,7 +6,7 @@ import { products } from '../../../../seed/products.mjs'
 import CreditsPage from './page'
 
 async function page(locale: string) {
-  const markup = renderToStaticMarkup(await CreditsPage({ params: Promise.resolve({ locale }) }))
+  const markup = renderToStaticMarkup(await CreditsPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }))
   return new DOMParser().parseFromString(markup, 'text/html')
 }
 
