@@ -1,0 +1,167 @@
+Plan PR 7 (pull request #9), builder's record of what ran on the host, 2026-12-25 UTC
+
+By the coordinator's call of 2026-12-25 (host 1-minute load 8 to 19 for over an hour, from other owners' sessions):
+npm ci, the sharp install and the image cut ran as one sequential chain under nice -n 19 ionice -c3, VIPS_CONCURRENCY=1,
+stopping under 2 GB available memory. No lint, typecheck, test, build, guard or planted case ran on the host;
+GitHub Actions ran them (pull request #9's ci and guards runs, kept on qa-logs by test-logs.yml).
+
+== chain log (npm warnings trimmed) ==
+chain: npm ci 18:30:28 load 19.29
+
+added 460 packages in 2m
+chain: npm install sharp 18:32:12 load 13.53
+
+up to date in 8s
+chain: cut photographs 18:32:21 load 13.37
+non-la: 800 px 43690 bytes, 400 px 14784 bytes
+am-tra: 800 px 34400 bytes, 400 px 14152 bytes
+phin-ca-phe: 800 px 54656 bytes, 400 px 17960 bytes
+gio-may: 800 px 83598 bytes, 400 px 26228 bytes
+binh-gom: 800 px 44900 bytes, 400 px 12246 bytes
+tai-nghe: 800 px 34506 bytes, 400 px 9740 bytes
+giay-da: 800 px 111712 bytes, 400 px 30274 bytes
+sen-da: 800 px 54754 bytes, 400 px 18350 bytes
+mat-ong: 800 px 111820 bytes, 400 px 25838 bytes
+but-may: 800 px 24482 bytes, 400 px 6554 bytes
+tui-da: 800 px 49592 bytes, 400 px 15494 bytes
+kinh-mat: 800 px 15982 bytes, 400 px 6228 bytes
+dau-tay: 800 px 113226 bytes, 400 px 52806 bytes
+ca-phe-hat: 800 px 38086 bytes, 400 px 16684 bytes
+tieu-den: 800 px 99766 bytes, 400 px 24446 bytes
+ot: 800 px 113490 bytes, 400 px 44250 bytes
+coc-su: 800 px 28848 bytes, 400 px 10392 bytes
+xa-phong: 800 px 72994 bytes, 400 px 25208 bytes
+giay-co-lung: 800 px 91722 bytes, 400 px 21060 bytes
+vong-tay-bac: 800 px 50412 bytes, 400 px 15572 bytes
+khan-tho-cam: 800 px 53324 bytes, 400 px 15662 bytes
+hu-sanh: 800 px 62368 bytes, 400 px 14762 bytes
+am-dong: 800 px 69976 bytes, 400 px 21180 bytes
+hong-tra: 800 px 112118 bytes, 400 px 39944 bytes
+dong-ho-bao-thuc: 800 px 49840 bytes, 400 px 14976 bytes
+ban-phim: 800 px 26072 bytes, 400 px 7494 bytes
+may-nghe-dia-than: 800 px 19464 bytes, 400 px 5964 bytes
+den-tuong: 800 px 22862 bytes, 400 px 7684 bytes
+may-anh-phim: 800 px 110850 bytes, 400 px 36968 bytes
+luoc-go: 800 px 19972 bytes, 400 px 6688 bytes
+xo-muop: 800 px 90722 bytes, 400 px 26368 bytes
+co-trang-diem: 800 px 61076 bytes, 400 px 9354 bytes
+tinh-dau: 800 px 33018 bytes, 400 px 11782 bytes
+gui-may: 800 px 109920 bytes, 400 px 40626 bytes
+hop-son-mai: 800 px 93678 bytes, 400 px 25326 bytes
+hop-kham-trai: 800 px 93068 bytes, 400 px 25916 bytes
+den-long-lua: 800 px 77220 bytes, 400 px 19702 bytes
+cuon-len: 800 px 41582 bytes, 400 px 9218 bytes
+so-tay-giay-nga: 800 px 21228 bytes, 400 px 7260 bytes
+but-chi-mau: 800 px 39720 bytes, 400 px 12962 bytes
+but-chi-go: 800 px 44474 bytes, 400 px 4710 bytes
+phong-bi: 800 px 95564 bytes, 400 px 14608 bytes
+so-tay-bia-vai: 800 px 96494 bytes, 400 px 17452 bytes
+bonsai-sanh: 800 px 58652 bytes, 400 px 14454 bytes
+luoi-ho: 800 px 41808 bytes, 400 px 11454 bytes
+tieu-canh: 800 px 59240 bytes, 400 px 8842 bytes
+trau-ba: 800 px 92696 bytes, 400 px 19874 bytes
+sen-da-ngua-van: 800 px 110974 bytes, 400 px 44948 bytes
+chain: done 18:43:13
+
+== re-cut after review of the first contact sheets ==
+non-la, phin-ca-phe, co-trang-diem: named squares in seed/photos.mjs, cut again with scripts/images/cut.mjs (one file at a time)
+
+== files in public/catalog ==
+21180 am-dong-400.webp
+69976 am-dong-800.webp
+14152 am-tra-400.webp
+34400 am-tra-800.webp
+7494 ban-phim-400.webp
+26072 ban-phim-800.webp
+12246 binh-gom-400.webp
+44900 binh-gom-800.webp
+14454 bonsai-sanh-400.webp
+58652 bonsai-sanh-800.webp
+4710 but-chi-go-400.webp
+44474 but-chi-go-800.webp
+12962 but-chi-mau-400.webp
+39720 but-chi-mau-800.webp
+6554 but-may-400.webp
+24482 but-may-800.webp
+16684 ca-phe-hat-400.webp
+38086 ca-phe-hat-800.webp
+11762 co-trang-diem-400.webp
+65046 co-trang-diem-800.webp
+10392 coc-su-400.webp
+28848 coc-su-800.webp
+9218 cuon-len-400.webp
+41582 cuon-len-800.webp
+52806 dau-tay-400.webp
+113226 dau-tay-800.webp
+19702 den-long-lua-400.webp
+77220 den-long-lua-800.webp
+7684 den-tuong-400.webp
+22862 den-tuong-800.webp
+14976 dong-ho-bao-thuc-400.webp
+49840 dong-ho-bao-thuc-800.webp
+21060 giay-co-lung-400.webp
+91722 giay-co-lung-800.webp
+30274 giay-da-400.webp
+111712 giay-da-800.webp
+26228 gio-may-400.webp
+83598 gio-may-800.webp
+40626 gui-may-400.webp
+109920 gui-may-800.webp
+39944 hong-tra-400.webp
+112118 hong-tra-800.webp
+25916 hop-kham-trai-400.webp
+93068 hop-kham-trai-800.webp
+25326 hop-son-mai-400.webp
+93678 hop-son-mai-800.webp
+14762 hu-sanh-400.webp
+62368 hu-sanh-800.webp
+15662 khan-tho-cam-400.webp
+53324 khan-tho-cam-800.webp
+6228 kinh-mat-400.webp
+15982 kinh-mat-800.webp
+6688 luoc-go-400.webp
+19972 luoc-go-800.webp
+11454 luoi-ho-400.webp
+41808 luoi-ho-800.webp
+25838 mat-ong-400.webp
+111820 mat-ong-800.webp
+36968 may-anh-phim-400.webp
+110850 may-anh-phim-800.webp
+5964 may-nghe-dia-than-400.webp
+19464 may-nghe-dia-than-800.webp
+15184 non-la-400.webp
+48604 non-la-800.webp
+44250 ot-400.webp
+113490 ot-800.webp
+20834 phin-ca-phe-400.webp
+73194 phin-ca-phe-800.webp
+14608 phong-bi-400.webp
+95564 phong-bi-800.webp
+18350 sen-da-400.webp
+54754 sen-da-800.webp
+44948 sen-da-ngua-van-400.webp
+110974 sen-da-ngua-van-800.webp
+17452 so-tay-bia-vai-400.webp
+96494 so-tay-bia-vai-800.webp
+7260 so-tay-giay-nga-400.webp
+21228 so-tay-giay-nga-800.webp
+9740 tai-nghe-400.webp
+34506 tai-nghe-800.webp
+8842 tieu-canh-400.webp
+59240 tieu-canh-800.webp
+24446 tieu-den-400.webp
+99766 tieu-den-800.webp
+11782 tinh-dau-400.webp
+33018 tinh-dau-800.webp
+19874 trau-ba-400.webp
+92696 trau-ba-800.webp
+15494 tui-da-400.webp
+49592 tui-da-800.webp
+15572 vong-tay-bac-400.webp
+50412 vong-tay-bac-800.webp
+25208 xa-phong-400.webp
+72994 xa-phong-800.webp
+26368 xo-muop-400.webp
+90722 xo-muop-800.webp
+
+largest: ot-800.webp 113490 bytes; count 96
