@@ -79,7 +79,8 @@ test('a language the site does not have, and an address no page has, are not fou
   await expect(CategoryPage(at('fr', 'thu-cong'))).rejects.toMatchObject(notFound)
   await expect(ShopPage(at('fr', 'may-tre-la'))).rejects.toMatchObject(notFound)
   await expect(ProductPage(at('fr', products[0].slug))).rejects.toMatchObject(notFound)
-  expect(UnknownAddress).toThrow(expect.objectContaining(notFound))
+  const unknown = { params: Promise.resolve({ locale: 'vi', rest: ['gio-hang', 'la'] }), searchParams: Promise.resolve({}) }
+  await expect(UnknownAddress(unknown)).rejects.toMatchObject(notFound)
 })
 
 test('each page is titled after what it shows, in the language of the address', async () => {

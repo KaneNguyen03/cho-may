@@ -39,29 +39,6 @@
     "fonts": "Phông chữ",
     "fontsNote": "Fraunces và Be Vietnam Pro, theo giấy phép SIL Open Font License 1.1, tải về khi dựng trang và phục vụ từ chính trang này."
   },
-  "home": {
-    "categories": "Danh mục",
-    "kicker": "Phiên chợ cuối năm",
-    "title": "Chợ họp trên mây,",
-    "titleEm": "hàng về tận ngõ",
-    "lede": "Những gian hàng nhỏ từ ba miền, từ gốm Bát Tràng đến cà phê Buôn Ma Thuột. Chọn món ưng ý, người bán gói ghém và gửi đi trong ngày.",
-    "browse": "Dạo chợ ngay",
-    "openShop": "Mở gian hàng",
-    "heroAlt": "Sạp chợ bày ớt đỏ, ớt xanh và chanh trên những chiếc đĩa và mẹt lá",
-    "freeShipping": "Miễn phí giao đơn từ 99.000 ₫",
-    "cashOnDelivery": "Thanh toán khi nhận hàng",
-    "verifiedSellers": "Người bán đã xác minh",
-    "deals": "Chợ chớp",
-    "dealsNote": "Giá tốt chỉ trong vài giờ",
-    "endsIn": "Kết thúc sau",
-    "timeLeft": "{hours} giờ {minutes} phút {seconds} giây",
-    "was": "Giá gốc",
-    "left": "Còn {count} suất",
-    "fresh": "Mới về sạp",
-    "seeAll": "Xem tất cả",
-    "stars": "{rating} trên 5 sao",
-    "sold": "Đã bán {count}"
-  },
   "catalog": {
     "trail": "Đường dẫn",
     "home": "Trang chủ",
@@ -110,5 +87,28 @@
     "title": "Không tìm thấy trang này",
     "note": "Địa chỉ có thể đã đổi, hoặc món hàng không còn bán nữa.",
     "home": "Về trang chủ"
+  },
+  "home": {
+    "categories": "Danh mục",
+    "kicker": "Phiên chợ cuối năm",
+    "title": "Chợ họp trên mây,",
+    "titleEm": "hàng về tận ngõ",
+    "lede": "Những gian hàng nhỏ từ ba miền, từ gốm Bát Tràng đến cà phê Buôn Ma Thuột. Chọn món ưng ý, người bán gói ghém và gửi đi trong ngày.",
+    "browse": "Dạo chợ ngay",
+    "openShop": "Mở gian hàng",
+    "heroAlt": "Sạp chợ bày ớt đỏ, ớt xanh và chanh trên những chiếc đĩa và mẹt lá",
+    "freeShipping": "Miễn phí giao đơn từ 99.000 ₫",
+    "cashOnDelivery": "Thanh toán khi nhận hàng",
+    "verifiedSellers": "Người bán đã xác minh",
+    "deals": "Chợ chớp",
+    "dealsNote": "Giá tốt chỉ trong vài giờ",
+    "endsIn": "Kết thúc sau",
+    "timeLeft": "{hours} giờ {minutes} phút {seconds} giây",
+    "was": "Giá gốc",
+    "left": "Còn {count} suất",
+    "fresh": "Mới về sạp",
+    "seeAll": "Xem tất cả",
+    "stars": "{rating} trên 5 sao",
+    "sold": "Đã bán {count}"
   }
 }

@@ -39,29 +39,6 @@
     "fonts": "Fonts",
     "fontsNote": "Fraunces and Be Vietnam Pro, under the SIL Open Font License 1.1, downloaded when the site is built and served from the site itself."
   },
-  "home": {
-    "categories": "Categories",
-    "kicker": "The year-end market",
-    "title": "A market in the clouds,",
-    "titleEm": "delivered to your door",
-    "lede": "Small shops from all three regions, from Bát Tràng pottery to Buôn Ma Thuột coffee. Pick what you like; the seller packs it and sends it the same day.",
-    "browse": "Browse the market",
-    "openShop": "Open a shop",
-    "heroAlt": "A market stall with red and green chillies and limes on plates and leaf trays",
-    "freeShipping": "Free delivery on orders from ₫99,000",
-    "cashOnDelivery": "Cash on delivery",
-    "verifiedSellers": "Verified sellers",
-    "deals": "Flash deals",
-    "dealsNote": "Good prices for a few hours only",
-    "endsIn": "Ends in",
-    "timeLeft": "{hours} hours {minutes} minutes {seconds} seconds",
-    "was": "Original price",
-    "left": "{count} left",
-    "fresh": "New at the stalls",
-    "seeAll": "See all",
-    "stars": "{rating} out of 5 stars",
-    "sold": "{count} sold"
-  },
   "catalog": {
     "trail": "Breadcrumb",
     "home": "Home",
@@ -110,5 +87,28 @@
     "title": "This page is not here",
     "note": "The address may have changed, or the item is no longer for sale.",
     "home": "Back to the home page"
+  },
+  "home": {
+    "categories": "Categories",
+    "kicker": "The year-end market",
+    "title": "A market in the clouds,",
+    "titleEm": "delivered to your door",
+    "lede": "Small shops from all three regions, from Bát Tràng pottery to Buôn Ma Thuột coffee. Pick what you like; the seller packs it and sends it the same day.",
+    "browse": "Browse the market",
+    "openShop": "Open a shop",
+    "heroAlt": "A market stall with red and green chillies and limes on plates and leaf trays",
+    "freeShipping": "Free delivery on orders from ₫99,000",
+    "cashOnDelivery": "Cash on delivery",
+    "verifiedSellers": "Verified sellers",
+    "deals": "Flash deals",
+    "dealsNote": "Good prices for a few hours only",
+    "endsIn": "Ends in",
+    "timeLeft": "{hours} hours {minutes} minutes {seconds} seconds",
+    "was": "Original price",
+    "left": "{count} left",
+    "fresh": "New at the stalls",
+    "seeAll": "See all",
+    "stars": "{rating} out of 5 stars",
+    "sold": "{count} sold"
   }
 }
