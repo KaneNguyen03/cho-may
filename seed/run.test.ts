@@ -26,9 +26,9 @@ describe.skipIf(noDatabase)('the template seed', () => {
 
   test('writes the template into a migrated database, and writing it again changes nothing', async () => {
     const counts = await writeTemplate(database.url)
-    expect(counts).toEqual({ sandboxes: 1, users: 5, shops: 3, categories: 8, products: 18, product_images: 18 })
+    expect(counts).toEqual({ sandboxes: 1, users: 8, shops: 6, categories: 8, products: 48, product_images: 48 })
     const written = await everyRow()
-    expect(written.products).toHaveLength(18)
+    expect(written.products).toHaveLength(48)
 
     expect(await writeTemplate(database.url)).toEqual(counts)
     expect(await everyRow()).toEqual(written)
@@ -58,7 +58,7 @@ describe.skipIf(noDatabase)('the template seed', () => {
 
     const [gone, ...rest] = products
     const counts = await writeTemplate(database.url, templateOf(rest))
-    expect(counts).toMatchObject({ shops: 3, categories: 8, products: 17, product_images: 17 })
+    expect(counts).toMatchObject({ shops: 6, categories: 8, products: 47, product_images: 47 })
     expect((await slugs()).map((row) => row.slug)).not.toContain(gone.slug)
   })
 })

@@ -1,4 +1,3 @@
-import type { StaticImageData } from 'next/image'
 import Link from 'next/link'
 import type { HomeProduct } from '../../server/data'
 import type { Dictionary } from '../../i18n/dictionaries'
@@ -9,8 +8,9 @@ import { Price } from '../../ui/Price'
 import { ProductCard } from '../../ui/ProductCard'
 import { Stars } from '../../ui/Stars'
 import { Countdown } from './Countdown'
+import type { Picture } from './photos'
 
-export type Shown = HomeProduct & { file: StaticImageData }
+export type Shown = HomeProduct & { file: Picture }
 type ShelfProps = { products: Shown[]; locale: Locale; text: Dictionary['home'] }
 
 const wrap = 'mx-auto max-w-290 px-5 lg:px-8'
@@ -33,7 +33,8 @@ export function Deals({ products, locale, text }: ShelfProps) {
             <li key={product.slug} className="w-41 shrink-0 lg:w-auto">
               <DealCard
                 href={productHref(product, locale)}
-                photo={product.file}
+                photo={product.file.src}
+                srcSet={product.file.srcSet}
                 alt={product.alt}
                 name={title(product, locale)}
                 locale={locale}
@@ -71,7 +72,8 @@ export function Fresh({ products, locale, text }: ShelfProps) {
               <li key={product.slug}>
                 <ProductCard
                   href={productHref(product, locale)}
-                  photo={product.file}
+                  photo={product.file.src}
+                  srcSet={product.file.srcSet}
                   alt={product.alt}
                   name={title(product, locale)}
                   place={product.province}

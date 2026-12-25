@@ -47,6 +47,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         {children}
         <Footer
           tagline={text.tagline}
+          credits={{ href: at('/credits'), label: text.credits }}
           columns={[
             {
               title: text.buyers,

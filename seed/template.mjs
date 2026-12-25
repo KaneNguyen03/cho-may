@@ -16,6 +16,9 @@ const users = [
   { id: 3, email: 'quantri@chomay.example', display_name: 'Quản trị thử', role: 'admin', is_demo: true },
   { id: 4, email: 'vuon@chomay.example', display_name: 'Chủ vườn Cao Nguyên', role: 'seller', is_demo: false },
   { id: 5, email: 'tiem@chomay.example', display_name: 'Chủ tiệm Phố Nhỏ', role: 'seller', is_demo: false },
+  { id: 6, email: 'cay@chomay.example', display_name: 'Chủ vườn Sân Thượng', role: 'seller', is_demo: false },
+  { id: 7, email: 'moc@chomay.example', display_name: 'Chủ tiệm Hương Mộc', role: 'seller', is_demo: false },
+  { id: 8, email: 'giay@chomay.example', display_name: 'Chủ tiệm Giấy Mực', role: 'seller', is_demo: false },
 ].map(({ id, ...user }) => ({ ...key(1, id), ...user, created_at: hoursBefore(720) }))
 
 const shops = [
@@ -42,6 +45,30 @@ const shops = [
     slug: 'tiem-pho-nho',
     description: 'Đồ da, phụ kiện và vài món đồ dùng hằng ngày cho người ở phố.',
     province: 'TP. Hồ Chí Minh',
+  },
+  {
+    id: 4,
+    owner: 6,
+    name: 'Góc Cây Sân Thượng',
+    slug: 'goc-cay-san-thuong',
+    description: 'Cây để bàn, sen đá và cây lá trong nhà, ươm trên sân thượng và đóng thùng kỹ trước khi gửi.',
+    province: 'Cần Thơ',
+  },
+  {
+    id: 5,
+    owner: 7,
+    name: 'Hương Mộc',
+    slug: 'huong-moc',
+    description: 'Xà phòng, tinh dầu và đồ chăm sóc cơ thể từ thảo mộc, làm theo mẻ nhỏ.',
+    province: 'Huế',
+  },
+  {
+    id: 6,
+    owner: 8,
+    name: 'Tiệm Giấy Mực',
+    slug: 'tiem-giay-muc',
+    description: 'Sổ tay, bút, mực và giấy cho người còn thích viết tay.',
+    province: 'Đà Nẵng',
   },
 ].map(({ id, owner, ...shop }) => ({
   ...key(2, id),
@@ -81,8 +108,8 @@ export function templateOf(list = products) {
       position: 0,
       kind: 'library',
       path: photo,
-      width: 600,
-      height: 600,
+      width: 800,
+      height: 800,
       alt,
     },
   }))

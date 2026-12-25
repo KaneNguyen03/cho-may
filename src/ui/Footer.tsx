@@ -4,10 +4,11 @@ import type { ReactNode } from 'react'
 type FooterProps = {
   tagline: string
   columns: { title: string; links: { href: string; label: string }[] }[]
+  credits?: { href: string; label: string }
   children: ReactNode
 }
 
-export function Footer({ tagline, columns, children }: FooterProps) {
+export function Footer({ tagline, columns, credits, children }: FooterProps) {
   return (
     <footer className="border-t border-ink bg-card pt-9 pb-7">
       <div className="mx-auto grid max-w-290 grid-cols-2 gap-x-4 gap-y-6 px-5 sm:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
@@ -29,7 +30,18 @@ export function Footer({ tagline, columns, children }: FooterProps) {
             </ul>
           </nav>
         ))}
-        <p className="col-span-full border-t border-line pt-4 text-sm text-muted">{children}</p>
+        <p className="col-span-full border-t border-line pt-4 text-sm text-muted">
+          {children}
+          {credits && (
+            <>
+              {' '}
+              <Link href={credits.href} className="underline underline-offset-2 hover:text-ink">
+                {credits.label}
+              </Link>
+              .
+            </>
+          )}
+        </p>
       </div>
     </footer>
   )

@@ -1,14 +1,15 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { photos } from './photos.mjs'
 import { products } from './products.mjs'
 import { template, templateId, templateOf } from './template.mjs'
 
 const ids = (rows: { id: string }[]) => new Set(rows.map((row) => row.id))
 
-test('holds 8 categories, 3 shops, 18 products and one sandbox, the template', () => {
+test('holds 8 categories, 6 shops, 48 products and one sandbox, the template', () => {
   expect(template.categories).toHaveLength(8)
-  expect(template.shops).toHaveLength(3)
-  expect(template.products).toHaveLength(18)
+  expect(template.shops).toHaveLength(6)
+  expect(template.products).toHaveLength(48)
   expect(template.sandboxes).toEqual([expect.objectContaining({ id: templateId, is_template: true, expires_at: null })])
 })
 
@@ -42,11 +43,31 @@ test('puts every product in a shop and a category of the template, and uses ever
   expect(new Set(template.products.map((product) => product.category_id))).toEqual(categories)
 })
 
-test('gives every product one photograph, and the photograph exists', () => {
+test('gives every product a photograph of its own, cut to both sizes and credited', () => {
   expect(new Set(template.product_images.map((image) => image.product_id))).toEqual(ids(template.products))
   for (const image of template.product_images)
-    expect(existsSync(new URL(`../design/looks/img/${image.path}`, import.meta.url)), image.path).toBe(true)
-  expect(new Set(template.product_images.map((image) => image.path)).size).toBe(18)
+    for (const side of [400, 800])
+      expect(existsSync(new URL(`../public/catalog/${image.path}-${side}.webp`, import.meta.url)), image.path).toBe(true)
+  expect(new Set(template.product_images.map((image) => image.path)).size).toBe(48)
+  expect(template.product_images.map((image) => image.path).sort()).toEqual(photos.map((credit) => credit.photo).sort())
+})
+
+test('puts every shop and every category on at least four products', () => {
+  for (const key of ['shop_id', 'category_id'] as const) {
+    const counts = Map.groupBy(template.products, (product) => product[key])
+    expect([...counts.values()].every((rows) => rows.length >= 4), key).toBe(true)
+  }
+})
+
+test('gives the home page six deals and twelve other products, and some history to show', () => {
+  expect(template.products.filter((product) => product.deal_price_vnd !== null).length).toBeGreaterThanOrEqual(6)
+  expect(template.products.filter((product) => product.deal_price_vnd === null).length).toBeGreaterThanOrEqual(12)
+  for (const product of template.products) {
+    expect(product.rating_sum ?? 0, product.slug).toBeLessThanOrEqual(5 * (product.rating_count ?? 0))
+    expect(product.rating_sum ?? 0, product.slug).toBeGreaterThanOrEqual(product.rating_count ?? 0)
+    expect(product.rating_count ?? 0, product.slug).toBeLessThanOrEqual(product.sold_count ?? 0)
+  }
+  expect(template.products.filter((product) => (product.sold_count ?? 0) > 0).length).toBeGreaterThanOrEqual(10)
 })
 
 test('gives every product both languages', () => {

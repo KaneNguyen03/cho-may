@@ -23,10 +23,11 @@
     "shopProducts": "Sản phẩm của gian hàng",
     "shopOrders": "Đơn hàng cần giao",
     "fine": "© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật.",
+    "credits": "Nguồn ảnh và giấy phép",
     "photos": "Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ",
     "photoBy": "{subject} của",
-    "am-tra.jpg": "ảnh ấm trà",
-    "xa-phong.jpg": "ảnh xà phòng"
+    "am-tra": "ảnh ấm trà",
+    "xa-phong": "ảnh xà phòng"
   },
   "home": {
     "categories": "Danh mục",
@@ -50,5 +51,15 @@
     "seeAll": "Xem tất cả",
     "stars": "{rating} trên 5 sao",
     "sold": "Đã bán {count}"
+  },
+  "credits": {
+    "title": "Nguồn ảnh",
+    "lede": "Mọi ảnh trên Chợ Mây là ảnh chụp thật, lấy từ Wikimedia Commons và dùng lại theo giấy phép ghi bên cạnh. Tên, giá và gian hàng gắn với mỗi ảnh là của trang demo, không nói gì về đồ vật hay người trong ảnh gốc.",
+    "products": "Ảnh sản phẩm",
+    "hero": "Ảnh đầu trang chủ",
+    "by": "Ảnh của {author}",
+    "original": "Trang gốc",
+    "fonts": "Phông chữ",
+    "fontsNote": "Fraunces và Be Vietnam Pro, theo giấy phép SIL Open Font License 1.1, tải về khi dựng trang và phục vụ từ chính trang này."
   }
 }

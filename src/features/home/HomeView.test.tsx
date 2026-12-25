@@ -16,7 +16,7 @@ const product = (slug: string, changes: Partial<HomeProduct> = {}): HomeProduct 
   ratingCount: 0,
   soldCount: 0,
   province: 'Lâm Đồng',
-  photo: 'non-la.jpg',
+  photo: 'non-la',
   alt: `Ảnh ${slug}`,
   ...changes,
 })
@@ -30,7 +30,7 @@ const home: Home = {
   fresh: [
     product('non-la'),
     product('mat-ong', { titleEn: null, ratingSum: 49, ratingCount: 10, soldCount: 3200 }),
-    product('anh-la', { photo: 'khong-co-trong-thu-vien.jpg' }),
+    product('anh-la', { photo: 'khong-co-trong-thu-vien' }),
   ],
 }
 
@@ -52,6 +52,14 @@ test('the Vietnamese home page has look A’s sections, each product linked to i
   expect(card('/vi/p/dau-tay').getByText(/^120\.000\s₫$/).closest('s')?.textContent).toMatch(/^Giá gốc /)
   expect(card('/vi/p/dau-tay').getByText('Còn 18 suất')).toBeTruthy()
   expect(card('/vi/p/non-la').getByText('Lâm Đồng')).toBeTruthy()
+})
+
+test('each photograph is a ready-sized file of the catalogue, 400 px wide or 800 px wide', () => {
+  const page = show('vi')
+  const photo = page.querySelector('a[href="/vi/p/non-la"] img')
+  expect(photo?.getAttribute('src')).toBe('/catalog/non-la-400.webp')
+  expect(photo?.getAttribute('srcset')).toBe('/catalog/non-la-400.webp 400w, /catalog/non-la-800.webp 800w')
+  expect(page.querySelector('a[href="/vi/c/thu-cong"] img')?.getAttribute('src')).toBe('/catalog/non-la-400.webp')
 })
 
 test('a rating and a sold count show only once a product has them', () => {
