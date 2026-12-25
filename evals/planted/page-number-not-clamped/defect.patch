@@ -1,0 +1,12 @@
+diff --git a/src/features/catalog/listing.ts b/src/features/catalog/listing.ts
+index e9a6343..d154168 100644
+--- a/src/features/catalog/listing.ts
++++ b/src/features/catalog/listing.ts
+@@ -64,6 +64,6 @@ export function list(products: CatalogProduct[], { sort, price, stock, rating, p
+     .filter((product) => !rating || Math.round(ratingOf(product) * 10) / 10 >= minRating)
+     .toSorted(orders[sort])
+   const pages = Math.max(1, Math.ceil(kept.length / pageSize))
+-  const shown = Math.min(page, pages)
++  const shown = page
+   return { products: kept.slice((shown - 1) * pageSize, shown * pageSize), total: kept.length, page: shown, pages }
+ }

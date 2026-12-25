@@ -2,8 +2,11 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { type AddressInfo, createServer } from 'node:net'
 import { expect, test } from 'vitest'
+import { list, parseQuery } from '../../features/catalog/listing'
+import { seededCatalog } from '../../features/catalog/testing'
 
 const notBuilt = !process.env.BUILT_APP
+const ofTheShop = seededCatalog.products.filter((product) => product.shop === 'may-tre-la')
 
 async function freePort() {
   const probe = createServer().listen(0, '127.0.0.1')
@@ -40,13 +43,28 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
       expect(listed.size, locale).toBe(6 + 12)
       expect((await fetch(`${base}/${locale}/credits`)).status, locale).toBe(200)
     }
-    const listed = (page: string) => new Set(page.match(/href="\/vi\/p\/[^"]+"/g)).size
-    const shop = await fetch(`${base}/vi/shop/may-tre-la`)
-    expect([shop.status, listed(await shop.text())]).toEqual([200, 8])
-    for (const address of ['/vi/c/thu-cong?sort=price-asc&price=100-300', '/en/shop/may-tre-la?page=2', '/vi/c/dac-san?page=x&sort=%00&price[]=1']) {
-      const response = await fetch(`${base}${address}`)
-      expect([response.status, (await response.text()).includes('/p/')], address).toEqual([200, true])
+    const streamed = async (search: string) => {
+      const response = await fetch(`${base}/vi/shop/may-tre-la${search}`)
+      const page = await response.text()
+      const part = page.slice(page.indexOf('<div hidden id="S:'))
+      const shown = [...part.matchAll(/href="\/vi\/p\/([^"]+)"/g)].map(([, slug]) => slug)
+      const sound = response.status === 200 && page.includes('<div hidden id="S:') && !/\$RX\(|data-dgst/.test(page)
+      return { part, shown, sound }
     }
+    const asked = (address: Record<string, string>) => list(ofTheShop, parseQuery(address)).products.map((product) => product.slug)
+    const plain = await streamed('')
+    expect([plain.sound, plain.shown]).toEqual([true, asked({})])
+    const sorted = await streamed('?sort=price-asc&price=100-300')
+    expect([sorted.sound, sorted.shown]).toEqual([true, asked({ sort: 'price-asc', price: '100-300' })])
+    expect(sorted.shown).not.toEqual(asked({ price: '100-300' }))
+    expect(sorted.part).toMatch(/<a [^>]*aria-current="page"[^>]*>Giá tăng dần<\/a>/)
+    const second = await streamed('?page=2')
+    expect([second.sound, second.shown]).toEqual([true, asked({ page: '2' })])
+    expect([second.shown.length, second.part.includes('Trang 2 / 2')]).toEqual([ofTheShop.length - 8, true])
+    const nonsense = await streamed('?page=x&sort=%00&price[]=1')
+    expect([nonsense.sound, nonsense.shown]).toEqual([true, asked({})])
+    for (const address of ['/vi/c/thu-cong?sort=rating', '/en/shop/may-tre-la?page=2'])
+      expect((await fetch(`${base}${address}`)).status, address).toBe(200)
     const product = await fetch(`${base}/vi/p/non-la-co-dan-tay`)
     expect([product.status, (await product.text()).includes('Nón lá')]).toEqual([200, true])
     const unknown = ['/vi/c/khong-co', '/vi/shop/khong-co?page=2', '/en/p/khong-co', '/vi/p/%27%20or%201%3D1--', '/vi/gio-hang/la']

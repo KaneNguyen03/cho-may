@@ -1,0 +1,13 @@
+diff --git a/src/server/data/index.ts b/src/server/data/index.ts
+index fb2be65..79e821d 100644
+--- a/src/server/data/index.ts
++++ b/src/server/data/index.ts
+@@ -23,7 +23,7 @@ export async function templateCatalog() {
+ }
+ 
+ export async function templateCatalogWith(kind: keyof typeof seeded, slug: string) {
+-  return seeded[kind].has(slug) ? templateCatalog() : undefined
++  return templateCatalog()
+ }
+ 
+ export async function templateHome() {
