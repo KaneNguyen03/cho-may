@@ -2,7 +2,12 @@ import { finish, isMain, read, trackedFiles } from './lib.mjs'
 
 const folder = 'public/catalog/'
 const photoFile = /^([a-z0-9]+(?:-[a-z0-9]+)*)-(400|800)\.webp$/
-const freeLicence = /^\[(CC0 1\.0|Public domain|CC BY [0-9.]+)\]\(https:\/\/creativecommons\.org\/[^)]+\)$/
+const freeLicence = /^\[(CC0 1\.0|Public domain|CC BY ([0-9.]+))\]\(([^)]+)\)$/
+const deeds = { 'CC0 1.0': 'publicdomain/zero/1.0', 'Public domain': 'publicdomain/mark/1.0' }
+const isFree = (licence) => {
+  const [, label, version, url] = freeLicence.exec(licence) ?? []
+  return Boolean(label) && url === `https://creativecommons.org/${deeds[label] ?? `licenses/by/${version}`}/`
+}
 
 export function creditRows(markdown) {
   return markdown
@@ -30,7 +35,7 @@ export function check(files, markdown) {
   for (const row of rows) {
     if (!sizes.has(row.photo)) problems.push(`docs/credits.md credits ${row.photo}, and ${folder} has no file of it`)
     if (![row.shows, row.author, row.source].every(Boolean)) problems.push(`docs/credits.md: ${row.photo} lacks what it shows, its author or its source`)
-    if (!freeLicence.test(row.licence ?? '')) problems.push(`docs/credits.md: ${row.photo} is not under CC0 1.0, public domain or CC BY`)
+    if (!isFree(row.licence ?? '')) problems.push(`docs/credits.md: ${row.photo} is not under CC0 1.0, public domain or CC BY`)
   }
   if (rows.length !== credited.size) problems.push('docs/credits.md credits a photo twice')
   return problems

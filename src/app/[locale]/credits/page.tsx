@@ -16,16 +16,18 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/credits'
   return isLocale(locale) ? { title: `${dictionary(locale).credits.title} · Chợ Mây` } : {}
 }
 
-function Line({ credit, by, original }: { credit: Credit; by: string; original: string }) {
+function Line({ credit, by, original, name }: { credit: Credit; by: string; original: string; name: string }) {
   return (
     <span className="mt-0.5 block text-sm text-muted">
       {fill(by, { author: credit.author })} ·{' '}
       <a href={licenceUrl(credit.licence)} className={link}>
         {credit.licence}
+        <span className="sr-only">, {name}</span>
       </a>{' '}
       ·{' '}
       <a href={credit.source} className={link}>
         {original}
+        <span className="sr-only">, {name}</span>
       </a>
     </span>
   )
@@ -46,12 +48,13 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
         {products.map((product) => {
           const credit = credits.get(product.photo)
           if (!credit) return null
+          const name = (locale === 'en' && product.title_en) || product.title
           return (
             <li key={product.slug} className="grid grid-cols-[4rem_1fr] items-center gap-x-4 border-b border-line py-3">
               <Photo photo={`/catalog/${credit.photo}-400.webp`} alt="" width={64} height={64} className="size-16 rounded-md bg-line object-cover" />
               <span>
-                <span className="block font-serif text-base/name font-medium">{(locale === 'en' && product.title_en) || product.title}</span>
-                <Line credit={credit} by={text.by} original={text.original} />
+                <span className="block font-serif text-base/name font-medium">{name}</span>
+                <Line credit={credit} by={text.by} original={text.original} name={name} />
               </span>
             </li>
           )
@@ -60,7 +63,7 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
       <h2 className={`mt-10 ${heading}`}>{text.hero}</h2>
       <p className="border-b border-line py-3">
         {dictionary(locale).home.heroAlt}
-        <Line credit={hero} by={text.by} original={text.original} />
+        <Line credit={hero} by={text.by} original={text.original} name={text.hero} />
       </p>
       <h2 className={`mt-10 ${heading}`}>{text.fonts}</h2>
       <p className="py-3">{text.fontsNote}</p>

@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { photos } from '../../seed/photos.mjs'
+import { limitBytes as maxBytes } from '../guards/image-budget.mjs'
 
+export { maxBytes }
 export const sides = [800, 400]
-export const maxBytes = 120_000
 const qualities = [82, 76, 70, 64, 58, 52, 46]
 const catalog = new URL('../../public/catalog/', import.meta.url)
 

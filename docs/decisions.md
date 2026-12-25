@@ -176,3 +176,12 @@ What the coordinator did, in order:
 5. Logged out and removed the tools.
 
 Still the owner's to do, in the dashboards: the training-data opt-out, and limiting Vercel's GitHub app to this repository. Both are in the [runbook](runbook.md).
+
+## Recorded by the builder of plan PR 7 on 2026-12-25
+
+Builder's calls, made after the review of pull request #9. The owner or the coordinator can overturn either.
+
+| # | Call | Why |
+|---|---|---|
+| B3 | The template's units sold and ratings (`sold_count`, `rating_sum`, `rating_count` in `seed/products.mjs`) have no order or review rows behind them yet. Plan PR 14 and plan PR 19, when they seed delivered orders and reviews, seed rows that add up to exactly these columns, or set the columns to what their rows add up to. | A product page must never show a count of ratings that its list of reviews does not match. |
+| B4 | A catalogue photograph that is replaced gets a new file name. | `next.config.ts` tells browsers to keep `/catalog/*` for 30 days, as design §10 asks of photos, and the names carry no hash: a file changed under the same name could stay old for a returning visitor. |

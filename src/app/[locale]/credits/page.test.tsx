@@ -23,6 +23,9 @@ test.each([
     expect(item?.textContent, credit.photo).toContain(`${by} ${credit.author}`)
     const links = [...(item?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href'))
     expect(links, credit.photo).toEqual([licenceUrl(credit.licence), credit.source])
+    const product = products.find((each) => each.photo === credit.photo)!
+    for (const link of item?.querySelectorAll('a') ?? [])
+      expect(link.textContent, credit.photo).toContain(locale === 'en' ? product.title_en : product.title)
   }
   const links = [...shown.querySelectorAll('main a')].map((link) => link.getAttribute('href'))
   expect(links).toEqual(expect.arrayContaining([hero.source, licenceUrl(hero.licence)]))

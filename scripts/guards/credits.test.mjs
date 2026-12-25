@@ -41,6 +41,8 @@ test.each([
   '[CC BY-NC 2.0](https://creativecommons.org/licenses/by-nc/2.0/)',
   'CC0 1.0',
   '',
+  '[CC BY 4.0](https://creativecommons.org/licenses/by-nc/4.0/)',
+  '[CC0 1.0](https://creativecommons.org/licenses/by/4.0/)',
 ])('refuses the licence %j', (licence) => {
   expect(check(both('non-la'), table(row('non-la', licence)))).toEqual([
     'docs/credits.md: non-la is not under CC0 1.0, public domain or CC BY',
