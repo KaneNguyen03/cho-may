@@ -4,7 +4,7 @@ import type { Locale } from '../../i18n/locales'
 import type { CatalogProduct } from '../../server/data'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
 import { Listing } from './Listing'
-import { defaultQuery, type ListingQuery } from './listing'
+import { defaultQuery, parseQuery, type ListingQuery } from './listing'
 
 type ListingViewProps = {
   locale: Locale
@@ -35,7 +35,7 @@ export function ListingView({ locale, path, title, kicker, note, lede, products,
           {lede}
         </p>
       )}
-      <Suspense fallback={listing(defaultQuery)}>{address.then(() => listing(defaultQuery))}</Suspense>
+      <Suspense fallback={listing(defaultQuery)}>{address.then((asked) => listing(parseQuery(asked)))}</Suspense>
     </main>
   )
 }
