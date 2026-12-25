@@ -61,5 +61,54 @@
     "seeAll": "Xem tất cả",
     "stars": "{rating} trên 5 sao",
     "sold": "Đã bán {count}"
+  },
+  "catalog": {
+    "trail": "Đường dẫn",
+    "home": "Trang chủ",
+    "counted": "{count} sản phẩm",
+    "countedOne": "{count} sản phẩm",
+    "sort": "Sắp xếp",
+    "sorts": {
+      "newest": "Mới nhất",
+      "best-selling": "Bán chạy",
+      "rating": "Đánh giá cao",
+      "price-asc": "Giá tăng dần",
+      "price-desc": "Giá giảm dần"
+    },
+    "filters": "Bộ lọc",
+    "filtersOn": "Bộ lọc ({count})",
+    "close": "Đóng bộ lọc",
+    "price": "Khoảng giá",
+    "anyPrice": "Mọi mức giá",
+    "under": "Dưới {below}",
+    "between": "Từ {from} đến dưới {below}",
+    "over": "Từ {from} trở lên",
+    "only": "Chỉ hiện",
+    "inStock": "Còn hàng",
+    "rated": "Từ {rating} sao trở lên",
+    "apply": "Xem kết quả",
+    "clear": "Xóa bộ lọc",
+    "pages": "Phân trang",
+    "previous": "← Trang trước",
+    "next": "Trang sau →",
+    "page": "Trang {page} / {pages}",
+    "emptyTitle": "Không có sản phẩm nào khớp bộ lọc",
+    "emptyNote": "Thử nới khoảng giá hoặc bỏ bớt điều kiện.",
+    "shop": "Gian hàng",
+    "shipsFrom": "Gửi từ {province}"
+  },
+  "product": {
+    "photos": "Ảnh sản phẩm",
+    "photo": "Ảnh {number}",
+    "inStock": "Còn {count} sản phẩm",
+    "soldOut": "Tạm hết hàng",
+    "description": "Mô tả",
+    "visitShop": "Xem gian hàng",
+    "related": "Cùng danh mục"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang này",
+    "note": "Địa chỉ có thể đã đổi, hoặc món hàng không còn bán nữa.",
+    "home": "Về trang chủ"
   }
 }
