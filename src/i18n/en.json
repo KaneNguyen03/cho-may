@@ -29,6 +29,16 @@
     "am-tra": "tea set photo",
     "xa-phong": "soap photo"
   },
+  "credits": {
+    "title": "Photo credits",
+    "lede": "Every photo on Chợ Mây is a real photograph from Wikimedia Commons, reused under the licence given beside it. The names, prices and shops attached to each photo belong to this demo and say nothing about the objects or people in the original photographs.",
+    "products": "Product photos",
+    "hero": "Top of the home page",
+    "by": "Photo by {author}",
+    "original": "Original",
+    "fonts": "Fonts",
+    "fontsNote": "Fraunces and Be Vietnam Pro, under the SIL Open Font License 1.1, downloaded when the site is built and served from the site itself."
+  },
   "home": {
     "categories": "Categories",
     "kicker": "The year-end market",
@@ -51,15 +61,5 @@
     "seeAll": "See all",
     "stars": "{rating} out of 5 stars",
     "sold": "{count} sold"
-  },
-  "credits": {
-    "title": "Photo credits",
-    "lede": "Every photo on Chợ Mây is a real photograph from Wikimedia Commons, reused under the licence given beside it. The names, prices and shops attached to each photo belong to this demo and say nothing about the objects or people in the original photographs.",
-    "products": "Product photos",
-    "hero": "Top of the home page",
-    "by": "Photo by {author}",
-    "original": "Original",
-    "fonts": "Fonts",
-    "fontsNote": "Fraunces and Be Vietnam Pro, under the SIL Open Font License 1.1, downloaded when the site is built and served from the site itself."
   }
 }

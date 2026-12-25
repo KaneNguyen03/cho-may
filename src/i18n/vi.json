@@ -29,6 +29,16 @@
     "am-tra": "ảnh ấm trà",
     "xa-phong": "ảnh xà phòng"
   },
+  "credits": {
+    "title": "Nguồn ảnh",
+    "lede": "Mọi ảnh trên Chợ Mây là ảnh chụp thật, lấy từ Wikimedia Commons và dùng lại theo giấy phép ghi bên cạnh. Tên, giá và gian hàng gắn với mỗi ảnh là của trang demo, không nói gì về đồ vật hay người trong ảnh gốc.",
+    "products": "Ảnh sản phẩm",
+    "hero": "Ảnh đầu trang chủ",
+    "by": "Ảnh của {author}",
+    "original": "Trang gốc",
+    "fonts": "Phông chữ",
+    "fontsNote": "Fraunces và Be Vietnam Pro, theo giấy phép SIL Open Font License 1.1, tải về khi dựng trang và phục vụ từ chính trang này."
+  },
   "home": {
     "categories": "Danh mục",
     "kicker": "Phiên chợ cuối năm",
@@ -51,15 +61,5 @@
     "seeAll": "Xem tất cả",
     "stars": "{rating} trên 5 sao",
     "sold": "Đã bán {count}"
-  },
-  "credits": {
-    "title": "Nguồn ảnh",
-    "lede": "Mọi ảnh trên Chợ Mây là ảnh chụp thật, lấy từ Wikimedia Commons và dùng lại theo giấy phép ghi bên cạnh. Tên, giá và gian hàng gắn với mỗi ảnh là của trang demo, không nói gì về đồ vật hay người trong ảnh gốc.",
-    "products": "Ảnh sản phẩm",
-    "hero": "Ảnh đầu trang chủ",
-    "by": "Ảnh của {author}",
-    "original": "Trang gốc",
-    "fonts": "Phông chữ",
-    "fontsNote": "Fraunces và Be Vietnam Pro, theo giấy phép SIL Open Font License 1.1, tải về khi dựng trang và phục vụ từ chính trang này."
   }
 }

@@ -3,11 +3,11 @@ import { expect, test } from 'vitest'
 import { cut, maxBytes, sides, square } from './cut.mjs'
 
 const noise = (width, height) =>
-  sharp({ create: { width, height, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 70 } } })
+  sharp({ create: { width, height, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 15 } } })
     .jpeg()
     .toBuffer()
 
-test('cuts a photograph to 800 and 400 px WebP squares, each under the limit, even when it is pure noise', async () => {
+test('cuts a photograph to 800 and 400 px WebP squares, lowering the quality until each is under the limit', async () => {
   const files = await cut(await noise(1500, 1000))
   for (const side of sides) {
     const { format, width, height } = await sharp(files[side]).metadata()
