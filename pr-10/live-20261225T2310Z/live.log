@@ -1,0 +1,116 @@
+Chợ Mây, pull request #10 (plan PR 8): the builder's live run
+Built app at commit e60bc96, on the shared host, 2026-12-25 between 22:44 and 23:14 UTC.
+The coordinator's call for this pull request: captures and live run once, at lowest priority, with the 1-minute load at 8 or lower and over 3 GB free.
+Each build started with the load at 8 or lower (7.5, 8.0 and 5.9); the load then moved between 6 and 11 while they ran.
+
+== 1. npm run db:reset, then the build (DATABASE_URL as .env.example has it) ==
+template 00000000-0000-4000-8000-000000000000: sandboxes 1, users 8, shops 6, categories 8, products 48, product_images 48
+next build: 149 static pages generated. Product pages are static; category and shop pages are partial prerenders (static shell, listing streamed).
+
+== 2. The plan's checks on the built app (npm start), database running ==
+A script asked the app over HTTP and read the answers. For a listing it reads the products the server streams for the address.
+
+# every category, shop and product, in both languages
+ok   | /vi/c/*: 8 pages, statuses 200
+ok   | /vi/shop/*: 6 pages, statuses 200
+ok   | /vi/p/*: 48 pages, statuses 200
+ok   | /en/c/*: 8 pages, statuses 200
+ok   | /en/shop/*: 6 pages, statuses 200
+ok   | /en/p/*: 48 pages, statuses 200
+# two taps from the home page: home -> category -> product
+ok   | home links 8 categories; 48 of 48 products reached in two taps
+# each sort and filter, on /vi/shop/may-tre-la (12 products)
+ok   | (plain): 200, shows den-long-lua-hoi-an, non-la-co-dan-tay, hop-go-kham-xa-cu, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, gui-may-dan-hoa-van, coc-su-soc-vang-300-ml, gio-may-dan-co-quai
+ok   | ?sort=newest: 200, shows den-long-lua-hoi-an, non-la-co-dan-tay, hop-go-kham-xa-cu, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, gui-may-dan-hoa-van, coc-su-soc-vang-300-ml, gio-may-dan-co-quai
+ok   | ?sort=best-selling: 200, shows non-la-co-dan-tay, den-long-lua-hoi-an, coc-su-soc-vang-300-ml, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, gui-may-dan-hoa-van, hop-go-kham-xa-cu, gio-may-dan-co-quai
+ok   | ?sort=rating: 200, shows bo-am-chen-su-ve-truc, gui-may-dan-hoa-van, non-la-co-dan-tay, den-long-lua-hoi-an, coc-su-soc-vang-300-ml, binh-gom-men-ngoc-co-nho, hop-go-kham-xa-cu, gio-may-dan-co-quai
+ok   | ?sort=price-asc: 200, shows coc-su-soc-vang-300-ml, non-la-co-dan-tay, cuon-soi-cotton-kim-moc, den-long-lua-hoi-an, gio-may-dan-co-quai, hu-sanh-muoi-dua-5-lit, binh-gom-men-ngoc-co-nho, bo-am-chen-su-ve-truc
+ok   | ?sort=price-desc: 200, shows hop-go-kham-xa-cu, hop-tron-son-mai-do, gui-may-dan-hoa-van, am-rot-dong-voi-co-ngong, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, hu-sanh-muoi-dua-5-lit, gio-may-dan-co-quai
+ok   | ?price=under-100: 200, shows non-la-co-dan-tay, coc-su-soc-vang-300-ml
+ok   | ?price=100-300: 200, shows den-long-lua-hoi-an, binh-gom-men-ngoc-co-nho, gio-may-dan-co-quai, hu-sanh-muoi-dua-5-lit, cuon-soi-cotton-kim-moc
+ok   | ?price=300-1000: 200, shows bo-am-chen-su-ve-truc, gui-may-dan-hoa-van, am-rot-dong-voi-co-ngong, hop-tron-son-mai-do
+ok   | ?price=over-1000: 200, shows hop-go-kham-xa-cu
+ok   | ?stock=1: 200, shows den-long-lua-hoi-an, non-la-co-dan-tay, hop-go-kham-xa-cu, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, gui-may-dan-hoa-van, coc-su-soc-vang-300-ml, gio-may-dan-co-quai
+ok   | ?rating=4: 200, shows den-long-lua-hoi-an, non-la-co-dan-tay, bo-am-chen-su-ve-truc, binh-gom-men-ngoc-co-nho, gui-may-dan-hoa-van, coc-su-soc-vang-300-ml
+ok   | ?sort=price-asc&price=100-300&stock=1&rating=4: 200, shows den-long-lua-hoi-an, binh-gom-men-ngoc-co-nho
+# page bounds
+ok   | ?page=1: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=2: 200, shows 4 products, first hu-sanh-muoi-dua-5-lit
+ok   | ?page=3: 200, shows 4 products, first hu-sanh-muoi-dua-5-lit
+ok   | ?page=99: 200, shows 4 products, first hu-sanh-muoi-dua-5-lit
+ok   | ?page=999: 200, shows 4 products, first hu-sanh-muoi-dua-5-lit
+ok   | ?page=1000: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=0: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=-1: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=abc: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=2.5: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=1e3: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=: 200, shows 8 products, first den-long-lua-hoi-an
+ok   | ?page=2&page=3: 200, shows 8 products, first den-long-lua-hoi-an
+# nonsense parameters and addresses: falls back or not found, never an error
+ok   | /vi/c/thu-cong?sort=cheapest&price=free&stock=yes&rating=9: 200, falls back, shows 7 products
+ok   | /vi/c/thu-cong?sort=%27%3B%20drop%20table%20products%3B--&price=%3Cscript%3E: 200, falls back, shows 7 products
+ok   | /vi/c/thu-cong?sort[]=rating&price[a]=b&__proto__=1&constructor=2: 200, falls back, shows 7 products
+ok   | /vi/c/thu-cong?sort=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(6023 chars): 200, falls back, shows 7 products
+ok   | /vi/c/thu-cong?sort=%00&page=%F0%9F%98%80: 200, falls back, shows 7 products
+ok   | /vi/c/khong-co: 200, not found page
+ok   | /vi/shop/khong-co: 200, not found page
+ok   | /vi/p/khong-co: 200, not found page
+ok   | /en/p/khong-co: 200, not found page
+ok   | /vi/c/__proto__: 200, not found page
+ok   | /vi/p/constructor: 200, not found page
+ok   | /vi/shop/..%2F..%2Fetc%2Fpasswd: 200, not found page
+ok   | /vi/p/%27%20or%201%3D1--: 200, not found page
+ok   | /vi/c/THU-CONG: 200, not found page
+ok   | /vi/p/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3006 chars): 200, not found page
+ok   | /vi/c: 200, not found page
+ok   | /vi/p: 200, not found page
+ok   | /vi/shop: 200, not found page
+ok   | /vi/c/thu-cong/them: 200, not found page
+ok   | /vi/gio-hang: 200, not found page
+ok   | /en/khong/co/gi: 200, not found page
+# all checks passed
+
+A not-found answer, first and second visit: 200, <html lang="vi">, header and footer in the HTML, <meta name="robots" content="noindex">.
+
+== 3. The same checks with the database stopped and the app restarted cold (/api/ready answers 503) ==
+
+# every category, shop and product, in both languages
+# two taps from the home page: home -> category -> product
+# each sort and filter, on /vi/shop/may-tre-la (12 products)
+# page bounds
+# nonsense parameters and addresses: falls back or not found, never an error
+# all checks passed
+54 of 54 answers are the same as with the database running.
+
+Finding: the server's log held failed catalogue queries. One request at a time, with the database stopped:
+  /vi/c/thu-cong                          200, no query
+  /vi/shop/may-tre-la?sort=rating&page=2  200, no query
+  /vi/p/non-la-co-dan-tay                 200, no query
+  /vi/gio-hang-moi/x1                     200, no query
+  /vi/p/moi-1 (a slug no product has)     200 and the not-found page, then one failed query: Next.js regenerates a page that was not built in the background, and that render read the catalogue
+  /vi/c/moi-2, /vi/shop/moi-3, /en/p/moi-4  the same, one failed query each
+  /fr/p/non-la-co-dan-tay                 500
+Fixed in commit a096cfc: the pages ask for the catalogue only for a known language and a slug the seeded template has.
+The built-app check in CI now fails if the server logs a failed query after such addresses; it is the check of a096cfc, which was not built on the host.
+
+== 4. Captures (shots/), from the same built app, Chromium 159 already on the host, driven over its debugging port ==
+Each line: file, address, then what the page reported (cards = product cards in the listing, broken = images that did not load, overflow = wider than the screen, dialog = filter sheet open).
+
+category-filter-open-phone-390x844.png /vi/c/thu-cong {"title":"Thủ công · Chợ Mây","h1":"Thủ công","cards":7,"broken":0,"overflow":false,"dialog":true}
+category-phone-full-390x844.png /vi/c/thu-cong {"title":"Thủ công · Chợ Mây","h1":"Thủ công","cards":7,"broken":0,"overflow":false,"dialog":false}
+product-phone-full-390x844.png /vi/p/hong-tra-bao-loc-200-g {"title":"Hồng trà Bảo Lộc 200 g · Chợ Mây","h1":"Hồng trà Bảo Lộc 200 g","cards":4,"broken":0,"overflow":false,"dialog":null}
+shop-phone-full-390x844.png /vi/shop/may-tre-la {"title":"Mây Tre Lá · Chợ Mây","h1":"Mây Tre Lá","cards":8,"broken":0,"overflow":false,"dialog":false}
+shop-page-2-sorted-phone-full-390x844.png /vi/shop/may-tre-la?sort=price-asc&page=2 {"title":"Mây Tre Lá · Chợ Mây","h1":"Mây Tre Lá","cards":4,"broken":0,"overflow":false,"dialog":false}
+category-filtered-sorted-phone-390x844.png /vi/c/nha-cua?sort=price-desc&price=100-300 {"title":"Nhà cửa · Chợ Mây","h1":"Nhà cửa","cards":2,"broken":0,"overflow":false,"dialog":false}
+not-found-unknown-address-en-phone-390x844.png /en/gio-hang/la {"title":"This page is not here · Chợ Mây","h1":"This page is not here","cards":0,"broken":0,"overflow":false,"dialog":null}
+category-empty-filter-phone-full-390x844.png /vi/c/lam-dep?price=over-1000&rating=4 {"title":"Làm đẹp · Chợ Mây","h1":"Làm đẹp","cards":0,"broken":0,"overflow":false,"dialog":false}
+not-found-phone-390x844.png /vi/p/khong-co {"title":"Không tìm thấy trang này · Chợ Mây","h1":"Không tìm thấy trang này","cards":0,"broken":0,"overflow":false,"dialog":null}
+product-en-phone-full-390x844.png /en/p/non-la-co-dan-tay {"title":"Hand-woven palm-leaf hat · Chợ Mây","h1":"Hand-woven palm-leaf hat","cards":4,"broken":0,"overflow":false,"dialog":null}
+category-desktop-full-1440x900.png /vi/c/thu-cong {"title":"Thủ công · Chợ Mây","h1":"Thủ công","cards":7,"broken":0,"overflow":false,"dialog":false}
+category-filter-open-desktop-1440x900.png /vi/c/thu-cong {"title":"Thủ công · Chợ Mây","h1":"Thủ công","cards":7,"broken":0,"overflow":false,"dialog":true}
+product-desktop-full-1440x900.png /vi/p/hong-tra-bao-loc-200-g {"title":"Hồng trà Bảo Lộc 200 g · Chợ Mây","h1":"Hồng trà Bảo Lộc 200 g","cards":4,"broken":0,"overflow":false,"dialog":null}
+
+No page logged an error in the browser.
+
+== 5. Left running: nothing. The app, the browser and the database container were stopped. ==
