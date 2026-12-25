@@ -10,7 +10,10 @@ import CategoryPage, * as categoryRoute from './page'
 
 vi.mock('../../../../server/data', async () => {
   const { seededCatalog: catalog } = await import('../../../../features/catalog/testing')
-  return { templateCatalog: async () => catalog }
+  const templateCatalog = async () => catalog
+  const templateCatalogWith = async (kind: 'categories' | 'shops' | 'products', slug: string) =>
+    catalog[kind].some((row) => row.slug === slug) ? catalog : undefined
+  return { templateCatalog, templateCatalogWith }
 })
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 

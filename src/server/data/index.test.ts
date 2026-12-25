@@ -1,0 +1,37 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { products } from '../../../seed/products.mjs'
+import { templateId } from '../../../seed/template.mjs'
+import { readCatalog } from './catalog'
+import { templateCatalogWith } from './index'
+
+vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
+vi.mock('../db/client', () => ({ getDb: () => 'the database' }))
+vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue') }))
+
+beforeEach(() => void vi.mocked(readCatalog).mockClear())
+
+test.each([
+  ['categories', 'thu-cong'],
+  ['shops', 'may-tre-la'],
+  ['products', products[0].slug],
+] as const)('a slug the template has among its %s gets the template catalogue', async (kind, slug) => {
+  expect(await templateCatalogWith(kind, slug)).toBe('the catalogue')
+  expect(readCatalog).toHaveBeenCalledExactlyOnceWith('the database', templateId)
+})
+
+test.each([
+  ['categories', 'khong-co'],
+  ['categories', 'may-tre-la'],
+  ['shops', 'thu-cong'],
+  ['products', 'thu-cong'],
+  ['products', ''],
+  ['products', '__proto__'],
+  ['products', 'constructor'],
+  ['products', `${products[0].slug} `],
+  ['products', products[0].slug.toUpperCase()],
+  ['products', "x' or 1=1--"],
+  ['products', 'x'.repeat(5000)],
+] as const)('a slug the template does not have among its %s, %j, never reaches the database', async (kind, slug) => {
+  expect(await templateCatalogWith(kind, slug)).toBeUndefined()
+  expect(readCatalog).not.toHaveBeenCalled()
+})

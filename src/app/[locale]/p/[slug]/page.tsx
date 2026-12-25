@@ -4,7 +4,7 @@ import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFoun
 import { titleOf } from '../../../../features/catalog/ProductGrid'
 import { ProductView } from '../../../../features/product/ProductView'
 import { isLocale } from '../../../../i18n/locales'
-import { templateCatalog } from '../../../../server/data'
+import { templateCatalog, templateCatalogWith } from '../../../../server/data'
 
 type Props = PageProps<'/[locale]/p/[slug]'>
 
@@ -13,16 +13,17 @@ export async function generateStaticParams() {
 }
 
 async function asked(params: Props['params']) {
-  const catalog = await templateCatalog()
   const { locale, slug } = await params
-  const product = catalog.products.find((each) => each.slug === slug)
-  return { catalog, product, locale: isLocale(locale) ? locale : undefined }
+  const catalog = isLocale(locale) ? await templateCatalogWith('products', slug) : undefined
+  const product = catalog?.products.find((each) => each.slug === slug)
+  return { locale: isLocale(locale) ? locale : undefined, found: catalog && product ? { catalog, product } : undefined }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { product, locale } = await asked(params)
+  const { locale, found } = await asked(params)
   if (!locale) return {}
-  if (!product) return notFoundMetadata(locale)
+  if (!found) return notFoundMetadata(locale)
+  const { product } = found
   return {
     title: `${titleOf(product, locale)} · Chợ Mây`,
     description: (locale === 'en' && product.descriptionEn) || product.description,
@@ -30,8 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const { catalog, product, locale } = await asked(params)
+  const { locale, found } = await asked(params)
   if (!locale) notFound()
-  if (!product) return <NotFound locale={locale} />
-  return <ProductView catalog={catalog} product={product} locale={locale} />
+  return found ? <ProductView {...found} locale={locale} /> : <NotFound locale={locale} />
 }

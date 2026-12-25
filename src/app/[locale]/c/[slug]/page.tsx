@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { ListingView } from '../../../../features/catalog/ListingView'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { isLocale } from '../../../../i18n/locales'
-import { templateCatalog } from '../../../../server/data'
+import { templateCatalog, templateCatalogWith } from '../../../../server/data'
 
 type Props = PageProps<'/[locale]/c/[slug]'>
 
@@ -12,22 +12,23 @@ export async function generateStaticParams() {
 }
 
 async function asked(params: Props['params']) {
-  const catalog = await templateCatalog()
   const { locale, slug } = await params
-  const category = catalog.categories.find((each) => each.slug === slug)
-  return { catalog, category, locale: isLocale(locale) ? locale : undefined }
+  const catalog = isLocale(locale) ? await templateCatalogWith('categories', slug) : undefined
+  const category = catalog?.categories.find((each) => each.slug === slug)
+  return { locale: isLocale(locale) ? locale : undefined, found: catalog && category ? { catalog, category } : undefined }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { category, locale } = await asked(params)
+  const { locale, found } = await asked(params)
   if (!locale) return {}
-  return category ? { title: `${locale === 'en' ? category.nameEn : category.nameVi} · Chợ Mây` } : notFoundMetadata(locale)
+  return found ? { title: `${locale === 'en' ? found.category.nameEn : found.category.nameVi} · Chợ Mây` } : notFoundMetadata(locale)
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
-  const { catalog, category, locale } = await asked(params)
+  const { locale, found } = await asked(params)
   if (!locale) notFound()
-  if (!category) return <NotFound locale={locale} />
+  if (!found) return <NotFound locale={locale} />
+  const { catalog, category } = found
   return (
     <ListingView
       locale={locale}
