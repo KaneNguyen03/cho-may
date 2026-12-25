@@ -48,7 +48,7 @@ export const photos = [
     source: commons('Handmade_soap_cropped_and_simplified.jpg'),
   },
   { photo: 'giay-co-lung', author: 'Radek Skrzypczak (radziu)', licence: 'CC0 1.0', source: commons('Brown_leather_boots_on_a_wood_floor_(Unsplash).jpg'), crop: { left: 0, top: 0, side: 1 } },
-  { photo: 'vong-tay-bac', author: 'Daderot', licence: 'CC0 1.0', source: commons('Bracelets,_E_De,_Dac_Lac,_1967,_silver_-_Vietnamese_Women%27s_Museum_-_Hanoi,_Vietnam_-_DSC04052.JPG') },
+  { photo: 'vong-tay-cham', author: 'Daderot', licence: 'CC0 1.0', source: commons('Bracelets,_Thai,_Nghe_An,_1985_-_Vietnamese_Women%27s_Museum_-_Hanoi,_Vietnam_-_DSC04017.JPG') },
   { photo: 'khan-tho-cam', author: 'Daderot', licence: 'CC0 1.0', source: commons('Turban,_Dao_Do,_Ha_Giang,_1995,_cotton,_embroidery_-_Vietnamese_Women%27s_Museum_-_Hanoi,_Vietnam_-_DSC03969.JPG'), crop: { left: 0.2, top: 0, side: 1 } },
   { photo: 'hu-sanh', author: 'Daderot', licence: 'CC0 1.0', source: commons('Brine_jar,_Viet,_Ha_Tay,_1984_-_Vietnamese_Women%27s_Museum_-_Hanoi,_Vietnam_-_DSC04268.JPG'), crop: { left: 0, top: 0.13, side: 1 } },
   { photo: 'am-dong', author: 'Athena Lam (thecupandtheroad)', licence: 'CC0 1.0', source: commons('Copper_tea_kettles_(Unsplash).jpg'), crop: { left: 0.29, top: 0, side: 1 } },
