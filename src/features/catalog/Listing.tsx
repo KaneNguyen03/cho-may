@@ -11,14 +11,14 @@ import { Pagination } from '../../ui/Pagination'
 import { Tabs } from '../../ui/Tabs'
 import { CurrentInView } from './CurrentInView'
 import { bandNames, list, listingHref, minRating, priceBands, sorts, type ListingQuery, type PriceBand } from './listing'
-import { ProductGrid } from './ProductGrid'
+import { pictured, ProductGrid } from './ProductGrid'
 
 type ListingProps = { products: CatalogProduct[]; path: string; query: ListingQuery; locale: Locale; text: Dictionary }
 
 const legend = 'pb-1 text-xs font-semibold tracking-[0.14em] text-pine uppercase'
 
 export function Listing({ products, path, query, locale, text: { catalog: text, home } }: ListingProps) {
-  const { products: shown, total, page, pages } = list(products, query)
+  const { products: shown, total, page, pages } = list(products.filter(pictured), query)
   const at = (changes: Partial<ListingQuery>) => listingHref(path, { ...query, page: 1, ...changes })
   const dong = (vnd: number) => vnd.toLocaleString(locale, { style: 'currency', currency: 'VND' })
   const band = (name: PriceBand) => {

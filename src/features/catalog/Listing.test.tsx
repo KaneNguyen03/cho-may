@@ -88,6 +88,14 @@ test('filters that match nothing give the empty state with a way out, and no pag
   expect(hrefs(page).filter((href) => href === '/vi/shop/may-tre-la')).toHaveLength(2)
 })
 
+test('a product whose photograph the library does not hold is neither counted nor drawn', () => {
+  const unseen = { ...ofTheShop[0], slug: 'anh-la', photos: [{ photo: 'khong-co-trong-thu-vien', alt: 'Ảnh lạ' }] }
+  const page = show({}, 'vi', [unseen, ...ofTheShop.slice(0, 8), { ...ofTheShop[1], slug: 'khong-anh', photos: [] }])
+  expect(screen.getByText('8 sản phẩm')).toBeTruthy()
+  expect(hrefs(page, 'ul.grid a')).toEqual(ofTheShop.slice(0, 8).map((product) => `/vi/p/${product.slug}`))
+  expect(screen.queryByRole('navigation', { name: 'Phân trang' })).toBeNull()
+})
+
 test('the English listing speaks English and counts one product as one', () => {
   const page = show({}, 'en', ofTheShop.slice(0, 1))
   expect(screen.getByText('1 product')).toBeTruthy()

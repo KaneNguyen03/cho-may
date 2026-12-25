@@ -18,6 +18,7 @@ type ListingViewProps = {
 }
 
 export const page = 'mx-auto max-w-290 px-5 pt-3 pb-14 lg:px-8 lg:pt-5 lg:pb-22'
+export const sellersLanguage = (locale: Locale) => (locale === 'en' ? 'vi' : undefined)
 export const kickerLine = 'text-xs font-semibold tracking-[0.14em] text-pine uppercase'
 
 export function ListingView({ locale, path, title, kicker, note, lede, products, address }: ListingViewProps) {
@@ -29,7 +30,11 @@ export function ListingView({ locale, path, title, kicker, note, lede, products,
       {kicker && <p className={`mt-3 ${kickerLine}`}>{kicker}</p>}
       <h1 className={`font-serif text-4xl/display font-semibold tracking-[-0.02em] ${kicker ? 'mt-1' : 'mt-3'}`}>{title}</h1>
       {note && <p className="mt-1 text-sm text-muted">{note}</p>}
-      {lede && <p className="mt-3 max-w-[40em] text-lg">{lede}</p>}
+      {lede && (
+        <p lang={sellersLanguage(locale)} className="mt-3 max-w-[40em] text-lg">
+          {lede}
+        </p>
+      )}
       <Suspense fallback={listing(defaultQuery)}>{address.then((asked) => listing(parseQuery(asked)))}</Suspense>
     </main>
   )

@@ -28,11 +28,11 @@ const at = (locale: string, slug: string, search: Record<string, string | string
 async function written(page: Promise<ReactNode>) {
   const stream = await renderToReadableStream(await page)
   await stream.allReady
-  return (await new Response(stream).text()).split('<div hidden id="S:0">').at(-1) ?? ''
+  return new Response(stream).text()
 }
 
 const listed = async (page: Promise<ReactNode>, locale = 'vi') =>
-  [...(await written(page)).matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
+  [...((await written(page)).split('<div hidden id="S:0">').at(-1) ?? '').matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
 
 const notFound = { digest: expect.stringContaining('404') }
 const missing = { title: 'Không tìm thấy trang này · Chợ Mây', robots: { index: false } }
@@ -95,6 +95,12 @@ test('an address no page has gets the not-found page in its language, and a lang
   await expect(ProductPage(at('fr', products[0].slug))).rejects.toMatchObject(notFound)
   expect(await productRoute.generateMetadata(at('fr', products[0].slug))).toEqual({})
   expect(await restRoute.generateMetadata(unknown('fr'))).toEqual({})
+})
+
+test('a shop page in English marks the shop\'s own words as Vietnamese', async () => {
+  const { description } = shops.find((shop) => shop.slug === 'may-tre-la')!
+  expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p lang="vi" class="mt-3 max-w-[40em] text-lg">${description}</p>`)
+  expect(await written(ShopPage(at('vi', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${description}</p>`)
 })
 
 test('each page is titled after what it shows, in the language of the address', async () => {

@@ -6,8 +6,8 @@ import { Badge } from '../../ui/Badge'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
 import { ButtonLink } from '../../ui/Button'
 import { Gallery } from '../../ui/Gallery'
-import { kickerLine, page } from '../catalog/ListingView'
-import { ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
+import { kickerLine, page, sellersLanguage } from '../catalog/ListingView'
+import { pictured, ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 
 type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale }
@@ -26,7 +26,7 @@ export function ProductView({ catalog, product, locale }: ProductViewProps) {
     const picture = photo(file)
     return picture ? [{ ...picture, alt, label: fill(text.photo, { number: index + 1 }) }] : []
   })
-  const related = catalog.products.filter((other) => other.category === product.category && other !== product).slice(0, 4)
+  const related = catalog.products.filter((other) => other.category === product.category && other !== product && pictured(other)).slice(0, 4)
   return (
     <main id="main" className={page}>
       <Breadcrumbs
@@ -60,7 +60,9 @@ export function ProductView({ catalog, product, locale }: ProductViewProps) {
                 {shop.name}
               </h2>
               <p className="text-sm text-muted">{fill(listing.shipsFrom, { province: shop.province })}</p>
-              <p className="mt-2">{shop.description}</p>
+              <p lang={sellersLanguage(locale)} className="mt-2">
+                {shop.description}
+              </p>
               <ButtonLink href={`/${locale}/shop/${shop.slug}`} variant="quiet">
                 {text.visitShop}
               </ButtonLink>

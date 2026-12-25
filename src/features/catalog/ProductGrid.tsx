@@ -9,6 +9,7 @@ import { photo } from '../home/photos'
 
 type Shown = { product: CatalogProduct; locale: Locale; text: Dictionary['home'] }
 
+export const pictured = (product: CatalogProduct) => Boolean(photo(product.photos[0]?.photo ?? ''))
 export const titleOf = (product: CatalogProduct, locale: Locale) => (locale === 'en' && product.titleEn) || product.title
 
 export function ProductPrice({ product, locale, text }: Shown) {

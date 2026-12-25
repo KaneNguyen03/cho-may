@@ -26,6 +26,7 @@ test('a product page gives the name, the way back, the deal price, the stock, th
   expect(screen.getByText(find('hong-tra-bao-loc-200-g').description)).toBeTruthy()
   const shop = within(screen.getByRole('region', { name: 'Vườn Cao Nguyên' }))
   expect(shop.getByText('Gửi từ Lâm Đồng')).toBeTruthy()
+  expect(shop.getByText(/^Nông sản và đặc sản/).hasAttribute('lang')).toBe(false)
   expect(shop.getByRole('link', { name: 'Xem gian hàng' }).getAttribute('href')).toBe('/vi/shop/vuon-cao-nguyen')
 })
 
@@ -43,6 +44,11 @@ test('four other products of the same category follow, each linked to its page',
   const others = hrefs(screen.getByRole('region', { name: 'Cùng danh mục' }))
   const sameCategory = seededCatalog.products.filter((product) => product.category === 'thu-cong' && product.slug !== 'non-la-co-dan-tay')
   expect(others).toEqual(sameCategory.slice(0, 4).map((product) => `/vi/p/${product.slug}`))
+  cleanup()
+  const unseen = { ...sameCategory[0], photos: [] }
+  show('non-la-co-dan-tay', 'vi', { ...seededCatalog, products: seededCatalog.products.map((product) => (product === sameCategory[0] ? unseen : product)) })
+  const drawn = hrefs(screen.getByRole('region', { name: 'Cùng danh mục' }))
+  expect(drawn).toEqual(sameCategory.slice(1, 5).map((product) => `/vi/p/${product.slug}`))
 })
 
 test('a product without a deal, a rating or stock says so plainly', () => {
@@ -60,6 +66,7 @@ test('the English page uses the English name, description and labels', () => {
   expect(hrefs(screen.getByRole('navigation', { name: 'Breadcrumb' }))).toEqual(['/en', '/en/c/dac-san'])
   expect(screen.getByText(find('hong-tra-bao-loc-200-g').descriptionEn!)).toBeTruthy()
   expect(screen.getByText('40 in stock')).toBeTruthy()
+  expect(screen.getByText(/^Nông sản và đặc sản/).getAttribute('lang')).toBe('vi')
   expect(screen.getByRole('link', { name: 'Visit the shop' }).getAttribute('href')).toBe('/en/shop/vuon-cao-nguyen')
 })
 

@@ -1,11 +1,13 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 
 type FilterSheetProps = { label: string; title: string; close: string; children: ReactNode }
 
 export function FilterSheet({ label, title, close, children }: FilterSheetProps) {
   const sheet = useRef<HTMLDialogElement>(null)
+  const pressedOutside = useRef(false)
+  const heading = useId()
   return (
     <>
       <button
@@ -31,16 +33,22 @@ export function FilterSheet({ label, title, close, children }: FilterSheetProps)
       </button>
       <dialog
         ref={sheet}
-        aria-label={title}
-        onClick={(event) =>
-          (event.target === event.currentTarget || (event.target as Element).closest('a')) && event.currentTarget.close()
-        }
+        aria-labelledby={heading}
+        onPointerDown={(event) => {
+          pressedOutside.current = event.target === event.currentTarget
+        }}
+        onClick={(event) => {
+          const outside = event.target === event.currentTarget && pressedOutside.current
+          if (outside || (event.target as Element).closest('a')) event.currentTarget.close()
+        }}
         onSubmit={(event) => event.currentTarget.close()}
         className="fixed inset-x-0 top-auto bottom-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-md border-t border-ink bg-paper text-ink backdrop:bg-ink/50 lg:inset-0 lg:m-auto lg:max-w-md lg:rounded-md lg:border"
       >
         <div className="px-5 pt-2 pb-6">
           <div className="flex items-center justify-between gap-4 border-b border-ink">
-            <h2 className="font-serif text-2xl/display font-semibold">{title}</h2>
+            <h2 id={heading} className="font-serif text-2xl/display font-semibold">
+              {title}
+            </h2>
             <button
               type="button"
               aria-label={close}

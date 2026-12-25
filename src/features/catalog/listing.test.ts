@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bandNames, defaultQuery, list, listingHref, pageSize, parseQuery, priceBands, priceOf, ratingOf, sorts } from './listing'
+import { bandNames, defaultQuery, list, listingHref, pageSize, parseQuery, priceBands, priceOf, ratingOf, sorts, type PriceBand } from './listing'
 import { seededCatalog } from './testing'
 
 const { products, categories } = seededCatalog
@@ -30,6 +30,21 @@ test.each(bandNames)('the price band %s keeps exactly the products priced inside
   const kept = everything({ price })
   expect(kept.length).toBeGreaterThan(0)
   expect(kept).toEqual(products.filter((product) => priceOf(product) >= from && priceOf(product) < below))
+})
+
+test('a price on the edge of two bands belongs to the upper one, and one đồng less to the lower', () => {
+  const onTheEdges = [99_999, 100_000, 299_999, 300_000, 999_999, 1_000_000].map((priceVnd) => ({ ...products[1], priceVnd, dealPriceVnd: null }))
+  const kept = (price: PriceBand) => list(onTheEdges, { ...defaultQuery, price }).products.map((product) => product.priceVnd)
+  expect(kept('under-100')).toEqual([99_999])
+  expect(kept('100-300')).toEqual([100_000, 299_999])
+  expect(kept('300-1000')).toEqual([300_000, 999_999])
+  expect(kept('over-1000')).toEqual([1_000_000])
+})
+
+test('the rating filter keeps what a card shows as four stars: 3.95 is shown as 4 and kept, 3.94 is not', () => {
+  const rated = (ratingSum: number, ratingCount: number) => ({ ...products[0], slug: `${ratingSum}-${ratingCount}`, ratingSum, ratingCount })
+  const kept = list([rated(79, 20), rated(197, 50), rated(4, 1)], { ...defaultQuery, rating: '4' }).products
+  expect(kept.map((product) => product.slug)).toEqual(['79-20', '4-1'])
 })
 
 test('every product falls in exactly one price band', () => {

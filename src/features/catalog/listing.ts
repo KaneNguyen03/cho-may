@@ -61,7 +61,7 @@ export function list(products: CatalogProduct[], { sort, price, stock, rating, p
   const kept = products
     .filter((product) => priceOf(product) >= from && priceOf(product) < below)
     .filter((product) => !stock || product.stock > 0)
-    .filter((product) => !rating || ratingOf(product) >= minRating)
+    .filter((product) => !rating || Math.round(ratingOf(product) * 10) / 10 >= minRating)
     .toSorted(orders[sort])
   const pages = Math.max(1, Math.ceil(kept.length / pageSize))
   const shown = Math.min(page, pages)

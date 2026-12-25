@@ -4,6 +4,21 @@ import { templateId } from '../../../seed/template.mjs'
 import { readCatalog } from './catalog'
 import { templateCatalogWith } from './index'
 
+vi.mock('../../../seed/template.mjs', async (original) => {
+  const seed = await original<typeof import('../../../seed/template.mjs')>()
+  const [shop] = seed.template.shops
+  const [product] = seed.template.products
+  const template = {
+    ...seed.template,
+    shops: [...seed.template.shops, { ...shop, id: 'dong-cua', slug: 'gian-hang-dong-cua', status: 'suspended' }],
+    products: [
+      ...seed.template.products,
+      { ...product, slug: 'mon-cho-duyet', status: 'pending' },
+      { ...product, slug: 'mon-cua-gian-hang-dong-cua', shop_id: 'dong-cua' },
+    ],
+  }
+  return { ...seed, template }
+})
 vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 vi.mock('../db/client', () => ({ getDb: () => 'the database' }))
 vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue') }))
@@ -24,6 +39,9 @@ test.each([
   ['categories', 'may-tre-la'],
   ['shops', 'thu-cong'],
   ['products', 'thu-cong'],
+  ['shops', 'gian-hang-dong-cua'],
+  ['products', 'mon-cho-duyet'],
+  ['products', 'mon-cua-gian-hang-dong-cua'],
   ['products', ''],
   ['products', '__proto__'],
   ['products', 'constructor'],
@@ -31,7 +49,7 @@ test.each([
   ['products', products[0].slug.toUpperCase()],
   ['products', "x' or 1=1--"],
   ['products', 'x'.repeat(5000)],
-] as const)('a slug the template does not have among its %s, %j, never reaches the database', async (kind, slug) => {
+] as const)('a slug the template does not list among its %s, %j, never reaches the database', async (kind, slug) => {
   expect(await templateCatalogWith(kind, slug)).toBeUndefined()
   expect(readCatalog).not.toHaveBeenCalled()
 })

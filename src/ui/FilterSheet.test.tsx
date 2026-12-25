@@ -32,22 +32,29 @@ afterEach(cleanup)
 
 test('the filter sheet is a closed, named dialog until its button opens it as a modal', () => {
   expect(sheet().open).toBe(false)
-  expect(sheet().getAttribute('aria-label')).toBe('Bộ lọc')
   fireEvent.click(screen.getByRole('button', { name: 'Bộ lọc (1)' }))
   expect(sheet().showModal).toHaveBeenCalledOnce()
   expect(sheet().open).toBe(true)
-  expect(screen.getByRole('heading', { level: 2, name: 'Bộ lọc' })).toBeTruthy()
+  expect(screen.getByRole('dialog', { name: 'Bộ lọc' })).toBe(sheet())
+  expect(screen.getByRole('heading', { level: 2, name: 'Bộ lọc' }).id).toBe(sheet().getAttribute('aria-labelledby'))
 })
 
 test.each([
   ['its close button', () => fireEvent.click(screen.getByRole('button', { name: 'Đóng bộ lọc' }))],
-  ['a press outside it', () => fireEvent.click(sheet())],
+  ['a press outside it', () => fireEvent.pointerDown(sheet()) && fireEvent.click(sheet())],
   ['sending its form', () => fireEvent.submit(inSheet('form'))],
   ['following a link in it', () => fireEvent.click(inSheet('a'))],
 ])('%s closes the open sheet', (_, act) => {
   fireEvent.click(screen.getByRole('button', { name: 'Bộ lọc (1)' }))
   act()
   expect(sheet().open).toBe(false)
+})
+
+test('a press that starts inside the sheet and ends outside it leaves it open', () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Bộ lọc (1)' }))
+  fireEvent.pointerDown(inSheet('label'))
+  fireEvent.click(sheet())
+  expect(sheet().open).toBe(true)
 })
 
 test('a press on a control inside the sheet leaves it open', () => {
