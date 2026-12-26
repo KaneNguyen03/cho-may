@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 5dd3c4a..64153ef 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -50,7 +50,7 @@ const made = fields.superRefine(pricedBySrcDomain)
+ const edited = fields.extend({ product: slug, stockSeen: z.number().int().min(0).max(mostInStock) }).superRefine(pricedBySrcDomain)
+ 
+ const ofItsShop = and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))
+-const ofTheActor = (actor: Actor) => and(eq(products.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor))
++const ofTheActor = (actor: Actor) => and(eq(products.sandboxId, actor.sandboxId), selling(actor))
+ const theProduct = (actor: Actor, id: string) => and(eq(products.sandboxId, actor.sandboxId), eq(products.id, id))
+ const alt = new Map(library.map((each) => [each.photo, each.alt]))
+ const pictures = (actor: Actor, productId: string, photos: string[]) =>

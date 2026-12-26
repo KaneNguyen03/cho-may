@@ -31,6 +31,7 @@ const productMoves: Move<ProductStatus>[] = [
   ['hidden', 'active', 'seller'],
   ['active', 'pending', 'seller'],
   ['hidden', 'pending', 'seller'],
+  ['rejected', 'pending', 'seller'],
 ]
 
 const shopMoves: Move<ShopStatus>[] = [
@@ -38,6 +39,7 @@ const shopMoves: Move<ShopStatus>[] = [
   ['pending', 'rejected', 'admin'],
   ['active', 'suspended', 'admin'],
   ['suspended', 'active', 'admin'],
+  ['rejected', 'pending', 'buyer'],
 ]
 
 const listedIn =
@@ -55,7 +57,7 @@ export const canTransition = listedIn(orderMoves)
 /** How a product moves: the seller is the one whose shop it is in. */
 export const canProductTransition = listedIn(productMoves)
 
-/** How a shop moves: only at an admin's hand. */
+/** How a shop moves: at an admin's hand, except that the buyer whose shop was rejected may apply again. A buyer becomes a seller only once an admin approves. */
 export const canShopTransition = listedIn(shopMoves)
 
 const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfies ProductField[]
@@ -63,9 +65,10 @@ const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfi
 /**
  * Only a change of price or stock applies at once. Any other change, also of a field this rule does not know,
  * sends a product that is on sale or hidden back to pending: hiding a product is no way round the review.
+ * The same change is how a rejected product is sent in again: a new price alone leaves it rejected.
  */
 export const statusAfterEdit = (status: ProductStatus, changed: readonly ProductField[]): ProductStatus =>
-  (status === 'active' || status === 'hidden') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
+  (status === 'active' || status === 'hidden' || status === 'rejected') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
 
 /** Wallet: paid at checkout, refunded on cancellation. Cash on delivery: unpaid until delivered. */
 export function paymentStatus(method: PaymentMethod, status: OrderStatus): PaymentStatus {

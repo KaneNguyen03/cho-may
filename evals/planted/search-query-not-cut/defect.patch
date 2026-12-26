@@ -1,5 +1,5 @@
 diff --git a/src/domain/text.ts b/src/domain/text.ts
-index 529c4aa..0374e2c 100644
+index 92f699d..c8b8b8e 100644
 --- a/src/domain/text.ts
 +++ b/src/domain/text.ts
 @@ -6,7 +6,7 @@ export const closeEnough = 0.5
@@ -10,4 +10,4 @@ index 529c4aa..0374e2c 100644
 +  return typed.replace(/[\s\p{C}]+/gu, ' ').trim()
  }
  
- export function foldQuery(typed: string) {
+ /**

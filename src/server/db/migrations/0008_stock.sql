@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD CONSTRAINT "products_stock_within_its_bound" CHECK ("products"."stock" <= 9999);

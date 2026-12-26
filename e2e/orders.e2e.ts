@@ -1,4 +1,4 @@
-import { add, applyCode, cancelShown, cartLink, expect, filter, hat, openOrder, placed, placeOrder, shown, stockLine, summary, test, toCheckout, toOrders } from './shop'
+import { add, applyCode, cancelShown, cartLink, expect, filter, hat, openOrder, placed, placeOrder, settled, shown, stockLine, summary, test, toCheckout, toOrders } from './shop'
 
 test('a code takes 10 % off a checkout of two shops and each order shows its share; the buyer cancels one and sees its stock and the wallet come back, and the code stays used', async ({ page }) => {
   await add(page, hat.slug, 2)
@@ -134,7 +134,7 @@ test('an order whose answer was lost is found after a reload: the empty checkout
   await placed(page)
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Đặt hàng', exact: true })).toBeVisible()
-  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
+  await settled(page)
   await expect(shown(page, 'Phiên chợ của bạn đã có 2 đơn hàng. Nếu bạn vừa bấm đặt hàng, đơn nằm ở đó.')).toBeVisible()
   await expect(placeOrder(page)).toBeHidden()
   await toOrders(page)

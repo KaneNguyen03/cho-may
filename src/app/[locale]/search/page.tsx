@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { myCatalog } from '../../../features/catalog/mine'
+import { Visitors } from '../../../features/catalog/Visitors'
 import { parseSearch } from '../../../features/search/search'
 import { SearchView } from '../../../features/search/SearchView'
 import { dictionary } from '../../../i18n/dictionaries'
 import { fill } from '../../../i18n/fill'
 import { isLocale } from '../../../i18n/locales'
-import { templateCatalog } from '../../../server/data'
+import { templateCatalog, type Catalog } from '../../../server/data'
 
 type Props = PageProps<'/[locale]/search'>
 
@@ -20,5 +22,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  return <SearchView locale={locale} products={(await templateCatalog()).products} address={searchParams} />
+  const catalog = await templateCatalog()
+  const page = (theirs: Catalog | undefined, asked?: unknown) => <SearchView locale={locale} products={(theirs ?? catalog).products} asked={asked} />
+  return (
+    <Visitors read={myCatalog} address={searchParams}>
+      {page}
+    </Visitors>
+  )
 }

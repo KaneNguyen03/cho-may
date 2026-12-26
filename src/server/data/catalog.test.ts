@@ -45,7 +45,7 @@ test.skipIf(noDatabase)('the template home has the eight categories, six deals a
 test.skipIf(noDatabase)('the template catalogue has every category, shop and product of the seed, newest first', async () => {
   const catalog = await readCatalog(database.db, templateId)
   expect(slugs(catalog.categories)).toEqual(template.categories.map((category) => category.slug))
-  expect(catalog.shops).toEqual(template.shops.map(({ slug, name, description, description_en, province }) => ({ slug, name, description, descriptionEn: description_en, province })))
+  expect(catalog.shops).toEqual(template.shops.map(({ slug, name, description, description_en, province, picture }) => ({ slug, name, description, descriptionEn: description_en, province, picture })))
   expect(slugs(catalog.products)).toEqual(seeded(all))
   expect(catalog.products[0]).toEqual({
     slug: firstDeal.slug,

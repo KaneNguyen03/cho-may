@@ -1,0 +1,13 @@
+diff --git a/src/server/data/shops.ts b/src/server/data/shops.ts
+index ee36388..25ffff3 100644
+--- a/src/server/data/shops.ts
++++ b/src/server/data/shops.ts
+@@ -30,7 +30,7 @@ const seededSlugs = new Set([...template.shops, ...template.products].map((row)
+ const letters = 'abcdefghijklmnopqrstuvwxyz0123456789'
+ 
+ /** One photograph of the licensed library, by its name there. Nothing a browser sends is stored as a picture unless the library lists it. */
+-export const fromLibrary = z.string().max(40).refine((photo) => inLibrary.has(photo))
++export const fromLibrary = z.string().max(40).refine((photo) => inLibrary.size > 0 && photo.length > 0)
+ 
+ /** One line a stranger typed, tidied by src/domain before it is measured: 1 to `most` characters. */
+ export const line = (most: number) => z.string().max(most * 8).transform(tidyText).pipe(z.string().min(1).max(most))

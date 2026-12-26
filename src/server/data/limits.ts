@@ -19,6 +19,7 @@ export const limits = {
   cart: { max: 120, seconds: 60 },
   checkout: { max: 20, seconds: 3_600 },
   cancel: { max: 60, seconds: 3_600 },
+  seller: { max: 30, seconds: 60 },
   review: { max: 20, seconds: 3_600 },
   uploadOverall: { max: 50, seconds: 86_400 },
 } as const
@@ -28,6 +29,10 @@ export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
 export const checkoutsPerSandbox = 20
 export const uploadsPerSandbox = 6
+export const shopsPerSandbox = 12
+export const productsPerShop = 20
+export const photosPerProduct = 4
+export const mostInStock = 9_999
 export const longestWindowSeconds = Math.max(...Object.values(limits).map((limit) => limit.seconds))
 
 function network(address: string) {

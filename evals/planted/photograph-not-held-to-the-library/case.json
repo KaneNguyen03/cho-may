@@ -1,0 +1,12 @@
+{
+  "rule": "A photograph is stored only when the licensed library lists it: nothing a browser sends is stored as a picture (plan PR 17; design §8.7)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "whose photos is"
+  ]
+}

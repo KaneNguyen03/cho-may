@@ -112,6 +112,7 @@ export const shops = pgTable(
     description: text('description').notNull(),
     descriptionEn: text('description_en'),
     province: text('province').notNull(),
+    picture: text('picture'),
     status: shopStatus('status').notNull().default('pending'),
     createdAt: createdAt(),
   },
@@ -183,6 +184,7 @@ export const products = pgTable(
       sql`${table.dealPriceVnd} > 0 and ${table.dealPriceVnd} < ${table.priceVnd}`,
     ),
     check('products_stock_not_negative', sql`${table.stock} >= 0`),
+    check('products_stock_within_its_bound', sql`${table.stock} <= 9999`),
   ],
 )
 

@@ -32,6 +32,7 @@ const productTable: Table = {
   'hidden → active': 'seller',
   'active → pending': 'seller',
   'hidden → pending': 'seller',
+  'rejected → pending': 'seller',
 }
 
 const shopTable: Table = {
@@ -39,6 +40,7 @@ const shopTable: Table = {
   'pending → rejected': 'admin',
   'active → suspended': 'admin',
   'suspended → active': 'admin',
+  'rejected → pending': 'buyer',
 }
 
 const everyPair = <Status extends string>(statuses: readonly Status[], table: Table) =>
@@ -67,8 +69,8 @@ test.each(named(everyPair(shopStatuses, shopTable)))('shop: $from → $to by the
 test('the tables cover every pair for every role, and allow only what the design names', () => {
   expect(orderPairs).toHaveLength(5 * 5 * 3)
   expect(orderPairs.filter((pair) => pair.allowed)).toHaveLength(10)
-  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(7)
-  expect(everyPair(shopStatuses, shopTable).filter((pair) => pair.allowed)).toHaveLength(4)
+  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(8)
+  expect(everyPair(shopStatuses, shopTable).filter((pair) => pair.allowed)).toHaveLength(5)
   expect(orderPairs.filter((pair) => pair.allowed && (pair.from === 'delivered' || pair.from === 'cancelled' || pair.from === pair.to))).toEqual([])
   expect(orderPairs.filter((pair) => pair.allowed && pair.role === 'buyer').map((pair) => `${pair.from} → ${pair.to}`)).toEqual(['pending → cancelled', 'confirmed → cancelled'])
 })
@@ -120,11 +122,24 @@ test('a field name the rule does not know is reviewed, never let through', () =>
   for (const field of ['images', 'Title', 'price ', '', 'constructor']) expect(statusAfterEdit('active', [field as never]), field).toBe('pending')
 })
 
-test('an edit moves no product that is neither on sale nor hidden, and every move it makes is in the table', () => {
-  for (const status of ['draft', 'pending', 'rejected'] as const) expect(statusAfterEdit(status, ['title', 'photos'])).toBe(status)
+test('an edit moves no product that is a draft or already waiting, and every move it makes is in the table', () => {
+  for (const status of ['draft', 'pending'] as const) expect(statusAfterEdit(status, ['title', 'photos'])).toBe(status)
   const moved = productStatuses.filter((status) => statusAfterEdit(status, ['title']) !== status)
-  expect(moved).toEqual(['active', 'hidden'])
+  expect(moved).toEqual(['active', 'rejected', 'hidden'])
   for (const status of moved) expect(canProductTransition(status, statusAfterEdit(status, ['title']), 'seller')).toBe(true)
+})
+
+test('a rejected product is sent in again by changing what was reviewed, never by a new price or stock alone, and only an admin puts it on sale', () => {
+  for (const field of ['title', 'description', 'photos', 'category'] as const) expect(statusAfterEdit('rejected', [field]), field).toBe('pending')
+  expect(statusAfterEdit('rejected', ['price', 'dealPrice', 'stock'])).toBe('rejected')
+  expect(statusAfterEdit('rejected', [])).toBe('rejected')
+  for (const to of ['active', 'hidden'] as const) expect(canProductTransition('rejected', to, 'seller'), to).toBe(false)
+})
+
+test('a rejected shop applies again at the hand of the buyer who owns it, and nobody but an admin opens a shop', () => {
+  expect(canShopTransition('rejected', 'pending', 'buyer')).toBe(true)
+  for (const role of roles) expect(canShopTransition('rejected', 'active', role), role).toBe(false)
+  for (const role of ['buyer', 'seller'] as const) for (const from of shopStatuses) expect(canShopTransition(from, 'active', role), `${from} by the ${role}`).toBe(false)
 })
 
 test('a wallet order is paid at checkout and refunded when cancelled; a cash order is unpaid until delivered', () => {

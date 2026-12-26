@@ -1,0 +1,12 @@
+{
+  "rule": "A visitor who has a sandbox is shown the catalogue pages of that sandbox, where a seller's changes are (plan PR 17; decision B22)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/app/[locale]/c/[slug]/page.test.tsx",
+    "-t",
+    "a visitor who has a sandbox is shown"
+  ]
+}

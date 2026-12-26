@@ -4,7 +4,7 @@ const box =
   'tap h-control w-full rounded-sm border-[1.5px] border-ink bg-card px-3.5 text-ink placeholder:text-muted disabled:border-line disabled:bg-wash disabled:text-muted aria-invalid:border-brick'
 
 type Shell = { label: string; hint?: string; error?: string }
-type Native<Tag extends 'input' | 'select'> = Omit<ComponentProps<Tag>, 'id' | 'className' | 'aria-invalid' | 'aria-describedby'>
+type Native<Tag extends 'input' | 'select' | 'textarea'> = Omit<ComponentProps<Tag>, 'id' | 'className' | 'aria-invalid' | 'aria-describedby'>
 
 function Labelled({ id, label, hint, error, children }: Shell & { id: string; children: ReactNode }) {
   return (
@@ -67,6 +67,16 @@ export function Select({ label, hint, error, children, ...props }: Shell & Nativ
           <path d="m6 9 6 6 6-6" />
         </svg>
       </span>
+    </Labelled>
+  )
+}
+
+export function TextArea({ label, hint, error, ...props }: Shell & Native<'textarea'>) {
+  const id = useId()
+  const shell = { label, hint, error }
+  return (
+    <Labelled id={id} {...shell}>
+      <textarea {...props} {...described(id, shell)} className={`block min-h-28 py-2.5 ${box.replace('h-control ', '')}`} />
     </Labelled>
   )
 }

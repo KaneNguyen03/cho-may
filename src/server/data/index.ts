@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { cacheLife } from 'next/cache'
 import { template, templateId } from '../../../seed/template.mjs'
 import { getDb } from '../db/client'
-import { readCatalog, readHome, readOffer } from './catalog'
+import { readCatalog, readHome } from './catalog'
 
 export type { Catalog, CatalogProduct, Home, HomeProduct } from './catalog'
 
@@ -27,11 +27,16 @@ export async function templateCatalogWith(kind: keyof typeof seeded, slug: strin
 }
 
 /**
- * The price and the stock of a product in a visitor's own sandbox, asked again for every request and kept in no cache.
- * Only a slug the template lists reaches the database: a sandbox is a copy of the template, so any other slug has no answer there.
+ * The catalogue of one visitor's own sandbox, asked again for every request and kept in no cache.
+ * A page hands it the sandbox of the session and nothing the address names: a slug is looked for in what comes back, never in a query.
  */
-export async function ownOffer(sandboxId: string, slug: string) {
-  return seeded.products.has(slug) ? readOffer(getDb(), sandboxId, slug) : undefined
+export async function ownCatalog(sandboxId: string) {
+  return readCatalog(getDb(), sandboxId)
+}
+
+/** The home page's shelves in one visitor's own sandbox, asked again for every request and kept in no cache. */
+export async function ownHome(sandboxId: string) {
+  return readHome(getDb(), sandboxId)
 }
 
 export async function templateHome() {

@@ -1,12 +1,12 @@
-import { add, applyCode, camera, cancelShown, expect, filter, hat, openOrder, placed, placeOrder, shown, stockLine, summary, test, toCheckout, toOrders } from './shop'
+import type { Page } from '@playwright/test'
+import { add, applyCode, asSeller, basket, camera, cancelShown, choosePhotos, cup, enter, expect, fillProduct, filter, hat, openOrder, placed, placeOrder, productRow, settled, shown, stockLine, summary, test, toCheckout, toEdit, toOrders, toSeller } from './shop'
 
 const folder = process.env.E2E_SHOTS
 
 test.skip(!folder, 'captures are taken only when E2E_SHOTS names the folder to write them to')
 
-test('the screens of the checkout, each at this size', async ({ page }, { project }) => {
-  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
-  const capture = async (screen: string) => {
+function captureWith(page: Page, size: string) {
+  return async (screen: string, fullPage = true) => {
     await page.evaluate(async () => {
       const loaded = [...document.images].map((image) => {
         image.loading = 'eager'
@@ -14,8 +14,13 @@ test('the screens of the checkout, each at this size', async ({ page }, { projec
       })
       await Promise.all([document.fonts.ready, ...loaded])
     })
-    await page.screenshot({ path: `${folder}/${screen}-${project.name}-${width}x${height}.png`, fullPage: true })
+    await page.screenshot({ path: `${folder}/${screen}-${size}.png`, fullPage })
   }
+}
+
+test('the screens of the checkout, each at this size', async ({ page }, { project }) => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+  const capture = captureWith(page, `${project.name}-${width}x${height}`)
   await add(page, hat.slug, 2)
   await add(page, 'phin-ca-phe-inox-kem-ly-thuy-tinh')
   await page.goto('/vi/cart')
@@ -81,4 +86,46 @@ test('the screens of the checkout, each at this size', async ({ page }, { projec
   await page.goto('/vi/orders?status=cancelled')
   await expect(page.getByRole('link', { name: 'Đã hủy (1)' })).toBeVisible()
   await capture('orders-cancelled')
+})
+
+test('the screens of the seller area, each at this size', async ({ page }, { project }) => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+  const capture = captureWith(page, `${project.name}-${width}x${height}`)
+  await page.goto('/vi/seller')
+  await settled(page)
+  await capture('seller-nobody')
+  await enter(page, 'Người mua')
+  await toSeller(page)
+  await capture('seller-open-a-shop')
+  await asSeller(page)
+  await capture('seller-home')
+  await toSeller(page, '/profile', 'Hồ sơ gian hàng')
+  await capture('seller-profile')
+  await toSeller(page, '/products', 'Sản phẩm của gian hàng')
+  await capture('seller-products')
+  await toSeller(page, '/products/new', 'Thêm sản phẩm')
+  await capture('seller-product-new')
+  await fillProduct(page, { ...basket, photos: undefined })
+  const library = await choosePhotos(page, basket.photos)
+  await library.evaluate((dialog) => dialog.scrollTo(0, 0))
+  await capture('seller-product-library-open', false)
+  await library.getByRole('button', { name: 'Xong' }).click()
+  await capture('seller-product-filled')
+  await page.getByRole('textbox', { name: 'Giá giảm (₫)' }).fill('180000')
+  await page.getByRole('button', { name: 'Gửi duyệt' }).click()
+  await expect(page.getByText('Giá giảm là số nguyên đồng, từ 1 ₫ và thấp hơn giá bán.')).toBeVisible()
+  await capture('seller-product-error')
+  await page.getByRole('textbox', { name: 'Giá giảm (₫)' }).fill('150000')
+  await page.getByRole('button', { name: 'Gửi duyệt' }).click()
+  await expect(productRow(page, basket.name)).toContainText('Chờ duyệt')
+  await capture('seller-products-after-creating')
+  await toEdit(page, cup.name)
+  await capture('seller-product-edit')
+  await toSeller(page, '/products', 'Sản phẩm của gian hàng')
+  await productRow(page, hat.name).getByRole('button', { name: `Xóa ${hat.name}` }).click()
+  await expect(page.getByRole('dialog', { name: 'Xóa sản phẩm này?' })).toBeVisible()
+  await capture('seller-product-delete-dialog', false)
+  await page.goto('/vi/shop/may-tre-la')
+  await settled(page)
+  await capture('shop-with-its-picture')
 })

@@ -1,0 +1,12 @@
+{
+  "rule": "What a seller types is stored as one tidy line: no control, zero-width or right-to-left mark reaches a page (plan PR 17; design §7.1, any input)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "stored as one tidy line"
+  ]
+}

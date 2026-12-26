@@ -164,6 +164,7 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
 
   test.each([
     ['negative stock', { stock: -1 }, 'products_stock_not_negative'],
+    ['a stock above the most a product may hold', { stock: 10_000 }, 'products_stock_within_its_bound'],
     ['a deal price equal to the price', { dealPriceVnd: 100_000 }, 'products_deal_below_price'],
     ['a deal price above the price', { dealPriceVnd: 100_001 }, 'products_deal_below_price'],
     ['a deal price of zero', { dealPriceVnd: 0 }, 'products_deal_below_price'],

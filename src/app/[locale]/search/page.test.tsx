@@ -1,16 +1,19 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { longestQuery } from '../../../domain/text'
 import { priceOf } from '../../../features/catalog/listing'
 import { seededCatalog } from '../../../features/catalog/testing'
 import { matching } from '../../../features/search/search'
+import type { Catalog } from '../../../server/data'
 import SearchPage, { generateMetadata } from './page'
 
 vi.mock('../../../server/data', async () => {
   const { seededCatalog: catalog } = await import('../../../features/catalog/testing')
   return { templateCatalog: async () => catalog }
 })
+const mine = vi.hoisted(() => ({ catalog: undefined as Catalog | undefined }))
+vi.mock('../../../features/catalog/mine', () => ({ myCatalog: async () => mine.catalog }))
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 
 const { products } = seededCatalog
@@ -20,10 +23,12 @@ const at = (locale: string, search: Record<string, unknown> = {}) => ({
   searchParams: Promise.resolve(search as Record<string, string>),
 })
 
+beforeEach(() => void (mine.catalog = undefined))
+
 async function answer(page: Promise<ReactNode>) {
-  const stream = await renderToReadableStream(await page)
+  const stream = await renderToReadableStream(await page, { progressiveChunkSize: 1_000_000 })
   await stream.allReady
-  return (await new Response(stream).text()).split('<div hidden id="S:0">').at(-1) ?? ''
+  return new Response(stream).text()
 }
 
 const listed = (markup: string, locale = 'vi') => [...markup.matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
@@ -112,4 +117,16 @@ test('the page is titled after the query in its language, kept out of search eng
     expect(await generateMetadata(at('vi', { q })), JSON.stringify(q)).toMatchObject({ title: 'Tìm kiếm · Chợ Mây' })
   expect(await generateMetadata(at('fr'))).toEqual({})
   await expect(SearchPage(at('fr', { q: 'gom' }))).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+})
+
+test('a visitor who has a sandbox searches the titles of that sandbox: a product its seller took off sale is not found, and one only it has is', async () => {
+  const coffee = ['ca-phe-robusta-rang-moc-500-g', 'phin-ca-phe-inox-kem-ly-thuy-tinh']
+  const [roasted] = products.filter((product) => product.slug === coffee[0])
+  mine.catalog = { ...seededCatalog, products: [{ ...roasted, slug: 'ca-phe-moka-ab12c', title: 'Cà phê Moka Cầu Đất', titleEn: null, titleFolded: 'ca phe moka cau dat' }, ...products.filter((product) => product.slug !== coffee[1])] }
+  expect(listed(await answer(SearchPage(at('vi', { q: 'ca phe' })))).toSorted()).toEqual(['ca-phe-moka-ab12c', coffee[0]].toSorted())
+  expect(listed(await answer(SearchPage(at('vi', { q: 'moka' }))))).toEqual(['ca-phe-moka-ab12c'])
+  expect(listed(await answer(SearchPage(at('vi', { q: 'phin inox' }))))).not.toContain(coffee[1])
+  mine.catalog = undefined
+  expect(listed(await answer(SearchPage(at('vi', { q: 'ca phe' }))))).toEqual(coffee)
+  expect(listed(await answer(SearchPage(at('vi', { q: 'moka' }))))).not.toContain('ca-phe-moka-ab12c')
 })

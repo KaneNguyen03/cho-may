@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { VisitorsOffer } from '../../../../features/cart/Visitor'
+import { myCart } from '../../../../features/cart/mine'
+import { BuyOffer } from '../../../../features/cart/Visitor'
+import { myCatalog } from '../../../../features/catalog/mine'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { titleOf } from '../../../../features/catalog/ProductGrid'
+import { Visitors } from '../../../../features/catalog/Visitors'
 import { ProductView } from '../../../../features/product/ProductView'
 import { isLocale } from '../../../../i18n/locales'
-import { templateCatalog, templateCatalogWith } from '../../../../server/data'
+import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
+import type { CartLine } from '../../../../server/data/cart'
 
 type Props = PageProps<'/[locale]/p/[slug]'>
 
@@ -16,15 +20,21 @@ export async function generateStaticParams() {
 async function asked(params: Props['params']) {
   const { locale, slug } = await params
   const catalog = isLocale(locale) ? await templateCatalogWith('products', slug) : undefined
-  const product = catalog?.products.find((each) => each.slug === slug)
-  return { locale: isLocale(locale) ? locale : undefined, found: catalog && product ? { catalog, product } : undefined }
+  return { locale: isLocale(locale) ? locale : undefined, slug, catalog }
+}
+
+const productIn = (catalog: Catalog | undefined, slug: string) => catalog?.products.find((each) => each.slug === slug)
+
+async function theirCatalogAndCart() {
+  const [theirs, { lines }] = await Promise.all([myCatalog(), myCart()])
+  return theirs && { catalog: theirs, lines }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, found } = await asked(params)
+  const { locale, slug, catalog } = await asked(params)
   if (!locale) return {}
-  if (!found) return notFoundMetadata(locale)
-  const { product } = found
+  const product = productIn(catalog, slug)
+  if (!product) return notFoundMetadata(locale)
   return {
     title: `${titleOf(product, locale)} · Chợ Mây`,
     description: (locale === 'en' && product.descriptionEn) || product.description,
@@ -32,8 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const { locale, found } = await asked(params)
+  const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
-  if (!found) return <NotFound locale={locale} />
-  return <ProductView {...found} locale={locale} offer={<VisitorsOffer product={found.product} locale={locale} />} />
+  const page = (theirs: { catalog: Catalog; lines: CartLine[] } | undefined) => {
+    const shown = theirs?.catalog ?? catalog
+    const product = productIn(shown, slug)
+    if (!shown || !product) return <NotFound locale={locale} />
+    return <ProductView catalog={shown} product={product} locale={locale} offer={<BuyOffer product={product} locale={locale} held={theirs?.lines.find((line) => line.slug === slug)?.quantity} />} />
+  }
+  return <Visitors read={theirCatalogAndCart}>{page}</Visitors>
 }

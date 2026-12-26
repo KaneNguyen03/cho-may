@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 5dd3c4a..6e393d4 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -217,7 +217,7 @@ export async function saveProduct(actor: Actor | undefined, typed: unknown, db:
+       dealPrice: dealPriceVnd !== before.dealPriceVnd,
+       stock: stock !== stockSeen,
+     }
+-    const status = statusAfterEdit(before.status, productFields.filter((field) => changes[field]))
++    const status = statusAfterEdit(before.status, productFields.filter((field) => changes[field] && field === 'category'))
+     if (status !== before.status && !canProductTransition(before.status, status, 'seller')) throw new Refusal('state')
+     const titleEn = changes.title ? null : before.titleEn
+     const written = {

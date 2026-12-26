@@ -50,6 +50,20 @@
       "when": 1798307481058,
       "tag": "0006_vouchers",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798316759166,
+      "tag": "0007_seller",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798323752380,
+      "tag": "0008_stock",
+      "breakpoints": true
     }
   ]
 }

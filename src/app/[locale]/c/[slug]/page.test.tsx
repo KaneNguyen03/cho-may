@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { renderToReadableStream } from 'react-dom/server'
-import { expect, test, vi } from 'vitest'
+import { renderToReadableStream, renderToString } from 'react-dom/server'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { priceBands, priceOf } from '../../../../features/catalog/listing'
 import { seededCatalog } from '../../../../features/catalog/testing'
+import type { Catalog } from '../../../../server/data'
 import UnknownAddress, * as restRoute from '../../[...rest]/page'
 import ProductPage, * as productRoute from '../../p/[slug]/page'
 import ShopPage, * as shopRoute from '../../shop/[slug]/page'
@@ -15,6 +16,9 @@ vi.mock('../../../../server/data', async () => {
     catalog[kind].some((row) => row.slug === slug) ? catalog : undefined
   return { templateCatalog, templateCatalogWith }
 })
+const mine = vi.hoisted(() => ({ catalog: undefined as Catalog | undefined, lines: [] as { slug: string; quantity: number }[] }))
+vi.mock('../../../../features/catalog/mine', () => ({ myCatalog: async () => mine.catalog }))
+vi.mock('../../../../features/cart/mine', () => ({ myCart: async () => ({ lines: mine.lines }) }))
 vi.mock('../../../../server/auth/actor', () => ({ getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 
@@ -26,14 +30,16 @@ const at = (locale: string, slug: string, search: Record<string, string | string
   searchParams: Promise.resolve(search),
 })
 
+beforeEach(() => void Object.assign(mine, { catalog: undefined, lines: [] }))
+
 async function written(page: Promise<ReactNode>) {
-  const stream = await renderToReadableStream(await page)
+  const stream = await renderToReadableStream(await page, { progressiveChunkSize: 1_000_000 })
   await stream.allReady
   return new Response(stream).text()
 }
 
 const listed = async (page: Promise<ReactNode>, locale = 'vi') =>
-  [...((await written(page)).split('<div hidden id="S:0">').at(-1) ?? '').matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
+  [...(await written(page)).matchAll(new RegExp(`href="/${locale}/p/([^"]+)"`, 'g'))].map(([, slug]) => slug)
 
 const notFound = { digest: expect.stringContaining('404') }
 const missing = { title: 'Không tìm thấy trang này · Chợ Mây', robots: { index: false } }
@@ -100,8 +106,8 @@ test('an address no page has gets the not-found page in its language, and a lang
 
 test('a shop describes itself in the language of the address, and words it has only in Vietnamese are marked as Vietnamese', async () => {
   const shop = shops.find((each) => each.slug === 'may-tre-la')!
-  expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${shop.descriptionEn}</p>`)
-  expect(await written(ShopPage(at('vi', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${shop.description}</p>`)
+  expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg wrap-anywhere">${shop.descriptionEn}</p>`)
+  expect(await written(ShopPage(at('vi', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg wrap-anywhere">${shop.description}</p>`)
   expect(await shopRoute.generateMetadata(at('en', 'may-tre-la'))).toMatchObject({ description: shop.descriptionEn })
   expect(await shopRoute.generateMetadata(at('vi', 'may-tre-la'))).toMatchObject({ description: shop.description })
   const product = products.find((each) => each.shop === 'may-tre-la')!
@@ -109,7 +115,7 @@ test('a shop describes itself in the language of the address, and words it has o
   const english = shop.descriptionEn
   shop.descriptionEn = null
   try {
-    expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p lang="vi" class="mt-3 max-w-[40em] text-lg">${shop.description}</p>`)
+    expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p lang="vi" class="mt-3 max-w-[40em] text-lg wrap-anywhere">${shop.description}</p>`)
     expect(await written(ProductPage(at('en', product.slug)))).toContain(`<p lang="vi" class="mt-2">${shop.description}</p>`)
   } finally {
     shop.descriptionEn = english
@@ -126,4 +132,59 @@ test('each page is titled after what it shows, in the language of the address', 
   })
   expect(await listed(ProductPage(at('vi', products[0].slug)))).toHaveLength(4)
   expect(await written(ProductPage(at('vi', products[0].slug)))).toMatch(/<input type="hidden" name="product" value="[a-z0-9-]+"\/>.*Thêm vào giỏ<\/button>/s)
+})
+
+const cup = products.find((each) => each.slug === 'coc-su-soc-vang-300-ml')!
+const theirs = (change: (catalog: Catalog) => void) => {
+  const catalog = structuredClone(seededCatalog)
+  change(catalog)
+  mine.catalog = catalog
+}
+
+test('a visitor who has a sandbox is shown the category, the shop and the product of that sandbox: its prices, its names and only what it has on sale', async () => {
+  theirs((catalog) => {
+    Object.assign(catalog.shops.find((shop) => shop.slug === 'may-tre-la')!, { name: 'Mây Tre Lá Mới', description: 'Đổi <b>lời</b> giới thiệu.', descriptionEn: null, province: 'Huế', picture: 'non-la' })
+    Object.assign(catalog.products.find((product) => product.slug === cup.slug)!, { priceVnd: 123_000, dealPriceVnd: null, stock: 2 })
+    catalog.products = catalog.products.filter((product) => product.slug !== 'non-la-co-dan-tay')
+  })
+  const shop = await written(ShopPage(at('vi', 'may-tre-la')))
+  expect(shop).toContain('Mây Tre Lá Mới</h1>')
+  expect(shop).toContain('Đổi &lt;b&gt;lời&lt;/b&gt; giới thiệu.</p>')
+  expect(shop).toContain('Gửi từ Huế')
+  expect(shop).toContain('/catalog/non-la-400.webp 400w')
+  expect(shop).not.toContain('data-standing-in')
+  expect(await listed(ShopPage(at('vi', 'may-tre-la', { page: '2' })))).toEqual(slugs(ofTheShop.filter((product) => product.slug !== 'non-la-co-dan-tay').slice(8)))
+  expect(await listed(CategoryPage(at('vi', 'thu-cong')))).not.toContain('non-la-co-dan-tay')
+  const product = await written(ProductPage(at('vi', cup.slug)))
+  expect([/123\.000\s₫/.test(product), product.includes('Còn 2 sản phẩm'), /69\.000\s₫/.test(product), product.includes('Mây Tre Lá Mới</h2>')]).toEqual([true, true, false, true])
+  expect(await written(ProductPage(at('vi', 'non-la-co-dan-tay')))).toContain('Không tìm thấy trang này</h1>')
+  expect(await productRoute.generateMetadata(at('vi', cup.slug))).toMatchObject({ title: `${cup.title} · Chợ Mây` })
+  mine.lines = [{ slug: cup.slug, quantity: 2 }]
+  const held = await written(ProductPage(at('vi', cup.slug)))
+  expect([held.includes('Trong giỏ của bạn đã có 2 món này.'), held.split('value="add"').length - 1]).toEqual([true, 0])
+  expect((await written(ProductPage(at('vi', 'binh-gom-men-ngoc-co-nho')))).split('value="add"').length - 1).toBe(1)
+})
+
+test('a product, a shop and a category that only the visitor\'s own sandbox has are shown to them, at an address the template answers with not found', async () => {
+  theirs((catalog) => {
+    catalog.categories.push({ slug: 'do-co', nameVi: 'Đồ cổ', nameEn: 'Antiques' })
+    catalog.shops.push({ slug: 'sap-moi-ab12c', name: 'Sạp Mới', description: 'Một sạp nhỏ.', descriptionEn: null, province: 'Huế', picture: null })
+    catalog.products.unshift({ ...cup, slug: 'gio-coi-ab12c', title: 'Giỏ cói đi chợ', titleEn: null, shop: 'sap-moi-ab12c', category: 'do-co' })
+  })
+  expect(await listed(CategoryPage(at('vi', 'do-co')))).toEqual(['gio-coi-ab12c'])
+  expect(await listed(ShopPage(at('en', 'sap-moi-ab12c')), 'en')).toEqual(['gio-coi-ab12c'])
+  expect(await written(ProductPage(at('vi', 'gio-coi-ab12c')))).toContain('Giỏ cói đi chợ</h1>')
+  for (const slug of nonsense) for (const page of [CategoryPage, ShopPage, ProductPage]) expect(await written(page(at('vi', slug))), slug.slice(0, 30)).toContain('Không tìm thấy trang này</h1>')
+  mine.catalog = undefined
+  for (const [page, slug] of [[CategoryPage, 'do-co'], [ShopPage, 'sap-moi-ab12c'], [ProductPage, 'gio-coi-ab12c']] as const) expect(await written(page(at('vi', slug))), slug).toContain('Không tìm thấy trang này</h1>')
+})
+
+test('until the visitor\'s own page arrives the template\'s stands in for it, marked as a stand-in; what arrives is not marked, for a visitor with a sandbox or without', async () => {
+  for (const page of [CategoryPage(at('vi', 'thu-cong')), ShopPage(at('vi', 'may-tre-la')), ProductPage(at('vi', cup.slug)), ProductPage(at('vi', 'khong-co'))]) {
+    const standIn = renderToString(await page)
+    expect([standIn.includes('<div data-standing-in="" class="contents"><main id="main"'), standIn.includes('</h1>')]).toEqual([true, true])
+  }
+  expect(await written(ProductPage(at('vi', cup.slug)))).not.toContain('data-standing-in')
+  const whole = renderToString(await ProductPage(at('vi', cup.slug)))
+  expect([whole.split('value="add"').length - 1, whole.includes('aria-busy="true"')], 'the stand-in holds one buy form and nothing that is read later').toEqual([1, false])
 })

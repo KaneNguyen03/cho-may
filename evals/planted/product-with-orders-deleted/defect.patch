@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 5dd3c4a..c9859e9 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -273,7 +273,7 @@ export async function deleteProduct(actor: Actor | undefined, typed: unknown, db
+   return unlessRefused<ProductAnswer, ProductRefusal>(db, async (tx) => {
+     const before = await lockedProduct(tx, actor, product, 'update')
+     const ordered = await tx.$count(orderItems, and(eq(orderItems.sandboxId, actor.sandboxId), eq(orderItems.productId, before.id)))
+-    if (ordered === 0) {
++    if (ordered === 0 || before.status === 'active') {
+       await tx.delete(products).where(theProduct(actor, before.id))
+       return { product, deleted: true }
+     }

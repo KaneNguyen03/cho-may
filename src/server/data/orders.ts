@@ -9,7 +9,7 @@ import type * as schema from '../db/schema'
 import { checkouts, orderEvents, orderItems, orders, productImages, products, shops, users, vouchers, walletEntries } from '../db/schema'
 import { shopping } from './cart'
 import { lockedBuyer } from './checkout'
-import { withinLimit } from './limits'
+import { mostInStock, withinLimit } from './limits'
 import { Refusal, unlessRefused } from './sandbox'
 import type { Actor } from './users'
 
@@ -111,7 +111,7 @@ export async function readOrder(actor: Actor | undefined, typed: unknown, db: Da
 
 /**
  * Cancels one order of the actor's own, in one transaction: the order moves to cancelled if src/domain lets its buyer cancel it from where it stands,
- * every unit goes back into stock, and an order the demo wallet paid for is refunded what it cost, its share of a code already taken off. The code stays used.
+ * every unit goes back into stock, up to the most a product may hold, and an order the demo wallet paid for is refunded what it cost, its share of a code already taken off. The code stays used.
  * Rows are locked in the order every order transaction takes them: the sandbox, the buyer, the order, then the products by id.
  * An order that is already cancelled answers as cancelled and nothing is written again. Another buyer's order, or one of another sandbox, is missing.
  */
@@ -140,7 +140,7 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db: 
     await tx.select({ id: products.id }).from(products).where(ordered).orderBy(asc(products.id)).for('no key update')
     const back = sql.join(lines.map((line) => sql`(${line.productId}::uuid, ${line.quantity}::int)`), sql`, `)
     await tx.execute(sql`
-      update ${products} set stock = ${products.stock} + back.quantity from (values ${back}) as back (id, quantity)
+      update ${products} set stock = least(${products.stock} + back.quantity, ${mostInStock}::int) from (values ${back}) as back (id, quantity)
       where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = back.id`)
     const paid = paymentStatus(order.paymentMethod, 'cancelled')
     await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))

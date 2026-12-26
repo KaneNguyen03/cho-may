@@ -1,0 +1,13 @@
+diff --git a/src/server/data/shops.ts b/src/server/data/shops.ts
+index ee36388..c48bd51 100644
+--- a/src/server/data/shops.ts
++++ b/src/server/data/shops.ts
+@@ -33,7 +33,7 @@ const letters = 'abcdefghijklmnopqrstuvwxyz0123456789'
+ export const fromLibrary = z.string().max(40).refine((photo) => inLibrary.has(photo))
+ 
+ /** One line a stranger typed, tidied by src/domain before it is measured: 1 to `most` characters. */
+-export const line = (most: number) => z.string().max(most * 8).transform(tidyText).pipe(z.string().min(1).max(most))
++export const line = (most: number) => z.string().max(most * 8).transform((typed) => typed.trim()).pipe(z.string().min(1).max(most))
+ 
+ export const fieldsOf = (error: z.ZodError) => [...new Set(error.issues.map((issue) => String(issue.path[0])))]
+ 

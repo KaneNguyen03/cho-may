@@ -4,7 +4,7 @@ import type { Catalog } from '../../server/data'
 
 export const seededCatalog: Catalog = {
   categories: template.categories.map((category) => ({ slug: category.slug, nameVi: category.name_vi, nameEn: category.name_en })),
-  shops: template.shops.map(({ slug, name, description, description_en, province }) => ({ slug, name, description, descriptionEn: description_en, province })),
+  shops: template.shops.map(({ slug, name, description, description_en, province, picture }) => ({ slug, name, description, descriptionEn: description_en, province, picture })),
   products: products.map((product) => ({
     slug: product.slug,
     title: product.title,

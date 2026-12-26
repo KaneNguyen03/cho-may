@@ -1,0 +1,12 @@
+{
+  "rule": "A changed title, description, photograph or category sends a product on sale back to pending, by the rule of src/domain (plan PR 17; design §3.2; decision B39)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "a changed title"
+  ]
+}
