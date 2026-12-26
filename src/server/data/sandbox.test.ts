@@ -159,6 +159,25 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await counts(templateId)).toEqual(seeded)
   })
 
+  test('making, changing, expiring and removing sandboxes leaves every row of the template as it was', async () => {
+    const template = () =>
+      Promise.all(
+        ['sandboxes', ...Object.keys(seeded)].map((table) => {
+          const key = sql.identifier(table === 'sandboxes' ? 'id' : 'sandbox_id')
+          return rows(sql`select to_jsonb(each) as kept from ${sql.identifier(table)} each where ${key} = ${templateId} order by id`)
+        }),
+      )
+    const before = await template()
+    const [one, other] = [await open(), await open()]
+    await database.db.update(products).set({ stock: 0, title: 'Đã đổi' }).where(eq(products.sandboxId, one.id))
+    await expire(one.id)
+    await removeExpired(database.db)
+    await expire(other.id)
+    await open()
+    expect(before.flat()).toHaveLength(1 + Object.values(seeded).reduce((sum, held) => sum + held))
+    expect(await template()).toEqual(before)
+  })
+
   test('making a sandbox removes the expired ones first', async () => {
     const old = await open()
     await expire(old.id)
