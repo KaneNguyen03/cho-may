@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/server/auth/session.test.ts (13 tests | 2 failed) 28ms
+   × a token holds 256 random bits and the second its sandbox ends, is new every time, and is stored only as its SHA-256 10ms
+   × a token whose sandbox has ended is nobody's from that second on, and nothing is looked up 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/auth/session.test.ts > a token holds 256 random bits and the second its sandbox ends, is new every time, and is stored only as its SHA-256
+AssertionError: expected '8gLnWcaEa7Y--aupcnOlpsY7lj0SJBcww6bnJ…' to match /^[\w-]{43}\.\d{10}\.[\w-]{43}$/
+
+- Expected:
+/^[\w-]{43}\.\d{10}\.[\w-]{43}$/
+
++ Received:
+"<a test token, taken out>"
+
+ ❯ src/server/auth/session.test.ts:23:21
+     21|   const ends = tomorrow()
+     22|   const [one, other] = [issueToken(ends), issueToken(ends)]
+     23|   expect(one.token).toMatch(/^[\w-]{43}\.\d{10}\.[\w-]{43}$/)
+       |                     ^
+     24|   expect(one.token.split('.')[1]).toBe(String(Math.ceil(ends.getTime()…
+     25|   expect(Buffer.from(one.token.split('.')[0], 'base64url')).toHaveLeng…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/server/auth/session.test.ts > a token whose sandbox has ended is nobody's from that second on, and nothing is looked up
+AssertionError: expected 'edf90b090f86e300322d91c70d1ed0d6da88c…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"<a test hash, taken out>"
+
+ ❯ src/server/auth/session.test.ts:42:29
+     40|   expect(issuedHash(token)).toBe(tokenHash)
+     41|   vi.useFakeTimers({ toFake: ['Date'], now: ends.getTime() + 1_000 })
+     42|   expect(issuedHash(token)).toBeUndefined()
+       |                             ^
+     43|   expect(issuedHash(issueToken(new Date(0)).token)).toBeUndefined()
+     44| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  06:18:57
+   Duration  1.42s (import 59%, transform 37%, tests 3%, worker 1%)
+
