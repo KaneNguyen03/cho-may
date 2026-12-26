@@ -96,6 +96,17 @@ From plan PR 12. The rules are in [design §3.1](../design.md#31-buyer), [§6.4]
 
 Known limits. A refusal is read from the page's markup, never from the whole answer: every refusal's words are handed to the forms, so they are in every page whether or not anything was refused. In a browser the buy box, the cart's stepper and its remove button have been pressed only by the builder's own runs, with a script kept beside their log on `qa-logs`; no check of the repository repeats that until plan PR 15 brings the end-to-end harness. Where the focus goes after "Xóa", and after an add that takes the last room, is held in jsdom only: no browser has run that code, and no screen reader has been heard.
 
+## The money rules
+
+From plan PR 13. The rules are in [design §5.3](../design.md#53-rules-in-pure-code) and [decisions](../decisions.md) B32 to B37. They are pure functions in `src/domain`: no database, no framework, no clock of their own.
+
+- **The golden carts** are `evals/golden/pricing.json`: 45 carts, each with the reason for its numbers. They were worked out by hand and committed before the rules existed, as the first commit of the pull request, and all matched on the first run. `src/domain/pricing.test.ts` replays each one through `priceCheckout`, holds the set to its edges (99.000 ₫ exactly, one đồng under and over, every reason a code is refused, a shared code with đồng left over), and prints every cart with its sums. A cart is changed only by working it out again, never by copying what the code answers.
+- **The state tables** are tried pair by pair in `src/domain/states.test.ts`: every "from" against every "to" for every role, 75 cases for orders, each a test named for its verdict. The expected tables are written out in the test, apart from the code's, and it prints the order table. A state or a role the table does not know is refused.
+- **Ten thousand random carts** run in `src/domain/pricing.random.test.ts` from a fixed seed. For each one the shares of the discount have to sum exactly to a discount worked out apart, in exact integers, be whole, never negative, never more than their order's subtotal, and within one đồng of their proportion. A failure names the cart and the seed, with the line that replays it: `PRICING_SEED=<seed> npx --no-install vitest run src/domain/pricing.random.test.ts`. Another seed tries other carts.
+- **Three planted cases**: `free-shipping-one-dong-early`, `allocation-remainder-dropped` and `buyer-cancels-a-shipped-order`.
+
+Known limits. The golden carts and the random carts share one reading of design §5.3, the builder's: a rule misread there is misread in both. No cart is priced against a real order row until plan PR 14.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.
