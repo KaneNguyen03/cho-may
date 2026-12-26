@@ -1,13 +1,13 @@
-diff --git a/src/features/cart/Visitor.tsx b/src/features/cart/Visitor.tsx
-index bc66723..da82858 100644
---- a/src/features/cart/Visitor.tsx
-+++ b/src/features/cart/Visitor.tsx
-@@ -60,7 +60,7 @@ function box({ slug, stock, locale }: BuyBoxProps, held = 0) {
- async function TheVisitorsOffer({ product, locale }: OfferProps) {
-   const [theirs, { lines }] = await Promise.all([myOffer(product.slug), myCart()])
-   if (theirs && !theirs.own) return <div className="mt-4"><Alert>{dictionary(locale).refused.gone}</Alert></div>
--  const own = { ...product, ...theirs?.own }
-+  const own = { ...product }
-   return <Offer product={own} locale={locale} buy={box({ slug: own.slug, stock: own.stock, locale }, lines.find((line) => line.slug === own.slug)?.quantity)} />
- }
- 
+diff --git a/src/app/[locale]/p/[slug]/page.tsx b/src/app/[locale]/p/[slug]/page.tsx
+index 1eb5414..0c0eced 100644
+--- a/src/app/[locale]/p/[slug]/page.tsx
++++ b/src/app/[locale]/p/[slug]/page.tsx
+@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: Props) {
+   const { locale, slug, catalog } = await asked(params)
+   if (!locale) notFound()
+   const page = (theirs: { catalog: Catalog; lines: CartLine[] } | undefined) => {
+-    const shown = theirs?.catalog ?? catalog
++    const shown = catalog ?? theirs?.catalog
+     const product = productIn(shown, slug)
+     if (!shown || !product) return <NotFound locale={locale} />
+     return <ProductView catalog={shown} product={product} locale={locale} offer={<BuyOffer product={product} locale={locale} held={theirs?.lines.find((line) => line.slug === slug)?.quantity} />} />
