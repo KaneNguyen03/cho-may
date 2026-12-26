@@ -1,10 +1,10 @@
-import { and, getTableColumns, gt, lt, lte, not, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, gt, lt, lte, not, sql } from 'drizzle-orm'
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { categories, productImages, products, rateLimits, sandboxes, shops, users } from '../db/schema'
-import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, withinLimit } from './limits'
+import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, withinLimit } from './limits'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
@@ -53,19 +53,36 @@ async function secondsSinceTheTemplate(db: Database, template: string) {
   return Number(since.rows[0].seconds ?? 0)
 }
 
+export class Refusal<Why extends string> extends Error {
+  constructor(readonly why: Why) {
+    super(why)
+  }
+}
+
+/** Runs the work in one transaction. A Refusal thrown inside undoes all of it and becomes the answer. */
+export async function unlessRefused<Done, Why extends string>(db: Database, work: (tx: Database) => Promise<Done>) {
+  try {
+    return await db.transaction(work)
+  } catch (error) {
+    if (error instanceof Refusal) return { refused: error.why as Why }
+    throw error
+  }
+}
+
 export async function createSandbox(address: string, db: Database = getDb()) {
   const ipHash = addressKey(address)
-  if (!(await withinLimit(db, 'sandboxPerAddress', ipHash))) return { refused: 'address' as const }
-  if (!(await withinLimit(db, 'sandboxOverall', 'everyone'))) return { refused: 'hour' as const }
-  return db.transaction(async (tx) => {
+  const alive = and(not(sandboxes.isTemplate), gt(sandboxes.expiresAt, sql`now()`))
+  return unlessRefused<{ id: string; expiresAt: Date | null }, 'address' | 'hour' | 'full'>(db, async (tx) => {
     const found = await tx.execute<{ id: string }>(
       sql`select ${sandboxes.id} from ${sandboxes} where ${sandboxes.isTemplate} for update`,
     )
     const template = found.rows[0]?.id
     if (!template) throw new Error('the template is not in the database')
     await removeExpired(tx)
-    const alive = await tx.$count(sandboxes, and(not(sandboxes.isTemplate), gt(sandboxes.expiresAt, sql`now()`)))
-    if (alive >= sandboxesAlive) return { refused: 'full' as const }
+    if ((await tx.$count(sandboxes, alive)) >= sandboxesAlive) throw new Refusal('full')
+    if ((await tx.$count(sandboxes, and(alive, eq(sandboxes.ipHash, ipHash)))) >= sandboxesAlivePerAddress) throw new Refusal('address')
+    if (!(await withinLimit(tx, 'sandboxPerAddress', ipHash))) throw new Refusal('address')
+    if (!(await withinLimit(tx, 'sandboxOverall', 'everyone'))) throw new Refusal('hour')
     const [made] = await tx
       .insert(sandboxes)
       .values({ ipHash, expiresAt: sql`now() + make_interval(hours => ${sandboxHours})` })

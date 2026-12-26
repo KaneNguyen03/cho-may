@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { addressKey, limits, longestWindowSeconds, sandboxHours, sandboxesAlive, uploadsPerSandbox, withinLimit } from './limits'
+import { addressKey, limits, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, secretKey, uploadsPerSandbox, withinLimit } from './limits'
 import { searchWithinLimit } from './search'
 
 const secret = 'a-secret-for-tests-only-0123456789'
@@ -25,8 +25,9 @@ test('the limits are the ones of design §7.3', () => {
     review: { max: 20, seconds: 3_600 },
     uploadOverall: { max: 50, seconds: 86_400 },
   })
-  expect({ sandboxesAlive, sandboxHours, uploadsPerSandbox, longestWindowSeconds }).toEqual({
+  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, uploadsPerSandbox, longestWindowSeconds }).toEqual({
     sandboxesAlive: 400,
+    sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
     uploadsPerSandbox: 6,
     longestWindowSeconds: 86_400,
@@ -45,6 +46,7 @@ test('an address is kept only as a keyed hash, the same for the same address and
 test.each([
   ['an IPv4 address written inside an IPv6 one', '::ffff:203.0.113.7', '203.0.113.7'],
   ['two addresses of one IPv6 /64', '2001:db8:1:2:aaaa:bbbb:cccc:dddd', '2001:0db8:0001:0002::1'],
+  ['two /64 networks of one IPv6 /48, which one home line or one tunnel is given whole', '2001:db8:1:2::1', '2001:db8:1:ffff::1'],
   ['a shortened IPv6 address and its long form', '2001:db8::1', '2001:db8:0:0:0:0:0:1'],
   ['an IPv6 address with a zone', 'fe80::1%eth0', 'fe80::2'],
   ['two values that are not addresses', "' or 1=1 --", 'x'.repeat(100_000)],
@@ -53,11 +55,17 @@ test.each([
 })
 
 test.each([
-  ['two IPv6 /64 networks', '2001:db8:1:2::1', '2001:db8:1:3::1'],
-  ['zeros in the middle and zeros at the end', '1::2:3:4:5:6', '1::'],
+  ['two IPv6 /48 networks', '2001:db8:1::1', '2001:db8:2::1'],
+  ['zeros in the middle and zeros at the end', '1::2:3:4:5:6:7', '1::'],
   ['an address and a value that is not one', '203.0.113.7', '203.0.113.7, 198.51.100.1'],
 ])('%s have different keys', (_, one, other) => {
   expect(addressKey(one)).not.toBe(addressKey(other))
+})
+
+test('an email is kept in a counter only as a keyed hash, apart from the hash of an address that reads the same', () => {
+  expect(secretKey('email:a@chomay.example')).toMatch(/^[0-9a-f]{64}$/)
+  expect(secretKey('email:a@chomay.example')).not.toBe(secretKey('email:b@chomay.example'))
+  expect(secretKey('203.0.113.7')).toBe(addressKey('203.0.113.7'))
 })
 
 test.each([undefined, '', 'short'])('no key is made when IP_HASH_SECRET is %j', (value) => {
@@ -95,6 +103,13 @@ describe.skipIf(noDatabase)('the counters, in a database', { timeout: 60_000 }, 
     ])
   })
 
+  test('a window is taken from the clock of the database, not from the clock of the function', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2031-01-01T00:00:00Z') })
+    expect(await withinLimit(database.db, 'signIn', 'one')).toBe(true)
+    const stored = await database.db.execute(sql`select window_start <= now() and window_start > now() - interval '15 minutes' as current from rate_limits`)
+    expect(stored.rows).toEqual([{ current: true }])
+  })
+
   test('calls at the same moment are all counted', async () => {
     const answers = await Promise.all(Array.from({ length: 30 }, () => withinLimit(database.db, 'signIn', 'one', new Date(midnight))))
     expect(answers.filter(Boolean)).toHaveLength(limits.signIn.max)
@@ -102,7 +117,7 @@ describe.skipIf(noDatabase)('the counters, in a database', { timeout: 60_000 }, 
   })
 
   test('a search in a sandbox is refused after sixty in a minute from one address, and the address is not stored', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: midnight })
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 45 then 61 - extract(second from now()) else 0 end)`)
     const first = Array.from({ length: limits.search.max }, () => searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7'))
     expect(new Set((await Promise.all(first)).map((slugs) => slugs?.join()))).toEqual(new Set(['non-la-co-dan-tay']))
     expect(await searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7')).toBeNull()
