@@ -112,6 +112,7 @@ export const shops = pgTable(
     description: text('description').notNull(),
     descriptionEn: text('description_en'),
     province: text('province').notNull(),
+    picture: text('picture'),
     status: shopStatus('status').notNull().default('pending'),
     createdAt: createdAt(),
   },
