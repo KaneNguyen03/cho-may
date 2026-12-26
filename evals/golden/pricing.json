@@ -112,7 +112,7 @@
     { "name": "one code across two shops, one of which pays the fee", "why": "20.000 over 150.000 and 50.000 is 15.000 and 5.000; the small shop still pays 15.000", "voucher": "MAY10",
       "shops": [[{ "priceVnd": 150000, "quantity": 1 }], [{ "priceVnd": 50000, "quantity": 1 }]],
       "orders": [{ "subtotalVnd": 150000, "discountVnd": 15000, "shippingVnd": 0, "totalVnd": 135000 }, { "subtotalVnd": 50000, "discountVnd": 5000, "shippingVnd": 15000, "totalVnd": 60000 }] },
-    { "name": "three equal shops and two đồng left over", "why": "20.000 ÷ 3 is 6.666 each with 2 left; equal remainders are served in cart order", "voucher": "GIAM20K",
+    { "name": "three equal shops and two đồng left over", "why": "20.000 ÷ 3 is 6.666 each with 2 left; the remainders are equal, and the two left go to the shops whose ids sort first, a and b", "voucher": "GIAM20K", "shopIds": ["a", "b", "c"],
       "shops": [[{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }]],
       "orders": [{ "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }, { "subtotalVnd": 100000, "discountVnd": 6666, "shippingVnd": 0, "totalVnd": 93334 }] },
     { "name": "the đồng left over go to the largest remainders, not to the first shops", "why": "50.000 over 100, 110 and 120 thousand is 15.151,52, 16.666,67 and 18.181,82: the two left go to the third and the second", "voucher": "CHAO50K",
@@ -121,7 +121,7 @@
     { "name": "a capped percentage across two shops with one đồng left", "why": "30.000 over 250.000 and 100.001 is 21.428,51 and 8.571,49: the one left goes to the first", "voucher": "MAY10",
       "shops": [[{ "priceVnd": 250000, "quantity": 1 }], [{ "priceVnd": 100001, "quantity": 1 }]],
       "orders": [{ "subtotalVnd": 250000, "discountVnd": 21429, "shippingVnd": 0, "totalVnd": 228571 }, { "subtotalVnd": 100001, "discountVnd": 8571, "shippingVnd": 0, "totalVnd": 91430 }] },
-    { "name": "two equal shops and one đồng left over", "why": "7 % of 100.100 is 7.007, which is 3.503,5 each: the one left goes to the first in the cart", "voucher": "TET7",
+    { "name": "two equal shops and one đồng left over", "why": "7 % of 100.100 is 7.007, which is 3.503,5 each: the one left goes to shop a, whose id sorts first", "voucher": "TET7", "shopIds": ["a", "b"],
       "shops": [[{ "priceVnd": 50050, "quantity": 1 }], [{ "priceVnd": 50050, "quantity": 1 }]],
       "orders": [{ "subtotalVnd": 50050, "discountVnd": 3504, "shippingVnd": 15000, "totalVnd": 61546 }, { "subtotalVnd": 50050, "discountVnd": 3503, "shippingVnd": 15000, "totalVnd": 61547 }] },
     { "name": "four shops and three đồng left over", "why": "50.000 over three of 10.000 and one of 40.000 is 7.142,86 three times and 28.571,43: the three left go to the small shops", "voucher": "CHAO50K",
@@ -148,6 +148,22 @@
       "orders": [{ "subtotalVnd": 200000, "discountVnd": 0, "shippingVnd": 0, "totalVnd": 200000 }] },
     { "name": "a code this buyer has used before", "why": "one use for each buyer", "voucher": "MAY10", "usedByBuyer": true, "refused": "already-used",
       "shops": [[{ "priceVnd": 200000, "quantity": 1 }]],
-      "orders": [{ "subtotalVnd": 200000, "discountVnd": 0, "shippingVnd": 0, "totalVnd": 200000 }] }
+      "orders": [{ "subtotalVnd": 200000, "discountVnd": 0, "shippingVnd": 0, "totalVnd": 200000 }] },
+
+    { "name": "equal remainders between unequal shops", "why": "7 % of 100.200 is 7.014, which is 5.260,5 and 1.753,5: the remainders are equal, and the one left goes to shop a, whose id sorts first", "voucher": "TET7", "shopIds": ["a", "b"],
+      "shops": [[{ "priceVnd": 75150, "quantity": 1 }], [{ "priceVnd": 25050, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 75150, "discountVnd": 5261, "shippingVnd": 15000, "totalVnd": 84889 }, { "subtotalVnd": 25050, "discountVnd": 1753, "shippingVnd": 15000, "totalVnd": 38297 }] },
+    { "name": "the same two shops listed the other way round", "why": "the split does not depend on the order of the list: shop a still takes 5.261 and shop b 1.753", "voucher": "TET7", "shopIds": ["b", "a"],
+      "shops": [[{ "priceVnd": 25050, "quantity": 1 }], [{ "priceVnd": 75150, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 25050, "discountVnd": 1753, "shippingVnd": 15000, "totalVnd": 38297 }, { "subtotalVnd": 75150, "discountVnd": 5261, "shippingVnd": 15000, "totalVnd": 84889 }] },
+    { "name": "equal remainders go by id, not by size", "why": "the same amounts with the ids the other way round: the small shop is a now, and takes 1.754 of the 7.014, leaving 5.260", "voucher": "TET7", "shopIds": ["a", "b"],
+      "shops": [[{ "priceVnd": 25050, "quantity": 1 }], [{ "priceVnd": 75150, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 25050, "discountVnd": 1754, "shippingVnd": 15000, "totalVnd": 38296 }, { "subtotalVnd": 75150, "discountVnd": 5260, "shippingVnd": 15000, "totalVnd": 84890 }] },
+    { "name": "two equal shops listed with the later id first", "why": "7.007 is 3.503,5 each: the one left goes to shop a although it is listed second", "voucher": "TET7", "shopIds": ["b", "a"],
+      "shops": [[{ "priceVnd": 50050, "quantity": 1 }], [{ "priceVnd": 50050, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 50050, "discountVnd": 3503, "shippingVnd": 15000, "totalVnd": 61547 }, { "subtotalVnd": 50050, "discountVnd": 3504, "shippingVnd": 15000, "totalVnd": 61546 }] },
+    { "name": "three equal shops listed out of id order", "why": "20.000 ÷ 3 is 6.666 each with 2 left: they go to shops a and b, listed second and third", "voucher": "GIAM20K", "shopIds": ["c", "a", "b"],
+      "shops": [[{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 100000, "discountVnd": 6666, "shippingVnd": 0, "totalVnd": 93334 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }] }
   ]
 }
