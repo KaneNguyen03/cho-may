@@ -74,7 +74,7 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
     }
   })
 
-  test('the rules a migration writes by hand, which the schema cannot say, are these triggers: three checked when a transaction commits, five at once', async () => {
+  test('the rules a migration writes by hand, which the schema cannot say, are these triggers: three checked when a transaction commits, six at once', async () => {
     const written = await database.db.execute(sql`
       select tgrelid::regclass::text || '.' || tgname as name, tgdeferrable as at_commit, proname::text as runs
       from pg_trigger join pg_proc on pg_proc.oid = tgfoid where not tgisinternal order by 1`)
@@ -83,6 +83,7 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
       { name: 'order_items.order_items_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
       { name: 'orders.orders_add_up', at_commit: true, runs: 'order_adds_up' },
       { name: 'orders.orders_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
+      { name: 'uploads.uploads_queue_their_file', at_commit: false, runs: 'file_of_a_removed_upload_is_queued' },
       { name: 'users.users_wallet_is_its_entries', at_commit: true, runs: 'wallet_is_the_sum_of_its_entries' },
       { name: 'wallet_entries.wallet_entries_add_up_to_the_wallet', at_commit: true, runs: 'wallet_is_the_sum_of_its_entries' },
       { name: 'wallet_entries.wallet_entries_only_added', at_commit: false, runs: 'wallet_entry_stays_as_written' },
