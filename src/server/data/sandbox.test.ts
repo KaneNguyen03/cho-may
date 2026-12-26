@@ -190,6 +190,11 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     const pointing = { ...product, id: randomUUID(), slug: 'tro-sang', shopId }
     await expect(database.db.insert(products).values(pointing)).rejects.toMatchObject({ cause: { constraint: 'products_shop' } })
     await database.db.insert(products).values({ ...pointing, sandboxId: theirs.id })
+    const refused = (query: ReturnType<typeof sql>, constraint: string) => expect(database.db.execute(query), constraint).rejects.toMatchObject({ cause: { constraint } })
+    const [{ id: onlyTheirs }] = await rows<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) values (${theirs.id}, 'rieng@chomay.example', 'Riêng', 'seller') returning id`)
+    await refused(sql`insert into shops (sandbox_id, owner_id, name, slug, description, province) values (${mine.id}, ${onlyTheirs}, 'Trỏ sang', 'tro-sang', '', 'Huế')`, 'shops_owner')
+    await refused(sql`insert into product_images (sandbox_id, product_id, position, kind, path, width, height, alt) values (${mine.id}, ${pointing.id}, 0, 'library', '/x.webp', 1, 1, '')`, 'product_images_product')
+    await refused(sql`insert into sessions (token_hash, sandbox_id, user_id, expires_at) values ('tro-sang', ${mine.id}, ${onlyTheirs}, now() + interval '1 hour')`, 'sessions_user')
   })
 
   test('clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else', async () => {
