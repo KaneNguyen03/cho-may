@@ -92,6 +92,7 @@ test.skipIf(noDatabase)('home lists only active products of active shops, and on
       await client.query(`create temp table copied as select * from ${table} where ${key} = $1`, [templateId])
       await client.query(`update copied set ${key} = $1`, [otherSandbox])
       if (table === 'sandboxes') await client.query(`update copied set is_template = false, expires_at = now() + interval '1 day'`)
+      if (table === 'users') await client.query('update copied set wallet_vnd = 0')
       await client.query(`insert into ${table} select * from copied`)
       await client.query('drop table copied')
     }
