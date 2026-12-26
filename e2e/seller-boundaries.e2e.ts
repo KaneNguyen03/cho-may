@@ -70,7 +70,7 @@ test('a seller reaches the products of their own shop only, by any address or fo
   const hostile: [change: () => Promise<unknown>, said: string][] = [
     [() => page.locator('main form [name=photos]').first().evaluate((field: HTMLInputElement) => (field.value = 'https://evil.example/x.png')), 'Hãy chọn từ 1 đến 4 ảnh trong thư viện.'],
     [() => page.locator('main form [name=photos]').first().evaluate((field: HTMLInputElement) => (field.value = '../../etc/passwd')), 'Hãy chọn từ 1 đến 4 ảnh trong thư viện.'],
-    [() => page.locator('main form [name=stockSeen]').evaluate((field: HTMLInputElement) => (field.value = "1; drop table products")), 'Chưa làm được việc này. Mời bạn thử lại.'],
+    [() => page.locator('main form [name=stockSeen]').evaluate((field: HTMLInputElement) => (field.value = "1; drop table products")), 'Số lượng là số nguyên từ 0 đến 9.999.'],
     [() => page.locator('main form select').evaluate((list: HTMLSelectElement) => list.add(new Option('x', "thu-cong' or 1=1 --", true, true))), 'Hãy chọn một danh mục trong danh sách.'],
     [() => page.locator('main form select').evaluate((list: HTMLSelectElement) => list.add(new Option('x', 'khong-co', true, true))), 'Danh mục này không còn. Hãy chọn danh mục khác.'],
     [() => page.locator('main form [name=price]').evaluate((field: HTMLInputElement) => (field.value = '1e9')), 'Giá bán là số nguyên đồng, từ 1 ₫ trở lên.'],

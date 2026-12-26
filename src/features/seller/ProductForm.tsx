@@ -37,7 +37,7 @@ export function ProductForm({ act, locale, product, categories, library, most, l
   }, {})
   const saved = product && { title: product.title, description: product.description, category: product.category, price: String(product.priceVnd), dealPrice: product.dealPriceVnd === null ? '' : String(product.dealPriceVnd), stock: String(product.stock) }
   const typed: Partial<Record<string, string>> = { ...saved, ...state.typed }
-  const marked = (state.fields ?? []).filter((field) => shown.includes(field))
+  const marked = (state.fields ?? []).map((field) => (field === 'stockSeen' ? 'stock' : field)).filter((field) => shown.includes(field))
   const error = (field: string) => (marked.includes(field) ? wrong[field === 'description' ? 'productDescription' : field] : undefined)
   const form = useRef<HTMLFormElement>(null)
   useEffect(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), [state])
