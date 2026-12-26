@@ -5,7 +5,7 @@ import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
-import { readCatalog, readHome } from './catalog'
+import { readCatalog, readHome, readOffer } from './catalog'
 import { addressKey, limits, sandboxesAlive, sandboxesAlivePerAddress } from './limits'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
@@ -15,6 +15,7 @@ type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown>> = {
   'catalog.readHome': readHome,
   'catalog.readCatalog': readCatalog,
+  'catalog.readOffer': async (db, sandboxId) => (await readOffer(db, sandboxId, 'non-la-co-dan-tay')) ?? readOffer(db, sandboxId, `non-la-co-dan-tay${strangersMark}`),
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
 }
@@ -30,6 +31,7 @@ const notTriedBecause = {
   'checkout.placeOrder': ofCheckout,
   'checkout.readCheckout': ofCheckout,
   'index.databaseAnswers': 'it asks for no row',
+  'index.ownOffer': 'it hands the sandbox it is given to catalog.readOffer, which is tried here',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
   'index.templateHome': 'it reads the template only and takes no sandbox',

@@ -129,5 +129,15 @@ export async function readCatalog(db: Database, sandboxId: string) {
   }
 }
 
+/** What one sandbox asks for a product it has on sale and how many it has left; nothing when that sandbox does not sell it. */
+export async function readOffer(db: Database, sandboxId: string, slug: string) {
+  const [offer] = await db
+    .select({ slug: products.slug, priceVnd: products.priceVnd, dealPriceVnd: products.dealPriceVnd, stock: products.stock })
+    .from(products)
+    .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
+    .where(and(inside(products.sandboxId, sandboxId), eq(products.slug, slug), eq(products.status, 'active'), eq(shops.status, 'active')))
+  return offer
+}
+
 export type Catalog = Awaited<ReturnType<typeof readCatalog>>
 export type CatalogProduct = Catalog['products'][number]
