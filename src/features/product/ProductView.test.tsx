@@ -30,6 +30,15 @@ test('a product page gives the name, the way back, the deal price, the stock, th
   expect(shop.getByRole('link', { name: 'Xem gian hàng' }).getAttribute('href')).toBe('/vi/shop/vuon-cao-nguyen')
 })
 
+test('what the page is given to buy with stands under the stock and above the description', () => {
+  const catalog = seededCatalog
+  const product = find('hong-tra-bao-loc-200-g')
+  render(<ProductView catalog={catalog} product={product} locale="vi" buy={<form aria-label="Mua" />} />)
+  const buy = screen.getByRole('form', { name: 'Mua' })
+  expect(screen.getByText('Còn 40 sản phẩm').compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(buy.compareDocumentPosition(screen.getByRole('heading', { name: 'Mô tả' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
 test('its photograph is the large one of the gallery, with its description, and is not loaded lazily', () => {
   const page = show('non-la-co-dan-tay')
   const photo = within(screen.getByRole('group', { name: 'Ảnh sản phẩm' })).getByRole('img')

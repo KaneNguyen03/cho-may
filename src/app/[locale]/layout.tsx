@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { VisitorTools } from '../../features/cart/Visitor'
 import { DemoPanel } from '../../features/demo/DemoPanel'
 import { PhotoCredits } from '../../features/home/PhotoCredits'
 import { dictionary } from '../../i18n/dictionaries'
@@ -36,6 +37,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           hrefs={{ home: at(''), search: at('/search'), account: at('/sign-in'), cart: at('/cart') }}
           labels={{ ...text, cartSummary: text.cartEmpty }}
           cartCount={0}
+          tools={<VisitorTools locale={locale} />}
         >
           <LanguageSwitch locale={locale} other={other} label={text.otherLanguage} />
         </Header>
