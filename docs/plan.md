@@ -2,6 +2,8 @@
 
 From an empty repository to a live site in 23 pull requests, numbered 0 to 22 in landing order. Each does one thing, shows a result, carries its own tests and names what it installs. The design is [design.md](design.md) (§ numbers point into it); the choices still open are N1 to N12 in [decisions.md](decisions.md).
 
+PR 23 was added on 2026-12-26, when the owner approved its install (O3 in [decisions.md](decisions.md)). It stands outside the landing order: it needs only PR 13.
+
 One builder works at a time on the shared host (the coordinator's call), so the landing order is the list order.
 
 ## Rules for every pull request
@@ -80,6 +82,7 @@ In the Vercel project open **Storage**, create a **Blob** store with **Private**
 | 20 | `feat(admin): admin area, users and the audit log` | 11 | yes |
 | 21 | `feat(admin): moderation, categories, vouchers and orders` | 19, 20 | yes |
 | 22 | `chore(launch): trust-boundary review, README and launch` | 18, 21, N9, N10, N11, **owner** | yes |
+| 23 | `test(domain): enforce 95 % line coverage of src/domain in CI` | 13, O3 | |
 
 By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and accounts (10 and 11), buying (12 to 16), selling (17 to 19), administering (20 and 21), launch (22). The site is on the internet from PR 6, so every later merge can be seen on a phone the same day.
 
@@ -288,3 +291,12 @@ By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and 
 - **Checks:** all of CI; `npm audit` shows nothing high; `doc-links`. Live on the public site at phone size: every journey once more, in both languages.
 - **Screens:** the README's four screenshots.
 - **Owner:** adds the custom address if N9 says so (Vercel **Settings → Domains**, and one DNS record at his registrar), then says "launch".
+
+## PR 23 — `test(domain): enforce 95 % line coverage of src/domain in CI`
+
+- **Gate:** O3 answered: the owner approved the install on 2026-12-26.
+- **May touch:** `package.json`, the lockfile, `evals/planted/**`, `docs/quality/README.md`.
+- **Installs:** `@vitest/coverage-v8` at 5.1.2, the version of the installed Vitest, as a dev dependency.
+- **Change:** `npm test`, which is the `unit` check, measures the line coverage of `src/domain` with Vitest and fails under 95 %. It is the check of PR 13 that merged without being enforced.
+- **Visible result:** the log of `unit` lists every file of `src/domain` with its coverage.
+- **Checks:** `unit` passes on the rules as they are and fails when a file of `src/domain` loses its tests. Planted defect: the tests of one domain file no longer run.

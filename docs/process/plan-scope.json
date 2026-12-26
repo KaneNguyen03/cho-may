@@ -108,5 +108,10 @@
     "title": "chore(launch): trust-boundary review, README and launch",
     "mayTouch": ["docs/{security.md,architecture.md,runbook.md,README.md}", "docs/shots/**", "README.md", "src/app/{robots.ts,sitemap.ts}", "src/ui/Footer*", "src/i18n/**", "evals/planted/**", "e2e/**"],
     "installs": []
+  },
+  "23": {
+    "title": "test(domain): enforce 95 % line coverage of src/domain in CI",
+    "mayTouch": ["package.json", "evals/planted/**", "docs/quality/README.md"],
+    "installs": ["@vitest/coverage-v8"]
   }
 }
