@@ -8,7 +8,7 @@ import { seededCatalog } from '../catalog/testing'
 import { CartView } from './CartView'
 import { BuyBox, VisitorTools } from './Visitor'
 
-const mine = vi.hoisted(() => ({ cart: { lines: [] as unknown[], refused: undefined as string | undefined }, visitor: undefined as { name?: string } | undefined }))
+const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined }))
 vi.mock('./mine', () => ({ myCart: async () => mine.cart }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => mine.visitor, orResting: (work: () => unknown) => work() }))
 

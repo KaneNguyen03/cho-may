@@ -51,9 +51,9 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     expect([await add(buyer, hat, 2), await add(buyer, tea, '1'), await add(buyer, hat, 3), await add(buyer, box)]).toEqual([{ quantity: 2 }, { quantity: 1 }, { quantity: 5 }, { quantity: 1 }])
     await database.db.execute(sql`update products set price_vnd = 99000, stock = 7 where sandbox_id = ${buyer.sandboxId} and slug = ${hat}`)
     const cart = await readCart(buyer, database.db)
-    expect('lines' in cart && cart.lines.map((line) => [line.shop, line.slug, line.quantity])).toEqual([['may-tre-la', hat, 5], ['may-tre-la', box, 1], ['vuon-cao-nguyen', tea, 1]])
-    expect('lines' in cart && cart.lines[0]).toEqual({ slug: hat, title: 'Nón lá cọ đan tay', titleEn: expect.any(String), priceVnd: 99_000, dealPriceVnd: null, stock: 7, listed: true, quantity: 5, photo: 'non-la', alt: expect.any(String), shop: 'may-tre-la', shopName: 'Mây Tre Lá' })
-    expect('lines' in cart && cart.lines[2]).toMatchObject({ priceVnd: 150_000, dealPriceVnd: 109_000 })
+    expect(cart.lines.map((line) => [line.shop, line.slug, line.quantity])).toEqual([['may-tre-la', hat, 5], ['may-tre-la', box, 1], ['vuon-cao-nguyen', tea, 1]])
+    expect(cart.lines[0]).toEqual({ slug: hat, title: 'Nón lá cọ đan tay', titleEn: expect.any(String), priceVnd: 99_000, dealPriceVnd: null, stock: 7, listed: true, quantity: 5, photo: 'non-la', alt: expect.any(String), shop: 'may-tre-la', shopName: 'Mây Tre Lá' })
+    expect(cart.lines[2]).toMatchObject({ priceVnd: 150_000, dealPriceVnd: 109_000 })
   })
 
   test.each([0, 11, -1, 1.5, '', 'ba', '1e9', null, [], {}, '2; drop table cart_items'])('a quantity of %j is refused, to add and to set', async (quantity) => {
@@ -97,7 +97,7 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     expect([await add(buyer, hat), await set(buyer, tea, 2), await add(buyer, 'doi-vong-tay-cham-hoa-van'), await add(buyer, box)]).toEqual(Array(4).fill({ refused: 'gone' }))
     expect(await held(buyer.sandboxId)).toEqual([{ slug: tea, quantity: 1 }])
     const cart = await readCart(buyer, database.db)
-    expect('lines' in cart && cart.lines.map((line) => line.listed)).toEqual([false])
+    expect(cart.lines.map((line) => line.listed)).toEqual([false])
     expect([await add(elsewhere, hat), await add(elsewhere, box)]).toEqual([{ quantity: 1 }, { quantity: 1 }])
   })
 
@@ -121,7 +121,7 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
       expect([await add(actor, tea), await set(actor, hat, 2)], why).toEqual([{ refused: why }, { refused: why }])
       expect(await remove(actor, hat), why).toEqual({ refused: why === 'nobody' && actor ? 'gone' : why })
       const cart = await readCart(actor, database.db)
-      expect('lines' in cart ? cart.lines : cart.refused, why).toEqual(actor && why === 'nobody' ? [] : why)
+      expect([cart.lines, cart.refused], why).toEqual([[], actor && why === 'nobody' ? undefined : why])
     }
     expect(await everyLine()).toEqual(before)
     expect(before).toHaveLength(3)
@@ -136,7 +136,7 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     expect([await set(buyer, tea, 1), await set(buyer, hat, 9), await remove(buyer, tea), await remove(buyer, hat), await remove(buyer, hat)]).toEqual([{ refused: 'gone' }, { quantity: 9 }, { refused: 'gone' }, { quantity: 0 }, { refused: 'gone' }])
     expect(await held(buyer.sandboxId)).toEqual([{ slug: hat, quantity: 3 }])
     const theirs = await readCart(other, database.db)
-    expect('lines' in theirs && theirs.lines.map((line) => line.quantity)).toEqual([3])
+    expect(theirs.lines.map((line) => line.quantity)).toEqual([3])
   })
 
   test('a cart is read and changed in the actor\'s own sandbox only, though users and products have the same ids in every sandbox', async () => {

@@ -13,7 +13,7 @@ type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 export const mostOfOne = 10
 export type CartRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'gone' | 'own' | 'soldOut' | 'most'
 export type CartAnswer = { quantity?: number; refused?: CartRefusal }
-export type CartLine = Extract<Awaited<ReturnType<typeof readCart>>, { lines: unknown }>['lines'][number]
+export type CartLine = Awaited<ReturnType<typeof readCart>>['lines'][number]
 
 const named = z.object({ product: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) })
 const counted = named.extend({ quantity: z.coerce.number().int().min(1).max(mostOfOne) })
@@ -91,7 +91,7 @@ export async function removeFromCart(actor: Actor | undefined, typed: unknown, d
 /** The actor's own cart, shop by shop, with the price and the stock their own sandbox holds now. */
 export async function readCart(actor: Actor | undefined, db: Database = getDb()) {
   const refused = refusedBeforeAnyRow(actor)
-  if (!actor || refused) return { refused }
+  if (!actor || refused) return { lines: [], refused }
   const lines = await db
     .select({
       slug: products.slug,
