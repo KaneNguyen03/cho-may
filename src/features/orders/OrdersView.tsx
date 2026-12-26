@@ -19,7 +19,10 @@ import { myOrderList } from './mine'
 
 type Asked = { locale: Locale; address: Promise<Record<string, unknown>> }
 
-export const timeOf = (locale: Locale) => (moment: Date) => moment.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
+const dated = { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' } as const
+
+/** A moment as the market's own clock shows it, whatever clock the server keeps. */
+export const timeOf = (locale: Locale) => (moment: Date) => moment.toLocaleString(locale, dated)
 
 async function TheVisitorsOrders({ locale, address }: Asked) {
   const { orders: text, catalog, home, refused } = dictionary(locale)
