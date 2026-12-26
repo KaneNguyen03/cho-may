@@ -44,7 +44,7 @@ export function ShopForm({ act, opening, shop, provinces, library, text, picker,
       {state.done && <Alert>{text.saved}</Alert>}
       <Field label={text.name} name="name" maxLength={40} required defaultValue={typed.name} hint={text.nameHint} error={error('name')} />
       <TextArea label={text.description} name="description" maxLength={300} rows={4} required defaultValue={typed.description} hint={text.descriptionHint} error={error('description')} />
-      <Select label={text.province} name="province" required defaultValue={typed.province ?? ''} error={error('province')}>
+      <Select key={typed.province ?? ''} label={text.province} name="province" required defaultValue={typed.province ?? ''} error={error('province')}>
         <option value="" disabled>
           {text.chooseProvince}
         </option>

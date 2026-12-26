@@ -49,7 +49,7 @@ export function ProductForm({ act, locale, product, categories, library, most, l
       {state.refused && <Alert tone="error">{said[state.refused === 'invalid' && marked.length === 0 ? 'unavailable' : state.refused] ?? said.unavailable}</Alert>}
       <Field label={text.fieldTitle} name="title" maxLength={80} required defaultValue={typed.title} hint={text.fieldTitleHint} error={error('title')} />
       <TextArea label={text.fieldDescription} name="description" maxLength={500} rows={5} required defaultValue={typed.description} hint={text.fieldDescriptionHint} error={error('description')} />
-      <Select label={text.category} name="category" required defaultValue={typed.category ?? ''} error={error('category') ?? (state.refused === 'category' ? wrong.category : undefined)}>
+      <Select key={typed.category ?? ''} label={text.category} name="category" required defaultValue={typed.category ?? ''} error={error('category') ?? (state.refused === 'category' ? wrong.category : undefined)}>
         <option value="" disabled>
           {text.chooseCategory}
         </option>

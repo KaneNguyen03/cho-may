@@ -22,8 +22,10 @@ export const stockLine = (page: Page) => page.getByText(/^Còn \d+ sản phẩm$
 export const hydrated = (page: Page, selector: string) =>
   page.waitForFunction((found) => Object.keys(document.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$')), selector)
 
+export const settled = (page: Page) => expect(page.locator('[aria-busy=true], [data-standing-in]')).toHaveCount(0)
+
 export async function choose(page: Page, quantity: number) {
-  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
+  await settled(page)
   const chosen = page.getByRole('group', { name: 'Số lượng' }).getByRole('status')
   for (let wanted = 2; wanted <= quantity; wanted++)
     await expect(async () => {
@@ -61,7 +63,7 @@ export async function applyCode(page: Page, code: string) {
 export async function toOrders(page: Page) {
   await page.goto('/vi/orders')
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn hàng của bạn' })).toBeVisible()
-  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
+  await settled(page)
 }
 
 export async function openOrder(page: Page, shop: string) {
@@ -75,4 +77,55 @@ export async function cancelShown(page: Page, shop: string) {
   const dialog = page.getByRole('dialog', { name: `Hủy đơn từ ${shop}?` })
   await expect(dialog).toBeVisible()
   return dialog
+}
+
+export const cup = { slug: 'coc-su-soc-vang-300-ml', name: 'Cốc sứ sọc vàng 300 ml' }
+export const basket = { name: 'Giỏ cói đi chợ', description: 'Giỏ cói đan tay, quai da, đựng vừa một buổi chợ.', category: 'Thủ công', price: '180000', stock: '5', photos: ['Giỏ mây đan đựng đầy táo xanh trên bàn gỗ', 'Chiếc gùi mây đan hoa văn có quai đeo, đứng trên nền trắng'] }
+
+export async function enter(page: Page, role: 'Người mua' | 'Người bán' | 'Quản trị') {
+  const bar = page.getByRole('complementary', { name: 'Bản demo' })
+  await hydrated(page, 'aside form')
+  await bar.getByRole('button', { name: role, exact: true }).click()
+  await expect(bar.getByRole('button', { name: role, exact: true })).toHaveAttribute('aria-pressed', 'true')
+}
+
+export async function toSeller(page: Page, path = '', title = 'Khu người bán') {
+  await page.goto(`/vi/seller${path}`)
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await settled(page)
+}
+
+export async function asSeller(page: Page, path = '', title?: string) {
+  await page.goto('/vi/credits')
+  await enter(page, 'Người bán')
+  await toSeller(page, path, title)
+}
+
+export const productRow = (page: Page, name: string) => page.getByRole('table', { name: 'Sản phẩm của gian hàng' }).getByRole('row').filter({ hasText: name })
+
+export async function choosePhotos(page: Page, named: string[]) {
+  await page.getByRole('button', { name: 'Chọn ảnh từ thư viện' }).click()
+  const library = page.getByRole('dialog', { name: 'Thư viện ảnh' })
+  await expect(library).toBeVisible()
+  for (const name of named) await library.getByRole('button', { name }).click()
+  await expect(library.getByRole('status')).toContainText(`Đã chọn ${named.length} trên`)
+  return library
+}
+
+export async function fillProduct(page: Page, typed: Partial<typeof basket>) {
+  await hydrated(page, 'main form')
+  if (typed.name !== undefined) await page.getByRole('textbox', { name: 'Tên sản phẩm' }).fill(typed.name)
+  if (typed.description !== undefined) await page.getByRole('textbox', { name: 'Mô tả' }).fill(typed.description)
+  if (typed.category !== undefined) await page.getByRole('combobox', { name: 'Danh mục' }).selectOption({ label: typed.category })
+  if (typed.price !== undefined) await page.getByRole('textbox', { name: 'Giá bán (₫)' }).fill(typed.price)
+  if (typed.stock !== undefined) await page.getByRole('textbox', { name: 'Số lượng trong kho' }).fill(typed.stock)
+  if (typed.photos) await (await choosePhotos(page, typed.photos)).getByRole('button', { name: 'Xong' }).click()
+}
+
+export async function toEdit(page: Page, name: string) {
+  await toSeller(page, '/products', 'Sản phẩm của gian hàng')
+  await productRow(page, name).getByRole('link', { name: `Sửa ${name}` }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sửa sản phẩm' })).toBeVisible()
+  await settled(page)
+  await hydrated(page, 'main form')
 }
