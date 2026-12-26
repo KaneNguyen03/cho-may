@@ -1,0 +1,35 @@
+Pull request #18, docs(plan): plan PR 23 for the coverage provider the owner approved
+Builder's record, 2026-12-26 (UTC). Shared host; nothing left running.
+
+What this pull request changes: three documents. No code, so no live run of a built app and no screens.
+
+1. Checked by a script of a few lines, not kept: the titles of docs/process/plan-scope.json are the headings of
+   docs/plan.md, and entry 23 allows no path and no install that its section does not name in backticks.
+   Result: titles match true, may touch true, installs true, title format true.
+
+2. First run of the guards on this pull request: pr-title failed with
+     plan PR 13 is titled "feat(domain): pricing, vouchers and order states with the golden set", not
+     "docs(plan): plan PR 23 for the coverage provider the owner approved"
+   Cause: two lines of the description began with the words "Plan PR 13" and "Plan PR 23", and the guard reads a
+   line that starts so as the marker. The description was reworded; no guard was changed. Second run: all pass.
+
+What plan PR 23 will do, tried on its branch before this entry was written (commits not pushed):
+
+3. npm ci, then npm install --save-dev --save-exact @vitest/coverage-v8@5.1.2, one chain at the lowest priority.
+   8 packages added to the lockfile: @vitest/coverage-v8 and seven it needs.
+
+4. coverage-as-it-is.txt: npm test -- src/domain --no-file-parallelism, with the test script as
+     vitest run --coverage --coverage.include='src/domain/**' --coverage.reporter=text --coverage.thresholds.lines=95
+   7 files, 330 tests passed. Lines 98.3 % (116 of 118). Exit 0.
+   fold.mjs, money.ts, pricing.ts, states.ts, time.ts, voucher.ts: 100 %. text.ts: 95 % of lines, lines 9-13 not reached.
+   This is the folder's own tests alone. In an agent's session Vitest hides the files that are fully covered, so
+   the run was started without the session's agent variables to print the table as CI prints it.
+
+5. coverage-with-the-planted-rename.txt: the same command after the planted patch, which renames
+   src/domain/states.test.ts to states.test.ts.off. 6 files, 123 tests passed; states.ts 0 %; lines 81.35 %.
+     ERROR: Coverage for lines (81.35%) does not meet global threshold (95%)
+   Exit 1. The patch was then taken off again.
+
+6. planted-runner.txt: the repository's runner on that one case alone, plant('domain-file-loses-its-tests'): caught.
+
+Not run on the host: npm test as a whole, lint, typecheck, build, guards, npm run planted. CI carries them.
