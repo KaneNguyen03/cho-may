@@ -78,6 +78,7 @@
     "title": "Search",
     "all": "All products",
     "kicker": "Search results",
+    "resultsFor": "Search results for",
     "quoted": "“{query}”",
     "relevance": "Best match",
     "loading": "Searching…",

@@ -86,6 +86,8 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     for (const [address, query] of [['/vi/search?q=ca+phe', 'ca phe'], ['/vi/search?q=ca+fe', 'ca fe'], ['/en/search?q=C%C3%A0+ph%C3%AA', 'Cà phê'], ['/en/search?q=coffee&sort=price-asc', 'coffee']])
       expect(await searched(address), address).toMatchObject({ sound: true, shown: found(query) })
     expect(found('ca fe')).toHaveLength(2)
+    expect((await (await fetch(`${base}/vi/search?q=ca+phe`)).text()).includes('<title>“ca phe” · Tìm kiếm · Chợ Mây</title>')).toBe(true)
+    expect((await (await fetch(`${base}/vi/search`)).text()).includes('<title>Tìm kiếm · Chợ Mây</title>')).toBe(true)
     const madeUp = Array.from({ length: 12 }, (_, turn) => `/vi/search?q=${turn}zq${'xj'.repeat(turn)}&page=${turn}`)
     const hostile = ["/vi/search?q=%27%3B+drop+table+products%3B+--", `/vi/search?q=${'x'.repeat(4000)}`, '/vi/search?q=1&q=2&sort=%00&page=x', '/vi/search?q=%3Cscript%3E']
     for (const address of [...madeUp, ...hostile]) {

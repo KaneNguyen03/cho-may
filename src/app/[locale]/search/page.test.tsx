@@ -33,11 +33,13 @@ test('"ca phe" finds "Cà phê", and so does "ca fe"', async () => {
   for (const q of ['ca phe', 'Cà phê', 'ca fe']) {
     const markup = await answer(SearchPage(at('vi', { q })))
     expect(listed(markup), q).toEqual(coffee)
-    expect(markup, q).toContain(`“${q}”</h1>`)
+    expect(markup, q).toContain(`<span class="sr-only">Kết quả tìm kiếm cho </span>“${q}”</h1>`)
+    expect(markup, q).toContain('<p aria-hidden="true"')
     expect(markup, q).toContain('2 sản phẩm')
   }
   const english = await answer(SearchPage(at('en', { q: 'coffee' })))
   expect(listed(english, 'en')).toEqual(coffee)
+  expect(english).toContain('<span class="sr-only">Search results for </span>“coffee”</h1>')
   expect(english).toContain('Plain-roasted Robusta coffee, 500 g')
 })
 
@@ -100,9 +102,14 @@ test.each([
   expect(markup).toContain('Chưa thấy món nào khớp')
 })
 
-test('the page is titled in its language, kept out of search engines, and not found in a language the site lacks', async () => {
+test('the page is titled after the query in its language, kept out of search engines, and not found in a language the site lacks', async () => {
   expect(await generateMetadata(at('vi'))).toEqual({ title: 'Tìm kiếm · Chợ Mây', robots: { index: false } })
   expect(await generateMetadata(at('en'))).toEqual({ title: 'Search · Chợ Mây', robots: { index: false } })
+  expect(await generateMetadata(at('vi', { q: ' Cà   phê ' }))).toMatchObject({ title: '“Cà phê” · Tìm kiếm · Chợ Mây' })
+  expect(await generateMetadata(at('en', { q: 'zzzz' }))).toMatchObject({ title: '“zzzz” · Search · Chợ Mây' })
+  expect(await generateMetadata(at('vi', { q: 'x'.repeat(5000) }))).toMatchObject({ title: `“${'x'.repeat(longestQuery)}” · Tìm kiếm · Chợ Mây` })
+  for (const q of [['gom', 'non'], '   ', '\u0000\u202e', { $ne: '' }])
+    expect(await generateMetadata(at('vi', { q })), JSON.stringify(q)).toMatchObject({ title: 'Tìm kiếm · Chợ Mây' })
   expect(await generateMetadata(at('fr'))).toEqual({})
   await expect(SearchPage(at('fr', { q: 'gom' }))).rejects.toMatchObject({ digest: expect.stringContaining('404') })
 })

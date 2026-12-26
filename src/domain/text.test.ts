@@ -55,10 +55,18 @@ test('a query typed without diacritics meets its title in full, and "ca fe" stil
   expect(wordSimilarity('ca phe', 'Cà phê')).toBeLessThan(closeEnough)
 })
 
-test('a word that only starts like the query is not close enough', () => {
+test('a word that starts like the query is close enough only when it is one letter longer', () => {
   expect(wordSimilarity('bag', 'patterned rattan back basket')).toBeLessThan(closeEnough)
   expect(wordSimilarity('tra', 'waxed cowhide travel bag')).toBeLessThan(closeEnough)
+  expect(wordSimilarity('tra', 'bo co trang diem')).toBe(3 / 7)
+  expect(wordSimilarity('tra', 'trau ba trong gio may')).toBe(closeEnough)
   expect(wordSimilarity('tra', 'hong tra bao loc 200 g')).toBe(1)
+})
+
+test('half of a query that matches whole is close enough when the other half is no longer than it', () => {
+  expect(wordSimilarity('ca zz', 'ca phe')).toBe(closeEnough)
+  expect(wordSimilarity('ca fee', 'ca phe')).toBe(3 / 7)
+  expect(wordSimilarity('nom', 'non la')).toBe(1 / 3)
 })
 
 test('nothing is like an empty text, and an empty query is like nothing', () => {

@@ -54,8 +54,13 @@ function Results({ locale, products, asked }: Shown & { asked: unknown }) {
   const found = matching(products, query).filter(pictured)
   return (
     <>
-      <p className={`mt-3 ${kickerLine}`}>{text.search.kicker}</p>
-      <h1 className={`mt-1 ${title}`}>{fill(text.search.quoted, { query })}</h1>
+      <p aria-hidden="true" className={`mt-3 ${kickerLine}`}>
+        {text.search.kicker}
+      </p>
+      <h1 className={`mt-1 ${title}`}>
+        <span className="sr-only">{`${text.search.resultsFor} `}</span>
+        {fill(text.search.quoted, { query })}
+      </h1>
       {found.length > 0 ? (
         <Listing {...listing} products={found} kept={{ q: query }} ownOrder={text.search.relevance} />
       ) : (
