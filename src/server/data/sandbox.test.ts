@@ -18,7 +18,12 @@ const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
 }
+const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and cart.test.ts from a second sandbox with a cart of its own'
 const notTriedBecause = {
+  'cart.addToCart': byTheActor,
+  'cart.readCart': byTheActor,
+  'cart.removeFromCart': byTheActor,
+  'cart.setQuantity': byTheActor,
   'index.databaseAnswers': 'it asks for no row',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
@@ -58,7 +63,7 @@ const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
 const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
-const seeded = { ...copied, sessions: 0 }
+const seeded = { ...copied, sessions: 0, cart_items: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
@@ -195,6 +200,8 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     await refused(sql`insert into shops (sandbox_id, owner_id, name, slug, description, province) values (${mine.id}, ${onlyTheirs}, 'Trỏ sang', 'tro-sang', '', 'Huế')`, 'shops_owner')
     await refused(sql`insert into product_images (sandbox_id, product_id, position, kind, path, width, height, alt) values (${mine.id}, ${pointing.id}, 0, 'library', '/x.webp', 1, 1, '')`, 'product_images_product')
     await refused(sql`insert into sessions (token_hash, sandbox_id, user_id, expires_at) values ('tro-sang', ${mine.id}, ${onlyTheirs}, now() + interval '1 hour')`, 'sessions_user')
+    await refused(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) values (${mine.id}, ${onlyTheirs}, ${product.id}, 1)`, 'cart_items_user')
+    await refused(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) values (${mine.id}, ${buyer.id}, ${pointing.id}, 1)`, 'cart_items_product')
   })
 
   test('clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else', async () => {

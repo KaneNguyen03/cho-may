@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('the limits are the ones of design §7.3, and one for all password work together (decision B24)', () => {
+test('the limits are the ones of design §7.3, one for all password work together (decision B24) and one for changes to a cart (decision B25)', () => {
   expect(limits).toEqual({
     sandboxPerAddress: { max: 5, seconds: 3_600 },
     sandboxOverall: { max: 120, seconds: 3_600 },
@@ -22,6 +22,7 @@ test('the limits are the ones of design §7.3, and one for all password work tog
     register: { max: 5, seconds: 3_600 },
     passwordWork: { max: 30, seconds: 3_600 },
     search: { max: 60, seconds: 60 },
+    cart: { max: 120, seconds: 60 },
     checkout: { max: 20, seconds: 3_600 },
     review: { max: 20, seconds: 3_600 },
     uploadOverall: { max: 50, seconds: 86_400 },
