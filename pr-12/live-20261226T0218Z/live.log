@@ -1,0 +1,127 @@
+Plan PR 10, pull request #12, builder's log. Commit ed591ce. 2026-12-26T02:16Z
+Host conditions (the coordinator's call): no wait for load 4; single test files only, one at a time, at nice 19 and idle I/O class; no build, no full suite, no guards, no planted run here.
+Database: postgres:18 in Docker on this host (npm run db:up, db:migrate, db:seed). Each test file makes databases of its own and removes them.
+
+$ uptime
+ 02:16:22 up 29 days, 16:36,  3 users,  load average: 9.39, 9.98, 11.15
+
+$ nice -n 19 ionice -c3 node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/sandbox.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr10-sandbox
+
+ ✓ src/server/data/sandbox.test.ts > every read the data layer exports is on the list of reads tried from another sandbox 118ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a copy has the counts, the ids and the rows of the template, with its times moved up to now, and lives 24 hours 1410ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the reads answer for a new sandbox as they answer for the template 928ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readHome, called as an actor of another sandbox, gets nothing back 46ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readCatalog, called as an actor of another sandbox, gets nothing back 57ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchProducts, called as an actor of another sandbox, gets nothing back 53ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchWithinLimit, called as an actor of another sandbox, gets nothing back 902ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readHome cannot reach a sandbox that has expired 2439ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readCatalog cannot reach a sandbox that has expired 802ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchProducts cannot reach a sandbox that has expired 2104ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchWithinLimit cannot reach a sandbox that has expired 831ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > what a visitor changes is seen in their sandbox only, never in another one or in the template 230ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a row that points into another sandbox is refused 290ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else 376ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the template cannot be given an end, so clean-up can never take it 506ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making a sandbox removes the expired ones first 1203ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a sixth sandbox from one address within the hour is refused, and another address still gets one 478ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour 846ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires 861ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the address is stored nowhere, only its keyed hash 142ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > no sandbox is made without IP_HASH_SECRET, and none without a template 1367ms
+stdout | src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte
+sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): {"sandboxes":40,"rowsEach":119,"bytesEach":60416,"megabytesAt400Alive":23,"msToMakeOneMedian":37,"msToMakeOneSlowest":295,"msToRemoveEach":2,"walBytesToMakeEach":76208,"walBytesToRemoveEach":7111}
+
+ ✓ src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte 3402ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  02:16:29
+   Duration  48.81s (tests 52%, import 42%, transform 5%)
+
+
+$ nice -n 19 ionice -c3 node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/limits.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr10-sandbox
+
+ ✓ src/server/data/limits.test.ts > the limits are the ones of design §7.3 5ms
+ ✓ src/server/data/limits.test.ts > an address is kept only as a keyed hash, the same for the same address and secret 4ms
+ ✓ src/server/data/limits.test.ts > an IPv4 address written inside an IPv6 one share one key 7ms
+ ✓ src/server/data/limits.test.ts > two addresses of one IPv6 /64 share one key 6ms
+ ✓ src/server/data/limits.test.ts > a shortened IPv6 address and its long form share one key 1ms
+ ✓ src/server/data/limits.test.ts > an IPv6 address with a zone share one key 1ms
+ ✓ src/server/data/limits.test.ts > two values that are not addresses share one key 0ms
+ ✓ src/server/data/limits.test.ts > two IPv6 /64 networks have different keys 0ms
+ ✓ src/server/data/limits.test.ts > zeros in the middle and zeros at the end have different keys 2ms
+ ✓ src/server/data/limits.test.ts > an address and a value that is not one have different keys 0ms
+ ✓ src/server/data/limits.test.ts > no key is made when IP_HASH_SECRET is undefined 2ms
+ ✓ src/server/data/limits.test.ts > no key is made when IP_HASH_SECRET is "" 0ms
+ ✓ src/server/data/limits.test.ts > no key is made when IP_HASH_SECRET is "short" 0ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > sandboxPerAddress allows its number in one window, refuses the next, and starts again in the next window 181ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > sandboxOverall allows its number in one window, refuses the next, and starts again in the next window 1046ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > signIn allows its number in one window, refuses the next, and starts again in the next window 54ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > register allows its number in one window, refuses the next, and starts again in the next window 48ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > search allows its number in one window, refuses the next, and starts again in the next window 249ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > checkout allows its number in one window, refuses the next, and starts again in the next window 129ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > review allows its number in one window, refuses the next, and starts again in the next window 82ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > uploadOverall allows its number in one window, refuses the next, and starts again in the next window 236ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > calls at the same moment are all counted 129ms
+ ✓ src/server/data/limits.test.ts > the counters, in a database > a search in a sandbox is refused after sixty in a minute from one address, and the address is not stored 257ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  02:17:20
+   Duration  6.90s (tests 50%, import 41%, transform 9%, worker 1%)
+
+
+$ nice -n 19 ionice -c3 npx --no-install vitest run src/app/api/cron/cleanup/route.test.ts vercel.test.mjs --reporter=verbose
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr10-sandbox
+
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for no header 57ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for an empty header 2ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the scheme alone 1ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for another secret of the same length 2ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the secret without the scheme 3ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the secret under another scheme 1ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the secret less its last letter 1ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the secret and one letter more 2ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the secret in capitals 2ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 with nothing in it, and removes nothing, for the scheme in small letters 1ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 to everyone when CRON_SECRET is undefined 4ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 to everyone when CRON_SECRET is "" 2ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 401 to everyone when CRON_SECRET is "short" 1ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > removes what has expired and says how much, for the scheduler 6ms
+ ✓ src/app/api/cron/cleanup/route.test.ts > answers 500 with nothing in it when the clean-up fails, and says why in the log only 2ms
+ ✓ vercel.test.mjs > only main deploys, whatever the shape of the branch name 14ms
+ ✓ vercel.test.mjs > functions run in Singapore and the build goes through the production script 2ms
+ ✓ vercel.test.mjs > the scheduler asks for the clean-up route once a day, and that route exists 1ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  02:17:29
+   Duration  1.46s (import 60%, transform 28%, tests 11%, worker 1%)
+
+
+$ uptime
+ 02:17:31 up 29 days, 16:37,  3 users,  load average: 9.96, 10.12, 11.12
+
+== Earlier in the same session, before the first push ==
+
+The first run of the measuring test alone is in measure-1.log (load about 17): 57,007 bytes for one sandbox, 100 ms at the median to make one.
+
+Type-check: `nice -n 19 ionice -c3 npm run typecheck` printed "Types generated successfully" and no error.
+Lint, changed folders only: `nice -n 19 ionice -c3 npx --no-install eslint src/server/data src/server/db src/app/api/cron vercel.test.mjs` ended with exit 0 and printed nothing.
+
+Each new planted defect was applied by hand with `git apply`, its test file was run, and the patch was taken off again with `git apply -R`. Every run ended with exit 1. The tests that failed for the rule itself:
+
+- sandbox-filter-dropped-from-catalogue: "readCatalog, called as an actor of another sandbox, gets nothing back"; "what a visitor changes is seen in their sandbox only, never in another one or in the template".
+- sandbox-expiry-check-skipped: "readHome / readCatalog / searchProducts / searchWithinLimit cannot reach a sandbox that has expired", all four.
+- clean-up-removes-live-sandboxes: "clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else", and six more that need two sandboxes alive at once.
+- sandbox-address-limit-skipped: "a sixth sandbox from one address within the hour is refused, and another address still gets one".
+- clean-up-route-open-to-anyone: every "answers 401 with nothing in it, and removes nothing" case.
+
+In two of those runs a few other tests failed as well, by running out of time on this loaded host (one test then took just over 5 seconds). That test was made cheaper and the database tests were given 60 seconds afterwards. The clean record of the planted run is the `planted-defects` check in CI: 23 cases, all "caught".
+
+Not run on this host: the full suite, the build, the guards, `npm run planted`, a built app. No screens: the plan does not mark this pull request "Screens" and it changes none.

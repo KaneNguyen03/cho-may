@@ -1,0 +1,38 @@
+$ uptime
+ 02:06:45 up 29 days, 16:27,  3 users,  load average: 14.32, 13.98, 12.56
+
+$ node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/sandbox.test.ts -t 'rows, bytes and time' --reporter=verbose
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr10-sandbox
+
+ ↓ src/server/data/sandbox.test.ts > every read the data layer exports is on the list of reads tried from another sandbox
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a copy has the counts, the ids and the rows of the template, with its times moved up to now, and lives 24 hours
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the reads answer for a new sandbox as they answer for the template
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readHome, called as an actor of another sandbox, gets nothing back
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readCatalog, called as an actor of another sandbox, gets nothing back
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchProducts, called as an actor of another sandbox, gets nothing back
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchWithinLimit, called as an actor of another sandbox, gets nothing back
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readHome cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > readCatalog cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchProducts cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > searchWithinLimit cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > what a visitor changes is seen in their sandbox only, never in another one or in the template
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a row that points into another sandbox is refused
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the template cannot be given an end, so clean-up can never take it
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making a sandbox removes the expired ones first
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a sixth sandbox from one address within the hour is refused, and another address still gets one
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the address is stored nowhere, only its keyed hash
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > no sandbox is made without IP_HASH_SECRET, and none without a template
+stdout | src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte
+sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): {"sandboxes":40,"rowsEach":119,"bytesEach":57007,"megabytesAt400Alive":22,"msToMakeOneMedian":100,"msToMakeOneSlowest":991,"msToRemoveEach":5,"walBytesToMakeEach":77414,"walBytesToRemoveEach":7111}
+
+ ✓ src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte 9142ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  02:06:55
+   Duration  32.50s (import 59%, tests 32%, transform 8%)
+
