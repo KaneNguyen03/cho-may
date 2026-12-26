@@ -1,0 +1,158 @@
+Plan PR 15, feat(checkout): checkout page and the end-to-end harness. Pull request #20.
+Live run by the builder on the shared host, 2026-12-26, at commit 104f8d7.
+The host's 1-minute load was under 1 throughout; every heavy command started through scripts/wait-for-load.sh.
+Browser: the Chromium already on the host (Playwright's revision 1255, full build), named by E2E_CHROMIUM. Nothing was downloaded.
+The app under test was "next start" on 127.0.0.1 with made-up secrets, against the local Postgres 18 of "npm run db:up". No live site, no hosted database.
+
+== 1. npm run db:reset
+  sandboxes: 1
+  users: 8
+  shops: 6
+  categories: 8
+  products: 48
+  product_images: 48
+  addresses: 2
+  wallet_entries: 2
+
+== 2. npm run build (DATABASE_URL as .env.example has it)
+✓ Compiled successfully in 1735ms
+  Generating static pages using 1 worker (0/168) ...
+  Generating static pages using 1 worker (42/168) 
+  Generating static pages using 1 worker (84/168) 
+  Generating static pages using 1 worker (126/168) 
+✓ Generating static pages using 1 worker (168/168) in 8.3s
+├   /[locale]/checkout
+│ ├ ◐ /[locale]/checkout
+│ ├ ◐ /vi/checkout
+│ └ ◐ /en/checkout
+├   /[locale]/checkout/done
+│ ├ ◐ /[locale]/checkout/done
+│ ├ ◐ /vi/checkout/done
+│ └ ◐ /en/checkout/done
+
+== 3. npm run e2e: the built app in a browser, at 390 x 844 (phone) and 1440 x 900 (desktop)
+
+> e2e
+> playwright test
+
+
+Running 24 tests using 1 worker
+
+  ✓   1 [phone] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (12.2s)
+  ✓   2 [phone] › e2e/boundaries.e2e.ts:24:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.0s)
+  ✓   3 [phone] › e2e/boundaries.e2e.ts:40:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (6.1s)
+  ✓   4 [phone] › e2e/boundaries.e2e.ts:70:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (5.5s)
+  ✓   5 [phone] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (4.6s)
+  ✓   6 [phone] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.9s)
+  ✓   7 [phone] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.8s)
+  ✓   8 [phone] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (1.9s)
+  ✓   9 [phone] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.8s)
+  ✓  10 [phone] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (2.4s)
+  ✓  11 [phone] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.3s)
+  -  12 [phone] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+  ✓  13 [desktop] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (11.4s)
+  ✓  14 [desktop] › e2e/boundaries.e2e.ts:24:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.4s)
+  ✓  15 [desktop] › e2e/boundaries.e2e.ts:40:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (6.4s)
+  ✓  16 [desktop] › e2e/boundaries.e2e.ts:70:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (5.5s)
+  ✓  17 [desktop] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (4.1s)
+  ✓  18 [desktop] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.8s)
+  ✓  19 [desktop] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.7s)
+  ✓  20 [desktop] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (1.8s)
+  ✓  21 [desktop] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (2.0s)
+  ✓  22 [desktop] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (2.2s)
+  ✓  23 [desktop] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.2s)
+  -  24 [desktop] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+
+  2 skipped
+  22 passed (1.5m)
+
+== 4. The plan's "Checks" line, item by item
+- "End to end at both sizes: browse, search, add, check out by cash and by wallet."
+  buy.e2e.ts, tests 5 to 7 (phone) and 17 to 19 (desktop) above: home, a category, a product, a search for "ca phe", a second product,
+  the cart with two shops, the checkout, cash on delivery, the confirmation with two orders; the demo wallet, which then holds 1.890.000 d;
+  a wallet that is short, refused with nothing ordered. Afterwards the visitor's own product page says 38 left and a stranger's says 40.
+- "A POST from another origin is refused."
+  boundaries.e2e.ts, tests 2 and 14: the browser's own press is caught, then sent again with the visitor's cookie from
+  https://evil.example, from "null" and from http://127.0.0.1:1. Each is answered with an error status and no order; the cart still holds 1.
+  The same request from the site's own origin orders, so the refusals are of the origin and of nothing else.
+- "An axe scan of home, product, cart and checkout finds nothing serious."
+  a11y.e2e.ts, tests 1 and 13: home, product, cart, checkout, checkout with an error on it, confirmation. No serious or critical finding.
+- Beyond the plan's line: press.e2e.ts (two presses, a lost answer, a cart changed in another tab, a wrong telephone number) and the other
+  two tests of boundaries.e2e.ts (a form changed by hand; a confirmation shown to its visitor alone and never marked for a shared cache).
+
+== 5. The captures: E2E_SHOTS=<folder> npm run e2e -- e2e/screens.e2e.ts
+wait-for-load: the 1-minute load is 4.15, above 4; waiting
+
+> e2e
+> playwright test e2e/screens.e2e.ts
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 [phone] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size (8.2s)
+  ✓  2 [desktop] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size (8.4s)
+
+  2 passed (19.3s)
+cart-desktop-1440x900.png
+cart-phone-390x844.png
+checkout-desktop-1440x900.png
+checkout-empty-desktop-1440x900.png
+checkout-empty-phone-390x844.png
+checkout-field-error-desktop-1440x900.png
+checkout-field-error-phone-390x844.png
+checkout-phone-390x844.png
+checkout-wallet-short-desktop-1440x900.png
+checkout-wallet-short-phone-390x844.png
+confirmation-desktop-1440x900.png
+confirmation-not-found-desktop-1440x900.png
+confirmation-not-found-phone-390x844.png
+confirmation-phone-390x844.png
+product-after-the-order-desktop-1440x900.png
+product-after-the-order-phone-390x844.png
+
+== 6. How long a press takes here (a script kept nowhere: the same steps as buy.e2e.ts with a clock around the POST)
+Against the Postgres on this machine, the server at the lowest priority. This says nothing about a Vercel function and the hosted database.
+press 1 (Thanh toán khi nhận hàng): checkout page shown and hydrated in 649 ms; the POST answered in 419 ms, finished in 483 ms; confirmation on screen 818 ms after the press
+press 2 (Ví demo): checkout page shown and hydrated in 432 ms; the POST answered in 186 ms, finished in 224 ms; confirmation on screen 541 ms after the press
+press 3 (Thanh toán khi nhận hàng): checkout page shown and hydrated in 277 ms; the POST answered in 317 ms, finished in 339 ms; confirmation on screen 366 ms after the press
+press 4 (Ví demo): checkout page shown and hydrated in 493 ms; the POST answered in 186 ms, finished in 227 ms; confirmation on screen 557 ms after the press
+  1 passed (13.0s)
+
+== 7. The other checks of "Before a push", at the same commit
+npm run lint: exit 0
+npm run typecheck: exit 0
+npm test:  Test Files 77 passed | 7 skipped (84); Tests 1263 passed | 318 skipped (1581);
+BUILT_APP=1 vitest run src/app/[locale]/page.test.ts (with the database):  Test Files 1 passed (1); Tests 4 passed (4);
+npm run guards:
+pr-title: ok
+plan-scope: ok
+no-comments: ok
+secrets: ok
+brand: ok
+deps: ok
+doc-links: ok
+migrations: ok
+credits: ok
+image-budget: ok
+npm run planted was not run as a whole on the host; CI's planted-defects check runs all 58 cases. By hand, each with its patch in place:
+  checkout-changed-cart-ordered-anyway: caught
+  checkout-key-shared-by-every-form: caught
+  confirmation-id-read-unvalidated: caught
+  product-page-offers-the-template-stock: caught
+  sandbox-filter-dropped-from-offer: caught
+  catalogue-read-for-any-slug (made again for index.ts as it is now): caught
+
+== 8. What the earlier runs found, each answered by a later commit
+- CI, first push (9e589a7): e2e failed once at 1440 x 900 with a test that ran into its 90 s limit. Repeated here with two workers:
+  a click that followed a client-side navigation at once was aimed at a link of the page before, which Next.js keeps mounted and hidden,
+  and waited on it for ever; and a tap on the stepper before hydration was lost. The tests now wait for the page they navigate to and for
+  hydration (697b880). Afterwards the whole suite ran twice over with two workers in the headless shell: 44 passed.
+- CI, first push: planted-defects failed, because the patch of catalogue-read-for-any-slug no longer applied to src/server/data/index.ts.
+  It was made again: the same one line, failing the same test (fcca4ef).
+- Here, 697b880: the typecheck failed on two versions of playwright-core, 1.66.1 brought in as a peer beside 1.65.1. An overrides entry
+  holds it to 1.65.1.
+- Here: the axe scan found the header's cart link at 1440 x 900 (its name did not hold the text it shows). One space in src/ui/Header.tsx.
+- CI, fcca4ef: e2e failed once at 390 x 844: the axe scan read the demo bar's role button in the middle of its 150 ms change of colour.
+  The scan now runs with reduced motion (104f8d7).
+- Here: 23 tests failed in one repeated run with "Bản demo đang đầy": the demo's own limit of 120 new sandboxes an hour, reached by
+  running the suite many times within the hour. The counters of the local database were cleared; one run makes about 30 sandboxes.
