@@ -1,0 +1,47 @@
+Live run of plan PR 17 (feat(seller): shop profile, products and stock)
+Builder's host, 2026-12-26T21:50:29Z, commit 99803c3 and the uncommitted nothing: git status is clean.
+Host: 1-minute load between 0.3 and 2.1 during the run; every heavy command through scripts/wait-for-load.sh (nice 19).
+
+1. npm run db:reset                      -> template written: 8 users, 6 shops, 8 categories, 48 products, 48 product_images, 2 addresses, 2 wallet_entries, 5 vouchers
+2. env $(cat .env.example) npm run build -> exit 0; /[locale]/seller, /seller/profile, /seller/products, /seller/products/new, /seller/products/edit are partial prerenders
+3. BUILT_APP=1 vitest run 'src/app/[locale]/page.test.ts', database out of reach -> 2 passed, 2 skipped
+   the same with DATABASE_URL set                                               -> 4 passed
+4. npm run e2e (next start on 127.0.0.1:3187, Chromium, 390x844 and 1440x900)   -> 48 passed, 4 skipped (the captures, taken in step 5)
+5. E2E_SHOTS=<folder> npm run e2e -- e2e/screens.e2e.ts                         -> 4 passed, 60 captures
+6. npm run lint, npm run typecheck                                              -> exit 0
+7. npm test (unit, coverage of src/domain)                                      -> Tests  1351 passed | 515 skipped (1866)
+8. npm run test:db (every test file against Postgres 18)                        -> Tests  1863 passed | 3 skipped (1866)
+9. npm run guards                                                               -> exit 0 (pr-title, plan-scope and deps skip without a pull request)
+10. npm run planted                                                             -> see planted.log beside this file
+
+The plan's checks, one by one, and where each was seen:
+- "seller B cannot touch seller A's shop or products"
+    products.test.ts "seller B cannot read, change, hide or delete a product of seller A...": each answer is { refused: 'missing' }, every row of the sandbox as before.
+    authz.matrix.test.ts: readProduct, saveProduct, showOrHide, deleteProduct allowed to sellerA only; saveShop and readShop reach the caller's own shop.
+    In a browser (seller-boundaries.e2e.ts): the edit address of another shop's product says "Khong tim thay san pham nay"; the form with its hidden field changed to that product is answered "Khong tim thay san pham hoac gian hang nay trong ban demo cua ban." and that product's page still shows 119.000 d.
+- "a changed title sends an active product back to pending, a changed price does not"
+    products.test.ts "a changed title, description, photograph or category...": price 105.000, deal 75.000, stock 3 -> status active, the catalogue of the sandbox shows them; a new title -> pending, gone from the catalogue and the search.
+    In a browser (seller.e2e.ts): price 123000 saved -> "Da luu. Gia va so luong moi co hieu luc ngay.", the product page shows 123.000 d and "Con 3 san pham"; a new title -> "...san pham cho duyet lai va tam roi cho.", its address answers "Khong tim thay trang nay".
+- "a product with orders is hidden, not deleted"
+    products.test.ts "a product nobody ordered is deleted...": after an order of two cups, delete answers { hidden: true }, the row is there with status hidden, the order still reads its line.
+    In a browser: "San pham da co don hang nen duoc an di thay vi xoa."; the buyer's order list still shows the cup.
+- "a pending shop's products are not listed"
+    products.test.ts "the products of a shop that waits for approval, was rejected or is suspended...": 36 products left in the catalogue, the search finds none of the shop's, the cart refuses them.
+    shops.test.ts: a shop a buyer opens is pending, on no catalogue page, and its owner creates nothing.
+- "Planted defect: drop the ownership check": seller-ownership-check-dropped -> caught.
+- Visible result, "the demo seller edits the shop and creates a product, which shows as waiting for approval": seller.e2e.ts, first test, at both sizes; captures seller-profile, seller-product-filled, seller-products-after-creating.
+
+Measured (src/server/data/sandbox.test.ts, the last test, run alone three times):
+sandbox at its bound: {"checkouts":20,"rowsOfOrders":1484,"rowsASellerAdds":46,"bytesOfANewSandbox":73728,"bytesASellerAdds":49152,"bytesOfItsOrders":958464,"megabytesAt400":413}
+sandbox at its bound: {"checkouts":20,"rowsOfOrders":1484,"rowsASellerAdds":46,"bytesOfANewSandbox":73728,"bytesASellerAdds":49152,"bytesOfItsOrders":966656,"megabytesAt400":416}
+sandbox at its bound: {"checkouts":20,"rowsOfOrders":1484,"rowsASellerAdds":46,"bytesOfANewSandbox":73728,"bytesASellerAdds":49152,"bytesOfItsOrders":871248,"megabytesAt400":379}
+
+Page weight for a visitor without a sandbox, bytes compressed with gzip, this build on 127.0.0.1 against the public site of main, one GET each:
+/vi                      this build 37682   main 25568
+/vi/c/thu-cong           this build 20422   main 20338
+/vi/shop/may-tre-la      this build 22282   main 21880
+/vi/p/non-la-co-dan-tay  this build 15970   main 12720
+/vi/search?q=ca+phe      this build 16287   main 13025
+A product page of this build holds two buy forms: one in the page written ahead, one in the answer for the request.
+
+The wrapping rule (main { overflow-wrap: anywhere }): 78 captures of the checkout and seller screens before and after it, and 14 pages with and without it in one browser, compared pixel by pixel: the only pixels that differ are clock texts, the deal countdown and one button caught in its colour change.
