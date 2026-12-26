@@ -1,0 +1,236 @@
+Plan PR 13, pull request #15: the builder's record of the fix round after the review at e9405ab
+Commit: 70c7c802f356b0d11fc6ee8adfe6a3c29ad597e6   Node: v26.13.1   Vitest: 5.1.2   Run on: 2026-12-26T12:48Z
+
+As in the first record there is no live run on a built app: no screen, and nothing in the app calls these files.
+No full test suite, build, guards or planted run was started on the shared host. Each command ran alone under nice -n 19.
+
+== 1. Every finding of the review, reproduced on the rules as they were at e9405ab, before any change
+A throwaway test file printed these and was removed again; F5 is the random loop and the golden file run with the left-over đồng handed to the first shops that have a remainder.
+F1 = may the seller hide; what an edit of the title makes of a hidden product; may the seller show it again
+F2 = an active product after an edit of 'images', and of 'Title'
+F3 = 7.014 over 75.150 and 25.050, then the same two the other way round; 2 over 1 and 3, then over 3 and 1
+F4 = line total with a deal price of 0; with a deal price of 60.000 on a price of 50.000; the order a deal price of 0 gives
+N  = what a fixed code of 0 takes off; two order totals; whether they sum past the integer column
+F1 true hidden true
+F2 active active
+F3 [ 5261, 1753 ] [ 1754, 5260 ] [ 1, 1 ] [ 2, 0 ]
+F4 0 60000 [{"subtotalVnd":0,"discountVnd":0,"shippingVnd":15000,"totalVnd":15000}]
+N 0 [ 2147400000, 95000 ] true
+      Tests  5 passed (5)
+F5 random loop, đồng left over handed to the first shops with a remainder:       Tests  2 passed (2)
+F5 golden and edges, same break: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+F5 golden and edges, same break:       Tests  2 failed | 57 passed (59)
+N seed abc:    × the same seed makes the same carts, and another seed makes others 8ms
+N seed abc: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+N seed abc:       Tests  1 failed | 1 passed (2)
+
+== The five new golden carts against the rules as they were at e9405ab (cart order): they have to fail
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/pricing.test.ts > golden cart: the same two shops listed the other way…
+ FAIL  src/domain/pricing.test.ts > golden cart: two equal shops listed with the later i…
+ FAIL  src/domain/pricing.test.ts > golden cart: three equal shops listed out of id order
+      Tests  3 failed | 61 passed (64)
+
+== Findings 1 and 2: the new state tests against the rules as they were at e9405ab: they have to fail
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/domain/states.test.ts > product: hidden → pending by the seller is allowed
+ FAIL  src/domain/states.test.ts > only a change of price or stock applies at once: any other change sends a product on sale or hidden back to pending
+ FAIL  src/domain/states.test.ts > a seller cannot hide a product, change what it shows and put it back on sale unreviewed
+ FAIL  src/domain/states.test.ts > a field name the rule does not know is reviewed, never let through
+ FAIL  src/domain/states.test.ts > an edit moves no product that is neither on sale nor hidden, and every move it makes is in the table
+      Tests  5 failed | 202 passed (207)
+
+== 2. The commits of the fix round: the five golden carts before the tie rule
+09324b4 2026-12-26T12:44:03+00:00 test(domain): five golden carts for equal remainders, worked out by hand first
+70c7c80 2026-12-26T12:48:08+00:00 fix(domain): answer the review of pull request #15
+
+== Each domain test file, alone, on the fixed rules
+--- npx --no-install vitest run src/domain/money.test.ts --reporter=default
+
+ RUN  v5.1.2 <repository>
+
+ ✓ src/domain/money.test.ts (12 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  12:47:21
+   Duration  220ms (transform 37%, import 34%, tests 18%, worker 11%)
+
+--- npx --no-install vitest run src/domain/pricing.test.ts --reporter=default
+
+ RUN  v5.1.2 <repository>
+
+stdout | src/domain/pricing.test.ts > the report: every golden cart with its totals
+golden carts, one sum for each shop: subtotal − discount + shipping = total
+one thing under the threshold: 45.000 − 0 + 15.000 = 60.000
+two lines add up to free shipping: 105.000 − 0 + 0 = 105.000
+the free-shipping threshold exactly: 99.000 − 0 + 0 = 99.000
+one đồng under the threshold: 98.999 − 0 + 15.000 = 113.999
+one đồng over the threshold: 99.001 − 0 + 0 = 99.001
+ten of one product: 125.000 − 0 + 0 = 125.000
+ten of a cheap product, still under: 90.000 − 0 + 15.000 = 105.000
+a deal price replaces the price: 89.000 − 0 + 15.000 = 104.000
+a deal price reaching the threshold by quantity: 99.000 − 0 + 0 = 99.000
+a deal line beside a full-price line: 149.000 − 0 + 0 = 149.000
+an empty cart: no order
+two shops, each judged on its own: 120.000 − 0 + 0 = 120.000 | 40.000 − 0 + 15.000 = 55.000
+two shops over the threshold only together: 60.000 − 0 + 15.000 = 75.000 | 50.000 − 0 + 15.000 = 65.000
+ten per cent under its cap [MAY10]: 200.000 − 20.000 + 0 = 180.000
+ten per cent exactly at its cap [MAY10]: 300.000 − 30.000 + 0 = 270.000
+ten per cent stopped by its cap [MAY10]: 450.000 − 30.000 + 0 = 420.000
+the last đồng before the cap [MAY10]: 299.990 − 29.999 + 0 = 269.991
+the first đồng the cap takes back [MAY10]: 300.010 − 30.000 + 0 = 270.010
+the minimum spend exactly [MAY10]: 100.000 − 10.000 + 0 = 90.000
+one đồng under the minimum spend [MAY10, refused: below-minimum]: 99.999 − 0 + 0 = 99.999
+a percentage rounds down [MAY10]: 100.009 − 10.000 + 0 = 90.009
+a fixed amount at its minimum spend [GIAM20K]: 150.000 − 20.000 + 0 = 130.000
+one đồng under a fixed code's minimum [GIAM20K, refused: below-minimum]: 149.999 − 0 + 0 = 149.999
+the minimum spend counts deal prices [GIAM20K, refused: below-minimum]: 140.000 − 0 + 0 = 140.000
+a percentage on an order that still pays the fee [TET7]: 50.000 − 3.500 + 15.000 = 61.500
+seven per cent of an awkward amount [TET7]: 99.990 − 6.999 + 0 = 92.991
+a discount does not bring the fee back [TET7]: 99.000 − 6.930 + 0 = 92.070
+a percentage that rounds to nothing [TET7]: 14 − 0 + 15.000 = 15.014
+a code worth more than the cart [CHAO50K]: 30.000 − 30.000 + 15.000 = 15.000
+a code worth exactly the cart [CHAO50K]: 50.000 − 50.000 + 15.000 = 15.000
+ten of one product with a capped code [MAY10]: 350.000 − 30.000 + 0 = 320.000
+one code across two shops, in proportion [MAY10]: 200.000 − 20.000 + 0 = 180.000 | 100.000 − 10.000 + 0 = 90.000
+one code across two shops, one of which pays the fee [MAY10]: 150.000 − 15.000 + 0 = 135.000 | 50.000 − 5.000 + 15.000 = 60.000
+three equal shops and two đồng left over [GIAM20K]: 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.666 + 0 = 93.334
+the đồng left over go to the largest remainders, not to the first shops [CHAO50K]: 100.000 − 15.151 + 0 = 84.849 | 110.000 − 16.667 + 0 = 93.333 | 120.000 − 18.182 + 0 = 101.818
+a capped percentage across two shops with one đồng left [MAY10]: 250.000 − 21.429 + 0 = 228.571 | 100.001 − 8.571 + 0 = 91.430
+two equal shops and one đồng left over [TET7]: 50.050 − 3.504 + 15.000 = 61.546 | 50.050 − 3.503 + 15.000 = 61.547
+four shops and three đồng left over [CHAO50K]: 10.000 − 7.143 + 15.000 = 17.857 | 10.000 − 7.143 + 15.000 = 17.857 | 10.000 − 7.143 + 15.000 = 17.857 | 40.000 − 28.571 + 15.000 = 26.429
+a code worth more than a two-shop cart [CHAO50K]: 20.000 − 20.000 + 15.000 = 15.000 | 25.000 − 25.000 + 15.000 = 15.000
+deals, two shops and a fixed code at its minimum [GIAM20K]: 99.000 − 13.200 + 0 = 85.800 | 51.000 − 6.800 + 15.000 = 59.200
+a code that is switched off [TAMNGUNG, refused: inactive]: 200.000 − 0 + 0 = 200.000
+a code that has not started [SAPTOI, refused: not-started]: 200.000 − 0 + 0 = 200.000
+a code that has ended [HETHAN, refused: ended]: 200.000 − 0 + 0 = 200.000
+a code with no use left [HETLUOT, refused: used-up]: 200.000 − 0 + 0 = 200.000
+a code this buyer has used before [MAY10, refused: already-used]: 200.000 − 0 + 0 = 200.000
+equal remainders between unequal shops [TET7]: 75.150 − 5.261 + 15.000 = 84.889 | 25.050 − 1.753 + 15.000 = 38.297
+the same two shops listed the other way round [TET7]: 25.050 − 1.753 + 15.000 = 38.297 | 75.150 − 5.261 + 15.000 = 84.889
+equal remainders go by id, not by size [TET7]: 25.050 − 1.754 + 15.000 = 38.296 | 75.150 − 5.260 + 15.000 = 84.890
+two equal shops listed with the later id first [TET7]: 50.050 − 3.503 + 15.000 = 61.547 | 50.050 − 3.504 + 15.000 = 61.546
+three equal shops listed out of id order [GIAM20K]: 100.000 − 6.666 + 0 = 93.334 | 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.667 + 0 = 93.333
+
+ ✓ src/domain/pricing.test.ts (68 tests) 30ms
+
+ Test Files  1 passed (1)
+      Tests  68 passed (68)
+   Start at  12:47:22
+   Duration  245ms (tests 42%, import 33%, transform 17%, worker 8%)
+
+--- npx --no-install vitest run src/domain/pricing.random.test.ts --reporter=default
+
+ RUN  v5.1.2 <repository>
+
+ ✓ src/domain/pricing.random.test.ts (2 tests) 1396ms
+   ✓ 10000 random carts from seed 20261226: the shares sum exactly, the đồng left over go to the largest remainders, and the order of the shops changes nothing 1390ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:47:23
+   Duration  1.62s (tests 98%, import 1%, transform 1%)
+
+--- npx --no-install vitest run src/domain/voucher.test.ts --reporter=default
+
+ RUN  v5.1.2 <repository>
+
+ ✓ src/domain/voucher.test.ts (20 tests) 11ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  12:47:25
+   Duration  212ms (import 42%, tests 24%, transform 21%, worker 13%)
+
+--- npx --no-install vitest run src/domain/states.test.ts --reporter=default
+
+ RUN  v5.1.2 <repository>
+
+stdout | src/domain/states.test.ts > the report: the full order-state table
+order states: who may move an order from the row to the column
+from \ to             pending               confirmed             shipping              delivered             cancelled             
+pending               —                     seller                —                     —                     buyer, seller, admin  
+confirmed             —                     —                     seller                —                     buyer, seller, admin  
+shipping              —                     —                     —                     seller                admin                 
+delivered             —                     —                     —                     —                     —                     
+cancelled             —                     —                     —                     —                     —                     
+
+ ✓ src/domain/states.test.ts (207 tests) 28ms
+
+ Test Files  1 passed (1)
+      Tests  207 passed (207)
+   Start at  12:47:26
+   Duration  901ms (import 88%, transform 7%, tests 4%, worker 1%)
+
+
+== Lint of the folder, and the type check
+--- npx --no-install eslint src/domain
+exit 0
+--- scripts/wait-for-load.sh npm run typecheck
+
+> typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+exit 0
+
+== Each planted patch of this pull request, applied by hand to the fixed rules, its one check run, the patch taken out again
+--- free-shipping-one-dong-early (src/domain/pricing.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 66 passed (68)
+ FAIL  src/domain/pricing.test.ts > golden cart: one đồng under the threshold
+ FAIL  src/domain/pricing.test.ts > shipping is 15.000 ₫ under a shop subtotal of 99.000 ₫ and free from it
+--- allocation-remainder-dropped (src/domain/pricing.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  13 failed | 55 passed (68)
+ FAIL  src/domain/pricing.test.ts > a larger remainder still comes before an earlier id
+ FAIL  src/domain/pricing.test.ts > between equal remainders the shop whose id sorts first is served, wherever it stands in the list
+ FAIL  src/domain/pricing.test.ts > golden cart: a capped percentage across two shops wi…
+ FAIL  src/domain/pricing.test.ts > golden cart: equal remainders between unequal shops
+ FAIL  src/domain/pricing.test.ts > golden cart: equal remainders go by id, not by size
+ FAIL  src/domain/pricing.test.ts > golden cart: four shops and three đồng left over
+--- buyer-cancels-a-shipped-order (src/domain/states.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 206 passed (207)
+ FAIL  src/domain/states.test.ts > order: shipping → cancelled by the buyer is refused
+--- left-over-dong-to-the-first-shops (src/domain/pricing.random.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+ FAIL  src/domain/pricing.random.test.ts > 10000 random carts from seed 20261226: the shares sum exactly, the đồng left over go to the largest remainders, and the order of the shops changes nothing
+--- equal-remainders-by-list-order (src/domain/pricing.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 64 passed (68)
+ FAIL  src/domain/pricing.test.ts > between equal remainders the shop whose id sorts first is served, wherever it stands in the list
+ FAIL  src/domain/pricing.test.ts > golden cart: the same two shops listed the other way…
+ FAIL  src/domain/pricing.test.ts > golden cart: three equal shops listed out of id order
+ FAIL  src/domain/pricing.test.ts > golden cart: two equal shops listed with the later i…
+--- hidden-product-edited-without-review (src/domain/states.test.ts): check exit 1;⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 204 passed (207)
+ FAIL  src/domain/states.test.ts > a seller cannot hide a product, change what it shows and put it back on sale unreviewed
+ FAIL  src/domain/states.test.ts > an edit moves no product that is neither on sale nor hidden, and every move it makes is in the table
+ FAIL  src/domain/states.test.ts > only a change of price or stock applies at once: any other change sends a product on sale or hidden back to pending
+
+== The random loop with other seeds, and with a seed that is not a number
+PRICING_SEED=1:       Tests  2 passed (2)
+PRICING_SEED=7:       Tests  2 passed (2)
+PRICING_SEED=123456789:       Tests  2 passed (2)
+PRICING_SEED=abc: Error: PRICING_SEED has to be a whole number, and is "abc"
+
+== Line coverage of src/domain, by hand, as in the first record (Node's built-in coverage; the stand-in files are in ../live-20261226T1217Z/coverage-by-hand/). Not Vitest's count.
+ℹ tests 330
+ℹ pass 330
+ℹ fail 0
+ℹ start of coverage report
+ℹ -------------------------------------------------------------
+ℹ file         | line % | branch % | funcs % | uncovered lines
+ℹ -------------------------------------------------------------
+ℹ src          |        |          |         | 
+ℹ  domain      |        |          |         | 
+ℹ   fold.mjs   | 100.00 |   100.00 |  100.00 | 
+ℹ   money.ts   | 100.00 |   100.00 |  100.00 | 
+ℹ   pricing.ts | 100.00 |   100.00 |  100.00 | 
+ℹ   states.ts  | 100.00 |   100.00 |  100.00 | 
+ℹ   text.ts    |  94.03 |   100.00 |   71.43 | 9-10 13-14
+ℹ   time.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ   voucher.ts | 100.00 |   100.00 |  100.00 | 
+ℹ -------------------------------------------------------------
+ℹ all files    |  98.65 |   100.00 |   94.87 | 
+ℹ -------------------------------------------------------------
+ℹ end of coverage report
