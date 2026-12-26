@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { VisitorsOffer } from '../../../../features/cart/Visitor'
+import { myCart } from '../../../../features/cart/mine'
+import { BuyOffer } from '../../../../features/cart/Visitor'
 import { myCatalog } from '../../../../features/catalog/mine'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { titleOf } from '../../../../features/catalog/ProductGrid'
@@ -8,6 +9,7 @@ import { Visitors } from '../../../../features/catalog/Visitors'
 import { ProductView } from '../../../../features/product/ProductView'
 import { isLocale } from '../../../../i18n/locales'
 import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
+import type { CartLine } from '../../../../server/data/cart'
 
 type Props = PageProps<'/[locale]/p/[slug]'>
 
@@ -23,6 +25,11 @@ async function asked(params: Props['params']) {
 
 const productIn = (catalog: Catalog | undefined, slug: string) => catalog?.products.find((each) => each.slug === slug)
 
+async function theirCatalogAndCart() {
+  const [theirs, { lines }] = await Promise.all([myCatalog(), myCart()])
+  return theirs && { catalog: theirs, lines }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) return {}
@@ -37,11 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
-  const page = (theirs: Catalog | undefined) => {
-    const shown = theirs ?? catalog
+  const page = (theirs: { catalog: Catalog; lines: CartLine[] } | undefined) => {
+    const shown = theirs?.catalog ?? catalog
     const product = productIn(shown, slug)
     if (!shown || !product) return <NotFound locale={locale} />
-    return <ProductView catalog={shown} product={product} locale={locale} offer={<VisitorsOffer product={product} locale={locale} />} />
+    return <ProductView catalog={shown} product={product} locale={locale} offer={<BuyOffer product={product} locale={locale} held={theirs?.lines.find((line) => line.slug === slug)?.quantity} />} />
   }
-  return <Visitors read={myCatalog}>{page}</Visitors>
+  return <Visitors read={theirCatalogAndCart}>{page}</Visitors>
 }

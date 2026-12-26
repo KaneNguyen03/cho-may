@@ -16,8 +16,9 @@ vi.mock('../../../../server/data', async () => {
     catalog[kind].some((row) => row.slug === slug) ? catalog : undefined
   return { templateCatalog, templateCatalogWith }
 })
-const mine = vi.hoisted(() => ({ catalog: undefined as Catalog | undefined }))
+const mine = vi.hoisted(() => ({ catalog: undefined as Catalog | undefined, lines: [] as { slug: string; quantity: number }[] }))
 vi.mock('../../../../features/catalog/mine', () => ({ myCatalog: async () => mine.catalog }))
+vi.mock('../../../../features/cart/mine', () => ({ myCart: async () => ({ lines: mine.lines }) }))
 vi.mock('../../../../server/auth/actor', () => ({ getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 
@@ -29,7 +30,7 @@ const at = (locale: string, slug: string, search: Record<string, string | string
   searchParams: Promise.resolve(search),
 })
 
-beforeEach(() => void (mine.catalog = undefined))
+beforeEach(() => void Object.assign(mine, { catalog: undefined, lines: [] }))
 
 async function written(page: Promise<ReactNode>) {
   const stream = await renderToReadableStream(await page, { progressiveChunkSize: 1_000_000 })
@@ -158,6 +159,10 @@ test('a visitor who has a sandbox is shown the category, the shop and the produc
   expect([/123\.000\s₫/.test(product), product.includes('Còn 2 sản phẩm'), /69\.000\s₫/.test(product), product.includes('Mây Tre Lá Mới</h2>')]).toEqual([true, true, false, true])
   expect(await written(ProductPage(at('vi', 'non-la-co-dan-tay')))).toContain('Không tìm thấy trang này</h1>')
   expect(await productRoute.generateMetadata(at('vi', cup.slug))).toMatchObject({ title: `${cup.title} · Chợ Mây` })
+  mine.lines = [{ slug: cup.slug, quantity: 2 }]
+  const held = await written(ProductPage(at('vi', cup.slug)))
+  expect([held.includes('Trong giỏ của bạn đã có 2 món này.'), held.split('value="add"').length - 1]).toEqual([true, 0])
+  expect((await written(ProductPage(at('vi', 'binh-gom-men-ngoc-co-nho')))).split('value="add"').length - 1).toBe(1)
 })
 
 test('a product, a shop and a category that only the visitor\'s own sandbox has are shown to them, at an address the template answers with not found', async () => {
@@ -180,4 +185,6 @@ test('until the visitor\'s own page arrives the template\'s stands in for it, ma
     expect([standIn.includes('<div data-standing-in="" class="contents"><main id="main"'), standIn.includes('</h1>')]).toEqual([true, true])
   }
   expect(await written(ProductPage(at('vi', cup.slug)))).not.toContain('data-standing-in')
+  const whole = renderToString(await ProductPage(at('vi', cup.slug)))
+  expect([whole.split('value="add"').length - 1, whole.includes('aria-busy="true"')], 'the stand-in holds one buy form and nothing that is read later').toEqual([1, false])
 })
