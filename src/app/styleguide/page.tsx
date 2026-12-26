@@ -5,6 +5,7 @@ import { Cards } from './cards'
 import { Controls } from './controls'
 import { Details, Feedback } from './details'
 import { Foundations } from './foundations'
+import { Lists } from './lists'
 import { header, Navigation } from './navigation'
 import { wrap } from './Specimen'
 
@@ -34,6 +35,7 @@ export default function StyleguidePage() {
         <Controls />
         <Details />
         <Cards />
+        <Lists />
         <Navigation />
         <Feedback />
       </main>

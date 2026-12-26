@@ -1,6 +1,6 @@
 import { Button, ButtonLink } from '../../ui/Button'
 import { Checkbox, Radio } from '../../ui/Choice'
-import { Field, Select } from '../../ui/Field'
+import { Field, Select, TextArea } from '../../ui/Field'
 import { QuantityStepper } from '../../ui/QuantityStepper'
 import { Section, Specimen } from './Specimen'
 
@@ -60,6 +60,10 @@ export function Controls() {
             hint="Dùng để đăng nhập."
           />
           <Field label="Mã gian hàng" name="shop" defaultValue="may-tre-la" disabled />
+        </Specimen>
+        <Specimen name="Ô nhập nhiều dòng: có gợi ý, báo lỗi" className={fields}>
+          <TextArea label="Lời giới thiệu" name="about" rows={4} defaultValue="Đồ đan lát, gốm sứ và vật dụng trong nhà làm thủ công." hint="Tối đa 300 ký tự, viết thành một đoạn." />
+          <TextArea label="Mô tả" name="description" rows={4} error="Hãy nhập mô tả, tối đa 500 ký tự." />
         </Specimen>
         <Specimen name="Ô chọn: thường, báo lỗi, khóa" className={fields}>
           <Select label="Tỉnh, thành phố" name="province" defaultValue="Đà Nẵng">

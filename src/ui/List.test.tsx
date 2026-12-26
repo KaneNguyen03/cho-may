@@ -22,7 +22,7 @@ test('a list is a table with a name, a header for every column and a row for eve
 test('on a phone the header is kept for a screen reader only, each row is a card, and a cell shows its column\'s name unless its column is wide', () => {
   const { container } = render(<List label="Sản phẩm" columns={columns} rows={rows} />)
   expect([container.querySelector('thead')?.className.includes('sr-only'), container.querySelector('thead')?.className.includes('lg:not-sr-only')]).toEqual([true, true])
-  expect([container.querySelector('tbody tr')?.className.startsWith('grid '), container.querySelector<HTMLElement>('tbody tr')?.style.gridTemplateColumns]).toEqual([true, 'repeat(2, minmax(0, 1fr))'])
+  expect([container.querySelector('tbody tr')?.className.startsWith('grid '), container.querySelector<HTMLElement>('tbody tr')?.style.gridTemplateColumns]).toEqual([true, 'repeat(2, minmax(0px, 1fr))'])
   const cells = [...container.querySelectorAll('tbody tr:first-child td')]
   expect(cells.map((cell) => cell.querySelector('span[aria-hidden=true]')?.textContent)).toEqual([undefined, 'Giá', 'Kho', undefined])
   expect(cells.map((cell) => cell.className.includes('col-span-full'))).toEqual([true, false, false, true])
