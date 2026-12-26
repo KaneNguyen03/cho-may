@@ -159,7 +159,7 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     const sellerB = await as(sellerA.sandboxId, sql`u.email = 'vuon@chomay.example'`)
     const theForm = await form(sellerA, cup)
     const before = await everyRowOf(sellerA.sandboxId)
-    expect(await readProduct(sellerB, { product: cup }, database.db)).toEqual({ refused: 'missing' })
+    expect(await readProduct(sellerB, { product: cup }, database.db)).toEqual({ categories: [], room: 0, refused: 'missing' })
     expect(await saveProduct(sellerB, { ...theForm, stock: 0, dealPriceVnd: 1, title: 'Của B' }, database.db)).toEqual({ refused: 'missing' })
     expect(await showOrHide(sellerB, { product: cup, shown: false }, database.db)).toEqual({ refused: 'missing' })
     expect(await deleteProduct(sellerB, { product: cup }, database.db)).toEqual({ refused: 'missing' })
