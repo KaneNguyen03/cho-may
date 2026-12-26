@@ -111,7 +111,7 @@
   },
   "23": {
     "title": "test(domain): enforce 95 % line coverage of src/domain in CI",
-    "mayTouch": ["package.json", "evals/planted/**", "docs/quality/README.md"],
+    "mayTouch": ["package.json", "evals/planted/**", "docs/quality/README.md", "src/app/[locale]/page.test.ts"],
     "installs": ["@vitest/coverage-v8"]
   }
 }

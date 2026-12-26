@@ -295,8 +295,8 @@ By phase: foundations (1 to 4), a live read-only shop (5 to 9), the sandbox and 
 ## PR 23 — `test(domain): enforce 95 % line coverage of src/domain in CI`
 
 - **Gate:** O3 answered: the owner approved the install on 2026-12-26.
-- **May touch:** `package.json`, the lockfile, `evals/planted/**`, `docs/quality/README.md`.
+- **May touch:** `package.json`, the lockfile, `evals/planted/**`, `docs/quality/README.md`, `src/app/[locale]/page.test.ts`.
 - **Installs:** `@vitest/coverage-v8` at 5.1.2, the version of the installed Vitest, as a dev dependency.
-- **Change:** `npm test`, which is the `unit` check, measures the line coverage of `src/domain` with Vitest and fails under 95 %. It is the check of PR 13 that merged without being enforced.
+- **Change:** `npm test`, which is the `unit` check, measures the line coverage of `src/domain` with Vitest and fails under 95 %. It is the check of PR 13 that merged without being enforced. It also repairs the test of the built app in `src/app/[locale]/page.test.ts` that fails about one run in 64, found while this entry was written (the coordinator's call of 2026-12-26): the session token it makes nobody's stays valid when it already starts with `-`.
 - **Visible result:** the log of `unit` lists every file of `src/domain` with its coverage.
-- **Checks:** `unit` passes on the rules as they are and fails when a file of `src/domain` loses its tests. Planted defect: the tests of one domain file no longer run.
+- **Checks:** `unit` passes on the rules as they are and fails when a file of `src/domain` loses its tests. The token that test makes nobody's differs from the issued one whatever its first character, and the old line is shown failing on a token that starts with `-`. Planted defect: the tests of one domain file no longer run.
