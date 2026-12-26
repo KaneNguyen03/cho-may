@@ -25,6 +25,7 @@ async function addAsABuyer(asked: { product: string; quantity: string }) {
 }
 
 export async function changeCart(_: CartState, form: FormData): Promise<CartState> {
+  if (!(form instanceof FormData)) return { refused: 'unavailable' }
   const asked = { product: typed(form, 'product'), quantity: typed(form, 'quantity') }
   const how = form.get('do')
   const { refused, ...answer }: CartState = await orResting<CartState>(async () => {

@@ -231,7 +231,10 @@
       "wallet": "The demo wallet does not hold enough for this order. Nothing was ordered: you can choose cash on delivery.",
       "changed": "The cart, a price or the stock changed since this page opened. Nothing was ordered: look over the order and press place order again.",
       "unsure": "No answer came back, so it is not known whether the order went through. Press place order again: you will not be ordered twice.",
-      "limit": "Your demo has placed too many orders this hour. Please try again later."
+      "limit": "Your demo has placed too many orders this hour. Please try again later.",
+      "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
+      "spent": "This demo has placed 25 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
+      "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again."
     },
     "doneKicker": "Done",
     "doneTitle": "Order placed",
@@ -247,7 +250,32 @@
     "paid": "Paid",
     "again": "Keep browsing",
     "missingTitle": "This order is not here",
-    "missingNote": "An order can be seen only in the demo it was placed in, and goes when that demo ends."
+    "missingNote": "An order can be seen only in the demo it was placed in, and goes when that demo ends.",
+    "code": "Discount code",
+    "codeLabel": "Enter a code",
+    "codeApply": "Apply the code",
+    "codeRemove": "Remove the code",
+    "codeUse": "Use code",
+    "codeOffers": "Codes you can use now",
+    "codeNone": "Your demo has no code that can be used right now.",
+    "codeApplied": "{amount} taken off this checkout.",
+    "offPercent": "{value} % off",
+    "offFixed": "{amount} off",
+    "offUpTo": "up to {amount}",
+    "offFrom": "on orders from {amount}",
+    "codeSaid": {
+      "unknown": "There is no such discount code.",
+      "inactive": "This code is no longer in use.",
+      "not-started": "This code cannot be used yet.",
+      "ended": "This code has ended.",
+      "used-up": "This code has no uses left.",
+      "already-used": "You have already used this code. Each buyer uses a code once.",
+      "below-minimum": "This code needs items worth {amount} or more."
+    },
+    "discount": "Discount",
+    "discountBy": "Discount ({code})",
+    "toOrders": "See your orders",
+    "placedBefore": "Your demo already holds {count} orders. If you have just pressed place order, your order is there."
   },
   "home": {
     "categories": "Categories",
@@ -271,5 +299,73 @@
     "seeAll": "See all",
     "stars": "{rating} out of 5 stars",
     "sold": "{count} sold"
+  },
+  "orders": {
+    "title": "Your orders",
+    "crumb": "Orders",
+    "loading": "Opening your orders…",
+    "needsScript": "The orders page needs JavaScript to show.",
+    "tabs": "Orders by state",
+    "all": "All",
+    "tab": "{label} ({count})",
+    "status": {
+      "pending": "Waiting for confirmation",
+      "confirmed": "Confirmed",
+      "shipping": "On its way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "payment": {
+      "unpaid": "Not paid yet",
+      "paid": "Paid",
+      "refunded": "Refunded"
+    },
+    "emptyTitle": "You have no orders yet",
+    "emptyNote": "Pick a few things at the market, press “Add to cart” and place an order: it will show here.",
+    "noneTitle": "No order is in this state",
+    "noneNote": "Choose “All” to see every order of yours.",
+    "placedAt": "Placed {at}",
+    "andMore": "{name} and {count} more",
+    "total": "Order total",
+    "view": "View order",
+    "kicker": "Order",
+    "from": "Order from {shop}",
+    "progress": "Progress of the order",
+    "items": "What was ordered",
+    "pay": "Payment",
+    "step": {
+      "pending": "Order placed",
+      "confirmed": "Confirmed by the seller",
+      "shipping": "On its way",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "cancelledBy": {
+      "buyer": "You cancelled this order.",
+      "seller": "The seller cancelled this order.",
+      "admin": "An admin cancelled this order."
+    },
+    "dueCod": "{amount} to pay in cash on delivery.",
+    "paidWallet": "{amount} paid from the demo wallet. The wallet holds {left}.",
+    "refunded": "{amount} returned to the demo wallet. The wallet holds {left}.",
+    "nothingDue": "The order is cancelled, so nothing is left to pay.",
+    "cancel": "Cancel this order",
+    "cancelTitle": "Cancel the order from {shop}?",
+    "cancelWallet": "The items go back into stock and {amount} goes back to the demo wallet.",
+    "cancelCod": "The items go back into stock. This order is paid on delivery, so there is no money to return.",
+    "cancelCode": "The code {code} used for this checkout cannot be used again.",
+    "confirm": "Cancel the order",
+    "keep": "Keep the order",
+    "close": "Close",
+    "cancelling": "Cancelling the order…",
+    "cancelled": "This order is cancelled. Its items are back in stock.",
+    "tooLate": "The order is on its way or delivered, so it can no longer be cancelled.",
+    "back": "Back to your orders",
+    "said": {
+      "state": "This order can no longer be cancelled: the seller has sent it, or it has been delivered.",
+      "missing": "This order is not here.",
+      "limit": "You have cancelled too many times this hour. Please try again later.",
+      "unsure": "No answer came back, so it is not known whether the order was cancelled. Reload the page to see the state of the order."
+    }
   }
 }

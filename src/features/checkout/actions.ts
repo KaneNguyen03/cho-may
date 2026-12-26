@@ -17,7 +17,7 @@ const typed = (form: FormData, field: string, longest: number) => {
 export async function order(_: CheckoutState, form: FormData): Promise<CheckoutState> {
   if (!(form instanceof FormData)) return { refused: 'unavailable' }
   const address = { recipient: typed(form, 'recipient', 61), phone: typed(form, 'phone', 21), line: typed(form, 'line', 201), province: typed(form, 'province', 40) }
-  const asked = { key: typed(form, 'key', 40), payment: typed(form, 'payment', 10), seen: typed(form, 'seen', 64), address }
+  const asked = { key: typed(form, 'key', 40), payment: typed(form, 'payment', 10), seen: typed(form, 'seen', 64), code: typed(form, 'code', 21), address }
   const answer: Omit<Ordered, 'refused'> & { refused?: string } = await orResting<Ordered>(async () => orderAsShown(await getActor(), asked))
   if (answer.checkout) {
     const locale = typed(form, 'locale', 5)

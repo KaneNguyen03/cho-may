@@ -22,19 +22,22 @@ export const stepsOf = (locale: Locale) => {
   return [stepCart, stepOrder, stepDone]
 }
 
-async function TheVisitorsCheckout({ locale }: { locale: Locale }) {
+type Asked = { locale: Locale; address?: Promise<Record<string, unknown>> }
+
+async function TheVisitorsCheckout({ locale, address }: Asked) {
   const { checkout: text, refused, cart, home } = dictionary(locale)
-  const mine = await myCheckout()
+  const mine = await myCheckout(address && (await address).code)
   if (!('bill' in mine) || !mine.ready) {
     const bill = 'bill' in mine ? mine.bill : undefined
     const why = bill ? (('blocked' in bill ? bill.blocked : undefined) ?? ('refused' in bill ? bill.refused : undefined) ?? 'unavailable') : 'resting'
     const nothingYet = why === 'empty' || why === 'nobody'
     const said = { ...refused, ...text.said }[why]
+    const placed = 'placed' in mine ? mine.placed : 0
     return (
       <div className="mt-8 grid gap-6">
         {nothingYet ? (
-          <EmptyState title={cart.emptyTitle} action={<ButtonLink href={`/${locale}`}>{home.browse}</ButtonLink>}>
-            {cart.emptyNote}
+          <EmptyState title={cart.emptyTitle} action={<ButtonLink href={placed ? `/${locale}/orders` : `/${locale}`}>{placed ? text.toOrders : home.browse}</ButtonLink>}>
+            {placed ? fill(text.placedBefore, { count: placed }) : cart.emptyNote}
           </EmptyState>
         ) : (
           <Alert tone={why === 'role' ? 'info' : 'error'}>{said}</Alert>
@@ -49,20 +52,38 @@ async function TheVisitorsCheckout({ locale }: { locale: Locale }) {
       </div>
     )
   }
-  const { bill, ...form } = mine.ready
+  const { bill, vouchers, ...form } = mine.ready
   const count = bill.shops.reduce((units, shop) => units + shop.lines.reduce((sum, line) => sum + line.quantity, 0), 0)
+  const dong = written(locale)
+  const typed = bill.voucher
+  const applied = typed?.code && !typed.refused ? typed.code : undefined
+  const offered = (voucher: (typeof vouchers)[number]) =>
+    [
+      voucher.kind === 'percent' ? fill(text.offPercent, { value: voucher.value }) : fill(text.offFixed, { amount: dong(voucher.value) }),
+      voucher.maxDiscountVnd ? fill(text.offUpTo, { amount: dong(voucher.maxDiscountVnd) }) : '',
+      voucher.minSpendVnd > 0 ? fill(text.offFrom, { amount: dong(voucher.minSpendVnd) }) : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+  const code = {
+    applied: applied ? { code: applied, note: fill(text.codeApplied, { amount: dong(bill.discountVnd) }) } : undefined,
+    asked: typed?.code,
+    error: typed?.refused ? fill(text.codeSaid[typed.refused], { amount: dong(typed.minSpendVnd ?? 0) }) : undefined,
+    offers: vouchers.filter((voucher) => voucher.code !== applied).map((voucher) => ({ code: voucher.code, note: offered(voucher) })),
+  }
   return (
     <CheckoutForm
       act={order}
       locale={locale}
       press={form.press}
       seen={form.seen}
+      code={code}
       saved={form.address}
       provinces={provinces}
-      text={{ ...text, walletNote: fill(text.walletNote, { amount: written(locale)(form.balanceVnd) }) }}
+      text={{ ...text, walletNote: fill(text.walletNote, { amount: dong(form.balanceVnd) }) }}
       wrong={text.wrong}
       said={{ ...refused, ...text.said }}
-      totals={<Totals locale={locale} sums={bill} count={count} orders={bill.shops.length} />}
+      totals={<Totals locale={locale} sums={bill} count={count} orders={bill.shops.length} code={applied} />}
     >
       <section aria-labelledby="don-hang">
         <h2 id="don-hang" className={heading}>
@@ -70,7 +91,7 @@ async function TheVisitorsCheckout({ locale }: { locale: Locale }) {
         </h2>
         <div className="mt-5 grid gap-8">
           {bill.shops.map((shop) => (
-            <ShopOrder key={shop.shop} locale={locale} order={shop} lines={shop.lines} />
+            <ShopOrder key={shop.shop} locale={locale} order={{ ...shop, code: applied }} lines={shop.lines} />
           ))}
         </div>
       </section>
@@ -78,7 +99,7 @@ async function TheVisitorsCheckout({ locale }: { locale: Locale }) {
   )
 }
 
-export function CheckoutView({ locale }: { locale: Locale }) {
+export function CheckoutView({ locale, address }: Asked) {
   const { checkout: text, catalog, cart } = dictionary(locale)
   const trail = [{ href: `/${locale}`, label: catalog.home }, { href: `/${locale}/cart`, label: cart.title }, { label: text.title }]
   return (
@@ -103,7 +124,7 @@ export function CheckoutView({ locale }: { locale: Locale }) {
           </div>
         }
       >
-        <TheVisitorsCheckout locale={locale} />
+        <TheVisitorsCheckout locale={locale} address={address} />
       </Suspense>
     </main>
   )

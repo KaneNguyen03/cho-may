@@ -1,44 +1,41 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { getActor, orResting } from '../../server/auth/actor'
 import { readAddress } from '../../server/data/address'
-import { placeOrder, readCheckout, type CheckoutAnswer, type CheckoutRefusal } from '../../server/data/checkout'
+import { placeOrder, readCheckout, seenAs, type CheckoutAnswer } from '../../server/data/checkout'
 import { readOrders } from '../../server/data/orders'
 import type { Actor } from '../../server/data/users'
+import { readVouchers } from '../../server/data/vouchers'
 import { readWallet } from '../../server/data/wallet'
 
+export { seenAs }
 export type Bill = Awaited<ReturnType<typeof readCheckout>>
 export type Priced = Extract<Bill, { totalVnd: number }>
-export type Asked = { key: string; payment: string; seen: string; address: Record<'recipient' | 'phone' | 'line' | 'province', string> }
-export type Ordered = Omit<CheckoutAnswer, 'refused'> & { refused?: CheckoutRefusal | 'changed' }
+export type Asked = { key: string; payment: string; seen: string; code: string; address: Record<'recipient' | 'phone' | 'line' | 'province', string> }
+export type Ordered = CheckoutAnswer
 
 export const priced = (bill: Bill): bill is Priced => 'totalVnd' in bill
 
-/** The mark of what a checkout page showed: every line, price, fee and sum of it. A form hands it back, and it is only ever compared. */
-export const seenAs = (bill: Priced) => createHash('sha256').update(JSON.stringify(bill)).digest('base64url')
-
 /**
- * Orders the actor's cart only as the page showed it. A cart that can be ordered now and no longer prices as it was shown is refused as changed, and nothing is ordered.
- * A cart that cannot be ordered now still goes to placeOrder: it writes nothing for such a cart, and it answers a key that was used before with the order that key made.
+ * Orders the actor's cart only as the page showed it: placeOrder is handed the mark of that page and compares it under its own locks, so no change can slip in between.
  * The browser sends no amount: the mark is compared, and every price is worked out again by placeOrder.
  */
-export async function orderAsShown(actor: Actor | undefined, { key, payment, seen, address }: Asked): Promise<Ordered> {
-  const now = await readCheckout(actor)
-  if (priced(now) && seenAs(now) !== seen) return { refused: 'changed' }
-  return placeOrder(actor, { key, payment, address })
-}
+export const orderAsShown = (actor: Actor | undefined, { key, payment, seen, code, address }: Asked): Promise<Ordered> =>
+  placeOrder(actor, { key, payment, address, seen, code: code || undefined })
 
 /**
- * What the checkout page shows a visitor, read for this request alone: their cart as src/domain prices it from their own sandbox's rows,
- * and, when it can be ordered, their saved address, their demo wallet, the mark of this bill and a new key for the press of this form.
+ * What the checkout page shows a visitor, read for this request alone: their cart as src/domain prices it from their own sandbox's rows, with the code in the address taken off or refused,
+ * and, when it can be ordered, their saved address, their demo wallet, the codes they could use, the mark of this bill and a new key for the press of this form.
+ * A visitor whose cart is empty is told how many orders they have, so an order whose answer was lost is found.
  */
-export function myCheckout() {
+export function myCheckout(code?: unknown) {
   return orResting(async () => {
     const actor = await getActor()
-    const bill = await readCheckout(actor)
-    if (!priced(bill)) return { bill, ready: undefined }
-    const [{ address }, { balanceVnd = 0 }] = await Promise.all([readAddress(actor), readWallet(actor)])
-    return { bill, ready: { bill, address, balanceVnd, seen: seenAs(bill), press: randomUUID() } }
+    const bill = await readCheckout(actor, { code })
+    const placed = 'blocked' in bill && bill.blocked === 'empty' ? Object.values((await readOrders(actor)).counts).reduce((sum, held) => sum + held, 0) : 0
+    if (!priced(bill)) return { bill, ready: undefined, placed }
+    const [{ address }, { balanceVnd = 0 }, { vouchers }] = await Promise.all([readAddress(actor), readWallet(actor), readVouchers(actor)])
+    return { bill, ready: { bill, address, balanceVnd, vouchers, seen: seenAs(bill), press: randomUUID() } }
   })
 }
 

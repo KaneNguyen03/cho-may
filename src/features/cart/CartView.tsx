@@ -16,6 +16,7 @@ import { Skeleton } from '../../ui/Skeleton'
 import { kickerLine, page } from '../catalog/ListingView'
 import { pictured, ProductGrid } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
+import { myOrderCount } from '../orders/mine'
 import { changeCart } from './actions'
 import { LineControls } from './LineControls'
 import { counted, myCart } from './mine'
@@ -121,9 +122,10 @@ function Lines({ lines, locale }: { lines: CartLine[]; locale: Locale }) {
 }
 
 async function TheVisitorsCart({ locale, popular }: Shown) {
-  const { cart: text, refused, search, home } = dictionary(locale)
+  const { cart: text, checkout, refused, search, home } = dictionary(locale)
   const { lines, refused: why } = await myCart()
   if (lines.length > 0) return <Lines lines={lines} locale={locale} />
+  const placed = why === 'resting' ? 0 : await myOrderCount()
   const said = why === 'role' || why === 'resting' ? refused[why] : undefined
   return (
     <>
@@ -134,8 +136,8 @@ async function TheVisitorsCart({ locale, popular }: Shown) {
       )}
       {why !== 'resting' && (
         <div className="mt-6">
-          <EmptyState title={text.emptyTitle} action={<ButtonLink href={`/${locale}`}>{home.browse}</ButtonLink>}>
-            {text.emptyNote}
+          <EmptyState title={text.emptyTitle} action={<ButtonLink href={placed ? `/${locale}/orders` : `/${locale}`}>{placed ? checkout.toOrders : home.browse}</ButtonLink>}>
+            {placed ? fill(checkout.placedBefore, { count: placed }) : text.emptyNote}
           </EmptyState>
         </div>
       )}

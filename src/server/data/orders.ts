@@ -21,6 +21,7 @@ export type CancelAnswer = { cancelled?: string; refused?: CancelRefusal }
 
 const asked = z.object({ checkout: z.uuid().optional(), status: z.enum(orderStatuses).optional(), page: z.number().int().min(1).max(1_000).optional() })
 const one = z.object({ id: z.uuid() })
+const none = <Why extends string>(refused: Why) => ({ orders: [], counts: {} as Partial<Record<OrderStatus, number>>, refused })
 
 const ofItsCheckout = and(eq(checkouts.sandboxId, orders.sandboxId), eq(checkouts.id, orders.checkoutId))
 const placedBy = (actor: Actor) => and(eq(orders.sandboxId, actor.sandboxId), eq(checkouts.buyerId, actor.userId), shopping(actor))
@@ -82,9 +83,9 @@ async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page
  */
 export async function readOrders(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
   const wanted = asked.safeParse(typed)
-  if (!wanted.success) return { orders: [], counts: {}, refused: 'invalid' as const }
-  if (!actor) return { orders: [], counts: {}, refused: 'nobody' as const }
-  if (actor.role === 'admin') return { orders: [], counts: {}, refused: 'role' as const }
+  if (!wanted.success) return none('invalid')
+  if (!actor) return none('nobody')
+  if (actor.role === 'admin') return none('role')
   const { checkout, status, page = 1 } = wanted.data
   const which = and(checkout ? eq(orders.checkoutId, checkout) : undefined, status ? eq(orders.status, status) : undefined)
   const inEach = await db.select({ status: orders.status, held: count() }).from(orders).innerJoin(checkouts, ofItsCheckout).where(placedBy(actor)).groupBy(orders.status)
