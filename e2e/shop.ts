@@ -65,7 +65,7 @@ export async function toOrders(page: Page) {
 }
 
 export async function openOrder(page: Page, shop: string) {
-  await page.getByRole('link', { name: new RegExp(`^Xem đơn: ${shop}`) }).first().click()
+  await page.getByRole('link', { name: new RegExp(`^Xem đơn ${shop}`) }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: `Đơn từ ${shop}` })).toBeVisible()
   await hydrated(page, 'main button[aria-haspopup=dialog]')
 }

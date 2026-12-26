@@ -80,9 +80,9 @@ async function TheVisitorsOrders({ locale, address }: Asked) {
                   </span>
                 </p>
                 <ButtonLink href={`/${locale}/orders/detail?id=${order.id}`} variant="quiet">
-                  {text.view}
+                  {text.view}{' '}
                   <span className="sr-only">
-                    : {order.shopName}, {placed}
+                    {order.shopName}, {placed}
                   </span>
                 </ButtonLink>
               </div>

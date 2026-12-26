@@ -136,7 +136,7 @@ export function CheckoutForm({ act, locale, press, seen, code, saved, provinces,
               <h3 className="mt-4 font-semibold">{text.codeOffers}</h3>
               <ul className="mt-1 divide-y divide-line border-y border-line">
                 {code.offers.map((offer) => (
-                  <li key={offer.code} className="flex flex-wrap items-center justify-between gap-x-4 py-1">
+                  <li key={offer.code} className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-1">
                     <p>
                       <span className="font-semibold">{offer.code}</span> <span className="text-sm text-muted">{offer.note}</span>
                     </p>

@@ -24,7 +24,7 @@ test('a code takes 10 % off a checkout of two shops and each order shows its sha
   await page.getByRole('link', { name: 'Xem đơn hàng của bạn' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn hàng của bạn' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Tất cả (2)' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('heading', { level: 2 }).filter({ visible: true })).toHaveText(['Mây Tre Lá', 'Vườn Cao Nguyên'])
+  await expect(page.locator('main').filter({ visible: true }).getByRole('heading', { level: 2 })).toHaveText(['Mây Tre Lá', 'Vườn Cao Nguyên'])
 
   await openOrder(page, 'Mây Tre Lá')
   const sentTo = page.getByRole('region', { name: 'Giao đến' })
@@ -45,9 +45,9 @@ test('a code takes 10 % off a checkout of two shops and each order shows its sha
   await expect(stockLine(page)).toHaveText(`Còn ${hat.stock} sản phẩm`)
   await page.goto('/vi/orders?status=cancelled')
   await expect(page.getByRole('link', { name: 'Đã hủy (1)' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('link', { name: /^Xem đơn: / })).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /^Xem đơn / })).toHaveCount(1)
   await page.getByRole('link', { name: 'Chờ xác nhận (1)' }).click()
-  await expect(page.getByRole('link', { name: /^Xem đơn: Vườn Cao Nguyên/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Xem đơn Vườn Cao Nguyên/ })).toBeVisible()
 
   await add(page, hat.slug, 2)
   await toCheckout(page)
@@ -101,7 +101,7 @@ test('an order whose answer was lost is found after a reload: the empty checkout
   await expect(shown(page, found)).toBeVisible()
   await page.getByRole('link', { name: 'Xem đơn hàng của bạn' }).click()
   await expect(page.getByRole('link', { name: 'Tất cả (1)' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Xem đơn: Mây Tre Lá/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Xem đơn Mây Tre Lá/ })).toBeVisible()
 
   await add(page, filter)
   await toCheckout(page)

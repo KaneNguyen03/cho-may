@@ -47,8 +47,8 @@ test('the list names each order by its shop with a photograph, what was ordered,
   const when = timeOf('vi')(placedAt)
   expect(when).toBe('17:40 26/12/2026')
   expect([...page.querySelectorAll('main li li, main ul.divide-y > li')].map(plain)).toEqual([
-    `Gian hàngMây Tre LáNón lá cọ đan tay và 1 món khácĐặt lúc ${when} · 3 sản phẩmChờ xác nhậnTổng đơn 234.411 ₫Xem đơn: Mây Tre Lá, Đặt lúc ${when}`,
-    `Gian hàngVườn Cao NguyênỚt chỉ thiên tươiĐặt lúc ${when} · 3 sản phẩmĐã hủyTổng đơn 66.589 ₫Xem đơn: Vườn Cao Nguyên, Đặt lúc ${when}`,
+    `Gian hàngMây Tre LáNón lá cọ đan tay và 1 món khácĐặt lúc ${when} · 3 sản phẩmChờ xác nhậnTổng đơn 234.411 ₫Xem đơn Mây Tre Lá, Đặt lúc ${when}`,
+    `Gian hàngVườn Cao NguyênỚt chỉ thiên tươiĐặt lúc ${when} · 3 sản phẩmĐã hủyTổng đơn 66.589 ₫Xem đơn Vườn Cao Nguyên, Đặt lúc ${when}`,
   ])
   expect([...page.querySelectorAll('main ul.divide-y img')].map((photo) => [photo.getAttribute('srcset'), photo.getAttribute('alt')])).toEqual([['/catalog/non-la-400.webp 400w, /catalog/non-la-800.webp 800w', 'Ảnh Nón lá cọ đan tay'], ['/catalog/ot-400.webp 400w, /catalog/ot-800.webp 800w', 'Ảnh Ớt chỉ thiên tươi']])
   expect(links(page.querySelector('main ul.divide-y')).map(([, href]) => href)).toEqual(['/vi/orders/detail?id=o1', '/vi/orders/detail?id=o2'])
