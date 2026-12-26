@@ -1,0 +1,4 @@
+{
+  "rule": "The shares of a checkout's discount sum exactly to the discount: the đồng that rounding leaves over are handed out, never dropped (plan PR 13; design §5.3, allocation)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/pricing.test.ts"]
+}

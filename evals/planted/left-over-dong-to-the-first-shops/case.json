@@ -1,0 +1,4 @@
+{
+  "rule": "The đồng that rounding leaves over go to the largest remainders, not to the first shops that have one (plan PR 13; design §5.3, allocation; review of pull request #15, finding 5)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/pricing.random.test.ts"]
+}
