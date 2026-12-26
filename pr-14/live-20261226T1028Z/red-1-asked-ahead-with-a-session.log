@@ -1,0 +1,24 @@
+10:41:02Z the build on disk is of commit cea987b, BUILD_ID CTYp7TZ9IEWIE-EazjvBX; requests sent with fetch, no browser
+first tap: 200, a session cookie kept
+document, with the session: 200 in 161 ms, 59587 bytes, errors logged +1, lines shown, busy true, cart "Giỏ hàng, 2 sản phẩm", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 1, with the session, cart: 404 in 14 ms, 0 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache HIT, cache-control s-maxage=2592000, stale-while-revalidate=28944000
+rsc, next-router-prefetch 1, with the session, product: 404 in 12 ms, 0 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache HIT, cache-control s-maxage=2592000, stale-while-revalidate=28944000
+rsc, next-router-prefetch 1, no session, cart: 404 in 14 ms, 0 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache HIT, cache-control s-maxage=2592000, stale-while-revalidate=28944000
+rsc, next-router-prefetch 2, with the session, cart: 200 in 71 ms, 14349 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 2, with the session, product: 200 in 55 ms, 13057 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 2, no session, cart: 200 in 94 ms, 24053 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 3, with the session, cart: 200 in 213 ms, 14355 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 3, with the session, product: 200 in 145 ms, 13063 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 3, no session, cart: 200 in 164 ms, 24038 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 4, with the session, cart: 200 in 119 ms, 14349 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 4, with the session, product: 200 in 191 ms, 13057 bytes, errors logged +1, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc, next-router-prefetch 4, no session, cart: 200 in 487 ms, 24053 bytes, errors logged +0, lines not shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+rsc alone, with the session: 200 in 383 ms, 33900 bytes, errors logged +1, lines shown, busy false, cart "", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+document again 1, with the session: 200 in 212 ms, 59588 bytes, errors logged +1, lines shown, busy true, cart "Giỏ hàng, 2 sản phẩm", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+document again 2, with the session: 200 in 118 ms, 59588 bytes, errors logged +1, lines shown, busy true, cart "Giỏ hàng, 2 sản phẩm", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+document again 3, with the session: 200 in 125 ms, 59588 bytes, errors logged +1, lines shown, busy true, cart "Giỏ hàng, 2 sản phẩm", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+document, no session: 200 in 57 ms, 77101 bytes, errors logged +0, lines not shown, busy true, cart "Giỏ hàng, chưa có sản phẩm", x-nextjs-cache null, cache-control private, no-cache, no-store, max-age=0, must-revalidate
+"unstable value" in the server's log: 12 times; "demo: resting": 0
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.

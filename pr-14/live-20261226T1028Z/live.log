@@ -1,0 +1,563 @@
+10:28:54Z captures: started after 240s, load 7.57 10.54 12.12, 5074 MB free, at commit cea987b
+
+> db:reset
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed
+
+ Container cho-may-dev-db-1 Stopping 
+ Container cho-may-dev-db-1 Stopped 
+ Container cho-may-dev-db-1 Removing 
+ Container cho-may-dev-db-1 Removed 
+ Network cho-may-dev_default Removing 
+ Volume cho-may-dev_pgdata Removing 
+ Network cho-may-dev_default Removed 
+ Volume cho-may-dev_pgdata Removed 
+
+> db:up
+> scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml up -d --wait db
+
+ Network cho-may-dev_default Creating 
+ Volume cho-may-dev_pgdata Creating 
+ Volume cho-may-dev_pgdata Created 
+ Network cho-may-dev_default Created 
+ Container cho-may-dev-db-1 Creating 
+ Container cho-may-dev-db-1 Created 
+ Container cho-may-dev-db-1 Starting 
+ Container cho-may-dev-db-1 Started 
+ Container cho-may-dev-db-1 Waiting 
+ Container cho-may-dev-db-1 Healthy 
+
+> db:migrate
+> node --env-file=.env.example src/server/db/migrate.mjs
+
+migrations applied
+
+> db:seed
+> node --env-file=.env.example seed/run.mjs
+
+template 00000000-0000-4000-8000-000000000000
+  sandboxes: 1
+  users: 8
+  shops: 6
+  categories: 8
+  products: 48
+  product_images: 48
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 891ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 88s
+  Running TypeScript ...
+  Finished TypeScript in 37.1s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/162) ...
+  Generating static pages using 1 worker (40/162) 
+  Generating static pages using 1 worker (80/162) 
+  Generating static pages using 1 worker (121/162) 
+✓ Generating static pages using 1 worker (162/162) in 22.0s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ◐ /[locale]
+│ ├ ◐ /vi
+│ └ ◐ /en
+├   /[locale]/[...rest]
+│ ├ ◐ /[locale]/[...rest]
+│ ├ ◐ /vi/[...rest]
+│ ├ ◐ /vi/404
+│ └ ◐ [+2 more paths]
+├   /[locale]/c/[slug]
+│ ├ ◐ /[locale]/c/[slug]
+│ ├ ◐ /vi/c/[slug]
+│ ├ ◐ /vi/c/thoi-trang
+│ └ ◐ [+16 more paths]
+├   /[locale]/cart
+│ ├ ◐ /[locale]/cart
+│ ├ ◐ /vi/cart
+│ └ ◐ /en/cart
+├   /[locale]/credits
+│ ├ ◐ /[locale]/credits
+│ ├ ◐ /vi/credits
+│ └ ◐ /en/credits
+├   /[locale]/p/[slug]
+│ ├ ◐ /[locale]/p/[slug]
+│ ├ ◐ /vi/p/[slug]
+│ ├ ◐ /vi/p/hong-tra-bao-loc-200-g
+│ └ ◐ [+96 more paths]
+├   /[locale]/register
+│ ├ ◐ /[locale]/register
+│ ├ ◐ /vi/register
+│ └ ◐ /en/register
+├   /[locale]/search
+│ ├ ◐ /[locale]/search
+│ ├ ◐ /vi/search
+│ └ ◐ /en/search
+├   /[locale]/shop/[slug]
+│ ├ ◐ /[locale]/shop/[slug]
+│ ├ ◐ /vi/shop/[slug]
+│ ├ ◐ /vi/shop/may-tre-la
+│ └ ◐ [+12 more paths]
+├   /[locale]/sign-in
+│ ├ ◐ /[locale]/sign-in
+│ ├ ◐ /vi/sign-in
+│ └ ◐ /en/sign-in
+├ ƒ /api/cron/cleanup
+├ ƒ /api/ready
+├ ○ /healthz
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+10:31:46Z built, load 7.26 9.35 11.40
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:43947
+- Network:       http://127.0.0.1:43947
+✓ Ready in 491ms
+✓ Running next.config.ts took 181ms
+10:31:48Z captures are taken from http://127.0.0.1:43947 (pid 848070)
+10:31:57Z before any tap the header says: Giỏ hàng, chưa có sản phẩm
+10:31:59Z one tap by a visitor with no session: the header says "Giỏ hàng, 2 sản phẩm", the bar says "Bạn là Người mua thử"
+10:31:59Z the browser keeps: [{"name":"__Host-cm_session","httpOnly":true,"secure":true,"sameSite":"Lax","path":"/","domain":"127.0.0.1"}]
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+10:32:02Z product-added-phone-390x844.png (390 x 2914 css px): {"title":"Nón lá cọ đan tay · Chợ Mây","cart":"Giỏ hàng, 2 sản phẩm","account":"Người mua thử","h1":"Nón lá cọ đan tay","scrollWidth":390,"broken":0,"images":5}
+10:32:03Z product-added-buy-box-phone-390x844.png (390 x 2914 css px): {"title":"Nón lá cọ đan tay · Chợ Mây","cart":"Giỏ hàng, 2 sản phẩm","account":"Người mua thử","h1":"Nón lá cọ đan tay","scrollWidth":390,"broken":0,"images":5}
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+10:32:10Z cart-two-shops-phone-390x844.png (390 x 2128 css px): {"title":"Giỏ hàng · Chợ Mây","cart":"Giỏ hàng, 4 sản phẩm","account":"Người mua thử","h1":"Giỏ hàng","scrollWidth":390,"broken":0,"images":3}
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+10:32:12Z cart-two-shops-en-phone-390x844.png (390 x 2121 css px): {"title":"Cart · Chợ Mây","cart":"Cart, 4 items","account":"Người mua thử","h1":"Cart","scrollWidth":390,"broken":0,"images":3}
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+10:32:15Z cart-two-shops-desktop-1440x900.png (1440 x 1557 css px): {"title":"Giỏ hàng · Chợ Mây","cart":"Giỏ hàng, 4 sản phẩm","account":"Người mua thử","h1":"Giỏ hàng","scrollWidth":1440,"broken":0,"images":3}
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/p/[slug]": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+10:32:18Z product-added-desktop-1440x900.png (1440 x 1927 css px): {"title":"Nón lá cọ đan tay · Chợ Mây","cart":"Giỏ hàng, 4 sản phẩm","account":"Người mua thử","h1":"Nón lá cọ đan tay","scrollWidth":1440,"broken":0,"images":5}
+10:32:24Z cart-empty-phone-390x844.png (390 x 2089 css px): {"title":"Giỏ hàng · Chợ Mây","cart":"Giỏ hàng, chưa có sản phẩm","account":"Đăng nhập","h1":"Giỏ hàng","scrollWidth":390,"broken":0,"images":4}
+10:32:28Z cart-empty-desktop-1440x900.png (1440 x 1555 css px): {"title":"Giỏ hàng · Chợ Mây","cart":"Giỏ hàng, chưa có sản phẩm","account":"Đăng nhập","h1":"Giỏ hàng","scrollWidth":1440,"broken":0,"images":4}
+10:32:28Z another browser on the same address, at the same time, is told: Giỏ hàng, chưa có sản phẩm
+Error: Route "/[locale]/cart": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by calling `await io()` before this read inside a parent `<Suspense>` boundary
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Move the read into a Client Component and wrap it in a parent `<Suspense>` boundary
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at createSyncIOErrorImpl (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:46:12)
+    at createSyncIOError (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/app-render/sync-io-messages.js:49:12)
+    at io (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/io-utils.js:33:190)
+    at now (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/node_modules/next/dist/server/node-environment-extensions/date.js:19:29)
+    at a.s.httpOnly (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:12714)
+    at j (/home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10633)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:644:9)
+    at process.processTimers (node:internal/timers:618:7)
+    at async /home/ubuntu/orca/workspaces/cho-may/pr12-cart/.next/server/chunks/ssr/_0nal-muw6gq1l._.js:2:10734
+file:///tmp/pr12-shots/capture.mjs:55
+    throw new Error(`timed out waiting for ${what}: ${await read('document.body.innerText.slice(0, 600)').catch(() => '')}`)
+          ^
+
+Error: timed out waiting for /vi/cart: Bỏ qua đến nội dung chính
+
+Dùng thử ngay: chọn một vai. Bạn có một phiên chợ riêng trong 24 giờ, không ai khác nhìn thấy.
+
+Người mua
+Người bán
+Quản trị
+Chợ Mây
+English
+Đăng nhập
+Giỏ hàng
+Trang chủ
+Giỏ hàng
+Giỏ hàng
+
+Đang mở giỏ hàng…
+
+Chợ Mây
+
+Chợ trực tuyến của những gian hàng nhỏ khắp ba miền.
+
+NGƯỜI MUA
+Tìm sản phẩm
+Giỏ hàng của bạn
+Theo dõi đơn hàng
+NGƯỜI BÁN
+Mở gian hàng
+Sản phẩm của gian hàng
+Đơn hàng cần giao
+
+© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật. Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ ảnh ấm trà của Gisela Francisco (CC BY 3.0); ảnh xà phòng của Ma
+    at until (file:///tmp/pr12-shots/capture.mjs:55:11)
+    at async Object.go (file:///tmp/pr12-shots/capture.mjs:59:5)
+    at async file:///tmp/pr12-shots/capture.mjs:119:3
+
+Node.js v26.13.1
+10:33:29Z captures: exit 1
+10:33:30Z the server is stopped; captures: 8 files
