@@ -1,12 +1,12 @@
 diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
-index 79ac77d..30062e9 100644
+index 7fa322e..ad33fff 100644
 --- a/src/server/data/sandbox.ts
 +++ b/src/server/data/sandbox.ts
-@@ -54,7 +54,6 @@ async function secondsSinceTheTemplate(db: Database, template: string) {
- 
- export async function createSandbox(address: string, db: Database = getDb()) {
-   const ipHash = addressKey(address)
--  if (!(await withinLimit(db, 'sandboxPerAddress', ipHash))) return { refused: 'address' as const }
-   if (!(await withinLimit(db, 'sandboxOverall', 'everyone'))) return { refused: 'hour' as const }
-   return db.transaction(async (tx) => {
-     const found = await tx.execute<{ id: string }>(
+@@ -81,7 +81,6 @@ export async function createSandbox(address: string, db: Database = getDb()) {
+     await removeExpired(tx)
+     if ((await tx.$count(sandboxes, alive)) >= sandboxesAlive) throw new Refusal('full')
+     if ((await tx.$count(sandboxes, and(alive, eq(sandboxes.ipHash, ipHash)))) >= sandboxesAlivePerAddress) throw new Refusal('address')
+-    if (!(await withinLimit(tx, 'sandboxPerAddress', ipHash))) throw new Refusal('address')
+     if (!(await withinLimit(tx, 'sandboxOverall', 'everyone'))) throw new Refusal('hour')
+     const [made] = await tx
+       .insert(sandboxes)

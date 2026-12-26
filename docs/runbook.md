@@ -40,7 +40,7 @@ Labels are as Neon's documentation of the [Vercel-managed integration](https://n
 Each answers one of the checks of plan PR 6. Use a private tab, so that being signed in to Vercel cannot make a protected address look public. The address is `cho-may.vercel.app`; a longer address with a random part, as in **Deployments**, belongs to one deployment and may ask strangers to sign in to Vercel.
 
 - `https://cho-may.vercel.app` shows the home page in Vietnamese, with no Vercel sign-in.
-- `https://cho-may.vercel.app/api/ready` says `ready`.
+- `https://cho-may.vercel.app/api/ready` answers 401 with an empty page. From plan PR 11 it says `ready` only to a request that carries `CRON_SECRET`, so that nobody can keep the database awake by asking.
 - On a computer, not the phone: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`. It prints the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`.
 - After a push to a branch other than `main`, **Deployments** shows no deployment for it.
 
@@ -82,6 +82,18 @@ The undo is one of these:
 The same holds for every later migration that adds a column the seed must fill.
 
 Plan PR 10 (the sandbox) carries `0002_limits.sql`, which only adds the table `rate_limits`. Nothing in the database stops an older build, but the `migrations` guard still refuses a revert, because a revert deletes that file. The undo is the same two: Instant Rollback, or a fix forward that takes the code out and leaves the migration. The table then stays, empty and unused; dropping it is a new migration that needs your approval in [decisions](decisions.md).
+
+Plan PR 11 (sessions and accounts) carries `0003_sessions.sql`, which only adds the table `sessions`, its two foreign keys and one index. It is the same case as `0002_limits.sql`: an older build works on the migrated database, a revert cannot deploy because it deletes the file, and the undo is Instant Rollback or a fix forward that leaves the table in place, empty and unused.
+
+## After plan PR 11 goes live
+
+From this merge one tap by a stranger makes the server write about 119 rows. Use a private tab.
+
+- The home page shows a dark green bar above the header with three roles. Tapping one names you ("Bạn là Người mua thử") and shows the time left; tapping another keeps the same demo; "Làm lại từ đầu" brings the first bar back.
+- `curl -sI https://cho-may.vercel.app/vi | grep -i cache-control` does not say `public`.
+- `https://cho-may.vercel.app/api/ready` answers 401.
+- **The address header.** Limits per address trust `x-real-ip` as Vercel sets it ([request headers](https://vercel.com/docs/headers/request-headers)); no agent has seen it in production. To check that a client cannot choose it: from one machine, enter and start over five times, then send a sixth entry with `-H 'x-real-ip: 203.0.113.9'`. It must be refused ("Từ mạng của bạn đã mở đủ số bản demo"). If it is let in, tell the coordinator: the per-address limits can then be walked around, and only the limits that need no address hold (120 sandboxes an hour, 400 alive).
+- Optional, yours: Vercel's one rate-limit rule (**Firewall**, then **Rules**) on `POST` requests is the only thing that refuses a request before it costs a function call. It has to leave `/api/cron/` alone.
 
 ## The daily clean-up
 

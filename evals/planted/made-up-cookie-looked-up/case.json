@@ -1,0 +1,4 @@
+{
+  "rule": "A cookie the server did not issue is not a session and never reaches the database (plan PR 11)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/server/auth/session.test.ts"]
+}

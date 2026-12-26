@@ -1,0 +1,4 @@
+{
+  "rule": "A password is stored and compared only as its scrypt hash, never as plain text (plan PR 11; design §6.4)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/server/auth/passwords.test.ts"]
+}

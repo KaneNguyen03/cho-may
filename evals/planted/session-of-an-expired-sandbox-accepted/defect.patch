@@ -1,0 +1,13 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index bb96f1e..f9a7120 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -39,7 +39,7 @@ export async function readVisitor(tokenHash: string, db: Database = getDb()): Pr
+       shopId: shops.id,
+     })
+     .from(sessions)
+-    .innerJoin(sandboxes, and(eq(sandboxes.id, sessions.sandboxId), open))
++    .innerJoin(sandboxes, eq(sandboxes.id, sessions.sandboxId))
+     .leftJoin(users, and(eq(users.sandboxId, sessions.sandboxId), eq(users.id, sessions.userId), eq(users.status, 'active')))
+     .leftJoin(shops, and(eq(shops.sandboxId, users.sandboxId), eq(shops.ownerId, users.id)))
+     .where(current(tokenHash))

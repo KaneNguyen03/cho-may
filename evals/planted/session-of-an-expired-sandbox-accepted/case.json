@@ -1,0 +1,4 @@
+{
+  "rule": "A session of an expired sandbox is refused at once (plan PR 11; design §4 and §6.4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/users.test.ts", "-t", "expired sandbox"]
+}
