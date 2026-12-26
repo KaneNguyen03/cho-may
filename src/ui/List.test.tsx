@@ -7,8 +7,8 @@ afterEach(cleanup)
 
 const columns = [{ label: 'Sản phẩm', wide: true }, { label: 'Giá', end: true }, { label: 'Kho' }, { label: 'Thao tác', wide: true }]
 const rows = [
-  { key: 'non', cells: ['Nón lá', '95.000 ₫', 'Còn 40', <a key="sua" href="/sua">Sửa</a>] },
-  { key: 'coc', cells: ['Cốc sứ', '69.000 ₫', 'Hết hàng', <a key="sua" href="/sua">Sửa</a>] },
+  { key: 'non', cells: ['Nón lá', '95.000 ₫', 'Còn 40', <button key="sua" type="button">Sửa</button>] },
+  { key: 'coc', cells: ['Cốc sứ', '69.000 ₫', 'Hết hàng', <button key="sua" type="button">Sửa</button>] },
 ]
 
 test('a list is a table with a name, a header for every column and a row for every item, whatever lays it out', () => {
