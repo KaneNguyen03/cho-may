@@ -1,0 +1,12 @@
+diff --git a/src/features/checkout/mine.ts b/src/features/checkout/mine.ts
+index 8462924..4e03ff3 100644
+--- a/src/features/checkout/mine.ts
++++ b/src/features/checkout/mine.ts
+@@ -24,7 +24,6 @@ export const seenAs = (bill: Priced) => createHash('sha256').update(JSON.stringi
+  */
+ export async function orderAsShown(actor: Actor | undefined, { key, payment, seen, address }: Asked): Promise<Ordered> {
+   const now = await readCheckout(actor)
+-  if (priced(now) && seenAs(now) !== seen) return { refused: 'changed' }
+   return placeOrder(actor, { key, payment, address })
+ }
+ 

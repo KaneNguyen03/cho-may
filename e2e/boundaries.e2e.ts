@@ -16,8 +16,9 @@ async function thePress(page: Page) {
   await expect(summary(page).getByRole('alert')).toBeVisible()
   await page.unroute('**/vi/checkout')
   if (!sent) throw new Error('the form sent nothing')
-  const { 'content-length': _, ...headers } = sent.headers
-  return (origin: string) => page.request.post(sent!.url, { headers: { ...headers, origin }, data: sent!.body, maxRedirects: 0 })
+  const { url, body } = sent
+  const headers = Object.fromEntries(Object.entries(sent.headers).filter(([name]) => name !== 'content-length'))
+  return (origin: string) => page.request.post(url, { headers: { ...headers, origin }, data: body, maxRedirects: 0 })
 }
 
 test('the press of the checkout, sent again from another origin with the visitor\'s own cookie, is refused and orders nothing; from the site itself it orders', async ({ page, baseURL }) => {

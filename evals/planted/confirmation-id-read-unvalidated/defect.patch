@@ -1,0 +1,13 @@
+diff --git a/src/features/checkout/mine.ts b/src/features/checkout/mine.ts
+index 8462924..4ac92b4 100644
+--- a/src/features/checkout/mine.ts
++++ b/src/features/checkout/mine.ts
+@@ -44,7 +44,7 @@ export function myCheckout() {
+ 
+ /** The orders of one checkout of the visitor's own, by the id in the address. An id that is not one, or a checkout that is not theirs, has none. */
+ export function myOrders(asked: unknown) {
+-  const id = z.uuid().safeParse(asked)
++  const id = z.string().safeParse(asked)
+   if (!id.success) return undefined
+   return orResting(async () => {
+     const actor = await getActor()

@@ -1,0 +1,12 @@
+{
+  "rule": "A cart that no longer prices as the checkout page showed it is refused as changed, and nothing is ordered (plan PR 15; design §7.1)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/features/checkout/mine.test.ts",
+    "-t",
+    "is refused as changed"
+  ]
+}
