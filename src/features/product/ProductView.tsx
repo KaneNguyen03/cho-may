@@ -6,7 +6,7 @@ import { Badge } from '../../ui/Badge'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
 import { ButtonLink } from '../../ui/Button'
 import { Gallery } from '../../ui/Gallery'
-import { kickerLine, page, sellersLanguage } from '../catalog/ListingView'
+import { kickerLine, page, shopWords } from '../catalog/ListingView'
 import { pictured, ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 
@@ -60,8 +60,8 @@ export function ProductView({ catalog, product, locale }: ProductViewProps) {
                 {shop.name}
               </h2>
               <p className="text-sm text-muted">{fill(listing.shipsFrom, { province: shop.province })}</p>
-              <p lang={sellersLanguage(locale)} className="mt-2">
-                {shop.description}
+              <p lang={shopWords(shop, locale).lang} className="mt-2">
+                {shopWords(shop, locale).text}
               </p>
               <ButtonLink href={`/${locale}/shop/${shop.slug}`} variant="quiet">
                 {text.visitShop}

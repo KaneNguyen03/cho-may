@@ -66,7 +66,7 @@ test('the English page uses the English name, description and labels', () => {
   expect(hrefs(screen.getByRole('navigation', { name: 'Breadcrumb' }))).toEqual(['/en', '/en/c/dac-san'])
   expect(screen.getByText(find('hong-tra-bao-loc-200-g').descriptionEn!)).toBeTruthy()
   expect(screen.getByText('40 in stock')).toBeTruthy()
-  expect(screen.getByText(/^Nông sản và đặc sản/).getAttribute('lang')).toBe('vi')
+  expect(screen.getByText(/^Produce and regional food packed at the farm/).getAttribute('lang')).toBeNull()
   expect(screen.getByRole('link', { name: 'Visit the shop' }).getAttribute('href')).toBe('/en/shop/vuon-cao-nguyen')
 })
 

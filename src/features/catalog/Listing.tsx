@@ -13,13 +13,21 @@ import { CurrentInView } from './CurrentInView'
 import { bandNames, list, listingHref, minRating, priceBands, sorts, type ListingQuery, type PriceBand } from './listing'
 import { pictured, ProductGrid } from './ProductGrid'
 
-type ListingProps = { products: CatalogProduct[]; path: string; query: ListingQuery; locale: Locale; text: Dictionary }
+type ListingProps = {
+  products: CatalogProduct[]
+  path: string
+  query: ListingQuery
+  locale: Locale
+  text: Dictionary
+  kept?: Record<string, string>
+  ownOrder?: string
+}
 
 const legend = 'pb-1 text-xs font-semibold tracking-[0.14em] text-pine uppercase'
 
-export function Listing({ products, path, query, locale, text: { catalog: text, home } }: ListingProps) {
+export function Listing({ products, path, query, locale, text: { catalog: text, home }, kept, ownOrder }: ListingProps) {
   const { products: shown, total, page, pages } = list(products.filter(pictured), query)
-  const at = (changes: Partial<ListingQuery>) => listingHref(path, { ...query, page: 1, ...changes })
+  const at = (changes: Partial<ListingQuery>) => listingHref(path, { ...query, page: 1, ...changes }, kept)
   const dong = (vnd: number) => vnd.toLocaleString(locale, { style: 'currency', currency: 'VND' })
   const band = (name: PriceBand) => {
     const { from, below } = priceBands[name]
@@ -34,6 +42,9 @@ export function Listing({ products, path, query, locale, text: { catalog: text, 
         <p className="text-muted">{fill(total === 1 ? text.countedOne : text.counted, { count: total })}</p>
         <FilterSheet label={filtersOn > 0 ? fill(text.filtersOn, { count: filtersOn }) : text.filters} title={text.filters} close={text.close}>
           <Form key={at({})} action={path} className="grid gap-5 pt-5">
+            {Object.entries(kept ?? {}).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
             {query.sort !== 'newest' && <input type="hidden" name="sort" value={query.sort} />}
             <fieldset className="grid">
               <legend className={legend}>{text.price}</legend>
@@ -65,7 +76,7 @@ export function Listing({ products, path, query, locale, text: { catalog: text, 
       </div>
       <div className="mt-2">
         <CurrentInView>
-          <Tabs label={text.sort} tabs={sorts.map((sort) => ({ href: at({ sort }), label: text.sorts[sort], current: sort === query.sort }))} />
+          <Tabs label={text.sort} tabs={sorts.map((sort) => ({ href: at({ sort }), label: (sort === 'newest' && ownOrder) || text.sorts[sort], current: sort === query.sort }))} />
         </CurrentInView>
       </div>
       <div className="mt-6 lg:mt-9">

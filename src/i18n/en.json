@@ -74,6 +74,18 @@
     "shop": "Shop",
     "shipsFrom": "Ships from {province}"
   },
+  "search": {
+    "title": "Search",
+    "all": "All products",
+    "kicker": "Search results",
+    "quoted": "“{query}”",
+    "relevance": "Best match",
+    "loading": "Searching…",
+    "noneTitle": "Nothing matches yet",
+    "noneNote": "Try a shorter word, or another name for it. Vietnamese works with or without its accents.",
+    "browse": "See all products",
+    "popular": "Best sellers at the market"
+  },
   "product": {
     "photos": "Product photos",
     "photo": "Photo {number}",

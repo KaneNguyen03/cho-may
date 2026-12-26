@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Badge } from './Badge'
+import { HeaderQuery } from './HeaderQuery'
 
 type HeaderProps = {
   hrefs: { home: string; search: string; account: string; cart: string }
@@ -49,12 +50,9 @@ export function Header({ hrefs, labels, cartCount, children }: HeaderProps) {
           action={hrefs.search}
           className="col-span-2 row-start-2 flex overflow-hidden rounded-sm border-[1.5px] border-ink bg-card focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-pine lg:col-span-1 lg:col-start-2 lg:row-start-1"
         >
-          <input
-            type="search"
-            name="q"
+          <HeaderQuery
             aria-label={labels.search}
             placeholder={labels.placeholder}
-            autoComplete="off"
             className="tap h-control min-w-0 flex-1 px-3.5 outline-none placeholder:text-muted"
           />
           <button

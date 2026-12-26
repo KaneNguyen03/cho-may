@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PhotoCredits } from '../../features/home/PhotoCredits'
 import { dictionary } from '../../i18n/dictionaries'
@@ -7,6 +6,7 @@ import { isLocale, locales } from '../../i18n/locales'
 import { fonts } from '../../ui/fonts'
 import { Footer } from '../../ui/Footer'
 import { Header } from '../../ui/Header'
+import { LanguageSwitch } from '../../ui/LanguageSwitch'
 import '../globals.css'
 
 export function generateStaticParams() {
@@ -35,14 +35,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           labels={{ ...text, cartSummary: text.cartEmpty }}
           cartCount={0}
         >
-          <Link
-            href={`/${other}`}
-            lang={other}
-            hrefLang={other}
-            className="tap inline-flex min-h-control items-center px-1 text-md font-medium underline-offset-4 hover:underline"
-          >
-            {text.otherLanguage}
-          </Link>
+          <LanguageSwitch locale={locale} other={other} label={text.otherLanguage} />
         </Header>
         {children}
         <Footer

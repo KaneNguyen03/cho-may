@@ -74,6 +74,18 @@
     "shop": "Gian hàng",
     "shipsFrom": "Gửi từ {province}"
   },
+  "search": {
+    "title": "Tìm kiếm",
+    "all": "Tất cả sản phẩm",
+    "kicker": "Kết quả tìm kiếm",
+    "quoted": "“{query}”",
+    "relevance": "Phù hợp nhất",
+    "loading": "Đang tìm…",
+    "noneTitle": "Chưa thấy món nào khớp",
+    "noneNote": "Thử một từ ngắn hơn, hoặc tên khác của món hàng. Gõ không dấu cũng được.",
+    "browse": "Xem tất cả sản phẩm",
+    "popular": "Bán chạy ở chợ"
+  },
   "product": {
     "photos": "Ảnh sản phẩm",
     "photo": "Ảnh {number}",
