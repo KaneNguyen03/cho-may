@@ -55,6 +55,24 @@ Tried in a real session, an Orca worker opened in the repository: the hook recei
 
 Each folder of `evals/planted/` is one case: `defect.patch` breaks one rule, and `case.json` names the rule and the check that must then fail. `npm run planted` (the `planted-defects` check in CI) applies each patch to a copy of the last commit and fails when the check still passes, when the check fails before the patch, or when the patch no longer applies; for a case that is not caught it prints the check's output. On the shared host it starts through `scripts/wait-for-load.sh`, like every test run. A reviewer's break that the tests catch is added here as a new case. A case whose check needs a database starts it with `node --env-file=.env.example`, so it reads `DATABASE_URL` from there on a builder's host, where `npm run db:up` has to be running, and from the `postgres:18` service of the `planted-defects` check in CI.
 
+## Sandbox isolation, limits and cost
+
+From plan PR 10. The rules are in [design §4](../design.md#4-the-public-demo-a-private-sandbox-for-every-visitor) and [§7.3](../design.md#73-rate-limits).
+
+- **Every read is tried from another sandbox that has rows of its own.** `asAnotherSandbox` in `src/server/db/testing.ts` takes a full sandbox, writes a mark into every text column of every row it holds, and calls a read as its actor. `src/server/data/sandbox.test.ts` does that for each read, beside the template and a second full sandbox. The stranger's answer, with the mark taken out, has to be exactly what the template answered while it was alone; the second sandbox and the template have to answer exactly that too, with no mark. Ids are the same in every sandbox, so a join that forgets `sandbox_id` shows as a marked or doubled row. An empty sandbox has to get nothing, and so has a full one that has expired.
+- **No read can be left out.** The same file reads `src/server/data/` from disk, folders included, and fails on an exported function that is neither on its list of reads nor on its short list of functions that are not tried, each with its reason. A new file in the data layer needs no line there to be found.
+- **A copy is complete.** The same file counts the rows of every table that has a `sandbox_id`, in the template and in a new sandbox. A later table that is not copied, or not counted there, fails it.
+- **The limits are constants in one file**, `src/server/data/limits.ts`. `limits.test.ts` holds them to the numbers of design §7.3 and tries each window: the last call allowed, the first refused, another subject, the next window.
+- **The cost of one sandbox is measured on every run.** The last test of `sandbox.test.ts` makes 40 sandboxes in a database of its own and prints one line that starts `sandbox cost`: rows and bytes for one, the time to make and to remove one, and what 400 alive come to. It fails when 400 alive would pass 100 MB, a tenth of the free gigabyte. In CI the line is in the log of `integration`, kept on `qa-logs`. Its two write-ahead-log figures count the whole server, so they hold only when the file runs alone:
+
+  ```sh
+  node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/sandbox.test.ts -t 'rows, bytes and time' --reporter=verbose
+  ```
+
+  In an agent's session Vitest hides what a passing test prints; `--reporter=verbose` shows it.
+
+Known limits. The tests use made-up values for `IP_HASH_SECRET` and `CRON_SECRET`; no check reads the real ones, so their presence and length in production are not verified by anything here. The time to make a sandbox is measured against a Postgres on the same machine, not against Neon from a Vercel function.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.

@@ -1,9 +1,13 @@
 import { and, asc, desc, eq, isNotNull, isNull } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import type * as schema from '../db/schema'
 import { categories, productImages, products, shops } from '../db/schema'
+import { stillOpen } from './sandbox'
 
 type Database = NodePgDatabase<typeof schema>
+
+const inside = (column: AnyPgColumn, sandboxId: string) => and(eq(column, sandboxId), stillOpen(sandboxId))
 
 const card = {
   slug: products.slug,
@@ -35,7 +39,7 @@ function shelf(db: Database, sandboxId: string, onDeal: boolean, limit: number) 
     )
     .where(
       and(
-        eq(products.sandboxId, sandboxId),
+        inside(products.sandboxId, sandboxId),
         eq(products.status, 'active'),
         eq(shops.status, 'active'),
         onDeal ? isNotNull(products.dealPriceVnd) : isNull(products.dealPriceVnd),
@@ -50,7 +54,7 @@ export async function readHome(db: Database, sandboxId: string) {
     db
       .select({ slug: categories.slug, nameVi: categories.nameVi, nameEn: categories.nameEn })
       .from(categories)
-      .where(eq(categories.sandboxId, sandboxId))
+      .where(inside(categories.sandboxId, sandboxId))
       .orderBy(asc(categories.position)),
     shelf(db, sandboxId, true, 6),
     shelf(db, sandboxId, false, 12),
@@ -65,12 +69,12 @@ export async function readCatalog(db: Database, sandboxId: string) {
   const ofTheProduct = and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id))
   const ofTheShop = and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))
   const ofTheCategory = and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId))
-  const listed = and(eq(products.sandboxId, sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))
+  const listed = and(inside(products.sandboxId, sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))
   const [categoryRows, shopRows, productRows, photoRows] = await Promise.all([
     db
       .select({ slug: categories.slug, nameVi: categories.nameVi, nameEn: categories.nameEn })
       .from(categories)
-      .where(eq(categories.sandboxId, sandboxId))
+      .where(inside(categories.sandboxId, sandboxId))
       .orderBy(asc(categories.position)),
     db
       .select({
@@ -81,7 +85,7 @@ export async function readCatalog(db: Database, sandboxId: string) {
         province: shops.province,
       })
       .from(shops)
-      .where(and(eq(shops.sandboxId, sandboxId), eq(shops.status, 'active')))
+      .where(and(inside(shops.sandboxId, sandboxId), eq(shops.status, 'active')))
       .orderBy(asc(shops.createdAt), asc(shops.id)),
     db
       .select({

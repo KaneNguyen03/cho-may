@@ -1,0 +1,13 @@
+diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
+index 79ac77d..a8692dd 100644
+--- a/src/server/data/sandbox.ts
++++ b/src/server/data/sandbox.ts
+@@ -17,7 +17,7 @@ export const stillOpen = (sandboxId: string) => sql`exists (
+ )`
+ 
+ export async function removeExpired(db: Database = getDb()) {
+-  const expired = and(not(sandboxes.isTemplate), lte(sandboxes.expiresAt, sql`now()`))
++  const expired = not(sandboxes.isTemplate)
+   const gone = await db.delete(sandboxes).where(expired).returning({ id: sandboxes.id })
+   const over = lt(rateLimits.windowStart, sql`now() - make_interval(secs => ${longestWindowSeconds})`)
+   const counters = await db.delete(rateLimits).where(over).returning({ key: rateLimits.key })

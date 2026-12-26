@@ -1,0 +1,12 @@
+diff --git a/src/server/data/search.ts b/src/server/data/search.ts
+index d49bffb..fbb6f4b 100644
+--- a/src/server/data/search.ts
++++ b/src/server/data/search.ts
+@@ -16,7 +16,6 @@ export async function searchProducts(db: NodePgDatabase<typeof schema>, sandboxI
+     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
+     .where(
+       and(
+-        eq(products.sandboxId, sandboxId),
+         stillOpen(sandboxId),
+         eq(products.status, 'active'),
+         eq(shops.status, 'active'),

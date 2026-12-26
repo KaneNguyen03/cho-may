@@ -1,0 +1,13 @@
+diff --git a/src/server/data/catalog.ts b/src/server/data/catalog.ts
+index 6e52c73..c5c5391 100644
+--- a/src/server/data/catalog.ts
++++ b/src/server/data/catalog.ts
+@@ -66,7 +66,7 @@ export type Home = Awaited<ReturnType<typeof readHome>>
+ export type HomeProduct = Home['fresh'][number]
+ 
+ export async function readCatalog(db: Database, sandboxId: string) {
+-  const ofTheProduct = and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id))
++  const ofTheProduct = and(eq(productImages.productId, products.id))
+   const ofTheShop = and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))
+   const ofTheCategory = and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId))
+   const listed = and(inside(products.sandboxId, sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))

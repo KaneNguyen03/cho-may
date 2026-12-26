@@ -1,0 +1,318 @@
+import { randomUUID } from 'node:crypto'
+import { readdirSync } from 'node:fs'
+import { eq, sql } from 'drizzle-orm'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { writeTemplate } from '../../../seed/run.mjs'
+import { templateId } from '../../../seed/template.mjs'
+import { products, sandboxes, shops, users } from '../db/schema'
+import { asAnotherSandbox, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
+import { readCatalog, readHome } from './catalog'
+import { addressKey, limits, sandboxesAlive } from './limits'
+import { createSandbox, removeExpired } from './sandbox'
+import { searchProducts, searchWithinLimit } from './search'
+
+type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
+
+const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown>> = {
+  'catalog.readHome': readHome,
+  'catalog.readCatalog': readCatalog,
+  'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
+  'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
+}
+const notTriedBecause = {
+  'index.databaseAnswers': 'it asks for no row',
+  'index.templateCatalog': 'it reads the template only and takes no sandbox',
+  'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
+  'index.templateHome': 'it reads the template only and takes no sandbox',
+  'limits.addressKey': 'it asks the database nothing',
+  'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
+  'sandbox.createSandbox': 'it writes under an id it has just made',
+  'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
+  'sandbox.stillOpen': 'it builds the condition the reads carry and asks nothing itself',
+}
+const dataLayer = new URL('.', import.meta.url)
+const seeded = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
+const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
+
+test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
+  const files = readdirSync(dataLayer, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.ts$/.test(file))
+  const exported = files.map(async (file) => {
+    const found: Record<string, unknown> = await import(new URL(file, dataLayer).href)
+    return Object.keys(found)
+      .filter((name) => typeof found[name] === 'function')
+      .map((name) => `${file.slice(0, -3)}.${name}`)
+  })
+  expect(files).toContain('catalog.ts')
+  expect((await Promise.all(exported)).flat().toSorted()).toEqual([...Object.keys(reads), ...Object.keys(notTriedBecause)].toSorted())
+})
+
+describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', { timeout: 60_000 }, () => {
+  let database: Awaited<ReturnType<typeof migratedDatabase>>
+  let visitors = 0
+  const rows = async <Row>(query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows as Row[]
+  const alive = async () => (await rows<{ id: string }>(sql`select id from sandboxes where not is_template order by created_at, id`)).map(({ id }) => id)
+  const expire = (id: string) => database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where id = ${id}`)
+  const counts = async (sandboxId: string) => {
+    const carrying = await rows<{ name: string }>(
+      sql`select table_name::text as name from information_schema.columns where table_schema = 'public' and column_name = 'sandbox_id'`,
+    )
+    const counted = carrying.map(async ({ name }) => {
+      const [{ held }] = await rows<{ held: number }>(sql`select count(*)::int as held from ${sql.identifier(name)} where sandbox_id = ${sandboxId}`)
+      return [name, held] as const
+    })
+    return Object.fromEntries(await Promise.all(counted))
+  }
+
+  async function open(address = `203.0.113.${++visitors}`) {
+    const made = await createSandbox(address, database.db)
+    if ('refused' in made) throw new Error(`refused: ${made.refused}`)
+    return made
+  }
+
+  beforeAll(async () => {
+    database = await migratedDatabase()
+    await writeTemplate(database.url)
+  }, 60_000)
+
+  afterAll(async () => {
+    await database?.close()
+  })
+
+  beforeEach(async () => {
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    vi.useFakeTimers({ toFake: ['Date'], now: thisHour() })
+    await database.db.execute(sql`delete from rate_limits`)
+    await database.db.execute(sql`delete from sandboxes where not is_template`)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.useRealTimers()
+  })
+
+  test('a copy has the counts, the ids and the rows of the template, with its times moved up to now, and lives 24 hours', async () => {
+    const made = await open()
+    expect(await counts(made.id)).toEqual(seeded)
+    expect(await counts(templateId)).toEqual(seeded)
+    for (const table of Object.keys(seeded)) {
+      const of = (sandboxId: string) =>
+        rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
+      expect(await of(made.id), table).toEqual(await of(templateId))
+    }
+    const moved = await rows<{ seconds: string; newest: string }>(sql`
+      with stamped as (
+        select sandbox_id, id, created_at from users union all
+        select sandbox_id, id, created_at from shops union all
+        select sandbox_id, id, created_at from products)
+      select distinct extract(epoch from copy.created_at - seed.created_at) as seconds,
+        extract(epoch from now() - max(copy.created_at) over ()) as newest
+      from stamped copy join stamped seed using (id)
+      where copy.sandbox_id = ${made.id} and seed.sandbox_id = ${templateId}`)
+    expect(moved).toHaveLength(1)
+    expect(Number(moved[0].seconds)).toBeGreaterThan(0)
+    expect(Math.abs(Number(moved[0].newest))).toBeLessThan(60)
+    const [kept] = await rows(sql`select is_template, extract(epoch from expires_at - created_at)::int / 3600 as hours from sandboxes where id = ${made.id}`)
+    expect(kept).toEqual({ is_template: false, hours: 24 })
+    expect(made.expiresAt?.getTime()).toBeGreaterThan(Date.now() + 23 * 3_600_000)
+  })
+
+  test('the reads answer for a new sandbox as they answer for the template', async () => {
+    const made = await open()
+    expect(await readCatalog(database.db, made.id)).toEqual(await readCatalog(database.db, templateId))
+    expect(await readHome(database.db, made.id)).toEqual(await readHome(database.db, templateId))
+    expect(await searchProducts(database.db, made.id, 'ca phe')).toEqual(await searchProducts(database.db, templateId, 'ca phe'))
+  })
+
+  test.each(Object.keys(reads))('%s, called as an actor of another sandbox, gets the rows of that sandbox and of no other', async (name) => {
+    const read = (sandboxId: string) => reads[name](database.db, sandboxId)
+    const alone = await read(templateId)
+    expect(rowsIn(alone)).not.toEqual([])
+    const [mine, theirs] = [await open(), await open()]
+    const asThem = await asAnotherSandbox(database.db, theirs.id, read)
+    expect(JSON.stringify(asThem)).toContain(strangersMark)
+    expect(withoutTheMark(asThem)).toEqual(withoutTheMark(alone))
+    expect(await read(mine.id)).toEqual(alone)
+    expect(await read(templateId)).toEqual(alone)
+    const [empty] = await database.db.insert(sandboxes).values({ expiresAt: sql`now() + interval '1 hour'` }).returning()
+    expect(rowsIn(await read(empty.id))).toEqual([])
+  })
+
+  test.each(Object.keys(reads))('%s cannot reach a sandbox that has expired', async (name) => {
+    const made = await open()
+    expect(rowsIn(await reads[name](database.db, made.id))).not.toEqual([])
+    await expire(made.id)
+    expect(rowsIn(await reads[name](database.db, made.id))).toEqual([])
+  })
+
+  test('what a visitor changes is seen in their sandbox only, never in another one or in the template', async () => {
+    const [mine, theirs] = [await open(), await open()]
+    const before = { theirs: await readCatalog(database.db, theirs.id), template: await readCatalog(database.db, templateId) }
+    await database.db.update(products).set({ title: 'Của riêng tôi', titleFolded: 'cua rieng toi' }).where(eq(products.sandboxId, mine.id))
+    expect(await readCatalog(database.db, theirs.id)).toEqual(before.theirs)
+    expect(await readCatalog(database.db, templateId)).toEqual(before.template)
+    expect(await searchProducts(database.db, theirs.id, 'cua rieng toi')).toEqual([])
+    expect(await searchProducts(database.db, templateId, 'cua rieng toi')).toEqual([])
+    expect(await searchProducts(database.db, mine.id, 'cua rieng toi')).toHaveLength(seeded.products)
+  })
+
+  test('a row that points into another sandbox is refused', async () => {
+    const [mine, theirs] = [await open(), await open()]
+    const [buyer] = await database.db.select().from(users).where(eq(users.sandboxId, theirs.id)).orderBy(users.id).limit(1)
+    const theirShop = { sandboxId: theirs.id, ownerId: buyer.id, name: 'Riêng', slug: 'rieng', description: '', province: 'Huế' }
+    const [{ id: shopId }] = await database.db.insert(shops).values(theirShop).returning()
+    const [product] = await database.db.select().from(products).where(eq(products.sandboxId, mine.id)).limit(1)
+    const pointing = { ...product, id: randomUUID(), slug: 'tro-sang', shopId }
+    await expect(database.db.insert(products).values(pointing)).rejects.toMatchObject({ cause: { constraint: 'products_shop' } })
+    await database.db.insert(products).values({ ...pointing, sandboxId: theirs.id })
+  })
+
+  test('clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else', async () => {
+    const [kept, gone, alsoGone] = [await open(), await open(), await open()]
+    await expire(gone.id)
+    await expire(alsoGone.id)
+    await database.db.execute(sql`insert into rate_limits values ('search:old', now() - interval '25 hours', 9), ('search:recent', now() - interval '23 hours', 9)`)
+    expect(await removeExpired(database.db)).toEqual({ sandboxes: 2, counters: 1 })
+    expect(await removeExpired(database.db)).toEqual({ sandboxes: 0, counters: 0 })
+    expect(await alive()).toEqual([kept.id])
+    expect(await counts(templateId)).toEqual(seeded)
+    expect(await counts(kept.id)).toEqual(seeded)
+    expect(Object.values(await counts(gone.id))).toEqual([0, 0, 0, 0, 0])
+    const counters = await rows<{ key: string }>(sql`select key from rate_limits where key like 'search:%'`)
+    expect(counters).toEqual([{ key: 'search:recent' }])
+  })
+
+  test('the template cannot be given an end, so clean-up can never take it', async () => {
+    const ended = database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 day' where is_template`)
+    await expect(ended).rejects.toMatchObject({ cause: { constraint: 'sandboxes_only_the_template_never_expires' } })
+    expect(await removeExpired(database.db)).toEqual({ sandboxes: 0, counters: 0 })
+    expect(await counts(templateId)).toEqual(seeded)
+  })
+
+  test('making, changing, expiring and removing sandboxes leaves every row of the template as it was', async () => {
+    const template = () =>
+      Promise.all(
+        ['sandboxes', ...Object.keys(seeded)].map((table) => {
+          const key = sql.identifier(table === 'sandboxes' ? 'id' : 'sandbox_id')
+          return rows(sql`select to_jsonb(each) as kept from ${sql.identifier(table)} each where ${key} = ${templateId} order by id`)
+        }),
+      )
+    const before = await template()
+    const [one, other] = [await open(), await open()]
+    await database.db.update(products).set({ stock: 0, title: 'Đã đổi' }).where(eq(products.sandboxId, one.id))
+    await expire(one.id)
+    await removeExpired(database.db)
+    await expire(other.id)
+    await open()
+    expect(before.flat()).toHaveLength(1 + Object.values(seeded).reduce((sum, held) => sum + held))
+    expect(await template()).toEqual(before)
+  })
+
+  test('making a sandbox removes the expired ones first', async () => {
+    const old = await open()
+    await expire(old.id)
+    const made = await open()
+    expect(await alive()).toEqual([made.id])
+  })
+
+  test('a sixth sandbox from one address within the hour is refused, and another address still gets one', async () => {
+    for (let made = 1; made <= limits.sandboxPerAddress.max; made++) await open('203.0.113.200')
+    expect(await createSandbox('203.0.113.200', database.db)).toEqual({ refused: 'address' })
+    expect(await createSandbox('::ffff:203.0.113.200', database.db)).toEqual({ refused: 'address' })
+    await open('203.0.113.201')
+    expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + 1)
+  })
+
+  test('sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour', async () => {
+    for (let asked = 1; asked <= limits.sandboxPerAddress.max + 3; asked++) await createSandbox('203.0.113.200', database.db)
+    const counted = sql`select count from rate_limits where key = 'sandboxOverall:everyone'`
+    expect(await rows(counted)).toEqual([{ count: limits.sandboxPerAddress.max }])
+    await database.db.execute(sql`update rate_limits set count = ${limits.sandboxOverall.max - 1} where key = 'sandboxOverall:everyone'`)
+    await open('203.0.113.201')
+    expect(await createSandbox('203.0.113.202', database.db)).toEqual({ refused: 'hour' })
+    expect(await rows(counted)).toEqual([{ count: limits.sandboxOverall.max + 1 }])
+    expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + 1)
+  })
+
+  test('the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires', async () => {
+    await database.db.execute(sql`insert into sandboxes (expires_at) select now() + interval '1 hour' from generate_series(1, ${sandboxesAlive - 1}::int)`)
+    const answers = await Promise.all([createSandbox('203.0.113.1', database.db), createSandbox('203.0.113.2', database.db)])
+    expect(answers.filter((answer) => 'id' in answer)).toHaveLength(1)
+    expect(answers).toContainEqual({ refused: 'full' })
+    expect(await createSandbox('203.0.113.3', database.db)).toEqual({ refused: 'full' })
+    expect(await alive()).toHaveLength(sandboxesAlive)
+    await expire((await alive())[0])
+    await open('203.0.113.3')
+    expect(await alive()).toHaveLength(sandboxesAlive)
+  })
+
+  test('the address is stored nowhere, only its keyed hash', async () => {
+    const made = await open('203.0.113.77')
+    const stored = JSON.stringify(await rows(sql`select to_jsonb(s) as row from sandboxes s union all select to_jsonb(r) from rate_limits r`))
+    expect(stored).toContain(made.id)
+    expect(stored).toContain(addressKey('203.0.113.77'))
+    expect(stored).not.toContain('203.0.113')
+  })
+
+  test('no sandbox is made without IP_HASH_SECRET, and none without a template', async () => {
+    vi.stubEnv('IP_HASH_SECRET', undefined)
+    await expect(createSandbox('203.0.113.1', database.db)).rejects.toThrow('IP_HASH_SECRET is not set')
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    const bare = await migratedDatabase()
+    try {
+      await expect(createSandbox('203.0.113.1', bare.db)).rejects.toThrow('the template is not in the database')
+      expect((await bare.db.execute(sql`select 1 from sandboxes`)).rows).toEqual([])
+    } finally {
+      await bare.close()
+    }
+    expect(await alive()).toEqual([])
+  })
+})
+
+describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of its own', () => {
+  test('rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte', { timeout: 300_000 }, async () => {
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    const database = await migratedDatabase()
+    const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
+    const bytes = async () => Number((await one(sql`select pg_database_size(current_database()) as bytes`)).bytes)
+    const written = async (since: unknown) => Number((await one(sql`select pg_wal_lsn_diff(pg_current_wal_lsn(), ${since}::pg_lsn) as bytes`)).bytes)
+    const position = async () => (await one(sql`select pg_current_wal_lsn()::text as at`)).at
+    const median = (times: number[]) => Math.round(times.toSorted((a, b) => a - b)[Math.floor(times.length / 2)])
+    try {
+      await writeTemplate(database.url)
+      const made = 40
+      const [before, start] = [await bytes(), await position()]
+      const took: number[] = []
+      for (let visitor = 1; visitor <= made; visitor++) {
+        const started = performance.now()
+        expect(await createSandbox(`198.51.100.${visitor}`, database.db)).toHaveProperty('id')
+        took.push(performance.now() - started)
+      }
+      const [after, walToMake, middle] = [await bytes(), await written(start), await position()]
+      const { rows } = await one(sql`
+        select 1 + (select count(*) from users where sandbox_id = s.id) + (select count(*) from shops where sandbox_id = s.id)
+          + (select count(*) from categories where sandbox_id = s.id) + (select count(*) from products where sandbox_id = s.id)
+          + (select count(*) from product_images where sandbox_id = s.id) as rows
+        from sandboxes s where not is_template limit 1`)
+      await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
+      const started = performance.now()
+      expect(await removeExpired(database.db)).toMatchObject({ sandboxes: made })
+      const measured = {
+        sandboxes: made,
+        rowsEach: Number(rows),
+        bytesEach: Math.round((after - before) / made),
+        megabytesAt400Alive: Math.round(((after - before) / made) * sandboxesAlive / 1024 / 1024),
+        msToMakeOneMedian: median(took),
+        msToMakeOneSlowest: Math.round(Math.max(...took)),
+        msToRemoveEach: Math.round((performance.now() - started) / made),
+        walBytesToMakeEach: Math.round(walToMake / made),
+        walBytesToRemoveEach: Math.round((await written(middle)) / made),
+      }
+      console.log(`sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): ${JSON.stringify(measured)}`)
+      expect(measured.rowsEach).toBe(1 + Object.values(seeded).reduce((sum, held) => sum + held))
+      expect(measured.bytesEach * sandboxesAlive).toBeLessThan(100 * 1024 * 1024)
+    } finally {
+      vi.unstubAllEnvs()
+      await database.close()
+    }
+  })
+})

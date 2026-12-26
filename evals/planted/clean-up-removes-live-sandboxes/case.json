@@ -1,0 +1,4 @@
+{
+  "rule": "Clean-up removes only the sandboxes that have expired (plan PR 10; design §4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts"]
+}

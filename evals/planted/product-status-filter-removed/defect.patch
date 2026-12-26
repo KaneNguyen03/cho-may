@@ -1,11 +1,11 @@
 diff --git a/src/server/data/catalog.ts b/src/server/data/catalog.ts
-index b0b2cb9..dfbf678 100644
+index 6e52c73..02ffb5d 100644
 --- a/src/server/data/catalog.ts
 +++ b/src/server/data/catalog.ts
-@@ -36,7 +36,6 @@ function shelf(db: Database, sandboxId: string, onDeal: boolean, limit: number)
+@@ -40,7 +40,6 @@ function shelf(db: Database, sandboxId: string, onDeal: boolean, limit: number)
      .where(
        and(
-         eq(products.sandboxId, sandboxId),
+         inside(products.sandboxId, sandboxId),
 -        eq(products.status, 'active'),
          eq(shops.status, 'active'),
          onDeal ? isNotNull(products.dealPriceVnd) : isNull(products.dealPriceVnd),

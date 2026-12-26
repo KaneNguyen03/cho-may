@@ -1,0 +1,12 @@
+diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
+index 79ac77d..30062e9 100644
+--- a/src/server/data/sandbox.ts
++++ b/src/server/data/sandbox.ts
+@@ -54,7 +54,6 @@ async function secondsSinceTheTemplate(db: Database, template: string) {
+ 
+ export async function createSandbox(address: string, db: Database = getDb()) {
+   const ipHash = addressKey(address)
+-  if (!(await withinLimit(db, 'sandboxPerAddress', ipHash))) return { refused: 'address' as const }
+   if (!(await withinLimit(db, 'sandboxOverall', 'everyone'))) return { refused: 'hour' as const }
+   return db.transaction(async (tx) => {
+     const found = await tx.execute<{ id: string }>(

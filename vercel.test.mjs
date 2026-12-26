@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { matchesGlob } from 'node:path'
 import { expect, test } from 'vitest'
 
@@ -18,4 +18,9 @@ test('only main deploys, whatever the shape of the branch name', () => {
 test('functions run in Singapore and the build goes through the production script', () => {
   expect(vercel.regions).toEqual(['sin1'])
   expect(vercel.buildCommand).toBe('npm run build:production')
+})
+
+test('the scheduler asks for the clean-up route once a day, and that route exists', () => {
+  expect(vercel.crons).toEqual([{ path: '/api/cron/cleanup', schedule: expect.stringMatching(/^\d+ \d+ \* \* \*$/) }])
+  expect(existsSync(new URL(`./src/app${vercel.crons[0].path}/route.ts`, import.meta.url))).toBe(true)
 })

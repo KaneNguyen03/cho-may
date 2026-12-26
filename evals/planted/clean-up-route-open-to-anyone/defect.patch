@@ -1,0 +1,12 @@
+diff --git a/src/app/api/cron/cleanup/route.ts b/src/app/api/cron/cleanup/route.ts
+index cd98685..d1fe6aa 100644
+--- a/src/app/api/cron/cleanup/route.ts
++++ b/src/app/api/cron/cleanup/route.ts
+@@ -16,7 +16,6 @@ function sentByTheScheduler(request: Request) {
+ 
+ export async function GET(request: Request) {
+   await connection()
+-  if (!sentByTheScheduler(request)) return new Response(null, { status: 401 })
+   try {
+     return Response.json(await removeExpired())
+   } catch (error) {

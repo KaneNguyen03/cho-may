@@ -81,6 +81,17 @@ The undo is one of these:
 
 The same holds for every later migration that adds a column the seed must fill.
 
+Plan PR 10 (the sandbox) carries `0002_limits.sql`, which only adds the table `rate_limits`. Nothing in the database stops an older build, but the `migrations` guard still refuses a revert, because a revert deletes that file. The undo is the same two: Instant Rollback, or a fix forward that takes the code out and leaves the migration. The table then stays, empty and unused; dropping it is a new migration that needs your approval in [decisions](decisions.md).
+
+## The daily clean-up
+
+From plan PR 10. `vercel.json` asks Vercel to call `/api/cron/cleanup` once a day at 20:00 UTC, 03:00 in Vietnam; on the Hobby plan the call comes some time within that hour. The route removes the sandboxes that have expired, with everything in them, and the counters of windows long over. It never touches the template or a sandbox that is still alive.
+
+- Vercel sends `Authorization: Bearer` with the value of `CRON_SECRET`. Anyone else gets 401 and nothing else, and the database is not asked.
+- Where to look, as Vercel's documentation gives it, not checked by clicking: the project's **Settings**, then **Cron Jobs**, lists the job and its last runs.
+- If its runs show 401, `CRON_SECRET` is missing for Production or shorter than 16 characters: set it again as under "Worth knowing" and redeploy. Nothing is lost meanwhile: an expired sandbox cannot be reached, and expired ones are also removed whenever a new one is made.
+- The same holds for `IP_HASH_SECRET`: without it, or with one shorter than 16 characters, no sandbox is made and the catalogue keeps serving.
+
 ## Bringing the site up elsewhere
 
 Vercel may remove a Hobby deployment. The repository and these steps are enough on any host with Node 26 and Postgres 18.

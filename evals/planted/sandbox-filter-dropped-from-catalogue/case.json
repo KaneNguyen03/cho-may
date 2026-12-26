@@ -1,0 +1,4 @@
+{
+  "rule": "A catalogue read answers only from the caller's sandbox: called as an actor of another sandbox it gets nothing back (plan PR 10; design §4, §7.1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts"]
+}

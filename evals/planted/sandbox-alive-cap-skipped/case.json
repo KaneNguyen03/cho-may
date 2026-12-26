@@ -1,0 +1,4 @@
+{
+  "rule": "At most 400 sandboxes are alive at once (plan PR 10; design §7.3; review of pull request #12)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts"]
+}

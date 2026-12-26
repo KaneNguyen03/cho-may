@@ -1,0 +1,77 @@
+import { and, getTableColumns, gt, lt, lte, not, sql } from 'drizzle-orm'
+import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
+import type { PgDatabase } from 'drizzle-orm/pg-core'
+import { getDb } from '../db/client'
+import type * as schema from '../db/schema'
+import { categories, productImages, products, rateLimits, sandboxes, shops, users } from '../db/schema'
+import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, withinLimit } from './limits'
+
+type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
+
+const copied = [users, shops, categories, products, productImages]
+const moments = (table: (typeof copied)[number]) =>
+  Object.values(getTableColumns(table)).filter((column) => column.columnType === 'PgTimestamp')
+
+export const stillOpen = (sandboxId: string) => sql`exists (
+  select 1 from ${sandboxes}
+  where ${sandboxes.id} = ${sandboxId} and (${sandboxes.isTemplate} or ${sandboxes.expiresAt} > now())
+)`
+
+export async function removeExpired(db: Database = getDb()) {
+  const expired = and(not(sandboxes.isTemplate), lte(sandboxes.expiresAt, sql`now()`))
+  const gone = await db.delete(sandboxes).where(expired).returning({ id: sandboxes.id })
+  const over = lt(rateLimits.windowStart, sql`now() - make_interval(secs => ${longestWindowSeconds})`)
+  const counters = await db.delete(rateLimits).where(over).returning({ key: rateLimits.key })
+  return { sandboxes: gone.length, counters: counters.length }
+}
+
+function copy(table: (typeof copied)[number], from: string, to: string, secondsLater: number) {
+  const columns = Object.values(getTableColumns(table))
+  const later = new Set(moments(table).map((column) => column.name))
+  const names = sql.join(
+    columns.map((column) => sql.identifier(column.name)),
+    sql`, `,
+  )
+  const values = sql.join(
+    columns.map((column) => {
+      if (column.name === table.sandboxId.name) return sql`${to}::uuid`
+      const stored = sql.identifier(column.name)
+      return later.has(column.name) ? sql`${stored} + make_interval(secs => ${secondsLater})` : stored
+    }),
+    sql`, `,
+  )
+  return sql`insert into ${table} (${names}) select ${values} from ${table} where ${table.sandboxId} = ${from}`
+}
+
+async function secondsSinceTheTemplate(db: Database, template: string) {
+  const newest = copied.flatMap((table) =>
+    moments(table).map((column) => sql`(select max(${column}) from ${table} where ${table.sandboxId} = ${template})`),
+  )
+  const since = await db.execute<{ seconds: string | null }>(
+    sql`select extract(epoch from now() - greatest(${sql.join(newest, sql`, `)})) as seconds`,
+  )
+  return Number(since.rows[0].seconds ?? 0)
+}
+
+export async function createSandbox(address: string, db: Database = getDb()) {
+  const ipHash = addressKey(address)
+  if (!(await withinLimit(db, 'sandboxPerAddress', ipHash))) return { refused: 'address' as const }
+  if (!(await withinLimit(db, 'sandboxOverall', 'everyone'))) return { refused: 'hour' as const }
+  return db.transaction(async (tx) => {
+    const found = await tx.execute<{ id: string }>(
+      sql`select ${sandboxes.id} from ${sandboxes} where ${sandboxes.isTemplate} for update`,
+    )
+    const template = found.rows[0]?.id
+    if (!template) throw new Error('the template is not in the database')
+    await removeExpired(tx)
+    const alive = await tx.$count(sandboxes, and(not(sandboxes.isTemplate), gt(sandboxes.expiresAt, sql`now()`)))
+    if (alive >= sandboxesAlive) return { refused: 'full' as const }
+    const [made] = await tx
+      .insert(sandboxes)
+      .values({ ipHash, expiresAt: sql`now() + make_interval(hours => ${sandboxHours})` })
+      .returning({ id: sandboxes.id, expiresAt: sandboxes.expiresAt })
+    const secondsLater = await secondsSinceTheTemplate(tx, template)
+    for (const table of copied) await tx.execute(copy(table, template, made.id, secondsLater))
+    return made
+  })
+}

@@ -1,0 +1,13 @@
+diff --git a/src/server/data/catalog.ts b/src/server/data/catalog.ts
+index 6e52c73..64ec6d3 100644
+--- a/src/server/data/catalog.ts
++++ b/src/server/data/catalog.ts
+@@ -69,7 +69,7 @@ export async function readCatalog(db: Database, sandboxId: string) {
+   const ofTheProduct = and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id))
+   const ofTheShop = and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))
+   const ofTheCategory = and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId))
+-  const listed = and(inside(products.sandboxId, sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))
++  const listed = and(stillOpen(sandboxId), eq(products.status, 'active'), eq(shops.status, 'active'))
+   const [categoryRows, shopRows, productRows, photoRows] = await Promise.all([
+     db
+       .select({ slug: categories.slug, nameVi: categories.nameVi, nameEn: categories.nameEn })
