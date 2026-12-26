@@ -45,6 +45,16 @@ export const sandboxes = pgTable(
   ],
 )
 
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text('key').notNull(),
+    windowStart: moment('window_start').notNull(),
+    count: integer('count').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.key, table.windowStart] })],
+)
+
 export const users = pgTable(
   'users',
   {
