@@ -1,0 +1,52 @@
+Answer to the review of pull request #22 (plan PR 17), builder's host, 2026-12-26T22:35:44Z, head c1451e4.
+Host: 1-minute load under 2.5 throughout; heavy commands through scripts/wait-for-load.sh.
+
+FINDING 1, reproduced on the reviewed code (99803c3 plus the tests of 0ef4672):
+  node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/products.test.ts -t "stock never passes"
+    x stock never passes 9.999: a cancel that would carry it past the bound stops there, the database refuses a row above it, and the seller's form saves again afterwards
+    AssertionError: expected 10001 to be 9999
+  vitest run src/features/seller/ProductForm.test.tsx
+    x a save refused for the stock the form showed says so under the stock field...   (one alert, the line that names nothing)
+  vitest run src/server/db/schema.test.ts -t "a stock above"
+    x refuse a stock above the most a product may hold
+  After b7ac3be: all three pass. Planted case cancel-carries-stock-past-its-bound: caught.
+
+FINDING 2, reproduced in a browser on the build of 99803c3, 1440x900:
+  playwright test e2e/seller.e2e.ts --project=desktop -g "hides a product"
+    expect(locator).toHaveCSS('text-align', 'left')   Expected: "left"   Received: "right"
+  vitest run src/ui/Dialog.test.tsx
+    x a dialog sets its own text to the left...   expected [ 'fixed', 'inset-x-0', ... ] to include 'text-left'
+  After b7ac3be: both pass at both sizes; shots/seller-product-delete-dialog-desktop-1440x900.png is the new capture.
+
+FINDING 3, measured. A TCP proxy on 127.0.0.1 between next start (the build of 99803c3) and Postgres 18 counts the bytes each way.
+One sandbox, entered as the demo buyer; each page asked six times; the figure is the warm one, the same on every warm run. No TLS.
+sandbox /vi                                from the database   6091 B, to it  4847 B   (six runs, from: 8008 6091 6091 6091 6091 6091)
+sandbox /vi/c/thu-cong                     from the database  35450 B, to it  4986 B   (six runs, from: 36089 35450 35450 35450 35450 35450)
+sandbox /vi/shop/may-tre-la                from the database  35450 B, to it  4986 B   (six runs, from: 35450 35450 35450 35450 35450 35450)
+sandbox /vi/p/non-la-co-dan-tay            from the database  35450 B, to it  4986 B   (six runs, from: 35450 35450 35450 35450 35450 35450)
+sandbox /vi/search?q=ca+phe                from the database  35450 B, to it  4986 B   (six runs, from: 35450 35450 35450 35450 35450 35450)
+sandbox /vi/cart                           from the database  36256 B, to it  8682 B   (six runs, from: 36256 36256 36256 36256 36256 36256)
+sandbox /vi/orders                         from the database   1559 B, to it  5934 B   (six runs, from: 1559 1559 1559 1559 1559 1559)
+sandbox /vi/credits                        from the database    753 B, to it  2238 B   (six runs, from: 753 753 753 753 753 753)
+sandbox /vi/seller                         from the database    944 B, to it  2894 B   (six runs, from: 944 944 944 944 944 944)
+nobody  /vi                                from the database      0 B, to it     0 B   (six runs, from: 0 0 0 0 0 0)
+nobody  /vi/c/thu-cong                     from the database      0 B, to it     0 B   (six runs, from: 0 0 0 0 0 0)
+nobody  /vi/p/non-la-co-dan-tay            from the database      0 B, to it     0 B   (six runs, from: 0 0 0 0 0 0)
+nobody  /vi/search?q=ca+phe                from the database      0 B, to it     0 B   (six runs, from: 0 0 0 0 0 0)
+5 GB / 35450 B = 151.444 catalogue page views; at two a second, 21 hours.
+The seed's two descriptions for 48 products are 11.856 bytes of the read.
+No cache built: node_modules/next/dist/docs/app/api-reference/directives/use-cache.md, "Runtime caching considerations":
+  "Serverless: Cache entries typically don't persist across requests (each request can be a different instance)"
+  "Hosting providers can replace the default cache handler, and some do not store use cache output at runtime."
+and api-reference/config/next-config-js/cacheHandlers.md, "Distributed Tag Coordination":
+  "The default in-memory handler only tracks tags locally, so calling revalidateTag() on one instance does not affect others."
+
+THE WHOLE SET AGAIN, at c1451e4, from npm run db:reset:
+  npm run lint, npm run typecheck          -> exit 0
+  npm test                                 -> Tests  1354 passed | 517 skipped (1871)
+  npm run test:db                          -> Tests  1868 passed | 3 skipped (1871)
+  npm run build                            -> exit 0
+  built-app tests with the database        -> 4 passed
+  npm run e2e, both sizes                  -> 48 passed, 4 skipped (the captures)
+  seller captures again                    -> 2 passed, 26 files in shots/
+  planted, the four cases the change touches (cancel-carries-stock-past-its-bound, cancel-order-row-lock-removed, stock-written-as-typed, and every patch still applies): caught. The whole set of 77 is left to CI.
