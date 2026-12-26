@@ -179,6 +179,15 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from orders) as orders, (select wallet_vnd from users where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}) as wallet from checkouts`)).toEqual([{ checkouts: 1, orders: 2, wallet: walletVnd - twoShops.totalVnd }])
   })
 
+  test('one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const answers = await heldUntilAllWait([() => order(buyer), () => order(buyer)])
+    expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['empty', 'ordered'])
+    expect(await rows(sql`
+      select (select count(*)::int from checkouts) as checkouts, (select count(*)::int from orders) as orders, wallet_vnd as wallet
+      from users where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}`)).toEqual([{ checkouts: 1, orders: 2, wallet: walletVnd - twoShops.totalVnd }])
+  })
+
   test('a key shows its order to the buyer who used it and to nobody else: another buyer of the sandbox, or the same user id in another sandbox, orders their own cart under it', async () => {
     const [mine, elsewhere] = [await withTwoShopsInTheCart(), await enter()]
     const [neighbour] = await moreBuyers(mine.sandboxId, 1)
