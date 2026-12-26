@@ -1,0 +1,69 @@
+Plan PR 10, pull request #12. The builder's answer to the review "FIX FIRST at 569a030" (comment 8082882315). 2026-12-26.
+Host rules as before: single test files, one at a time, at nice 19 and idle I/O class; no build, no full suite, no guards, no planted run here. 1-minute load 15 to 20.
+Every run below is: nice -n 19 ionice -c3 node --env-file=.env.example node_modules/vitest/vitest.mjs run <file> [--reporter=verbose]
+
+== Finding 1: the isolation test cannot see a leak through a join. REPRODUCED at 569a030. ==
+
+Planted by hand in src/server/data/catalog.ts, readCatalog:
+-  const ofTheProduct = and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id))
++  const ofTheProduct = and(eq(productImages.productId, products.id))
+
+At 569a030, with the leak in:
+  src/server/data/sandbox.test.ts   Test Files 1 passed (1)   Tests 23 passed (23)
+  src/server/data/catalog.test.ts   Test Files 1 passed (1)   Tests 4 passed (4)
+So the reviewer is right: every sandbox got every other sandbox's photographs for the same product, and no test failed.
+
+At 3fe84c9, the stranger is a full sandbox whose every text column carries a mark:
+  clean:            Test Files 1 passed (1)   Tests 23 passed (23)
+  with the leak in: Tests 1 failed | 22 passed (23)
+    x catalog.readCatalog, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+      AssertionError: expected { Object (categories, shops, ...) } to deeply equal { Object (categories, shops, ...) }
+The break is kept as evals/planted/photo-join-without-its-sandbox.
+
+== Finding 2: the fix to the test helper's race listens on the wrong emitter. REPRODUCED at 569a030. ==
+
+Read in node_modules/pg-pool/index.js: _remove(client) leaves the pool's idle listener on the client, and that listener (lines 51-63) ends with pool.emit('error', err, client). end() counts itself done when _clients is empty, which _remove makes true before any socket has closed. The error of the failed CI run at 4aa23f9 carried a "client" property, which only that listener sets.
+
+New test in src/server/db/testing.test.ts: one query, so one connection sits idle in the pool; then "drop database ... with (force)" from a second connection; then wait for the pool to let the connection go. Run three ways:
+
+  listener on the pool (5194327):
+    v a database dropped under an idle pooled connection fails no run: the pool hears the error
+    Test Files 1 passed (1)   Tests 1 passed (1)
+  no listener at all (before 569a030):
+    x ... AssertionError: expected +0 to be 1
+    Unhandled Errors / Uncaught Exception: error: terminating connection due to administrator command
+    Tests 1 failed (1)   Errors 1 error
+  listener on each client (569a030):
+    x ... AssertionError: expected +0 to be 1
+    Unhandled Errors / Uncaught Exception: error: terminating connection due to administrator command
+    Tests 1 failed (1)   Errors 1 error
+So the reviewer is right: 569a030 did not fix it. The listener is now on the pool, where the error is emitted, and the one on the client is gone.
+
+A first form of the test used events.once(pool, 'remove'). That call puts its own error listener on the pool, so it failed for a reason of its own; the test waits with pool.once('remove') instead.
+
+== Finding 3: a read in a new data-layer file is not caught. Not a matter of reproducing: the old test named two modules. ==
+
+The test now reads src/server/data/ from disk, folders included, and imports every file that is not a test. Tried with a new file src/server/data/later/users.ts that exports readUsers, then removed again:
+    x every function of every file in the data layer is tried from another sandbox, or named with the reason it is not
+      + Received
+      +   "later/users.readUsers",
+    Tests 1 failed | 22 skipped (23)
+Under this host's load that test first ran out of its 5 seconds (it imports index.ts); it has 60 now. Alone it takes 2 to 4 seconds here.
+
+== Finding 9: two more planted cases the reviewer asked to keep. Each planted by hand, then taken off. ==
+
+  sandbox-filter-dropped-from-search:
+    x search.searchProducts, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+    x search.searchWithinLimit, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+    x what a visitor changes is seen in their sandbox only, never in another one or in the template
+  sandbox-alive-cap-skipped:
+    x the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires
+      - 1
+      + 2
+    Tests 1 failed | 22 passed (23)
+
+== Also ==
+
+npx --no-install tsc --noEmit: no error. npx --no-install eslint src/server/data src/server/db: exit 0.
+Every patch under evals/planted/ still applies (git apply --check, all 26).
+Not run on this host: the full suite, the build, the guards, npm run planted. CI carries them.
