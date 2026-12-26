@@ -1,0 +1,65 @@
+live run of plan PR 16 at d427102, 2026-12-26T18:38Z
+host load before: 0.56 1.49 1.54
+npm run db:reset, then the build of the same commit's source, then: E2E_SHOTS=<folder> npm run e2e (next start on 127.0.0.1:3187, Chromium 1255 of the host)
+
+> e2e
+> playwright test
+
+
+Running 34 tests using 1 worker
+
+  ✓   1 [phone] › e2e/a11y.e2e.ts:14:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (10.3s)
+  ✓   2 [phone] › e2e/a11y.e2e.ts:36:1 › an axe scan of the checkout with a code applied and with one refused, the order list, an order, its cancel dialog and the cancelled order finds nothing serious (8.6s)
+  ✓   3 [phone] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.1s)
+  ✓   4 [phone] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (6.7s)
+  ✓   5 [phone] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (5.1s)
+  ✓   6 [phone] › e2e/boundaries.e2e.ts:120:1 › an order is shown to and cancelled by the visitor who placed it and by nobody else, from this site only; made-up addresses of the order pages and of a code are pages, never errors, and none is marked for a shared cache (7.8s)
+  ✓   7 [phone] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (3.2s)
+  ✓   8 [phone] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.7s)
+  ✓   9 [phone] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (2.0s)
+  ✓  10 [phone] › e2e/orders.e2e.ts:3:1 › a code takes 10 % off a checkout of two shops and each order shows its share; the buyer cancels one and sees its stock and the wallet come back, and the code stays used (8.4s)
+  ✓  11 [phone] › e2e/orders.e2e.ts:60:1 › a code that cannot be used says why beside its field and takes nothing off; a code typed and not applied is applied, not ordered, and the next press orders with it (3.8s)
+  ✓  12 [phone] › e2e/orders.e2e.ts:85:1 › an order whose answer was lost is found after a reload: the empty checkout and the empty cart lead to the list of orders; going back after an order never orders it again (5.1s)
+  ✓  13 [phone] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (2.2s)
+  ✓  14 [phone] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.8s)
+  ✓  15 [phone] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (1.8s)
+  ✓  16 [phone] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.3s)
+  ✓  17 [phone] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size (10.8s)
+  ✓  18 [desktop] › e2e/a11y.e2e.ts:14:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (9.7s)
+  ✓  19 [desktop] › e2e/a11y.e2e.ts:36:1 › an axe scan of the checkout with a code applied and with one refused, the order list, an order, its cancel dialog and the cancelled order finds nothing serious (8.2s)
+  ✓  20 [desktop] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.0s)
+  ✓  21 [desktop] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (5.1s)
+  ✓  22 [desktop] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (4.7s)
+  ✓  23 [desktop] › e2e/boundaries.e2e.ts:120:1 › an order is shown to and cancelled by the visitor who placed it and by nobody else, from this site only; made-up addresses of the order pages and of a code are pages, never errors, and none is marked for a shared cache (7.0s)
+  ✓  24 [desktop] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (3.5s)
+  ✓  25 [desktop] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.3s)
+  ✓  26 [desktop] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.6s)
+  ✓  27 [desktop] › e2e/orders.e2e.ts:3:1 › a code takes 10 % off a checkout of two shops and each order shows its share; the buyer cancels one and sees its stock and the wallet come back, and the code stays used (4.7s)
+  ✓  28 [desktop] › e2e/orders.e2e.ts:60:1 › a code that cannot be used says why beside its field and takes nothing off; a code typed and not applied is applied, not ordered, and the next press orders with it (2.4s)
+  ✓  29 [desktop] › e2e/orders.e2e.ts:85:1 › an order whose answer was lost is found after a reload: the empty checkout and the empty cart lead to the list of orders; going back after an order never orders it again (4.2s)
+  ✓  30 [desktop] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (2.1s)
+  ✓  31 [desktop] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.7s)
+  ✓  32 [desktop] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (2.2s)
+  ✓  33 [desktop] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.4s)
+  ✓  34 [desktop] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size (11.3s)
+
+  34 passed (2.7m)
+
+The section's checks, one by one, and what the run above showed (test numbers are the phone's; the desktop repeats them):
+- "cancel restores stock and refunds the wallet": test 10. Two hats and a filter, code MAY10, paid by wallet: 266.100 ₫. Cancelling the order of Mây Tre Lá showed "Đã hoàn 171.000 ₫ vào ví demo. Ví đang có 1.904.900 ₫." and the hat's page showed 40 left again.
+- "refused once shipped": not reachable in a browser before plan PR 19 gives a seller the move; held against the database in src/server/data/checkout.test.ts ("answers a cancel with").
+- "another buyer's order is not found": test 6. The order's address asked for by a second visitor and by nobody: "Không tìm thấy đơn hàng này", status 200, no recipient in the answer. The buyer's own cancel, sent by the second visitor: "refused":"missing"; from two other origins: refused by Next.js.
+- "each reason a code is refused": test 11 for ended, used up, under the minimum, unknown and two hostile texts; test 10 for "already used"; inactive and not started against the database.
+- "two buyers and one remaining use: one succeeds": against the database, held at a gate ("one use left").
+- "the orders' discounts sum to the voucher's": test 10: 19.000 ₫ + 8.900 ₫ = 27.900 ₫, as the golden cart worked out by hand.
+- Made-up ids, states, pages and codes in the address: test 6, 31 addresses, each status 200 and no error page.
+- An axe scan of every new screen and of the open dialog: tests 2 and 19, nothing serious or critical.
+
+Measured against the database of this host (node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/sandbox.test.ts -t 'what one sandbox costs' --reporter=verbose):
+sandbox cost: {"sandboxes":40,"rowsEach":128,"bytesEach":64717,"megabytesAt400Alive":25,"msToMakeOneMedian":17,"msToMakeOneSlowest":31,"msToRemoveEach":2}
+sandbox at its bound: {"checkouts":25,"rowsOfOrders":1854,"bytesOfANewSandbox":73728,"bytesOfItsOrders":958464,"megabytesAt400":394}
+the same test with the bound at 40: {"checkouts":40,"rowsOfOrders":2964,"bytesOfANewSandbox":73728,"bytesOfItsOrders":1376256,"megabytesAt400":553}
+
+Planted cases replayed here one at a time with scripts/qa/planted-defects.mjs's own plant(), all "caught": the nine new ones, the seven made again, and checkout-buyer-lock-removed and checkout-stock-check-skipped.
+Guards (npm run guards): no-comments, secrets (10 commits), brand, doc-links, migrations, credits, image-budget ok; pr-title, plan-scope and deps skipped, no pull request yet.
+Nothing was left running: no listener on 3187 after the run.
