@@ -113,7 +113,7 @@ export async function choosePhotos(page: Page, named: string[]) {
 }
 
 export async function fillProduct(page: Page, typed: Partial<typeof basket>) {
-  await hydrated(page, 'main form')
+  await hydratedInTheShownPage(page, 'form')
   if (typed.name !== undefined) await page.getByRole('textbox', { name: 'Tên sản phẩm' }).fill(typed.name)
   if (typed.description !== undefined) await page.getByRole('textbox', { name: 'Mô tả' }).fill(typed.description)
   if (typed.category !== undefined) await page.getByRole('combobox', { name: 'Danh mục' }).selectOption({ label: typed.category })
@@ -122,10 +122,21 @@ export async function fillProduct(page: Page, typed: Partial<typeof basket>) {
   if (typed.photos) await (await choosePhotos(page, typed.photos)).getByRole('button', { name: 'Xong' }).click()
 }
 
+export const hydratedInTheShownPage = (page: Page, selector: string) =>
+  page.waitForFunction((found) => {
+    const shownNow = [...document.querySelectorAll('main')].find((each) => each.checkVisibility())
+    return Object.keys(shownNow?.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$'))
+  }, selector)
+
 export async function toEdit(page: Page, name: string) {
   await toSeller(page, '/products', 'Sản phẩm của gian hàng')
   await productRow(page, name).getByRole('link', { name: `Sửa ${name}` }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Sửa sản phẩm' })).toBeVisible()
   await settled(page)
+  await hydratedInTheShownPage(page, 'form')
+}
+
+export async function openEdit(page: Page, slug: string) {
+  await toSeller(page, `/products/edit?slug=${slug}`, 'Sửa sản phẩm')
   await hydrated(page, 'main form')
 }
