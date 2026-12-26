@@ -234,7 +234,7 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
 })
 
 const cartOf = (page: string) => [...page.matchAll(/aria-label="((?:Giỏ hàng|Cart),[^"]*)"/g)].at(-1)?.[1]
-const heldOf = (page: string) => [...page.matchAll(/role="status"[^>]*>Trong giỏ của bạn đã có (\d+) món này\./g)].at(-1)?.[1]
+const heldOf = (page: string) => [...page.matchAll(/role="status"[^>]*><span[^>]*>Trong giỏ của bạn đã có (\d+) món này\./g)].at(-1)?.[1]
 const refusalOf = (page: string) => plain(/role="alert"[^>]*>(?:<p>)?([^<]*)/.exec(forms.buy(page))?.[1] ?? '')
 
 test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s own: the first tap makes a buyer within the limits, no count or line reaches another visitor, and a forged or hostile request changes nothing', { timeout: 180_000 }, async () => {
