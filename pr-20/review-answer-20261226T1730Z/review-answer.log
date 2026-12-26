@@ -1,0 +1,148 @@
+Plan PR 15, pull request #20. The builder's answer to the review of 499ec54, 2026-12-26. Head commit 3178a5f.
+Host: every browser run started through scripts/wait-for-load.sh (load 4 or lower), one at a time, at the lowest priority. Nothing was downloaded.
+
+== 1. The lockfile (review, finding 5)
+On a copy of main's package.json and package-lock.json, with --package-lock-only, the versions after each step I had run:
+main:                    eslint-utils 4.10.1 (and 4.9.1 under @next/eslint-plugin-next), nonrecursive-glob-match 1.1.9, lru-cache under jsdom 11.6.2, minimatch 11.0.18
+after the first install: the same four, and playwright-core 1.66.1 beside playwright's own 1.65.1
+after npm uninstall of @axe-core/playwright: the same four
+after npm dedupe:        eslint-utils 4.9.1 (one copy), nonrecursive-glob-match 1.1.13, lru-cache under jsdom 11.6.8, minimatch 11.0.27
+So npm dedupe moved the four. The lockfile of bfda69a is main's with "npm install --package-lock-only" over the pull request's package.json:
+added: @axe-core/playwright 4.14.1, @playwright/test 1.65.1, playwright 1.65.1, playwright-core 1.65.1. Removed: none. Changed entries: none. 63 lines differ from main's.
+npm ci from it: playwright-core 1.65.1 once ("overridden" for the axe package, "deduped" for playwright).
+
+== 2. The browser revision (review, finding 9)
+node_modules/playwright-core/browsers.json of 1.65.1: chromium 1255, chromium-headless-shell 1255. The host has both. The 1260 of B61 had been read
+while the top-level playwright-core was the 1.66.1 copy. With E2E_CHROMIUM unset the suite runs on the host (sections 3 and 6).
+
+== 3. The whole suite on the host at the tree of bfda69a, the build made again: 21 passed, 1 failed
+
+> e2e
+> playwright test
+
+
+Running 24 tests using 1 worker
+
+  ✘   1 [phone] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (4.6s)
+  ✓   2 [phone] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.5s)
+  ✓   3 [phone] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (5.9s)
+  ✓   4 [phone] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (5.1s)
+  ✓   5 [phone] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (3.2s)
+  ✓   6 [phone] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.3s)
+  ✓   7 [phone] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.5s)
+  ✓   8 [phone] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (2.5s)
+  ✓   9 [phone] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.7s)
+  ✓  10 [phone] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (2.1s)
+  ✓  11 [phone] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.3s)
+  -  12 [phone] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+  ✓  13 [desktop] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (9.1s)
+  ✓  14 [desktop] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.1s)
+  ✓  15 [desktop] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (5.3s)
+  ✓  16 [desktop] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (4.8s)
+  ✓  17 [desktop] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (2.6s)
+  ✓  18 [desktop] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.2s)
+  ✓  19 [desktop] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.5s)
+  ✓  20 [desktop] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (1.8s)
+  ✓  21 [desktop] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.6s)
+  ✓  22 [desktop] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (1.7s)
+  ✓  23 [desktop] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.5s)
+  -  24 [desktop] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+
+
+  1) [phone] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious 
+
+    Error: product
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "document-title: html",
+    + ]
+
+      16 |   expect(await serious(page), 'home').toEqual([])
+      17 |   await add(page, hat.slug, 2)
+    > 18 |   expect(await serious(page), 'product').toEqual([])
+         |                                          ^
+      19 |   await add(page, 'phin-ca-phe-inox-kem-ly-thuy-tinh')
+      20 |   await page.goto('/vi/cart')
+      21 |   await expect(page.getByRole('link', { name: 'Đặt hàng' })).toBeVisible()
+        at ./e2e/a11y.e2e.ts:18:42
+
+    Error Context: node_modules/.cache/e2e/a11y.e2e.ts-an-axe-scan-of-78647-ation-finds-nothing-serious-phone/error-context.md
+
+  1 failed
+    [phone] › e2e/a11y.e2e.ts:13:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious 
+  2 skipped
+  21 passed (1.2m)
+
+== 4. Looking for that failure ("document-title: html" on the product page, just after the first add, on a server just started)
+The scan test alone, each run on a newly started server: 8 runs, the 8th failed the same way; then 14 runs, none failed. With the first: 2 failures in 23.
+A copy of the test that also notes whether the title element from before the add is still the document's title: 40 runs, none failed;
+in all 32 runs that carry the note: "title node before the add still in the document: false; it is the title now: false".
+The snapshot of the page in the failing run: the page complete, the cart holding 2, and Next.js's route announcer reading "Nón lá cọ đan tay",
+the heading, which it reads only when the document has no title at the moment the page's tree changes.
+Tried and ruled out, each with the title recorded from the press on:
+- the browser six times slower (CDP Emulation.setCPUThrottlingRate 6), 6 adds: one title throughout;
+- the answer to the add arriving slowly (4.000 bytes a second, 29.222 bytes, 12 s), 2 adds: one title throughout, the cart line at 12 s;
+- at full speed, 6 adds: one title throughout.
+Not caught: a second failing run with the recording on. How long the document is without its title is not measured.
+The fix (3178a5f): the scan first holds the page to its title, expect(page).toHaveTitle(/Chợ Mây$/). No sleep, no retry of a test.
+
+== 5. CI, the e2e job, attempt by attempt (times in UTC)
+bfda69a, run 51980330927:
+attempt 1: e2e success (the push)
+attempt 2: e2e success (2026-12-26T17:13:12Z to 2026-12-26T17:14:43Z)
+attempt 3: e2e success (2026-12-26T17:15:01Z to 2026-12-26T17:16:32Z)
+attempt 4: e2e success (2026-12-26T17:16:53Z to 2026-12-26T17:18:37Z)
+attempt 5: e2e success (2026-12-26T17:19:07Z to 2026-12-26T17:20:52Z)
+3178a5f, run 51981459293:
+attempt 1: e2e success (2026-12-26T17:18:44Z to 2026-12-26T17:20:16Z)
+attempt 2: e2e success (2026-12-26T17:20:43Z to 2026-12-26T17:22:26Z)
+attempt 3: e2e success (2026-12-26T17:22:40Z to 2026-12-26T17:24:21Z)
+attempt 4: e2e success (2026-12-26T17:24:30Z to 2026-12-26T17:26:01Z)
+attempt 5: e2e success (2026-12-26T17:26:22Z to 2026-12-26T17:27:47Z)
+
+== 6. The whole suite on the host at 3178a5f: 22 passed
+
+> e2e
+> playwright test
+
+
+Running 24 tests using 1 worker
+
+  ✓   1 [phone] › e2e/a11y.e2e.ts:14:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (12.3s)
+  ✓   2 [phone] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.4s)
+  ✓   3 [phone] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (5.8s)
+  ✓   4 [phone] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (4.7s)
+  ✓   5 [phone] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (4.1s)
+  ✓   6 [phone] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (1.4s)
+  ✓   7 [phone] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.8s)
+  ✓   8 [phone] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (2.1s)
+  ✓   9 [phone] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (1.8s)
+  ✓  10 [phone] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (2.0s)
+  ✓  11 [phone] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (2.2s)
+  -  12 [phone] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+  ✓  13 [desktop] › e2e/a11y.e2e.ts:14:1 › an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious (9.6s)
+  ✓  14 [desktop] › e2e/boundaries.e2e.ts:25:1 › the press of the checkout, sent again from another origin with the visitor's own cookie, is refused and orders nothing; from the site itself it orders (2.2s)
+  ✓  15 [desktop] › e2e/boundaries.e2e.ts:43:1 › a form changed by hand is refused in words on the page, never by a server error, and orders nothing (7.2s)
+  ✓  16 [desktop] › e2e/boundaries.e2e.ts:73:1 › a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error (6.8s)
+  ✓  17 [desktop] › e2e/buy.e2e.ts:3:1 › a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered (5.3s)
+  ✓  18 [desktop] › e2e/buy.e2e.ts:52:1 › a visitor pays from the demo wallet: the order is paid and the wallet holds that much less (2.3s)
+  ✓  19 [desktop] › e2e/buy.e2e.ts:63:1 › a wallet that is short is told so and nothing is ordered; the same form then orders by cash (1.9s)
+  ✓  20 [desktop] › e2e/press.e2e.ts:5:1 › two presses of one form, sent before the first is answered, place one order (3.0s)
+  ✓  21 [desktop] › e2e/press.e2e.ts:20:1 › an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation (2.8s)
+  ✓  22 [desktop] › e2e/press.e2e.ts:40:1 › a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those (3.2s)
+  ✓  23 [desktop] › e2e/press.e2e.ts:58:1 › a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right (3.4s)
+  -  24 [desktop] › e2e/screens.e2e.ts:7:1 › the screens of the checkout, each at this size
+
+  2 skipped
+  22 passed (1.5m)
+
+== 7. Beside it
+npx vitest run src/features/checkout: 4 files, 66 tests passed, the seven arguments that are not a form among them.
+tsc --noEmit, eslint over the changed folders: no finding. The guards secrets, no-comments, doc-links and deps: ok. Every planted patch applies.
+Not run on the host at 3178a5f: lint, typecheck and the unit suite as a whole, the build, the planted cases; CI ran each.
