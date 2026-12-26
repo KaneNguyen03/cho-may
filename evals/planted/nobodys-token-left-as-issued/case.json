@@ -1,0 +1,4 @@
+{
+  "rule": "The token the built-app test makes nobody's differs from the issued one whatever its first character: replaced by \"-\", a token that starts with \"-\" stays valid and the build check fails about one run in 64 (plan PR 23)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/[locale]/page.test.ts"]
+}

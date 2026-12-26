@@ -1,0 +1,4 @@
+{
+  "rule": "Line coverage of src/domain is at least 95 %, measured by Vitest in npm test: a file of rules whose tests no longer run fails it (plan PR 23; plan PR 13, checks)",
+  "check": ["npm", "test", "--", "src/domain"]
+}

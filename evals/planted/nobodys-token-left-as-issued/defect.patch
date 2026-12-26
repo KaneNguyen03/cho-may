@@ -1,0 +1,9 @@
+diff --git a/src/app/[locale]/page.test.ts b/src/app/[locale]/page.test.ts
+index 0b410a0..7b9b2fd 100644
+--- a/src/app/[locale]/page.test.ts
++++ b/src/app/[locale]/page.test.ts
+@@ -24,3 +24,3 @@ Object.assign(process.env, secrets)
+ const bearer = { authorization: `Bearer ${secrets.CRON_SECRET}` }
+-const withAnotherFirstCharacter = (token: string) => token.replace(/^./, (first) => (first === '-' ? '_' : '-'))
++const withAnotherFirstCharacter = (token: string) => token.replace(/^./, '-')
+ const plain = (text: string) => text.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')

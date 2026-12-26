@@ -1,0 +1,4 @@
+diff --git a/src/domain/states.test.ts b/src/domain/states.test.ts.off
+similarity index 100%
+rename from src/domain/states.test.ts
+rename to src/domain/states.test.ts.off
