@@ -289,6 +289,8 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
       const said = ['Chưa làm được việc này. Mời bạn thử lại.', 'Món này hiện không còn bán.'].includes(refusalOf(refused.page))
       expect([refused.status, refused.kept, refused.page.includes('__next_error__'), said], JSON.stringify(typed).slice(0, 60)).toEqual([200, '', false, true])
     }
+    const fromNobody = await add(hat, '0', { address: '198.51.100.25' })
+    expect([fromNobody.status, fromNobody.kept, refusalOf(fromNobody.page), barOf(fromNobody.page).includes('Dùng thử ngay')]).toEqual([200, '', 'Chưa làm được việc này. Mời bạn thử lại.', true])
     const aboveStock = await add('/vi/p/hop-go-kham-xa-cu', '4', mine)
     expect([aboveStock.status, refusalOf(aboveStock.page), cartOf(aboveStock.page)]).toEqual([200, 'Mỗi món mua tối đa 10, và không quá số còn trong kho.', 'Giỏ hàng, 5 sản phẩm'])
 

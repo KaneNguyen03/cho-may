@@ -12,13 +12,13 @@ const typed = (form: FormData, field: string) => {
   return typeof value === 'string' ? value : ''
 }
 
-async function buyer() {
-  const actor = await getActor()
-  if (actor) return { actor }
+async function addAsABuyer(asked: { product: string; quantity: string }) {
+  const tried = await addToCart(await getActor(), asked)
+  if (tried.refused !== 'nobody') return tried
   const entered = await enterAs(await sessionHash(), 'buyer', await clientAddress())
   if (!entered.session) return { refused: entered.refused ?? 'unavailable' }
   await keepSession(entered.session)
-  return { actor: (await readVisitor(entered.session.tokenHash))?.actor }
+  return addToCart((await readVisitor(entered.session.tokenHash))?.actor, asked)
 }
 
 export async function changeCart(_: CartState, form: FormData): Promise<CartState> {
@@ -27,8 +27,7 @@ export async function changeCart(_: CartState, form: FormData): Promise<CartStat
   const { refused, ...answer }: CartState = await orResting<CartState>(async () => {
     if (how === 'remove') return removeFromCart(await getActor(), asked)
     if (how === 'set') return setQuantity(await getActor(), asked)
-    const entered = await buyer()
-    return entered.refused ? { refused: entered.refused } : addToCart(entered.actor, asked)
+    return addAsABuyer(asked)
   })
   if (!refused) refresh()
   return { refused: refused === 'invalid' ? 'unavailable' : refused, quantity: answer.quantity }
