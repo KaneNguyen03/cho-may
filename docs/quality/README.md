@@ -93,7 +93,7 @@ From plan PR 12. The rules are in [design §3.1](../design.md#31-buyer), [§6.4]
 - **A page asked for ahead of a visit.** A browser fetches the pages behind the links it shows before they are tapped. The same test sends those requests with a session, for the cart and for a product, and holds the server's log to no "while prerendering" line: a session is held against the clock only for the request it came with (`sessionHash` in `src/server/auth/actor.ts`), so such a page is never written for a visitor.
 - **What a visitor sees** is tried in `src/features/cart/*.test.tsx`: the cart page, the header's count and name, the buy box, and what each control sends.
 
-Known limits. A refusal is read from the page's markup, never from the whole answer: every refusal's words are handed to the forms, so they are in every page whether or not anything was refused. In a browser, only the builder's capture run has pressed the buy box; the stepper and the remove button of the cart page have been pressed in none, until plan PR 15 brings the end-to-end harness.
+Known limits. A refusal is read from the page's markup, never from the whole answer: every refusal's words are handed to the forms, so they are in every page whether or not anything was refused. In a browser the buy box, the cart's stepper and its remove button have been pressed only by the builder's own runs, with a script kept beside their log on `qa-logs`; no check of the repository repeats that until plan PR 15 brings the end-to-end harness. After "Xóa" the focus falls to the page, because the button that had it is gone; nothing moves it yet.
 
 ## Kept logs
 
