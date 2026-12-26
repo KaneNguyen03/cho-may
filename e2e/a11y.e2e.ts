@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { add, expect, hat, placed, placeOrder, test, toCheckout } from './shop'
 
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 async function serious(page: Page) {
   await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -10,6 +12,7 @@ async function serious(page: Page) {
 
 test('an axe scan of the home page, a product, the cart, the checkout with an error on it and the confirmation finds nothing serious', async ({ page }) => {
   await page.goto('/vi')
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), 'a colour is never read in the middle of its transition').toBe(true)
   expect(await serious(page), 'home').toEqual([])
   await add(page, hat.slug, 2)
   expect(await serious(page), 'product').toEqual([])
