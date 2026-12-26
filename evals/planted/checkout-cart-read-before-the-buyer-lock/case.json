@@ -1,0 +1,4 @@
+{
+  "rule": "The buyer's row is locked before the cart is read: two presses of one buyer under two keys order the cart once, and the second finds it empty (plan PR 14; design §5.4; review of pull request #17, Medium 1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "under two keys"]
+}

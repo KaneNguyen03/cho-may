@@ -18,14 +18,15 @@ export type CartLine = Awaited<ReturnType<typeof readCart>>['lines'][number]
 const named = z.object({ product: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) })
 const counted = named.extend({ quantity: z.coerce.number().int().min(1).max(mostOfOne) })
 
-const shopping = (actor: Actor) => sql`exists (
+/** Holds for an actor who may shop: an active user who is no admin, in a sandbox that is open and is not the template. */
+export const shopping = (actor: Actor) => sql`exists (
   select 1 from ${users} join ${sandboxes} on ${sandboxes.id} = ${users.sandboxId}
   where ${users.sandboxId} = ${actor.sandboxId} and ${users.id} = ${actor.userId}
     and ${users.status} = 'active' and ${users.role} <> 'admin'
     and not ${sandboxes.isTemplate} and ${sandboxes.expiresAt} > now()
 )`
 const mine = (actor: Actor) => and(eq(cartItems.sandboxId, actor.sandboxId), eq(cartItems.userId, actor.userId), shopping(actor))
-const listed = sql<boolean | null>`${products.status} = 'active' and ${shops.status} = 'active'`
+export const listed = sql<boolean | null>`${products.status} = 'active' and ${shops.status} = 'active'`
 
 function refusedBeforeAnyRow(actor: Actor | undefined): CartRefusal | undefined {
   if (!actor) return 'nobody'

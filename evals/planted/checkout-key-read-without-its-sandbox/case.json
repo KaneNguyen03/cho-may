@@ -1,0 +1,4 @@
+{
+  "rule": "The key of a checkout answers only to the buyer who used it, in their own sandbox: the same user id in another sandbox orders their own cart under it and is shown nothing of the first (plan PR 14; design §4, §5.4 step 4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "to nobody else"]
+}

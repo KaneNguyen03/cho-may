@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { photos } from './photos.mjs'
 import { products } from './products.mjs'
-import { template, templateId, templateOf } from './template.mjs'
+import { addressOf } from '../src/server/data/address'
+import { template, templateId, templateOf, walletVnd } from './template.mjs'
 
 const ids = (rows: { id: string }[]) => new Set(rows.map((row) => row.id))
 
@@ -85,4 +86,18 @@ test('stores every title folded, in both languages, so that it can be searched w
 test('gives every shop its description in both languages', () => {
   for (const shop of template.shops) expect([shop.description, shop.description_en].every(Boolean), shop.slug).toBe(true)
   expect(new Set(template.shops.map((shop) => shop.description_en)).size).toBe(template.shops.length)
+})
+
+test('gives the two demo accounts that can shop a wallet of 2.000.000 ₫ with the ledger entry behind it and one address a checkout would accept, and nobody else either', () => {
+  const shoppers = template.users.filter((user) => user.is_demo && user.role !== 'admin').map((user) => user.id)
+  expect(shoppers).toHaveLength(2)
+  expect(walletVnd).toBe(2_000_000)
+  for (const user of template.users) {
+    const ledger = template.wallet_entries.filter((entry) => entry.user_id === user.id)
+    expect(user.wallet_vnd, user.email).toBe(shoppers.includes(user.id) ? walletVnd : 0)
+    expect(ledger.reduce((sum, entry) => sum + entry.amount_vnd, 0), user.email).toBe(user.wallet_vnd)
+    expect(ledger.every((entry) => entry.reason === 'seed'), user.email).toBe(true)
+    expect(template.addresses.filter((address) => address.user_id === user.id), user.email).toHaveLength(shoppers.includes(user.id) ? 1 : 0)
+  }
+  for (const { recipient, phone, line, province } of template.addresses) expect(addressOf.safeParse({ recipient, phone, line, province }).success, line).toBe(true)
 })

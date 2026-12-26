@@ -1,0 +1,4 @@
+{
+  "rule": "A checkout reads the stock again from the locked row and refuses a line that asks for more than is left, with nothing written (plan PR 14; design §5.4, step 2)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "more of a product than is left"]
+}

@@ -3,6 +3,8 @@ import { products } from './products.mjs'
 
 export const templateId = '00000000-0000-4000-8000-000000000000'
 
+export const walletVnd = 2_000_000
+
 const seededAt = Date.parse('2026-12-01T00:00:00Z')
 const hoursBefore = (hours) => new Date(seededAt - hours * 3_600_000).toISOString()
 
@@ -20,7 +22,35 @@ const users = [
   { id: 6, email: 'cay@chomay.example', display_name: 'Chủ vườn Sân Thượng', role: 'seller', is_demo: false },
   { id: 7, email: 'moc@chomay.example', display_name: 'Chủ tiệm Hương Mộc', role: 'seller', is_demo: false },
   { id: 8, email: 'giay@chomay.example', display_name: 'Chủ tiệm Giấy Mực', role: 'seller', is_demo: false },
-].map(({ id, ...user }) => ({ ...key(1, id), ...user, created_at: hoursBefore(720) }))
+].map(({ id, ...user }) => ({
+  ...key(1, id),
+  ...user,
+  wallet_vnd: user.is_demo && user.role !== 'admin' ? walletVnd : 0,
+  created_at: hoursBefore(720),
+}))
+
+const shoppers = users.filter((user) => user.wallet_vnd > 0)
+
+const homes = {
+  buyer: { line: '12 ngõ Chợ Mây, phường Hoàn Kiếm', province: 'Hà Nội' },
+  seller: { line: '48 đường Mây Tre, phường Hải Châu', province: 'Đà Nẵng' },
+}
+
+const addresses = shoppers.map((user, index) => ({
+  ...key(6, index + 1),
+  user_id: user.id,
+  recipient: user.display_name,
+  phone: `0123 456 78${index}`,
+  ...homes[user.role],
+}))
+
+const walletEntries = shoppers.map((user, index) => ({
+  ...key(7, index + 1),
+  user_id: user.id,
+  amount_vnd: user.wallet_vnd,
+  reason: 'seed',
+  created_at: user.created_at,
+}))
 
 const shops = [
   {
@@ -128,6 +158,8 @@ export function templateOf(list = products) {
     categories,
     products: listed.map(({ product }) => product),
     product_images: listed.map(({ image }) => image),
+    addresses,
+    wallet_entries: walletEntries,
   }
 }
 

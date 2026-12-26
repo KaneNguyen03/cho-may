@@ -107,6 +107,26 @@ From plan PR 13. The rules are in [design §5.3](../design.md#53-rules-in-pure-c
 
 Known limits. The golden carts and the random carts share one reading of design §5.3, the builder's: a rule misread there is misread in both. No cart is priced against a real order row until plan PR 14. Line coverage of `src/domain` is not measured by any check: the plan asks for 95 %, and Vitest needs a provider package that is not installed.
 
+## The checkout
+
+From plan PR 14. The rules are in [design §5.2](../design.md#52-rules-the-database-enforces), [§5.4](../design.md#54-the-checkout-transaction) and [decisions](../decisions.md) B43 to B52.
+
+- **The transaction** is tried against a real database in `src/server/data/checkout.test.ts`. A cart of two shops becomes one order for each, priced by `src/domain`, and the stored orders are held to what `readCheckout` showed before the press. Cash on delivery, a wallet that holds exactly the total and one that is a đồng short are tried apart. Every refusal is held to "nothing is written", by comparing every row of every table that carries a sandbox before and after: a product no longer sold, a closed shop, the buyer's own shop, more than is left, a short wallet, a suspended buyer, an expired sandbox, nobody, an admin, an actor who names the template, an empty cart, a sum past what an amount may be.
+- **What a caller sends is not trusted.** Eleven malformed requests are refused before any row is read and spend none of the hour's checkouts. A request that also carries a total, a price, a buyer and a sandbox costs what the rules say.
+- **The race for the last unit is held at a gate.** Eight buyers press for one unit. A trigger the test puts on `checkouts` makes each press wait inside its transaction until all eight are waiting on a lock, so the transactions always overlap: one order, stock 0, seven told it is sold out. The same gate holds a key pressed twice at the same moment to one order, and one buyer pressing under two keys, as from two tabs, to one order and an empty cart for the other press: the buyer's row is locked before the cart is read. A second test lets eight buyers whose carts hold the same products, put in in opposite order, all order at once; it shows that none is lost, not the order of the locks, because the cart's key hands the rows over in product order anyway.
+- **The database's own checks** are tried one by one against a placed order: seventeen statements, each refused by the constraint named for it, and a row of each new table that points into another sandbox.
+- **Isolation.** `sandbox.test.ts` finds the five new functions and lists each with the reason it is tried elsewhere; they are five rows of the matrix, whose world gives every shopper an order. `checkout.test.ts` reads orders, wallet, address and the priced cart from a second sandbox that has orders of its own, uses one key from another buyer and from the same user id in another sandbox, and ends a sandbox that has orders: its rows of all six tables go, and nothing of another sandbox or of the template.
+- **Six planted cases**: `checkout-product-row-lock-removed`, `checkout-stock-check-skipped`, `checkout-cart-read-before-the-buyer-lock`, `checkout-buyer-lock-removed`, `order-read-without-its-sandbox` and `checkout-key-read-without-its-sandbox`.
+- **The script of the plan's visible result** is `seed/demo-order.test.ts`. It enters as the demo buyer of a new sandbox, fills a cart from two shops, pays from the demo wallet and prints the orders, the stock before and after, and the ledger. It runs in every `integration` check, so its output is in that check's kept log. On a builder's host, with `npm run db:up` running:
+
+  ```sh
+  node --env-file=.env.example node_modules/vitest/vitest.mjs run seed/demo-order.test.ts --reporter=verbose
+  ```
+
+  It orders in a database of its own on the server `DATABASE_URL` names, and stops when that names any host but this machine.
+
+Known limits. Without the lock on the product rows the database still refuses to oversell, because the stock cannot go below zero; what the planted case holds is that the second buyer is refused and does not meet a server error. The database checks each row, not the sums across rows: it would take an order whose subtotal is not the sum of its lines, a checkout that is not the sum of its orders, a payment that is not its checkout's total and a wallet that is not the sum of its entries, and nothing in it refuses a change to a ledger entry. The first test of the file holds those sums for one checkout. Freedom from deadlock is argued from the order of the locks (B45) and tried with eight buyers at once: a later transaction that takes the same rows in another order is caught by no test here. No page calls these functions before plan PR 15, so none of this has run in a built app or a browser, and the time a checkout takes from a Vercel function to Neon is not measured. The cost test measures a new sandbox; what orders add to one was measured once by hand (B52) and no check repeats it. Of the 34 names in `provinces`, 31 were confirmed by a search on 2026-12-26.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.
