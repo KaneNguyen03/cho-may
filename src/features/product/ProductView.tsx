@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
@@ -10,12 +11,12 @@ import { kickerLine, page, shopWords } from '../catalog/ListingView'
 import { pictured, ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 
-type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale }
+type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale; buy?: ReactNode }
 
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 const perk = "before:mr-2 before:text-pine before:not-italic before:content-['✦']"
 
-export function ProductView({ catalog, product, locale }: ProductViewProps) {
+export function ProductView({ catalog, product, locale, buy }: ProductViewProps) {
   const { catalog: listing, product: text, home } = dictionary(locale)
   const category = catalog.categories.find((each) => each.slug === product.category)
   const shop = catalog.shops.find((each) => each.slug === product.shop)
@@ -47,6 +48,7 @@ export function ProductView({ catalog, product, locale }: ProductViewProps) {
             {product.dealPriceVnd && <Badge className="mt-1">−{Math.round((1 - product.dealPriceVnd / product.priceVnd) * 100)}%</Badge>}
           </div>
           <p className="mt-3 font-semibold text-pine">{product.stock > 0 ? fill(text.inStock, { count: product.stock }) : text.soldOut}</p>
+          {buy}
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-line pt-4 font-serif text-base/[1.4] font-medium italic">
             <li className={perk}>{home.freeShipping}</li>
             <li className={perk}>{home.cashOnDelivery}</li>

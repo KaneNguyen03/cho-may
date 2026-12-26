@@ -6,6 +6,7 @@ import { templateId } from '../../../seed/template.mjs'
 import { hashPassword } from '../auth/passwords'
 import { issueToken } from '../auth/session'
 import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
+import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { createSandbox } from './sandbox'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
 
@@ -24,8 +25,16 @@ const ofSandboxA = signedIn.filter((caller) => caller !== 'adminElsewhere')
 const address = '203.0.113.9'
 const password = 'mật khẩu dài 12'
 const session = (answer: { session?: unknown; refused?: unknown }) => Boolean(answer.session) && !answer.refused
+const shoppers = ['buyerA', 'buyerB', 'sellerA', 'sellerB'] as const
+const inEveryCart = 'luoc-go-thi-cong'
+const actorOf = async (as: string | undefined, db: Database) => (as ? (await readVisitor(as, db))?.actor : undefined)
+const kept = (answer: { quantity?: number; refused?: unknown }) => answer.quantity !== undefined && !answer.refused
 
 const matrix: Record<string, Row> = {
+  'cart.addToCart': { allowed: shoppers, call: async (as, db) => addToCart(await actorOf(as, db), { product: 'doi-vong-tay-cham-hoa-van', quantity: 2 }, db), done: kept },
+  'cart.setQuantity': { allowed: shoppers, call: async (as, db) => setQuantity(await actorOf(as, db), { product: inEveryCart, quantity: 3 }, db), done: kept },
+  'cart.removeFromCart': { allowed: shoppers, call: async (as, db) => removeFromCart(await actorOf(as, db), { product: inEveryCart }, db), done: kept },
+  'cart.readCart': { allowed: shoppers, call: async (as, db) => readCart(await actorOf(as, db), db), done: (cart: { lines?: unknown[] }) => (cart.lines?.length ?? 0) > 0 },
   'users.readVisitor': { allowed: signedIn, call: async (as, db) => as && readVisitor(as, db), done: (seen: { actor?: unknown } | undefined) => Boolean(seen?.actor) },
   'users.enterAs': { allowed: callers, call: (as, db) => enterAs(as, 'seller', address, db), done: session },
   'users.register': { allowed: callers, call: (as, db) => register(as, { name: 'Mới', email: 'moi@chomay.example', password }, address, db), done: session },
@@ -75,6 +84,10 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     const [a, b] = [await createSandbox('203.0.113.1', database.db), await createSandbox('203.0.113.2', database.db)]
     if ('refused' in a || 'refused' in b) throw new Error('no sandbox for the test')
     await database.db.execute(sql`insert into users (sandbox_id, email, password_hash, display_name, role) values (${a.id}, 'b@chomay.example', ${passwordHash}, 'Người mua B', 'buyer')`)
+    await database.db.execute(sql`
+      insert into cart_items (sandbox_id, user_id, product_id, quantity)
+      select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
+      where u.sandbox_id in (${a.id}, ${b.id})`)
     const as = async (sandboxId: string, who: SQL) => {
       const { tokenHash } = issueToken(new Date(Date.now() + 3_600_000))
       await database.db.execute(sql`

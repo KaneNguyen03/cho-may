@@ -16,6 +16,7 @@ export const limits = {
   register: { max: 5, seconds: 3_600 },
   passwordWork: { max: 30, seconds: 3_600 },
   search: { max: 60, seconds: 60 },
+  cart: { max: 120, seconds: 60 },
   checkout: { max: 20, seconds: 3_600 },
   review: { max: 20, seconds: 3_600 },
   uploadOverall: { max: 50, seconds: 86_400 },

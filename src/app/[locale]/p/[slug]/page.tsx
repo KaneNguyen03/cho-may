@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { BuyBox } from '../../../../features/cart/Visitor'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { titleOf } from '../../../../features/catalog/ProductGrid'
 import { ProductView } from '../../../../features/product/ProductView'
@@ -33,5 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale, found } = await asked(params)
   if (!locale) notFound()
-  return found ? <ProductView {...found} locale={locale} /> : <NotFound locale={locale} />
+  if (!found) return <NotFound locale={locale} />
+  const { slug, stock } = found.product
+  return <ProductView {...found} locale={locale} buy={<BuyBox slug={slug} stock={stock} locale={locale} />} />
 }

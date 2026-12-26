@@ -15,6 +15,7 @@ vi.mock('../../../../server/data', async () => {
     catalog[kind].some((row) => row.slug === slug) ? catalog : undefined
   return { templateCatalog, templateCatalogWith }
 })
+vi.mock('../../../../server/auth/actor', () => ({ getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 
 const { products, categories, shops } = seededCatalog
@@ -124,4 +125,5 @@ test('each page is titled after what it shows, in the language of the address', 
     description: products[0].descriptionEn,
   })
   expect(await listed(ProductPage(at('vi', products[0].slug)))).toHaveLength(4)
+  expect(await written(ProductPage(at('vi', products[0].slug)))).toMatch(/<input type="hidden" name="product" value="[a-z0-9-]+"\/>.*Thêm vào giỏ<\/button>/s)
 })

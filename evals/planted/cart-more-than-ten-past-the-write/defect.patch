@@ -1,0 +1,12 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index 91dffd7..65c6766 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -67,7 +67,6 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
+       and ${shopping(actor)}
+     on conflict (sandbox_id, user_id, product_id) do update
+       set quantity = ${together}
+-      where ${together} <= least(${mostOfOne}::int, ${inStock})
+     returning quantity`)
+   return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: await whyNot(actor, product, how, db) }
+ }

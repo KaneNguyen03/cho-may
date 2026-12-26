@@ -203,3 +203,30 @@ export const productImages = pgTable(
     check('product_images_at_most_four', sql`${table.position} between 0 and 3`),
   ],
 )
+
+export const cartItems = pgTable(
+  'cart_items',
+  {
+    sandboxId: uuid('sandbox_id')
+      .notNull()
+      .references(() => sandboxes.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    quantity: integer('quantity').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.userId, table.productId] }),
+    foreignKey({
+      name: 'cart_items_user',
+      columns: [table.sandboxId, table.userId],
+      foreignColumns: [users.sandboxId, users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'cart_items_product',
+      columns: [table.sandboxId, table.productId],
+      foreignColumns: [products.sandboxId, products.id],
+    }).onDelete('cascade'),
+    check('cart_items_quantity_one_to_ten', sql`${table.quantity} between 1 and 10`),
+  ],
+)

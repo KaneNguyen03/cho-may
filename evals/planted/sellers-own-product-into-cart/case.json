@@ -1,0 +1,4 @@
+{
+  "rule": "A seller cannot put a product of their own shop into their cart (plan PR 12; design §3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/cart.test.ts", "-t", "a seller cannot put a product of their own shop"]
+}

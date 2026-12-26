@@ -253,3 +253,24 @@ Recorded by the builder of plan PR 11 from the coordinator's task, which passed 
 | O2 | "Giới hạn sandbox cùng lúc cho mỗi địa chỉ mạng là bao nhiêu?" | "5 (như đang làm)" | Five sandboxes alive at once for one address stays, as built: B15 is confirmed. |
 
 The number in B24, 30 passwords an hour, was not put to him and stays the builder's call.
+
+## Recorded by the builder of plan PR 12 on 2026-12-26
+
+Builder's calls, made while building the cart. The owner or the coordinator can overturn any of them. None replaces an entry above; B22 stands.
+
+| # | Call | Why |
+|---|---|---|
+| B25 | Changes to a cart are counted for each sandbox: 120 a minute, every add, change and remove that passes validation (`cart` in `src/server/data/limits.ts`). This adds one row to the limits of design §7.3. | A cart change is a write a stranger can trigger. The rows are bounded without it, one line for each product and buyer, at most ten of a product; the count bounds how often they can be rewritten. 120 a minute is two taps a second, more than a person makes on the stepper. The number is the builder's. |
+| B26 | A visitor with no session who taps "Thêm vào giỏ" becomes the demo buyer by the function the bar's "Người mua" uses (`enterAs`), so every limit of plan PR 10 and 11 applies: 5 an hour and 5 alive for an address, 120 an hour, 400 alive. The cookie is kept before the product is added, so a refused product leaves no sandbox without its visitor. A visitor signed out inside a sandbox becomes that sandbox's demo buyer; no new sandbox is made. | Design §4 names adding to the cart as one of the moments that make a sandbox. A second way to make one would need its own limits. |
+| B27 | A cart request names a product by its slug, the name its address already carries; no id leaves the server. The cart takes the price, the stock and the status from the visitor's own sandbox, in the statement that writes and in the page that shows it. The catalogue pages still show the cached template (B22): the buy box sets its stepper by the stock that page shows, and the server refuses by the sandbox's. | No cart change alters what a catalogue page shows, so B22's condition is not met by this pull request; plan PR 14 lowers stock and plan PR 17 lets a seller edit, and either meets it. A slug that the sandbox no longer has is refused as "no longer for sale", which is true of that sandbox. |
+| B28 | The header's account link reads the visitor's name once they are signed in, and still leads to the sign-in form. The header counts units, not lines. | There is no account page before plan PR 16; the sign-in form is where a visitor changes account. Counting units makes every add change the count, which is the plan's visible result. |
+| B29 | The cart page has no "order" button until plan PR 15, and one line says the step opens in the next update. A line whose product is no longer sold, or whose stock fell under the quantity, stays in the cart with a note and counts only for what can be bought. | A button to a page that does not exist is half-finished; a cart with no word about ordering looks broken. Removing a line behind the buyer's back would hide what happened. |
+
+## Recorded by the builder of plan PR 12 on 2026-12-26, after the review of pull request #14
+
+Builder's calls, made while answering the review. The owner or the coordinator can overturn either. Both add to an entry above and replace none.
+
+| # | Call | Why |
+|---|---|---|
+| B30 | The header counts what can be bought of the cart, as the cart's own summary does: nothing of a product that is no longer sold, and no more of a line than its stock. This adds to B28. | Review, Low 6: the header summed what the cart holds and the summary what can be bought. They agreed only as long as no stock fell and no product was hidden, which plan PR 14 and plan PR 17 end. |
+| B31 | "Thêm vào giỏ" from a visitor with no session, for a product the template does not list, is refused as "no longer for sale" and makes no sandbox. This adds to B26. | Review, Low 7: a new sandbox is a copy of the template, so such a product cannot be in it; the answer is known without the database. A visitor who has a session is not held to the template: their sandbox is asked. |

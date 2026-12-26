@@ -5,7 +5,7 @@ import { ccBy } from '../../features/home/photos'
 import LocaleLayout, { generateStaticParams } from './layout'
 
 vi.mock('../../ui/fonts', () => ({ fonts: 'fonts' }))
-vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => undefined, orResting: (work: () => unknown) => work() }))
+vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => undefined, getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => `/${asked.locale}/c/thu-cong`,
@@ -38,6 +38,8 @@ test.each([
   expect(languageSwitch?.textContent).toBe(switchLabel)
   expect(page.querySelector('a[href="#main"]')?.textContent).toBe(skipLabel)
   expect(hrefs(page.querySelector('header')!)).toContain(`/${locale}/cart`)
+  expect(page.querySelector(`header a[href="/${locale}/cart"]`)?.getAttribute('aria-label')).toBe(locale === 'vi' ? 'Giỏ hàng, chưa có sản phẩm' : 'Cart, no items yet')
+  expect(page.querySelector(`header a[href="/${locale}/sign-in"]`)?.textContent).toBe(locale === 'vi' ? 'Đăng nhập' : 'Sign in')
 })
 
 test.each([
