@@ -44,6 +44,11 @@ test('every field is cut to one character past its bound before anything reads i
   expect(asked.address.province).toBe('')
 })
 
+test.each([undefined, null, 'recipient=x', 1, {}, [], { get: 'not a function' }])('a press that is not a form, %j, is refused in words before anything reads it, and asks nothing', async (sent) => {
+  expect(await order({}, sent as never)).toEqual({ refused: 'unavailable' })
+  expect([vi.mocked(orderAsShown).mock.calls.length, vi.mocked(refresh).mock.calls.length]).toEqual([0, 0])
+})
+
 test.each([
   ['vi', '/vi/checkout/done?id=the-checkout'],
   ['en', '/en/checkout/done?id=the-checkout'],

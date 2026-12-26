@@ -132,11 +132,11 @@ Known limits. Without the lock on the product rows the database still refuses to
 
 From plan PR 15. The rules are in [design §5.4](../design.md#54-the-checkout-transaction), [§7.1](../design.md#71-the-boundaries), [§9.1](../design.md#91-layers) and [decisions](../decisions.md) B55 to B62.
 
-- **End to end, on the built app, in a browser.** `npm run e2e` starts `next start` on 127.0.0.1 with made-up secrets and runs `e2e/*.e2e.ts` in Chromium at 390 × 844 and at 1440 × 900 (`playwright.config.ts`). It needs the build and a migrated, seeded database in `DATABASE_URL`. On the shared host, where no browser is downloaded:
+- **End to end, on the built app, in a browser.** `npm run e2e` starts `next start` on 127.0.0.1 with made-up secrets and runs `e2e/*.e2e.ts` in Chromium at 390 × 844 and at 1440 × 900 (`playwright.config.ts`). It needs the build and a migrated, seeded database in `DATABASE_URL`. On the shared host nothing is downloaded: Playwright 1.65.1 asks for Chromium revision 1255, which is already there.
 
   ```sh
   env $(cat .env.example) scripts/wait-for-load.sh npm run build
-  env $(cat .env.example) E2E_CHROMIUM=<the Chromium on the host> scripts/wait-for-load.sh npm run e2e
+  env $(cat .env.example) scripts/wait-for-load.sh npm run e2e
   ```
 
   In CI the `e2e` check has a `postgres:18` service of its own, fetches Playwright's own browser, and reaches nothing outside the job: no live site, no live database, no secret.

@@ -18,7 +18,8 @@ async function thePress(page: Page) {
   if (!sent) throw new Error('the form sent nothing')
   const { url, body } = sent
   const headers = Object.fromEntries(Object.entries(sent.headers).filter(([name]) => name !== 'content-length'))
-  return (origin: string) => page.request.post(url, { headers: { ...headers, origin }, data: body, maxRedirects: 0 })
+  return (origin: string, sent: { type?: string; data: Buffer | string } = { data: body }) =>
+    page.request.post(url, { headers: { ...headers, origin, ...(sent.type ? { 'content-type': sent.type } : {}) }, data: sent.data, maxRedirects: 0 })
 }
 
 test('the press of the checkout, sent again from another origin with the visitor\'s own cookie, is refused and orders nothing; from the site itself it orders', async ({ page, baseURL }) => {
@@ -29,6 +30,8 @@ test('the press of the checkout, sent again from another origin with the visitor
     const forged = await pressFrom(origin)
     expect([forged.status() >= 400, forged.headers()['x-action-redirect']], origin).toEqual([true, undefined])
   }
+  const notAForm = await pressFrom(baseURL!, { type: 'text/plain;charset=UTF-8', data: '[{},"recipient=x"]' })
+  expect([notAForm.status(), (await notAForm.text()).includes('"refused":"unavailable"')], 'a press that is not a form').toEqual([200, true])
   await page.goto('/vi/cart')
   await expect(cartLink(page)).toHaveAccessibleName('Giỏ hàng, 1 sản phẩm')
   const own = await pressFrom(baseURL!)
