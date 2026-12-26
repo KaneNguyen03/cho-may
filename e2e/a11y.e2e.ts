@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { add, applyCode, cancelShown, expect, filter, hat, openOrder, placed, placeOrder, settled, test, toCheckout } from './shop'
+import { add, applyCode, asSeller, basket, cancelShown, choosePhotos, enter, expect, fillProduct, filter, hat, openOrder, placed, placeOrder, productRow, settled, test, toCheckout, toSeller } from './shop'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -55,4 +55,33 @@ test('an axe scan of the checkout with a code applied and with one refused, the 
   await dialog.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
   await expect(page.getByText('Đơn này đã hủy. Hàng đã trở lại kho.').filter({ visible: true })).toBeVisible()
   expect(await serious(page), 'cancelled order').toEqual([])
+})
+
+test('an axe scan of the seller area finds nothing serious: what a visitor with no role and a buyer see, the overview, the profile, the product list and its delete dialog, and the product form empty, with the library open and with an error', async ({ page }) => {
+  await page.goto('/vi/seller')
+  expect(await serious(page), 'nobody').toEqual([])
+  await enter(page, 'Người mua')
+  await toSeller(page)
+  expect(await serious(page), 'open a shop').toEqual([])
+  await asSeller(page)
+  expect(await serious(page), 'overview').toEqual([])
+  await toSeller(page, '/profile', 'Hồ sơ gian hàng')
+  expect(await serious(page), 'profile').toEqual([])
+  await toSeller(page, '/products', 'Sản phẩm của gian hàng')
+  expect(await serious(page), 'product list').toEqual([])
+  await productRow(page, hat.name).getByRole('button', { name: `Xóa ${hat.name}` }).click()
+  await expect(page.getByRole('dialog', { name: 'Xóa sản phẩm này?' })).toBeVisible()
+  expect(await serious(page), 'delete dialog').toEqual([])
+  await toSeller(page, '/products/new', 'Thêm sản phẩm')
+  expect(await serious(page), 'product form').toEqual([])
+  await fillProduct(page, { ...basket, photos: undefined })
+  const library = await choosePhotos(page, basket.photos)
+  expect(await serious(page), 'library open').toEqual([])
+  await library.getByRole('button', { name: 'Xong' }).click()
+  await page.getByRole('textbox', { name: 'Giá giảm (₫)' }).fill('180000')
+  await page.getByRole('button', { name: 'Gửi duyệt' }).click()
+  await expect(page.getByText('Giá giảm là số nguyên đồng, từ 1 ₫ và thấp hơn giá bán.')).toBeVisible()
+  expect(await serious(page), 'product form with an error').toEqual([])
+  await page.goto('/vi/shop/may-tre-la')
+  expect(await serious(page), 'shop page with its picture').toEqual([])
 })
