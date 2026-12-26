@@ -1,0 +1,238 @@
+Live run of plan PR 14, pull request #16, at fd762d0 (parts 1 to 9) and 272dee1 (part 10), 2026-12-26T13:27Z
+Host: shared 2-core machine, 1-minute load 0.35 when this started. Postgres 18 from infra/compose.dev.yml (npm run db:up); every file below makes a database of its own on it.
+By the coordinator's call for this pull request: no full test run, no build, no guards run and no planted run on this host; one test file at a time, under nice 19. CI carries every check.
+Not run here: npm test, npm run test:db as a whole, npm run build, the built app, npm run guards, npm run planted. No browser: this pull request has no page.
+
+== 1. The script of the visible result: node --env-file=.env.example node_modules/vitest/vitest.mjs run seed/demo-order.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr14-orders
+
+ ✓ seed/demo-order.test.ts > orders only in a database on this machine, never in one on another host 3ms
+stdout | seed/demo-order.test.ts > the demo buyer orders a cart of two shops and pays from the demo wallet: the orders, the stock before and after, the ledger
+demo order: the demo buyer of a new sandbox pays 331.000 ₫ from the demo wallet
+order  Mây Tre Lá · pending · paid · to Người mua thử, 12 ngõ Chợ Mây, phường Hoàn Kiếm, Hà Nội
+       1 ×     69.000 ₫ =     69.000 ₫  Cốc sứ sọc vàng 300 ml
+       2 ×     95.000 ₫ =    190.000 ₫  Nón lá cọ đan tay
+       items    259.000 ₫  discount          0 ₫  shipping          0 ₫  total    259.000 ₫
+order  Vườn Cao Nguyên · pending · paid · to Người mua thử, 12 ngõ Chợ Mây, phường Hoàn Kiếm, Hà Nội
+       3 ×     19.000 ₫ =     57.000 ₫  Ớt chỉ thiên tươi 300 g
+       items     57.000 ₫  discount          0 ₫  shipping     15.000 ₫  total     72.000 ₫
+stock   12 →  11  coc-su-soc-vang-300-ml
+stock   40 →  38  non-la-co-dan-tay
+stock   64 →  61  ot-chi-thien-tuoi-300-g
+wallet  2.000.000 ₫  seed
+wallet   -331.000 ₫  payment
+wallet  1.669.000 ₫  balance
+
+ ✓ seed/demo-order.test.ts > the demo buyer orders a cart of two shops and pays from the demo wallet: the orders, the stock before and after, the ledger 431ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:27:22
+   Duration  1.48s (import 56%, tests 33%, transform 10%)
+
+
+== 2. src/server/data/checkout.test.ts, every test by name
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr14-orders
+
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a cart of two shops becomes one order for each shop, priced by the rules, with stock, wallet, ledger, address and cart changed together 128ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > cash on delivery leaves the wallet alone: the orders are unpaid and the ledger has no new entry, also for a buyer with an empty wallet 60ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > eight buyers order the last unit, each held until all eight are in their transaction: one order, stock 0, and seven are told it is sold out with nothing of theirs written 183ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > eight buyers whose carts hold the same products, put in in opposite order, all get their order, and the stock falls by exactly what they bought 225ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key that was used before answers with the first result and orders nothing twice, also when it is pressed twice at the same moment 124ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key shows its order to the buyer who used it and to nobody else: another buyer of the sandbox, or the same user id in another sandbox, orders their own cart under it 149ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product its seller hid is refused, and nothing is written 63ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product of a shop that is no longer open is refused, and nothing is written 58ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product of the buyer's own shop is refused, and nothing is written 60ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with more of a product than is left is refused, and nothing is written 56ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a wallet one đồng short is refused, and nothing is written 55ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a buyer who was suspended is refused, and nothing is written 55ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a sandbox that has expired is refused, and nothing is written 56ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a wallet that holds exactly the total pays it and is left with nothing 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > nobody, an admin, an actor who names the template and a buyer with an empty cart order nothing 141ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > no key is refused before any row is read, and spends none of the hour's checkouts 60ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key that is no UUID is refused before any row is read, and spends none of the hour's checkouts 51ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a payment method that does not exist is refused before any row is read, and spends none of the hour's checkouts 52ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > no address is refused before any row is read, and spends none of the hour's checkouts 49ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a recipient of 61 letters is refused before any row is read, and spends none of the hour's checkouts 49ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a recipient with a control character is refused before any row is read, and spends none of the hour's checkouts 49ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a telephone number with letters is refused before any row is read, and spends none of the hour's checkouts 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a telephone number of 30 digits is refused before any row is read, and spends none of the hour's checkouts 48ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > an address line of 201 letters is refused before any row is read, and spends none of the hour's checkouts 49ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a province that is not on the list is refused before any row is read, and spends none of the hour's checkouts 51ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > an address that is a list is refused before any row is read, and spends none of the hour's checkouts 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a typed total, price or buyer is never read: the order costs what the rules say 47ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout whose orders add up past what an amount may be is refused, shown as such, and is no server error; one đồng less is ordered 121ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the 21st checkout of an hour in one sandbox is refused, a key used before still answers, and another sandbox still orders 99ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order whose total is one đồng off 78ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order with a negative fee 81ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order discounted by more than its lines 71ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a checkout whose total is one đồng off 82ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a checkout with a negative discount 76ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a line whose total is not its price times its quantity 76ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a line of no units 71ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second order for one shop in one checkout 84ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second checkout under one key of one buyer 86ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a payment that adds to the wallet 88ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a payment that belongs to no checkout 104ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second payment for one checkout 89ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a wallet below zero 91ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses stock below zero 90ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second address for one user 96ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses removing a product an order line points at 90ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses removing a buyer who has a checkout 85ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a row of the new tables that points into another sandbox is refused, and a product only another sandbox has cannot be ordered 197ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > orders, wallet, address and the price of a cart are read in the actor's own sandbox only, though buyers and products have the same ids in every sandbox 180ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a sandbox that ends takes its orders, lines, events, ledger and addresses with it, and nothing of another sandbox or of the template 160ms
+
+ Test Files  1 passed (1)
+      Tests  49 passed (49)
+   Start at  13:27:24
+   Duration  5.63s (tests 84%, import 14%, transform 2%)
+
+
+== 3. src/server/data/sandbox.test.ts (isolation discovery, the copy, the cost of one sandbox)
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr14-orders
+
+ ✓ src/server/data/sandbox.test.ts > every function of every file in the data layer is tried from another sandbox, or named with the reason it is not 118ms
+ ✓ src/server/data/sandbox.test.ts > src/server/auth, which lint keeps away from the database, holds only functions named here with what they do instead 29ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a copy has the counts, the ids and the rows of the template, with its times moved up to now, and lives 24 hours 174ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the reads answer for a new sandbox as they answer for the template 95ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > what a visitor changes is seen in their sandbox only, never in another one or in the template 63ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a row that points into another sandbox is refused 64ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else 141ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the template cannot be given an end, so clean-up can never take it 29ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making, changing, expiring and removing sandboxes leaves every row of the template as it was 75ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making a sandbox removes the expired ones first 47ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a sixth sandbox from one address within the hour is refused, and another address still gets one 102ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > five made and ended within the hour leave no sixth for that address, whose places are all free 119ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an address holds at most five places at once, however many hours pass, and gets one back when one of its sandboxes ends 136ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an attempt that is refused spends none of the address's five and none of the hour's 120 22ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour 137ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires 62ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the address is stored nowhere, only its keyed hash 61ms
+ ✓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > no sandbox is made without IP_HASH_SECRET, and none without a template 290ms
+stdout | src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte
+sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): {"sandboxes":40,"rowsEach":123,"bytesEach":61235,"megabytesAt400Alive":23,"msToMakeOneMedian":14,"msToMakeOneSlowest":20,"msToRemoveEach":2,"walBytesToMakeEach":77587,"walBytesToRemoveEach":7337}
+
+ ✓ src/server/data/sandbox.test.ts > what one sandbox costs, measured in a database of its own > rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte 944ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  13:27:30
+   Duration  4.59s (tests 81%, import 18%, transform 1%)
+
+
+== 4. src/server/data/authz.matrix.test.ts (105 cells)
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr14-orders
+
+
+ Test Files  1 passed (1)
+      Tests  107 passed (107)
+   Start at  13:27:35
+   Duration  16.18s (tests 94%, import 5%, transform 1%)
+
+
+== 5. seed/ (template, run, photos, demo order)
+ Test Files  4 passed (4)
+      Tests  20 passed (20)
+   Start at  13:27:52
+   Duration  4.53s (import 61%, tests 36%, transform 3%, worker 1%)
+
+    Isolate  4 workers spawned · ~143ms startup each (spawn + environment, per file)
+             at least ~428ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+== 6. Neighbouring files whose data this pull request changes, one at a time
+-- src/server/db/schema.test.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+-- src/server/data/users.test.ts
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+-- src/server/data/cart.test.ts
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+
+== 7. The four planted cases, by hand: the patch applied to the working tree, the case's own check run, the patch taken out again
+-- checkout-product-row-lock-removed
+rule: Two checkouts for the last unit queue up on the product's row: one gets the order, the other is told it is sold out, and neither ends in a server error (plan PR 14; design §5.4, step 1)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t order the last unit
+     × eight buyers order the last unit, each held until all eight are in their transaction: one order, stock 0, and seven are told it is sold out with nothing of theirs written 255ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ …(8) ] to deeply equal [ 'ordered', 'soldOut', …(6) ]
+- Expected
++ Received
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
++   "error: new row for relation \"products\" violates check constraint \"products_stock_not_negative\"",
+-   "soldOut",
+-   "soldOut",
+-   "soldOut",
+-   "soldOut",
+-   "soldOut",
+-   "soldOut",
+-   "soldOut",
+      Tests  1 failed | 48 skipped (49)
+   without the patch:
+      Tests  1 passed | 48 skipped (49)
+-- checkout-stock-check-skipped
+rule: A checkout reads the stock again from the locked row and refuses a line that asks for more than is left, with nothing written (plan PR 14; design §5.4, step 2)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t more of a product than is left
+     × a checkout with more of a product than is left is refused, and nothing is written 107ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 48 skipped (49)
+   without the patch:
+      Tests  1 passed | 48 skipped (49)
+-- order-read-without-its-sandbox
+rule: An order is read in the actor's own sandbox only: a buyer has the same id in every sandbox, so a read scoped by the buyer alone shows the orders of strangers (plan PR 14; design §4, §6.4)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t read in the actor's own sandbox only
+     × orders, wallet, address and the price of a cart are read in the actor's own sandbox only, though buyers and products have the same ids in every sandbox 230ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '[{"orders":[{"id":"0593db2e-35f0-4cd7…' not to contain '3526cec4-a766-4209-9b0a-fba9dcada48d'
+      Tests  1 failed | 48 skipped (49)
+   without the patch:
+      Tests  1 passed | 48 skipped (49)
+-- checkout-key-read-without-its-sandbox
+rule: The key of a checkout answers only to the buyer who used it, in their own sandbox: the same user id in another sandbox orders their own cart under it and is shown nothing of the first (plan PR 14; design §4, §5.4 step 4)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t to nobody else
+     × a key shows its order to the buyer who used it and to nobody else: another buyer of the sandbox, or the same user id in another sandbox, orders their own cart under it 133ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { refused: 'empty' }, …(1) ] to deeply equal [ { refused: 'empty' }, …(1) ]
+- Expected
++ Received
+-     "refused": "empty",
++     "checkout": {
++       "id": "b76186c4-859c-4144-a568-14868e49ffb0",
++       "paymentMethod": "wallet",
++       "totalVnd": 331000,
++     },
+      Tests  1 failed | 48 skipped (49)
+   without the patch:
+      Tests  1 passed | 48 skipped (49)
+
+== 8. The row lock, before the race was held at a gate
+With the lock removed, the first form of the test (eight presses started together, nothing holding them) passed 1 run in 3: the first transaction was over before the others began.
+The test now holds every press inside its transaction, at the insert of its checkout, until all eight are waiting on a lock. With the lock removed it failed 5 runs in 5, each with seven constraint errors; with the lock it passed 3 in 3, and again in part 2 and part 7 above.
+
+== 9. What a checkout costs, measured once with a test file that is not in the repository (400 and 100 checkouts in one sandbox, pg_total_relation_size of the six new tables)
+checkout cost, 2 lines, 2 shops: 400 checkouts, 7.5 rows and 2703 bytes each
+checkout cost, 48 lines, 6 shops: 100 checkouts, 61.5 rows and 18432 bytes each
+      Tests  1 passed (1)
+
+Note on part 7: with checkout-stock-check-skipped in place the press does not come back refused; its promise is rejected with
+'new row for relation "products" violates check constraint "products_stock_not_negative"'. The database still stops the order, as a server error where the rule asks for a refusal.
+
+== 10. What the first CI runs found, and what was changed for each (pull request #16)
+- integration, run 51954301699: scripts/build/production.test.mjs holds the line the build prints after writing the template; it now ends ", addresses 2, wallet_entries 2". The expected line was brought up to date (commit 891ffde). 1498 other tests passed in that run.
+- planted-defects, run 51954646535: 48 cases caught, the four of this pull request among them; cart-line-of-another-buyer-reached said "the patch no longer applies", because src/server/data/cart.ts now exports two of its conditions and the lines around the broken one changed. The patch was made again: the same one line, failing the same test.
+    with the new patch in place:    × setting and removing act on the actor's own line, never on the line another buyer of the same sandbox holds
+                                    AssertionError: expected [] to deeply equal [ { slug: 'non-la-co-dan-tay', …(1) } ]
+    without it:                     Tests  1 passed | 31 skipped (32)
+- secrets, runs 51954301742 and 51954646535: gitleaks (rule generic-api-key) reads a made-up UUID written after the word "key" in src/server/data/authz.matrix.test.ts, line 41 of commit 21f90b1, as an API key. It is the idempotency key of a test call and no secret. Commit 891ffde makes the key on each call instead; the tree is clean (gitleaks dir: no leaks found). The check reads every commit of the pull request, so it stays red while 21f90b1 is in the branch.
