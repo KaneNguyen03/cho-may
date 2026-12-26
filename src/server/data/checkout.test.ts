@@ -22,6 +22,14 @@ const home = { recipient: 'Trần Thị Mây', phone: '0123 456 789', line: '7 n
 const twoShops = { subtotalVnd: 316_000, discountVnd: 0, shippingVnd: 15_000, totalVnd: 331_000 }
 const orderColumns = 'sandbox_id, checkout_id, shop_id, payment_status, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd, recipient, phone, address_line, province'
 
+test('the mark of a page is the mark of what a press of its form orders: a code the page refused is not in it, because the form does not send it; a code it applied is', () => {
+  const bill = { shops: [], subtotalVnd: 110_000, discountVnd: 0, shippingVnd: 0, totalVnd: 110_000 }
+  const refusedAs = (refused: 'ended' | 'unknown' | 'below-minimum', minSpendVnd?: number) => seenAs({ ...bill, voucher: { code: 'GIAM20K', refused, minSpendVnd } })
+  expect([refusedAs('ended'), refusedAs('unknown'), refusedAs('below-minimum', 150_000)]).toEqual(Array(3).fill(seenAs(bill)))
+  const applied = seenAs({ ...bill, discountVnd: 6_650, totalVnd: 103_350, voucher: { code: 'TET7', refused: undefined, minSpendVnd: undefined } })
+  expect([applied === seenAs({ ...bill, discountVnd: 6_650, totalVnd: 103_350 }), applied === seenAs({ ...bill, discountVnd: 6_650, totalVnd: 103_350, voucher: { code: 'MAY10', refused: undefined, minSpendVnd: undefined } })]).toEqual([false, false])
+})
+
 describe.skipIf(noDatabase)('the checkout, in a database that holds the template', { timeout: 120_000 }, () => {
   let database: Awaited<ReturnType<typeof migratedDatabase>>
   let visitors = 0
@@ -409,6 +417,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await order(buyer, { code: 'THUMA', seen: seenAs(shown as Parameters<typeof seenAs>[0]) })).toEqual({ refused: 'voucher' })
     expect(await everyRow()).toEqual(before)
     expect(await readCheckout(elsewhere, { code: 'THUMA' }, database.db)).toMatchObject({ blocked: 'empty' })
+    expect(await order(buyer, { seen: seenAs(shown as Parameters<typeof seenAs>[0]) }), 'the press of that page, as its form sends it: the mark and no code').toMatchObject({ checkout: { totalVnd: twoShops.totalVnd } })
   })
 
   test.each([[''], [' '], ['ab'], ['a'.repeat(21)], ['a'.repeat(5_000)], ["MAY10' or '1'='1"], ['MAY10\u0000'], ['MÂY10'], ['may-10'], [['MAY10']], [{ code: 'MAY10' }], [10], [null]])('a code typed as %j is no code: nothing is looked up by it and nothing is taken off', async (typed) => {
@@ -419,6 +428,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const before = await everyRow()
     expect(await order(buyer, { code: typed })).toEqual({ refused: 'invalid', fields: ['code'] })
     expect(await everyRow()).toEqual(before)
+    expect(await order(buyer, { seen: seenAs(shown as Parameters<typeof seenAs>[0]) }), 'the press of that page, as its form sends it: the mark and no code').toMatchObject({ checkout: { totalVnd: twoShops.totalVnd } })
   })
 
   test('two buyers press with a code that has one use left, each held until both are in their transaction: one order takes it, the other is told and orders nothing, and the count never passes the limit', async () => {

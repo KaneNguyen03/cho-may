@@ -82,6 +82,25 @@ test('a code that cannot be used says why beside its field and takes nothing off
   await expect(shown(page, 'Bạn trả 103.350 ₫ bằng tiền mặt khi nhận hàng.')).toBeVisible()
 })
 
+test('a code the page refused does not stand in the way of the order: the press orders what the page showed, without the code, and an emptied field takes the code out of the address', async ({ page }) => {
+  await add(page, hat.slug)
+  await toCheckout(page)
+  await page.getByRole('link', { name: 'Dùng mã GIAM20K' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Mã này cần tiền hàng từ 150.000 ₫ trở lên.' })).toBeVisible()
+  await expect(page).toHaveURL(/\/vi\/checkout\?code=GIAM20K$/)
+  await applyCode(page, '')
+  await expect(page).toHaveURL(/\/vi\/checkout$/)
+  await expect(page.locator('main').filter({ visible: true }).getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Nhập mã' })).toHaveValue('')
+  await applyCode(page, 'HETHAN')
+  await expect(page.getByRole('alert').filter({ hasText: 'Mã này đã hết hạn.' })).toBeVisible()
+  await expect(summary(page)).toContainText('Tổng cộng110.000 ₫')
+  await placeOrder(page).click()
+  await placed(page)
+  await expect(shown(page, 'Bạn trả 110.000 ₫ bằng tiền mặt khi nhận hàng.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Mây Tre Lá' })).not.toContainText('Giảm giá')
+})
+
 test('an order whose answer was lost is found after a reload: the empty checkout and the empty cart lead to the list of orders; going back after an order never orders it again', async ({ page }) => {
   await add(page, hat.slug)
   await toCheckout(page)
