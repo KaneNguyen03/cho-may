@@ -3,12 +3,12 @@ import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { addresses, categories, productImages, products, rateLimits, sandboxes, shops, users, walletEntries } from '../db/schema'
+import { addresses, categories, productImages, products, rateLimits, sandboxes, shops, users, vouchers, walletEntries } from '../db/schema'
 import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, withinLimit } from './limits'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
-const copied = [users, shops, categories, products, productImages, addresses, walletEntries]
+const copied = [users, shops, categories, products, productImages, addresses, walletEntries, vouchers]
 const moments = (table: (typeof copied)[number]) =>
   Object.values(getTableColumns(table)).filter((column) => column.columnType === 'PgTimestamp')
 
@@ -45,7 +45,9 @@ function copy(table: (typeof copied)[number], from: string, to: string, secondsL
 
 async function secondsSinceTheTemplate(db: Database, template: string) {
   const newest = copied.flatMap((table) =>
-    moments(table).map((column) => sql`(select max(${column}) from ${table} where ${table.sandboxId} = ${template})`),
+    moments(table)
+      .filter((column) => column.name === 'created_at')
+      .map((column) => sql`(select max(${column}) from ${table} where ${table.sandboxId} = ${template})`),
   )
   const since = await db.execute<{ seconds: string | null }>(
     sql`select extract(epoch from now() - greatest(${sql.join(newest, sql`, `)})) as seconds`,

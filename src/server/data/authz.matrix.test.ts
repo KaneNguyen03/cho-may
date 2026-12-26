@@ -39,7 +39,7 @@ const sentTo = { recipient: 'Người nhận', phone: '0123 456 789', line: '1 n
 const matrix: Record<string, Row> = {
   'address.readAddress': { allowed: shoppers, call: async (as, db) => readAddress(await actorOf(as, db), db), done: (saved: { address?: unknown }) => Boolean(saved.address) },
   'checkout.placeOrder': { allowed: shoppers, call: async (as, db) => placeOrder(await actorOf(as, db), { key: randomUUID(), payment: 'cod', address: sentTo }, db), done: (answer: { checkout?: unknown }) => Boolean(answer.checkout) },
-  'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
+  'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), {}, db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
   'orders.readOrders': { allowed: shoppers, call: async (as, db) => readOrders(await actorOf(as, db), {}, db), done: (placed: { orders: unknown[] }) => placed.orders.length > 0 },
   'wallet.readWallet': { allowed: shoppers, call: async (as, db) => readWallet(await actorOf(as, db), db), done: (wallet: { balanceVnd?: number }) => wallet.balanceVnd !== undefined },
   'cart.addToCart': { allowed: shoppers, call: async (as, db) => addToCart(await actorOf(as, db), { product: 'doi-vong-tay-cham-hoa-van', quantity: 2 }, db), done: kept },

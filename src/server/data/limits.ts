@@ -18,6 +18,7 @@ export const limits = {
   search: { max: 60, seconds: 60 },
   cart: { max: 120, seconds: 60 },
   checkout: { max: 20, seconds: 3_600 },
+  cancel: { max: 60, seconds: 3_600 },
   review: { max: 20, seconds: 3_600 },
   uploadOverall: { max: 50, seconds: 86_400 },
 } as const
@@ -25,6 +26,7 @@ export const limits = {
 export const sandboxesAlive = 400
 export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
+export const checkoutsPerSandbox = 40
 export const uploadsPerSandbox = 6
 export const longestWindowSeconds = Math.max(...Object.values(limits).map((limit) => limit.seconds))
 

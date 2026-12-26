@@ -7,11 +7,12 @@ import { templateId, walletVnd } from '../../../seed/template.mjs'
 import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark } from '../db/testing'
 import { readAddress } from './address'
 import { addToCart } from './cart'
-import { placeOrder, readCheckout } from './checkout'
-import { limits } from './limits'
-import { readOrders } from './orders'
+import { placeOrder, readCheckout, seenAs } from './checkout'
+import { checkoutsPerSandbox, limits } from './limits'
+import { cancelOrder, readOrder, readOrders } from './orders'
 import { removeExpired } from './sandbox'
 import { enterAs, readVisitor, type Actor } from './users'
+import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
 
 const hat = 'non-la-co-dan-tay'
@@ -44,10 +45,14 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     return actor
   }
 
-  async function moreBuyers(sandboxId: string, count: number): Promise<Actor[]> {
+  async function moreBuyers(sandboxId: string, count: number, wallet: number = walletVnd): Promise<Actor[]> {
     const made = await rows<{ id: string }>(sql`
-      insert into users (sandbox_id, email, display_name, role, wallet_vnd)
-      select ${sandboxId}::uuid, 'mua' || n || '@chomay.example', 'Người mua ' || n, 'buyer', ${walletVnd}::int from generate_series(1, ${count}::int) n returning id`)
+      with made as (
+        insert into users (sandbox_id, email, display_name, role, wallet_vnd)
+        select ${sandboxId}::uuid, 'mua' || n || '-' || gen_random_uuid() || '@chomay.example', 'Người mua ' || n, 'buyer', ${wallet}::int from generate_series(1, ${count}::int) n
+        returning sandbox_id, id, wallet_vnd),
+      seeded as (insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason) select sandbox_id, id, wallet_vnd, 'seed' from made where wallet_vnd > 0)
+      select id from made`)
     return made.map(({ id }) => ({ sandboxId, userId: id, role: 'buyer', shopId: null }))
   }
 
@@ -73,8 +78,9 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     }
   }
 
-  async function withTwoShopsInTheCart(role = 'buyer') {
-    const buyer = await enter(role)
+  async function withTwoShopsInTheCart(role = 'buyer', wallet?: number) {
+    const entered = await enter(role)
+    const buyer = wallet === undefined ? entered : (await moreBuyers(entered.sandboxId, 1, wallet))[0]
     expect([await add(buyer, hat, 2), await add(buyer, chilli, 3), await add(buyer, cup)]).toEqual([{ quantity: 2 }, { quantity: 3 }, { quantity: 1 }])
     return buyer
   }
@@ -93,7 +99,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
 
   test('a cart of two shops becomes one order for each shop, priced by the rules, with stock, wallet, ledger, address and cart changed together', async () => {
     const buyer = await withTwoShopsInTheCart()
-    const shown = await readCheckout(buyer, database.db)
+    const shown = await readCheckout(buyer, {}, database.db)
     expect(shown).toMatchObject({ ...twoShops, shops: [{ shop: 'may-tre-la', subtotalVnd: 259_000, shippingVnd: 0, totalVnd: 259_000 }, { shop: 'vuon-cao-nguyen', subtotalVnd: 57_000, shippingVnd: 15_000, totalVnd: 72_000 }] })
     const before = await stockOf(buyer.sandboxId, cup, hat, chilli)
     const key = randomUUID()
@@ -115,7 +121,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       entries: [{ amountVnd: -twoShops.totalVnd, reason: 'payment', checkoutId: checkout?.id, orderId: null, at: expect.any(Date) }, { amountVnd: walletVnd, reason: 'seed', checkoutId: null, orderId: null, at: expect.any(Date) }],
     })
     expect(await readAddress(buyer, database.db)).toEqual({ address: home })
-    expect(await readCheckout(buyer, database.db)).toEqual({ shops: [], blocked: 'empty' })
+    expect(await readCheckout(buyer, {}, database.db)).toEqual({ shops: [], blocked: 'empty' })
     expect(await rows(sql`
       select c.buyer_id = ${buyer.userId} and c.idempotency_key = ${key} as mine, c.subtotal_vnd, c.discount_vnd, c.shipping_vnd, c.total_vnd,
         (select sum(total_vnd)::int from orders o where o.sandbox_id = c.sandbox_id and o.checkout_id = c.id) as orders_vnd,
@@ -128,13 +134,12 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
   })
 
   test('cash on delivery leaves the wallet alone: the orders are unpaid and the ledger has no new entry, also for a buyer with an empty wallet', async () => {
-    const buyer = await withTwoShopsInTheCart()
-    await database.db.execute(sql`update users set wallet_vnd = 0 where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}`)
+    const buyer = await withTwoShopsInTheCart('buyer', 0)
     const { checkout } = await order(buyer, { payment: 'cod' })
     expect(checkout).toMatchObject({ paymentMethod: 'cod', totalVnd: twoShops.totalVnd })
     const { orders } = await readOrders(buyer, {}, database.db)
     expect(orders.map((placed) => [placed.paymentMethod, placed.paymentStatus])).toEqual([['cod', 'unpaid'], ['cod', 'unpaid']])
-    expect(await readWallet(buyer, database.db)).toMatchObject({ balanceVnd: 0, entries: [{ reason: 'seed' }] })
+    expect(await readWallet(buyer, database.db)).toEqual({ balanceVnd: 0, entries: [] })
   })
 
   test('eight buyers order the last unit, each held until all eight are in their transaction: one order, stock 0, and seven are told it is sold out with nothing of theirs written', async () => {
@@ -172,11 +177,62 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const [once, twice] = (await heldUntilAllWait([() => order(buyer, { key }), () => order(buyer, { key })])) as Awaited<ReturnType<typeof order>>[]
     expect(once.checkout).toEqual({ id: expect.any(String), paymentMethod: 'wallet', totalVnd: twoShops.totalVnd })
     expect(twice).toEqual(once)
-    await add(buyer, hat, 5)
     const written = await everyRow(buyer.sandboxId)
     expect(await order(buyer, { key, payment: 'cod', address: { ...home, recipient: 'Người khác' } })).toEqual(once)
     expect(await everyRow(buyer.sandboxId)).toEqual(written)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from orders) as orders, (select wallet_vnd from users where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}) as wallet from checkouts`)).toEqual([{ checkouts: 1, orders: 2, wallet: walletVnd - twoShops.totalVnd }])
+  })
+
+  test('a key that was used, pressed again after the cart was filled again, is told its order was already placed: the new cart is not ordered and no confirmation is shown for it', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const key = randomUUID()
+    const first = await order(buyer, { key })
+    await add(buyer, hat, 2)
+    await add(buyer, chilli, 3)
+    await add(buyer, cup)
+    const written = await everyRow(buyer.sandboxId)
+    expect(await order(buyer, { key })).toEqual({ refused: 'placed' })
+    expect(await everyRow(buyer.sandboxId)).toEqual(written)
+    expect(await order(buyer)).toMatchObject({ checkout: { totalVnd: twoShops.totalVnd } })
+    expect(await order(buyer, { key })).toEqual(first)
+  })
+
+  test('a press that carries the mark of the bill its page showed orders that bill and no other: a cart changed since is refused as changed inside the transaction, and nothing is written', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const mark = async () => seenAs((await readCheckout(buyer, {}, database.db)) as Parameters<typeof seenAs>[0])
+    const shownFirst = await mark()
+    await add(buyer, hat)
+    const shownAfterTheAdd = await mark()
+    await database.db.execute(sql`update products set price_vnd = 20000, deal_price_vnd = null where sandbox_id = ${buyer.sandboxId} and slug = ${chilli}`)
+    const before = await everyRow()
+    for (const seen of [shownFirst, shownAfterTheAdd, '', 'x'.repeat(64)]) expect(await order(buyer, { seen }), seen).toEqual({ refused: 'changed' })
+    expect(await order(buyer, { seen: 'x'.repeat(65) })).toEqual({ refused: 'invalid', fields: ['seen'] })
+    expect(await everyRow()).toEqual(before)
+    expect(await order(buyer, { seen: await mark() })).toHaveProperty('checkout')
+    expect(await rows(sql`select subtotal_vnd from checkouts`)).toEqual([{ subtotal_vnd: twoShops.subtotalVnd + 95_000 + 3_000 }])
+  })
+
+  test('a sandbox places 40 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
+    await add(neighbour, hat)
+    const key = randomUUID()
+    const first = await order(buyer, { key })
+    await add(buyer, cup)
+    await database.db.execute(sql`
+      insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd)
+      select ${buyer.sandboxId}::uuid, ${buyer.userId}::uuid, gen_random_uuid(), 'cod', 1, 0, 0, 1 from generate_series(1, ${checkoutsPerSandbox - 2}::int)`)
+    const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
+    expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
+    expect(checkoutsPerSandbox).toBe(40)
+    expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
+    const before = await everyRow()
+    expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })].map((answer) => answer.refused ?? 'ordered').toSorted()).toEqual(['empty', 'spent'])
+    expect(await everyRow()).toEqual(before)
+    await database.db.execute(sql`delete from cart_items`)
+    expect(await order(buyer, { key })).toEqual(first)
+    const elsewhere = await withTwoShopsInTheCart()
+    expect(await order(elsewhere)).toHaveProperty('checkout')
   })
 
   test('one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty', async () => {
@@ -204,7 +260,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       const { orders } = await readOrders(reader, {}, database.db)
       expect(new Set(orders.map((placed) => placed.checkoutId))).toEqual(new Set([own.checkout?.id]))
       for (const other of [first, theirs, far].filter((each) => each !== own))
-        expect(await readOrders(reader, { checkout: other.checkout?.id }, database.db)).toEqual({ orders: [] })
+        expect((await readOrders(reader, { checkout: other.checkout?.id }, database.db)).orders).toEqual([])
     }
   })
 
@@ -213,11 +269,11 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     ['a product of a shop that is no longer open', (buyer: Actor) => sql`update shops set status = 'suspended' where sandbox_id = ${buyer.sandboxId} and slug = 'vuon-cao-nguyen'`, 'gone'],
     ['a product of the buyer\'s own shop', (buyer: Actor) => sql`update shops set owner_id = ${buyer.userId} where sandbox_id = ${buyer.sandboxId} and slug = 'may-tre-la'`, 'own'],
     ['more of a product than is left', (buyer: Actor) => sql`update products set stock = 1 where sandbox_id = ${buyer.sandboxId} and slug = ${hat}`, 'soldOut'],
-    ['a wallet one đồng short', (buyer: Actor) => sql`update users set wallet_vnd = ${twoShops.totalVnd - 1} where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}`, 'wallet'],
+    ['a wallet one đồng short', () => sql`select 1`, 'wallet', twoShops.totalVnd - 1],
     ['a buyer who was suspended', (buyer: Actor) => sql`update users set status = 'suspended' where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}`, 'nobody'],
     ['a sandbox that has expired', (buyer: Actor) => sql`update sandboxes set expires_at = now() - interval '1 second' where id = ${buyer.sandboxId}`, 'nobody'],
-  ] as const)('a checkout with %s is refused, and nothing is written', async (_, change, why) => {
-    const buyer = await withTwoShopsInTheCart()
+  ] as const)('a checkout with %s is refused, and nothing is written', async (_, change, why, wallet?: number) => {
+    const buyer = await withTwoShopsInTheCart('buyer', wallet)
     await database.db.execute(change(buyer))
     const before = await everyRow()
     expect(await order(buyer)).toEqual({ refused: why })
@@ -226,8 +282,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
   })
 
   test('a wallet that holds exactly the total pays it and is left with nothing', async () => {
-    const buyer = await withTwoShopsInTheCart()
-    await database.db.execute(sql`update users set wallet_vnd = ${twoShops.totalVnd} where sandbox_id = ${buyer.sandboxId} and id = ${buyer.userId}`)
+    const buyer = await withTwoShopsInTheCart('buyer', twoShops.totalVnd)
     expect(await order(buyer)).toHaveProperty('checkout')
     expect(await readWallet(buyer, database.db)).toMatchObject({ balanceVnd: 0 })
   })
@@ -238,7 +293,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const before = await everyRow()
     for (const [actor, why] of [[undefined, 'nobody'], [admin, 'role'], [{ ...buyer, sandboxId: templateId }, 'nobody'], [empty, 'empty']] as const) {
       expect(await order(actor), why).toEqual({ refused: why })
-      expect((await readCheckout(actor, database.db)).shops, why).toEqual([])
+      expect((await readCheckout(actor, {}, database.db)).shops, why).toEqual([])
       expect((await readOrders(actor, {}, database.db)).orders, why).toEqual([])
       expect((await readWallet(actor, database.db)).entries, why).toEqual(actor === empty ? [expect.objectContaining({ reason: 'seed' })] : [])
       expect((await readAddress(actor, database.db)).address, why).toEqual(actor === empty ? expect.any(Object) : undefined)
@@ -283,7 +338,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     for (const tooMuch of [2_147_400_000, 2_147_483_647, 2_147_388_648]) {
       await priced(hat, tooMuch)
       const before = await everyRow()
-      expect([await order(buyer, { payment: 'cod' }), await readCheckout(buyer, database.db)], String(tooMuch)).toEqual([{ refused: 'amount' }, { shops: [], blocked: 'amount' }])
+      expect([await order(buyer, { payment: 'cod' }), await readCheckout(buyer, {}, database.db)], String(tooMuch)).toEqual([{ refused: 'amount' }, { shops: [], blocked: 'amount' }])
       expect(await everyRow()).toEqual(before)
     }
     await priced(hat, 2_147_388_647)
@@ -294,9 +349,10 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const [buyer, elsewhere] = [await withTwoShopsInTheCart(), await withTwoShopsInTheCart()]
     const key = randomUUID()
     const first = await order(buyer, { key })
-    await add(buyer, hat)
     await database.db.execute(sql`update rate_limits set count = ${limits.checkout.max} where key = ${`checkout:${buyer.sandboxId}`}`)
-    expect([await order(buyer), await order(buyer, { key })]).toEqual([{ refused: 'limit' }, first])
+    expect(await order(buyer, { key })).toEqual(first)
+    await add(buyer, hat)
+    expect(await order(buyer)).toEqual({ refused: 'limit' })
     expect(await order(elsewhere)).toHaveProperty('checkout')
     expect(await rows(sql`select count(*)::int as checkouts from checkouts`)).toEqual([{ checkouts: 2 }])
   })
@@ -311,8 +367,22 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     ['a line of no units', sql`update order_items set quantity = 0, line_total_vnd = 0`, 'order_items_price_and_quantity_positive'],
     ['a second order for one shop in one checkout', sql`insert into orders (${sql.raw(orderColumns)}) select ${sql.raw(orderColumns)} from orders limit 1`, 'orders_one_per_shop_in_a_checkout'],
     ['a second checkout under one key of one buyer', sql`insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd) select sandbox_id, buyer_id, idempotency_key, 'cod', 1, 0, 0, 1 from checkouts`, 'checkouts_key_per_buyer'],
-    ['a payment that adds to the wallet', sql`update wallet_entries set amount_vnd = 1 where reason = 'payment'`, 'wallet_entries_reason_matches_what_it_moves'],
-    ['a payment that belongs to no checkout', sql`update wallet_entries set checkout_id = null where reason = 'payment'`, 'wallet_entries_reason_matches_what_it_moves'],
+    ['a payment that adds to the wallet', sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason, checkout_id) select sandbox_id, user_id, 1, 'payment', checkout_id from wallet_entries where reason = 'payment'`, 'wallet_entries_reason_matches_what_it_moves'],
+    ['a payment that belongs to no checkout', sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason) select sandbox_id, user_id, -1, 'payment' from wallet_entries where reason = 'payment'`, 'wallet_entries_reason_matches_what_it_moves'],
+    ['a ledger entry that is changed', sql`update wallet_entries set amount_vnd = amount_vnd - 1 where reason = 'payment'`, 'wallet_entries_only_added'],
+    ['a ledger entry that is removed', sql`delete from wallet_entries where reason = 'payment'`, 'wallet_entries_only_added'],
+    ['a wallet that holds more than its entries add up to', sql`update users set wallet_vnd = wallet_vnd + 1 where is_demo and role = 'buyer' and sandbox_id <> ${templateId}`, 'users_wallet_is_its_entries'],
+    ['an entry that the wallet does not hold', sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason) select sandbox_id, id, 5, 'seed' from users where is_demo and role = 'buyer' and sandbox_id <> ${templateId}`, 'users_wallet_is_its_entries'],
+    ['an order whose amounts are changed, though its own sum still holds', sql`update orders set subtotal_vnd = subtotal_vnd + 1, total_vnd = total_vnd + 1`, 'orders_stay_as_placed'],
+    ['a checkout whose amounts are changed, though its own sum still holds', sql`update checkouts set shipping_vnd = shipping_vnd + 1, total_vnd = total_vnd + 1`, 'checkouts_stay_as_placed'],
+    ['a line whose price is changed together with its total', sql`update order_items set unit_price_vnd = unit_price_vnd + 1, line_total_vnd = (unit_price_vnd + 1) * quantity`, 'order_items_stay_as_placed'],
+    ['an order that is not the sum of its lines', sql`
+      with placed as (insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd) select sandbox_id, buyer_id, gen_random_uuid(), 'cod', 5, 0, 0, 5 from checkouts limit 1 returning sandbox_id, id)
+      insert into orders (${sql.raw(orderColumns)}) select placed.sandbox_id, placed.id, o.shop_id, 'unpaid', 5, 0, 0, 5, 'a', '0', 'a', 'Huế' from placed join orders o using (sandbox_id) limit 1`, 'orders_subtotal_is_its_lines'],
+    ['a checkout that is not the sum of its orders', sql`
+      with added as (insert into orders (${sql.raw(orderColumns)}) select o.sandbox_id, o.checkout_id, s.id, 'unpaid', 1000, 0, 15000, 16000, 'a', '0', 'a', 'Huế' from orders o join shops s on s.sandbox_id = o.sandbox_id and s.slug = 'huong-moc' limit 1 returning sandbox_id, id)
+      insert into order_items (sandbox_id, order_id, product_id, title, unit_price_vnd, quantity, line_total_vnd) select added.sandbox_id, added.id, p.id, 'a', 1000, 1, 1000 from added join products p using (sandbox_id) limit 1`, 'checkouts_sums_are_its_orders'],
+    ['a code used more often than its limit', sql`update vouchers set used_count = usage_limit + 1`, 'vouchers_used_within_the_limit'],
     ['a second payment for one checkout', sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason, checkout_id) select sandbox_id, user_id, -1, 'payment', checkout_id from wallet_entries where reason = 'payment'`, 'wallet_entries_one_payment_for_a_checkout'],
     ['a wallet below zero', sql`update users set wallet_vnd = -1 where is_demo and role = 'buyer'`, 'users_wallet_not_negative'],
     ['stock below zero', sql`update products set stock = -1 where slug = ${hat}`, 'products_stock_not_negative'],
@@ -356,7 +426,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const ordered = { mine: await order(mine), theirs: await order(theirs, { address: { ...home, recipient: 'Người lạ' } }) }
     for (const buyer of [mine, theirs]) await add(buyer, cup)
     const reads = (actor: Actor) =>
-      Promise.all([readOrders(actor, {}, database.db), readWallet(actor, database.db), readAddress(actor, database.db), readCheckout(actor, database.db)])
+      Promise.all([readOrders(actor, {}, database.db), readWallet(actor, database.db), readAddress(actor, database.db), readCheckout(actor, {}, database.db)])
     const alone = await reads(mine)
     const asThem = JSON.stringify(await asAnotherSandbox(database.db, theirs.sandboxId, () => reads(theirs)))
     expect(asThem.split(strangersMark).length).toBeGreaterThan(20)
@@ -367,10 +437,10 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(JSON.stringify(alone)).toContain(ordered.mine.checkout?.id)
     expect(JSON.stringify(alone)).not.toContain(ordered.theirs.checkout?.id)
     expect(alone[0].orders).toHaveLength(2)
-    expect(await readOrders(mine, { checkout: ordered.theirs.checkout?.id }, database.db)).toEqual({ orders: [] })
-    expect(await readOrders(mine, { checkout: "x' or true --" }, database.db)).toEqual({ orders: [], refused: 'invalid' })
+    expect(await readOrders(mine, { checkout: ordered.theirs.checkout?.id }, database.db)).toEqual({ orders: [], counts: { pending: 2 } })
+    expect(await readOrders(mine, { checkout: "x' or true --" }, database.db)).toEqual({ orders: [], counts: {}, refused: 'invalid' })
     const [neighbour] = await moreBuyers(mine.sandboxId, 1)
-    expect(await reads(neighbour)).toEqual([{ orders: [] }, { balanceVnd: walletVnd, entries: [] }, { address: undefined }, { shops: [], blocked: 'empty' }])
+    expect(await reads(neighbour)).toEqual([{ orders: [], counts: {} }, { balanceVnd: walletVnd, entries: [expect.objectContaining({ reason: 'seed' })] }, { address: undefined }, { shops: [], blocked: 'empty' }])
   })
 
   test('a sandbox that ends takes its orders, lines, events, ledger and addresses with it, and nothing of another sandbox or of the template', async () => {
@@ -379,7 +449,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     await order(kept, { payment: 'cod' })
     const before = { kept: await everyRow(kept.sandboxId), template: await everyRow(templateId) }
     expect(new Set((await everyRow(gone.sandboxId)).map((row) => row.held))).toEqual(
-      new Set(['addresses', 'categories', 'checkouts', 'order_events', 'order_items', 'orders', 'product_images', 'products', 'sessions', 'shops', 'users', 'wallet_entries']),
+      new Set(['addresses', 'categories', 'checkouts', 'order_events', 'order_items', 'orders', 'product_images', 'products', 'sessions', 'shops', 'users', 'vouchers', 'wallet_entries']),
     )
     await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where id = ${gone.sandboxId}`)
     expect(await removeExpired(database.db)).toMatchObject({ sandboxes: 1 })

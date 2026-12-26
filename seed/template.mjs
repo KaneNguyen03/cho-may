@@ -52,6 +52,17 @@ const walletEntries = shoppers.map((user, index) => ({
   created_at: user.created_at,
 }))
 
+const daysFrom = (days) => new Date(seededAt + days * 86_400_000).toISOString()
+const open = { starts_at: daysFrom(-30), ends_at: daysFrom(3_650), usage_limit: 1_000, used_count: 0 }
+
+const vouchers = [
+  { code: 'MAY10', kind: 'percent', value: 10, max_discount_vnd: 30_000, min_spend_vnd: 100_000, ...open },
+  { code: 'GIAM20K', kind: 'fixed', value: 20_000, max_discount_vnd: null, min_spend_vnd: 150_000, ...open },
+  { code: 'TET7', kind: 'percent', value: 7, max_discount_vnd: null, min_spend_vnd: 0, ...open },
+  { code: 'HETHAN', kind: 'percent', value: 10, max_discount_vnd: 30_000, min_spend_vnd: 100_000, ...open, starts_at: daysFrom(-60), ends_at: daysFrom(-30) },
+  { code: 'HETLUOT', kind: 'percent', value: 10, max_discount_vnd: 30_000, min_spend_vnd: 100_000, ...open, usage_limit: 100, used_count: 100 },
+].map((voucher, index) => ({ ...key(8, index + 1), ...voucher, active: true }))
+
 const shops = [
   {
     id: 1,
@@ -160,6 +171,7 @@ export function templateOf(list = products) {
     product_images: listed.map(({ image }) => image),
     addresses,
     wallet_entries: walletEntries,
+    vouchers,
   }
 }
 
