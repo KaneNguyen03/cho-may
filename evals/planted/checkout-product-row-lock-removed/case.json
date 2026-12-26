@@ -1,0 +1,4 @@
+{
+  "rule": "Two checkouts for the last unit queue up on the product's row: one gets the order, the other is told it is sold out, and neither ends in a server error (plan PR 14; design §5.4, step 1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "order the last unit"]
+}

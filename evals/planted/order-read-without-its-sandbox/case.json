@@ -1,0 +1,4 @@
+{
+  "rule": "An order is read in the actor's own sandbox only: a buyer has the same id in every sandbox, so a read scoped by the buyer alone shows the orders of strangers (plan PR 14; design §4, §6.4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "read in the actor's own sandbox only"]
+}

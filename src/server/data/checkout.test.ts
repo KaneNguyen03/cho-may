@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { sql } from 'drizzle-orm'
+import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId, walletVnd } from '../../../seed/template.mjs'
@@ -48,6 +49,28 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       insert into users (sandbox_id, email, display_name, role, wallet_vnd)
       select ${sandboxId}::uuid, 'mua' || n || '@chomay.example', 'Người mua ' || n, 'buyer', ${walletVnd}::int from generate_series(1, ${count}::int) n returning id`)
     return made.map(({ id }) => ({ sandboxId, userId: id, role: 'buyer', shopId: null }))
+  }
+
+  async function heldUntilAllWait<Answer>(presses: (() => Promise<Answer>)[]) {
+    const gate = new Client({ connectionString: database.url })
+    await gate.connect()
+    try {
+      await gate.query('create function wait_at_the_gate() returns trigger language plpgsql as $$ begin perform pg_advisory_xact_lock_shared(14); return new; end $$')
+      await gate.query('create trigger held_at_the_gate before insert on checkouts for each row execute function wait_at_the_gate()')
+      await gate.query('select pg_advisory_lock(14)')
+      const answers = Promise.allSettled(presses.map((press) => press()))
+      for (let asked = 0; asked < 400; asked++) {
+        const waiting = await gate.query("select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'")
+        if (waiting.rowCount === presses.length) break
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+      await gate.query('select pg_advisory_unlock(14)')
+      return (await answers).map((answer) => (answer.status === 'fulfilled' ? answer.value : { failed: String(answer.reason.cause ?? answer.reason) }))
+    } finally {
+      await gate.query('drop trigger held_at_the_gate on checkouts')
+      await gate.query('drop function wait_at_the_gate()')
+      await gate.end()
+    }
   }
 
   async function withTwoShopsInTheCart(role = 'buyer') {
@@ -114,13 +137,13 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await readWallet(buyer, database.db)).toMatchObject({ balanceVnd: 0, entries: [{ reason: 'seed' }] })
   })
 
-  test('eight buyers order the last unit at the same moment: one order, stock 0, and seven are told it is sold out with nothing of theirs written', async () => {
+  test('eight buyers order the last unit, each held until all eight are in their transaction: one order, stock 0, and seven are told it is sold out with nothing of theirs written', async () => {
     const first = await enter()
     const buyers = [first, ...(await moreBuyers(first.sandboxId, 7))]
     for (const buyer of buyers) await add(buyer, hat)
     await database.db.execute(sql`update products set stock = 1 where sandbox_id = ${first.sandboxId} and slug = ${hat}`)
-    const answers = await Promise.all(buyers.map((buyer) => order(buyer)))
-    expect(answers.map((answer) => answer.refused ?? 'ordered').toSorted()).toEqual(['ordered', ...Array(7).fill('soldOut')])
+    const answers = await heldUntilAllWait(buyers.map((buyer) => () => order(buyer)))
+    expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', ...Array(7).fill('soldOut')])
     expect(await rows(sql`
       select stock, (select count(*)::int from orders where sandbox_id = p.sandbox_id) as orders,
         (select sum(quantity)::int from order_items where sandbox_id = p.sandbox_id) as units,
@@ -146,7 +169,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
   test('a key that was used before answers with the first result and orders nothing twice, also when it is pressed twice at the same moment', async () => {
     const buyer = await withTwoShopsInTheCart()
     const key = randomUUID()
-    const [once, twice] = await Promise.all([order(buyer, { key }), order(buyer, { key })])
+    const [once, twice] = (await heldUntilAllWait([() => order(buyer, { key }), () => order(buyer, { key })])) as Awaited<ReturnType<typeof order>>[]
     expect(once.checkout).toEqual({ id: expect.any(String), paymentMethod: 'wallet', totalVnd: twoShops.totalVnd })
     expect(twice).toEqual(once)
     await add(buyer, hat, 5)
