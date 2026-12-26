@@ -73,7 +73,13 @@ export async function readCatalog(db: Database, sandboxId: string) {
       .where(eq(categories.sandboxId, sandboxId))
       .orderBy(asc(categories.position)),
     db
-      .select({ slug: shops.slug, name: shops.name, description: shops.description, province: shops.province })
+      .select({
+        slug: shops.slug,
+        name: shops.name,
+        description: shops.description,
+        descriptionEn: shops.descriptionEn,
+        province: shops.province,
+      })
       .from(shops)
       .where(and(eq(shops.sandboxId, sandboxId), eq(shops.status, 'active')))
       .orderBy(asc(shops.createdAt), asc(shops.id)),
@@ -85,6 +91,7 @@ export async function readCatalog(db: Database, sandboxId: string) {
         titleEn: products.titleEn,
         description: products.description,
         descriptionEn: products.descriptionEn,
+        titleFolded: products.titleFolded,
         priceVnd: products.priceVnd,
         dealPriceVnd: products.dealPriceVnd,
         stock: products.stock,

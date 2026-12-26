@@ -74,3 +74,15 @@ test('gives every product both languages', () => {
   for (const product of template.products)
     expect([product.title, product.description, product.title_en, product.description_en].every(Boolean), product.slug).toBe(true)
 })
+
+test('stores every title folded, in both languages, so that it can be searched without diacritics', () => {
+  const folded = Object.fromEntries(template.products.map((product) => [product.slug, product.title_folded]))
+  expect(folded['ca-phe-robusta-rang-moc-500-g']).toBe('ca phe robusta rang moc 500 g plain roasted robusta coffee 500 g')
+  expect(folded['den-long-lua-hoi-an']).toBe('den long lua hoi an hoi an silk lantern')
+  for (const product of template.products) expect(product.title_folded, product.slug).toMatch(/^[a-z0-9]+( [a-z0-9]+)+$/)
+})
+
+test('gives every shop its description in both languages', () => {
+  for (const shop of template.shops) expect([shop.description, shop.description_en].every(Boolean), shop.slug).toBe(true)
+  expect(new Set(template.shops.map((shop) => shop.description_en)).size).toBe(template.shops.length)
+})

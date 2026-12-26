@@ -1,4 +1,13 @@
 export const closeEnough = 0.5
+export const longestQuery = 60
+
+export function tidyQuery(typed: string) {
+  return Array.from(typed.replace(/\s+/g, ' ').trim()).slice(0, longestQuery).join('').trim()
+}
+
+export function foldQuery(typed: string) {
+  return fold(tidyQuery(typed))
+}
 
 export function fold(text: string) {
   return text
@@ -14,7 +23,9 @@ const wordsOf = (folded: string) => folded.split(' ').filter(Boolean)
 
 function trigramsOf(word: string) {
   const padded = `  ${word} `
-  return Array.from({ length: padded.length - 2 }, (_, at) => padded.slice(at, at + 3))
+  const trigrams = []
+  for (let at = 0; at + 3 <= padded.length; at++) trigrams.push(padded.slice(at, at + 3))
+  return trigrams
 }
 
 /**
