@@ -407,12 +407,12 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     }
   })
 
-  test('a sandbox that places every checkout it may, each one a cart of every product paid from the wallet, and cancels every order, and 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
+  test('a sandbox that places every checkout it may, each one a cart of every product sent to the longest address the rules take and paid from the wallet, and cancels every order, and 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
     vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
     const database = await migratedDatabase()
     const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
     const bytes = async () => Number((await one(sql`select pg_database_size(current_database()) as bytes`)).bytes)
-    const address = { recipient: 'Người mua thử', phone: '0123 456 789', line: '12 ngõ Chợ Mây', province: 'Hà Nội' }
+    const address = { recipient: 'ầ'.repeat(60), phone: '01 2 3 4 5 6 7 8 9 0', line: 'ầ'.repeat(200), province: 'TP. Hồ Chí Minh' }
     try {
       await writeTemplate(database.url)
       const empty = await bytes()

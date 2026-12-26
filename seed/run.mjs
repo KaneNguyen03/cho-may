@@ -15,6 +15,11 @@ function upsert(table, row) {
   }
 }
 
+/**
+ * Tables of seeded rows that a sandbox alive at a deploy may lack: after the template is written, a sandbox that holds no row of one is handed the template's.
+ * An entry leaves this list in the first pull request after its own deploy is a day old, when every sandbox that lacked the rows has ended,
+ * and at the latest before anything lets a visitor remove such rows: a sandbox that removed all of them would get them back.
+ */
 export const addedSinceSandboxesBegan = ['vouchers']
 
 function handOn(table, columns) {
@@ -22,7 +27,8 @@ function handOn(table, columns) {
   return `insert into ${name(table)} (sandbox_id, ${kept})
     select alive.id, ${kept.map((column) => `seeded.${column}`)} from ${name(table)} seeded, sandboxes alive
     where seeded.sandbox_id = $1 and not alive.is_template and alive.expires_at > now()
-      and not exists (select 1 from ${name(table)} held where held.sandbox_id = alive.id)`
+      and not exists (select 1 from ${name(table)} held where held.sandbox_id = alive.id)
+    for key share of alive`
 }
 
 export async function writeTemplate(databaseUrl, data = template) {

@@ -1,7 +1,7 @@
 'use client'
 
 import { unstable_rethrow } from 'next/navigation'
-import { useActionState } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
@@ -15,20 +15,25 @@ type CancelOrderProps = {
 }
 
 export function CancelOrder({ act, id, text, said }: CancelOrderProps) {
+  const cancelledOn = useRef<Element | null>(null)
   const [state, send, pending] = useActionState(async (before: CancelState, form: FormData): Promise<CancelState> => {
     try {
-      return await act(before, form)
+      const answer = await act(before, form)
+      if (answer.refused) cancelledOn.current = null
+      return answer
     } catch (error) {
       unstable_rethrow(error)
+      cancelledOn.current = null
       return { refused: 'unsure' }
     }
   }, {})
+  useEffect(() => () => cancelledOn.current?.querySelector<HTMLElement>('h1')?.focus(), [])
   return (
     <div className="mt-4 grid gap-3">
       {state.refused && <Alert tone="error">{said[state.refused] ?? said.unavailable}</Alert>}
       <Dialog open={text.cancel} title={text.title} close={text.close} variant="danger" pending={pending}>
         <p className="mt-4">{text.note}</p>
-        <form action={send} className="mt-6">
+        <form action={send} onSubmit={(event) => void (cancelledOn.current = event.currentTarget.closest('main'))} className="mt-6">
           <input type="hidden" name="id" value={id} />
           <Button type="submit" variant="danger" className="w-full">
             {text.confirm}

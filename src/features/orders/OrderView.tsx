@@ -46,7 +46,9 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
     <main id="main" className={page}>
       <Breadcrumbs label={catalog.trail} trail={[{ href: `/${locale}`, label: catalog.home }, { href: `/${locale}/orders`, label: text.crumb }, { label: order.shopName }]} />
       <p className={`mt-3 ${kickerLine}`}>{text.kicker}</p>
-      <h1 className="mt-1 font-serif text-4xl/display font-semibold tracking-[-0.02em]">{fill(text.from, { shop: order.shopName })}</h1>
+      <h1 tabIndex={-1} className="mt-1 font-serif text-4xl/display font-semibold tracking-[-0.02em]">
+        {fill(text.from, { shop: order.shopName })}
+      </h1>
       <p className="mt-3 flex flex-wrap items-center gap-2">
         <StatusBadge status={order.status}>{text.status[order.status]}</StatusBadge>
         <Badge tone="wash">{text.payment[order.paymentStatus]}</Badge>

@@ -12,6 +12,7 @@ import { Photo } from '../../ui/Photo'
 import { Skeleton } from '../../ui/Skeleton'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { Tabs } from '../../ui/Tabs'
+import { CurrentInView } from '../catalog/CurrentInView'
 import { kickerLine, page } from '../catalog/ListingView'
 import { written } from '../checkout/Bill'
 import { photo } from '../home/photos'
@@ -48,7 +49,9 @@ async function TheVisitorsOrders({ locale, address }: Asked) {
   ]
   return (
     <>
-      <Tabs label={text.tabs} tabs={tabs} />
+      <CurrentInView>
+        <Tabs label={text.tabs} tabs={tabs} />
+      </CurrentInView>
       {mine.orders.length === 0 && (
         <div className="mt-6">
           <EmptyState title={text.noneTitle} action={<ButtonLink href={to()}>{text.all}</ButtonLink>}>

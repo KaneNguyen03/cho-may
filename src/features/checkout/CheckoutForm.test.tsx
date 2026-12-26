@@ -6,12 +6,14 @@ import { dictionary } from '../../i18n/dictionaries'
 import type { CheckoutState } from './actions'
 import { CheckoutForm } from './CheckoutForm'
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }))
-vi.mock('next/navigation', () => ({ useRouter: () => router, unstable_rethrow: () => undefined }))
+const address = vi.hoisted(() => ({ search: '' }))
+const router = vi.hoisted(() => ({ replace: vi.fn((to: string) => void (address.search = to.includes('?') ? to.slice(to.indexOf('?')) : '')) }))
+vi.mock('next/navigation', () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams(address.search), unstable_rethrow: () => undefined }))
 
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  address.search = ''
 })
 
 const { checkout: text, refused } = dictionary('vi')
@@ -29,7 +31,8 @@ function checkout(answer: (form: FormData) => Promise<CheckoutState>, changes: P
       <p>Mây Tre Lá</p>
     </CheckoutForm>
   )
-  return { send, page: render(shown).container }
+  const rendered = render(shown)
+  return { send, page: rendered.container, readAgain: () => rendered.rerender(shown) }
 }
 
 test('a press sends the key and the mark the server gave the form, the address and the payment method, and no price, quantity or total', async () => {
@@ -96,10 +99,11 @@ test('while a press is on its way the form is busy and says so, and a second pre
 const offers = [{ code: 'MAY10', note: 'Giảm 10 %, tối đa 30.000 ₫, cho đơn từ 100.000 ₫' }, { code: 'TET7', note: 'Giảm 7 %' }]
 
 test('a code that is typed and not yet applied is applied, not ordered: the page is asked for it once, and the press after that orders', async () => {
-  const { send } = checkout(async () => ({}), { code: { offers } })
+  const { send, readAgain } = checkout(async () => ({}), { code: { offers } })
   type('Nhập mã', ' may10 ')
   await press()
   expect([send.mock.calls.length, router.replace.mock.calls]).toEqual([0, [['/vi/checkout?code=MAY10', { scroll: false }]]])
+  readAgain()
   await press()
   expect([send.mock.calls.length, router.replace.mock.calls.length]).toEqual([1, 1])
   type('Nhập mã', "x' or 1=1 &code=TET7")
@@ -110,6 +114,7 @@ test('a code that is typed and not yet applied is applied, not ordered: the page
 })
 
 test('a code that is applied is named with what it took off and a way to remove it, and the press carries it', async () => {
+  address.search = '?code=may10'
   const { send, page } = checkout(async () => ({}), { code: { applied: { code: 'MAY10', note: 'Đã giảm 27.900 ₫ cho lần đặt này.' }, asked: 'MAY10', offers: [offers[1]] } })
   const section = page.querySelector('section[aria-labelledby=ma-giam-gia]')!
   expect(within(section as HTMLElement).getByRole('status').textContent).toBe('MAY10 Đã giảm 27.900 ₫ cho lần đặt này.')
@@ -119,12 +124,31 @@ test('a code that is applied is named with what it took off and a way to remove 
 })
 
 test('a code that was refused says why beside its field, and a press with it left as it is orders without it', async () => {
+  address.search = '?code=%20hethan'
   const { send } = checkout(async () => ({}), { code: { asked: 'HETHAN', error: 'Mã này đã hết hạn.', offers: [] } })
   const box = screen.getByRole('textbox', { name: 'Nhập mã' }) as HTMLInputElement
   expect([box.value, box.getAttribute('aria-invalid'), document.getElementById(box.getAttribute('aria-describedby') ?? '')?.textContent]).toEqual(['HETHAN', 'true', 'Mã này đã hết hạn.'])
   expect(screen.getByText('Lúc này phiên chợ của bạn không có mã nào dùng được.')).toBeTruthy()
   await press()
   expect([send.mock.calls[0][1].get('code'), router.replace.mock.calls.length]).toEqual(['', 0])
+})
+
+test.each([
+  ['?code=HETHAN', { asked: 'HETHAN', error: 'Mã này đã hết hạn.', offers: [] }],
+  [`?code=${encodeURIComponent("x' or 1=1")}`, { error: 'Không có mã giảm giá này.', offers: [] }],
+])('a field that is emptied takes a refused code out of the address, %s, with "Áp dụng mã" or with the press, which then orders without a code', async (search, code) => {
+  address.search = search
+  const { send, readAgain } = checkout(async () => ({}), { code })
+  await press()
+  expect([send.mock.calls.length, router.replace.mock.calls.length], 'the code in the address is not asked for again by the press').toEqual([1, 0])
+  type('Nhập mã', '  ')
+  fireEvent.click(screen.getByRole('button', { name: 'Áp dụng mã' }))
+  expect(router.replace.mock.calls.at(-1)).toEqual(['/vi/checkout', { scroll: false }])
+  readAgain()
+  const asked = router.replace.mock.calls.length
+  fireEvent.click(screen.getByRole('button', { name: 'Áp dụng mã' }))
+  await press()
+  expect([router.replace.mock.calls.length - asked, send.mock.calls.at(-1)?.[1].get('code')]).toEqual([0, ''])
 })
 
 test('a press whose key had already placed an order says so and leads to the list of orders', async () => {

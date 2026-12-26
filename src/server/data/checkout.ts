@@ -115,8 +115,12 @@ function shownAs(bill: Bill, typed: Typed) {
   return { shops: shown, ...bill.sums, ...(voucher && { voucher }) }
 }
 
-/** The mark of a bill as a page showed it: every line, price, fee, sum and code of it. A form hands it back, and it is only ever compared. */
-export const seenAs = (bill: ReturnType<typeof shownAs>) => createHash('sha256').update(JSON.stringify(bill)).digest('base64url')
+/**
+ * The mark of a bill as a page showed it: every line, price, fee and sum of it, and the code it took off. A form hands it back, and it is only ever compared.
+ * A code the page refused is no part of it: the form sends no such code, so the press orders the bill the page showed, without it.
+ */
+export const seenAs = ({ voucher, ...bill }: ReturnType<typeof shownAs>) =>
+  createHash('sha256').update(JSON.stringify({ ...bill, code: voucher?.refused ? undefined : voucher?.code })).digest('base64url')
 
 /**
  * What the actor's cart would cost if it were ordered now, shop by shop, as placeOrder would store it, with the code they typed taken off or refused with its reason.
@@ -163,7 +167,8 @@ export async function lockedBuyer(tx: Database, actor: Actor) {
  * The caller chooses the address, the payment method, a code and the key of this press. Every price, discount, fee and total is worked out by src/domain from rows locked in a fixed order:
  * the sandbox, the buyer, the products by id, then the code. A press that carries the mark of the bill its page showed orders only that bill: the two are compared under those locks.
  * A key that was used before answers with what it ordered the first time, unless the cart has been filled again since.
- * A sandbox places a bounded number of checkouts in its life: they are counted last, with the sandbox's row held, so two buyers of one sandbox cannot both take the last place.
+ * A sandbox places a bounded number of checkouts in its life: they are counted once before anything is written, so a sandbox at its bound writes nothing,
+ * and again last, with the sandbox's row held, so two buyers of one sandbox cannot both take the last place.
  */
 export async function placeOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<CheckoutAnswer> {
   const wanted = asked.safeParse(typed)
@@ -180,6 +185,8 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
     const first = await answeredWith(tx, actor, key)
     if (first?.refused) throw new Refusal(first.refused)
     if (first) return first
+    const placedHere = () => tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))
+    if ((await placedHere()) >= checkoutsPerSandbox) throw new Refusal('spent')
     const lines = await cartOf(tx, actor).for('no key update', { of: products })
     const voucher = await codeFor(tx, actor, code, true)
     const bill = whyNot(lines) ?? billFor(lines, voucher?.use)
@@ -243,7 +250,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
     const ordered = inArray(cartItems.productId, lines.map((line) => line.productId))
     await tx.delete(cartItems).where(and(eq(cartItems.sandboxId, actor.sandboxId), eq(cartItems.userId, actor.userId), ordered))
     await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for no key update`)
-    if ((await tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))) > checkoutsPerSandbox) throw new Refusal('spent')
+    if ((await placedHere()) > checkoutsPerSandbox) throw new Refusal('spent')
     return { checkout: { id: checkoutId, paymentMethod: payment, totalVnd: dueVnd } }
   })
 }

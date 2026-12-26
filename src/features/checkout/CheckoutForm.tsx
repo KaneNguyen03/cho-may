@@ -1,6 +1,6 @@
 'use client'
 
-import { unstable_rethrow, useRouter } from 'next/navigation'
+import { unstable_rethrow, useRouter, useSearchParams } from 'next/navigation'
 import { useActionState, useEffect, useRef, useTransition, type ReactNode } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Badge } from '../../ui/Badge'
@@ -42,16 +42,14 @@ export function CheckoutForm({ act, locale, press, seen, code, saved, provinces,
   const form = useRef<HTMLFormElement>(null)
   const router = useRouter()
   const box = useRef<HTMLInputElement>(null)
-  const tried = useRef(code.asked)
+  const inTheAddress = (useSearchParams().get('code') ?? '').trim().toUpperCase()
   const [applying, startApplying] = useTransition()
-  const unapplied = () => {
-    const typedCode = box.current?.value.trim().toUpperCase() ?? ''
-    return typedCode && typedCode !== tried.current ? typedCode : undefined
-  }
-  const apply = (typedCode: string | undefined) => {
-    if (!typedCode) return
-    tried.current = typedCode
-    startApplying(() => router.replace(`/${locale}/checkout?code=${encodeURIComponent(typedCode)}`, { scroll: false }))
+  const typedCode = () => box.current?.value.trim().toUpperCase() ?? ''
+  const apply = () => {
+    const asked = typedCode()
+    if (asked === inTheAddress) return false
+    startApplying(() => router.replace(`/${locale}/checkout${asked && `?code=${encodeURIComponent(asked)}`}`, { scroll: false }))
+    return true
   }
   useEffect(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), [state])
   const typed = { ...saved, ...state.typed }
@@ -61,9 +59,7 @@ export function CheckoutForm({ act, locale, press, seen, code, saved, provinces,
       ref={form}
       action={send}
       onSubmit={(event) => {
-        const typedCode = unapplied()
-        if (typedCode) event.preventDefault()
-        apply(typedCode)
+        if (typedCode() && apply()) event.preventDefault()
       }}
       aria-busy={pending || applying || undefined}
       className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-16">
@@ -126,7 +122,7 @@ export function CheckoutForm({ act, locale, press, seen, code, saved, provinces,
           ) : (
             <div className="mt-4 lg:max-w-md">
               <Field ref={box} label={text.codeLabel} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} defaultValue={code.asked ?? ''} error={code.error} />
-              <Button variant="quiet" pending={applying} onClick={() => apply(box.current?.value.trim().toUpperCase())}>
+              <Button variant="quiet" pending={applying} onClick={apply}>
                 {text.codeApply}
               </Button>
             </div>

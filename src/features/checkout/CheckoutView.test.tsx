@@ -6,7 +6,7 @@ import { CheckoutView } from './CheckoutView'
 import { DoneView } from './DoneView'
 
 const mine = vi.hoisted(() => ({ checkout: {} as object, orders: undefined as object | undefined, asked: [] as unknown[] }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: () => undefined }), unstable_rethrow: () => undefined }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: () => undefined }), useSearchParams: () => new URLSearchParams(), unstable_rethrow: () => undefined }))
 vi.mock('./mine', () => ({
   myCheckout: async (code: unknown) => {
     mine.asked.push(code)

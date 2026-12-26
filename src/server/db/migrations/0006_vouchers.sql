@@ -69,7 +69,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END $$;--> statement-breakpoint
-CREATE CONSTRAINT TRIGGER "users_wallet_is_its_entries" AFTER UPDATE OF "wallet_vnd" ON "users"
+CREATE CONSTRAINT TRIGGER "users_wallet_is_its_entries" AFTER INSERT OR UPDATE OF "wallet_vnd" ON "users"
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "wallet_is_the_sum_of_its_entries"();--> statement-breakpoint
 CREATE CONSTRAINT TRIGGER "wallet_entries_add_up_to_the_wallet" AFTER INSERT ON "wallet_entries"
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "wallet_is_the_sum_of_its_entries"();--> statement-breakpoint

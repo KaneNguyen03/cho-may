@@ -35,8 +35,13 @@ test('a code takes 10 % off a checkout of two shops and each order shows its sha
   await expect(dialog).toContainText('Hàng trở lại kho và 171.000 ₫ trở lại ví demo. Mã MAY10 đã dùng cho lần đặt này không dùng lại được.')
   await dialog.getByRole('button', { name: 'Giữ đơn' }).click()
   await expect(dialog).toBeHidden()
+  await cancelShown(page, 'Mây Tre Lá')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Hủy đơn này' })).toBeFocused()
   await (await cancelShown(page, 'Mây Tre Lá')).getByRole('button', { name: 'Hủy đơn', exact: true }).click()
   await expect(shown(page, 'Đơn này đã hủy. Hàng đã trở lại kho.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Đơn từ Mây Tre Lá' })).toBeFocused()
   await expect(sentTo).toContainText('Đã hoàn 171.000 ₫ vào ví demo. Ví đang có 1.904.900 ₫.')
   await expect(page.getByRole('button', { name: 'Hủy đơn này' })).toHaveCount(0)
   await expect(page.getByRole('list', { name: 'Tiến trình đơn hàng' }).getByRole('listitem')).toHaveText([/^Đã đặt hàng/, /^Đã hủy.*Bạn đã hủy đơn này\.$/])
@@ -63,6 +68,7 @@ test('a code that cannot be used says why beside its field and takes nothing off
   const refused = [['HETHAN', 'Mã này đã hết hạn.'], ['hetluot', 'Mã này đã hết lượt dùng.'], ['GIAM20K', 'Mã này cần tiền hàng từ 150.000 ₫ trở lên.'], ['KHONGCO', 'Không có mã giảm giá này.'], ["x' or 1=1 --", 'Không có mã giảm giá này.'], ['<b>MAY10</b>', 'Không có mã giảm giá này.']]
   for (const [typed, said] of refused) {
     await applyCode(page, typed)
+    await expect.poll(() => new URL(page.url()).searchParams.get('code'), typed).toBe(typed.toUpperCase())
     await expect(page.getByRole('alert').filter({ hasText: said }), typed).toBeVisible()
     await expect(summary(page), typed).toContainText('Tổng cộng110.000 ₫')
     await expect(summary(page), typed).not.toContainText('Giảm giá')
@@ -101,7 +107,7 @@ test('a code the page refused does not stand in the way of the order: the press 
   await expect(page.getByRole('region', { name: 'Mây Tre Lá' })).not.toContainText('Giảm giá')
 })
 
-test('an order whose answer was lost is found after a reload: the empty checkout and the empty cart lead to the list of orders; going back after an order never orders it again', async ({ page }) => {
+test('an order whose answer was lost is found after a reload: the empty checkout and the empty cart lead to the list of orders; going back after an order shows the checkout read again, with no form left to press', async ({ page }) => {
   await add(page, hat.slug)
   await toCheckout(page)
   let lost = 0
@@ -129,10 +135,8 @@ test('an order whose answer was lost is found after a reload: the empty checkout
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Đặt hàng', exact: true })).toBeVisible()
   await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
-  if (await placeOrder(page).isVisible()) {
-    await placeOrder(page).click()
-    await placed(page)
-  } else await expect(shown(page, /Phiên chợ của bạn đã có 2 đơn hàng/)).toBeVisible()
+  await expect(shown(page, 'Phiên chợ của bạn đã có 2 đơn hàng. Nếu bạn vừa bấm đặt hàng, đơn nằm ở đó.')).toBeVisible()
+  await expect(placeOrder(page)).toBeHidden()
   await toOrders(page)
   await expect(page.getByRole('link', { name: 'Tất cả (2)' })).toBeVisible()
   await page.goto(`/vi/p/${filter}`)
