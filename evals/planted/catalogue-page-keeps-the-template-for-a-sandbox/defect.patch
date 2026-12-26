@@ -1,13 +1,13 @@
 diff --git a/src/features/catalog/Visitors.tsx b/src/features/catalog/Visitors.tsx
-index de18a60..6d6731c 100644
+index 3db31c5..7244efb 100644
 --- a/src/features/catalog/Visitors.tsx
 +++ b/src/features/catalog/Visitors.tsx
-@@ -4,7 +4,7 @@ type VisitorsProps<Own> = { template: ReactNode; read: () => Promise<Own | undef
+@@ -8,7 +8,7 @@ type VisitorsProps<Own> = {
  
- async function Theirs<Own>({ template, read, own }: VisitorsProps<Own>) {
-   const theirs = await read()
--  return theirs ? own(theirs) : template
-+  return theirs ? template : template
+ async function Theirs<Own>({ read, address, children }: VisitorsProps<Own>) {
+   const [theirs, asked] = await Promise.all([read(), address])
+-  return children(theirs, asked ?? {})
++  return children(undefined, asked ?? {})
  }
  
  /**
