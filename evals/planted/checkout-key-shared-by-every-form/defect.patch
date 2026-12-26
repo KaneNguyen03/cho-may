@@ -1,21 +1,22 @@
 diff --git a/src/features/checkout/mine.ts b/src/features/checkout/mine.ts
-index 8462924..8562495 100644
+index 60a2e0d..4441fe8 100644
 --- a/src/features/checkout/mine.ts
 +++ b/src/features/checkout/mine.ts
-@@ -13,6 +13,7 @@ export type Asked = { key: string; payment: string; seen: string; address: Recor
- export type Ordered = Omit<CheckoutAnswer, 'refused'> & { refused?: CheckoutRefusal | 'changed' }
+@@ -14,6 +14,8 @@ export type Priced = Extract<Bill, { totalVnd: number }>
+ export type Asked = { key: string; payment: string; seen: string; code: string; address: Record<'recipient' | 'phone' | 'line' | 'province', string> }
+ export type Ordered = CheckoutAnswer
  
- export const priced = (bill: Bill): bill is Priced => 'totalVnd' in bill
 +const theOneKey = randomUUID()
++
+ export const priced = (bill: Bill): bill is Priced => 'totalVnd' in bill
  
- /** The mark of what a checkout page showed: every line, price, fee and sum of it. A form hands it back, and it is only ever compared. */
- export const seenAs = (bill: Priced) => createHash('sha256').update(JSON.stringify(bill)).digest('base64url')
-@@ -38,7 +39,7 @@ export function myCheckout() {
-     const bill = await readCheckout(actor)
-     if (!priced(bill)) return { bill, ready: undefined }
-     const [{ address }, { balanceVnd = 0 }] = await Promise.all([readAddress(actor), readWallet(actor)])
--    return { bill, ready: { bill, address, balanceVnd, seen: seenAs(bill), press: randomUUID() } }
-+    return { bill, ready: { bill, address, balanceVnd, seen: seenAs(bill), press: theOneKey } }
+ /**
+@@ -35,7 +37,7 @@ export function myCheckout(code?: unknown) {
+     const placed = 'blocked' in bill && bill.blocked === 'empty' ? Object.values((await readOrders(actor)).counts).reduce((sum, held) => sum + held, 0) : 0
+     if (!priced(bill)) return { bill, ready: undefined, placed }
+     const [{ address }, { balanceVnd = 0 }, { vouchers }] = await Promise.all([readAddress(actor), readWallet(actor), readVouchers(actor)])
+-    return { bill, ready: { bill, address, balanceVnd, vouchers, seen: seenAs(bill), press: randomUUID() } }
++    return { bill, ready: { bill, address, balanceVnd, vouchers, seen: seenAs(bill), press: theOneKey } }
    })
  }
  

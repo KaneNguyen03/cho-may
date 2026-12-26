@@ -1,0 +1,4 @@
+{
+  "rule": "A cancel locks the order's row before it reads its state, so a cancel that meets a seller's move waits for it and then decides from the state that was committed (plan PR 16; decisions B66)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "meets a seller"]
+}

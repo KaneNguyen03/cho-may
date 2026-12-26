@@ -1,0 +1,4 @@
+{
+  "rule": "One sandbox places a bounded number of checkouts in its life, counted under the sandbox's own lock: with stock coming back from cancelled orders nothing else bounds what a stranger can write (plan PR 16; decisions B52, B65)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "checkouts in its life"]
+}

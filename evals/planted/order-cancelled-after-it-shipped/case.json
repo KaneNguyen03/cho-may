@@ -1,0 +1,4 @@
+{
+  "rule": "A buyer cancels an order only from a state src/domain lets its buyer cancel from: once it is shipping or delivered the cancel is refused and nothing comes back (plan PR 16; design §5.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "answers a cancel with"]
+}

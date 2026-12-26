@@ -1,0 +1,4 @@
+{
+  "rule": "A checkout locks the row of the code it uses, so two buyers of its last use queue up: one order takes it and the other is told, and the count of uses never passes the limit (plan PR 16; design §5.2, §5.4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "one use left"]
+}

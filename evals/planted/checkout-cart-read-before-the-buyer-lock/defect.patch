@@ -1,17 +1,18 @@
 diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
-index 4837027..3b3006e 100644
+index 1e12608..078dcf6 100644
 --- a/src/server/data/checkout.ts
 +++ b/src/server/data/checkout.ts
-@@ -142,11 +142,11 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
-   if (before) return { checkout: before }
+@@ -175,12 +175,12 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+   if (before) return before
    if (!(await withinLimit(db, 'checkout', actor.sandboxId))) return { refused: 'limit' }
    return unlessRefused<CheckoutAnswer, CheckoutRefusal>(db, async (tx) => {
 +    const lines = await cartOf(tx, actor).for('no key update', { of: products })
      const buyer = await lockedBuyer(tx, actor)
      if (!buyer) throw new Refusal('nobody')
-     const first = await placedWith(tx, actor, key)
-     if (first) return { checkout: first }
+     const first = await answeredWith(tx, actor, key)
+     if (first?.refused) throw new Refusal(first.refused)
+     if (first) return first
 -    const lines = await cartOf(tx, actor).for('no key update', { of: products })
-     const bill = whyNot(lines) ?? billFor(lines)
+     const voucher = await codeFor(tx, actor, code, true)
+     const bill = whyNot(lines) ?? billFor(lines, voucher?.use)
      if (typeof bill === 'string') throw new Refusal(bill)
-     const dueVnd = bill.sums.totalVnd

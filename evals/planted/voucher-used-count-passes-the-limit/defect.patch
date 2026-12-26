@@ -1,0 +1,13 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 1e12608..6658909 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -181,7 +181,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+     if (first?.refused) throw new Refusal(first.refused)
+     if (first) return first
+     const lines = await cartOf(tx, actor).for('no key update', { of: products })
+-    const voucher = await codeFor(tx, actor, code, true)
++    const voucher = await codeFor(tx, actor, code, false)
+     const bill = whyNot(lines) ?? billFor(lines, voucher?.use)
+     if (typeof bill === 'string') throw new Refusal(bill)
+     if (voucher && (!voucher.id || bill.refused)) throw new Refusal('voucher')

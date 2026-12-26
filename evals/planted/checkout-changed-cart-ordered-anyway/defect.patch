@@ -1,12 +1,12 @@
-diff --git a/src/features/checkout/mine.ts b/src/features/checkout/mine.ts
-index 8462924..4e03ff3 100644
---- a/src/features/checkout/mine.ts
-+++ b/src/features/checkout/mine.ts
-@@ -24,7 +24,6 @@ export const seenAs = (bill: Priced) => createHash('sha256').update(JSON.stringi
-  */
- export async function orderAsShown(actor: Actor | undefined, { key, payment, seen, address }: Asked): Promise<Ordered> {
-   const now = await readCheckout(actor)
--  if (priced(now) && seenAs(now) !== seen) return { refused: 'changed' }
-   return placeOrder(actor, { key, payment, address })
- }
- 
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 1e12608..4a1ae25 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -185,7 +185,6 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+     const bill = whyNot(lines) ?? billFor(lines, voucher?.use)
+     if (typeof bill === 'string') throw new Refusal(bill)
+     if (voucher && (!voucher.id || bill.refused)) throw new Refusal('voucher')
+-    if (seen !== undefined && seenAs(shownAs(bill, voucher)) !== seen) throw new Refusal('changed')
+     const dueVnd = bill.sums.totalVnd
+     if (payment === 'wallet' && buyer.walletVnd < dueVnd) throw new Refusal('wallet')
+     const mine = { sandboxId: actor.sandboxId }
