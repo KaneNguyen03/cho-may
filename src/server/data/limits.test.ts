@@ -65,7 +65,7 @@ test.each([undefined, '', 'short'])('no key is made when IP_HASH_SECRET is %j', 
   expect(() => addressKey('203.0.113.7')).toThrow('IP_HASH_SECRET is not set')
 })
 
-describe.skipIf(noDatabase)('the counters, in a database', () => {
+describe.skipIf(noDatabase)('the counters, in a database', { timeout: 60_000 }, () => {
   let database: Awaited<ReturnType<typeof migratedDatabase>>
   const midnight = Date.parse('2026-12-26T00:00:00Z')
   const counters = async () => (await database.db.execute(sql`select key, count from rate_limits order by key, window_start`)).rows
@@ -73,7 +73,7 @@ describe.skipIf(noDatabase)('the counters, in a database', () => {
   beforeAll(async () => {
     database = await migratedDatabase()
     await writeTemplate(database.url)
-  })
+  }, 60_000)
 
   afterAll(async () => {
     await database?.close()

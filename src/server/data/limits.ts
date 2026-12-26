@@ -1,12 +1,13 @@
 import { createHmac } from 'node:crypto'
 import { isIPv4, isIPv6 } from 'node:net'
 import { sql } from 'drizzle-orm'
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
+import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { readSecret } from '../db/env.mjs'
 import type * as schema from '../db/schema'
 import { rateLimits } from '../db/schema'
 
-type Database = NodePgDatabase<typeof schema>
+type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 export const limits = {
   sandboxPerAddress: { max: 5, seconds: 3_600 },

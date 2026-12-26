@@ -1,11 +1,12 @@
 import { and, getTableColumns, gt, lt, lte, not, sql } from 'drizzle-orm'
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
+import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { categories, productImages, products, rateLimits, sandboxes, shops, users } from '../db/schema'
 import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, withinLimit } from './limits'
 
-type Database = NodePgDatabase<typeof schema>
+type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 const copied = [users, shops, categories, products, productImages]
 const moments = (table: (typeof copied)[number]) =>

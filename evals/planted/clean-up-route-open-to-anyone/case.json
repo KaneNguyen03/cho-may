@@ -1,0 +1,4 @@
+{
+  "rule": "The clean-up route answers 401 without the scheduler's secret (plan PR 10; design §7.1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/app/api/cron/cleanup/route.test.ts"]
+}

@@ -1,0 +1,4 @@
+{
+  "rule": "One address makes at most five sandboxes an hour (plan PR 10; design §7.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts"]
+}

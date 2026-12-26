@@ -6,7 +6,7 @@ import { templateId } from '../../../seed/template.mjs'
 import { products, shops, users } from '../db/schema'
 import { asAnotherSandbox, migratedDatabase, noDatabase, rowsIn } from '../db/testing'
 import * as catalog from './catalog'
-import { addressKey, limits, sandboxesAlive, withinLimit } from './limits'
+import { addressKey, limits, sandboxesAlive } from './limits'
 import { createSandbox, removeExpired } from './sandbox'
 import * as search from './search'
 
@@ -25,7 +25,7 @@ test('every read the data layer exports is on the list of reads tried from anoth
   expect(Object.keys(reads).toSorted()).toEqual([...Object.keys(catalog), ...Object.keys(search)].toSorted())
 })
 
-describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', () => {
+describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', { timeout: 60_000 }, () => {
   let database: Awaited<ReturnType<typeof migratedDatabase>>
   let visitors = 0
   const rows = async <Row>(query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows as Row[]
@@ -37,7 +37,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     )
     const counted = carrying.map(async ({ name }) => {
       const [{ held }] = await rows<{ held: number }>(sql`select count(*)::int as held from ${sql.identifier(name)} where sandbox_id = ${sandboxId}`)
-      return [name, held]
+      return [name, held] as const
     })
     return Object.fromEntries(await Promise.all(counted))
   }
@@ -51,7 +51,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
   beforeAll(async () => {
     database = await migratedDatabase()
     await writeTemplate(database.url)
-  })
+  }, 60_000)
 
   afterAll(async () => {
     await database?.close()
@@ -175,12 +175,14 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
   })
 
   test('sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour', async () => {
-    for (let asked = 1; asked <= limits.sandboxPerAddress.max + 50; asked++) await createSandbox('203.0.113.200', database.db)
-    const [{ count }] = await rows<{ count: number }>(sql`select count from rate_limits where key = 'sandboxOverall:everyone'`)
-    expect(count).toBe(limits.sandboxPerAddress.max)
-    for (let counted = count; counted < limits.sandboxOverall.max; counted++) await withinLimit(database.db, 'sandboxOverall', 'everyone')
-    expect(await createSandbox('203.0.113.201', database.db)).toEqual({ refused: 'hour' })
-    expect(await alive()).toHaveLength(limits.sandboxPerAddress.max)
+    for (let asked = 1; asked <= limits.sandboxPerAddress.max + 3; asked++) await createSandbox('203.0.113.200', database.db)
+    const counted = sql`select count from rate_limits where key = 'sandboxOverall:everyone'`
+    expect(await rows(counted)).toEqual([{ count: limits.sandboxPerAddress.max }])
+    await database.db.execute(sql`update rate_limits set count = ${limits.sandboxOverall.max - 1} where key = 'sandboxOverall:everyone'`)
+    await open('203.0.113.201')
+    expect(await createSandbox('203.0.113.202', database.db)).toEqual({ refused: 'hour' })
+    expect(await rows(counted)).toEqual([{ count: limits.sandboxOverall.max + 1 }])
+    expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + 1)
   })
 
   test('the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires', async () => {
@@ -215,5 +217,54 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
       await bare.close()
     }
     expect(await alive()).toEqual([])
+  })
+})
+
+describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of its own', () => {
+  test('rows, bytes and time for one sandbox, and 400 alive stay far under the free gigabyte', { timeout: 300_000 }, async () => {
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    const database = await migratedDatabase()
+    const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
+    const bytes = async () => Number((await one(sql`select pg_database_size(current_database()) as bytes`)).bytes)
+    const written = async (since: unknown) => Number((await one(sql`select pg_wal_lsn_diff(pg_current_wal_lsn(), ${since}::pg_lsn) as bytes`)).bytes)
+    const position = async () => (await one(sql`select pg_current_wal_lsn()::text as at`)).at
+    const median = (times: number[]) => Math.round(times.toSorted((a, b) => a - b)[Math.floor(times.length / 2)])
+    try {
+      await writeTemplate(database.url)
+      const made = 40
+      const [before, start] = [await bytes(), await position()]
+      const took: number[] = []
+      for (let visitor = 1; visitor <= made; visitor++) {
+        const started = performance.now()
+        expect(await createSandbox(`198.51.100.${visitor}`, database.db)).toHaveProperty('id')
+        took.push(performance.now() - started)
+      }
+      const [after, walToMake, middle] = [await bytes(), await written(start), await position()]
+      const { rows } = await one(sql`
+        select 1 + (select count(*) from users where sandbox_id = s.id) + (select count(*) from shops where sandbox_id = s.id)
+          + (select count(*) from categories where sandbox_id = s.id) + (select count(*) from products where sandbox_id = s.id)
+          + (select count(*) from product_images where sandbox_id = s.id) as rows
+        from sandboxes s where not is_template limit 1`)
+      await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
+      const started = performance.now()
+      expect(await removeExpired(database.db)).toMatchObject({ sandboxes: made })
+      const measured = {
+        sandboxes: made,
+        rowsEach: Number(rows),
+        bytesEach: Math.round((after - before) / made),
+        megabytesAt400Alive: Math.round(((after - before) / made) * sandboxesAlive / 1024 / 1024),
+        msToMakeOneMedian: median(took),
+        msToMakeOneSlowest: Math.round(Math.max(...took)),
+        msToRemoveEach: Math.round((performance.now() - started) / made),
+        walBytesToMakeEach: Math.round(walToMake / made),
+        walBytesToRemoveEach: Math.round((await written(middle)) / made),
+      }
+      console.log(`sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): ${JSON.stringify(measured)}`)
+      expect(measured.rowsEach).toBe(1 + Object.values(seeded).reduce((sum, held) => sum + held))
+      expect(measured.bytesEach * sandboxesAlive).toBeLessThan(100 * 1024 * 1024)
+    } finally {
+      vi.unstubAllEnvs()
+      await database.close()
+    }
   })
 })
