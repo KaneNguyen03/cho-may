@@ -35,7 +35,8 @@ export default async function ShopPage({ params, searchParams }: Props) {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
   const text = dictionary(locale).catalog
-  const page = (shown: Catalog | undefined) => {
+  const page = (theirs: Catalog | undefined, asked?: unknown) => {
+    const shown = theirs ?? catalog
     const shop = shopIn(shown, slug)
     if (!shown || !shop) return <NotFound locale={locale} />
     return (
@@ -48,9 +49,13 @@ export default async function ShopPage({ params, searchParams }: Props) {
         lede={shopWords(shop, locale)}
         picture={photo(shop.picture ?? '')}
         products={shown.products.filter((product) => product.shop === shop.slug)}
-        address={searchParams}
+        asked={asked}
       />
     )
   }
-  return <Visitors template={page(catalog)} read={myCatalog} own={page} />
+  return (
+    <Visitors read={myCatalog} address={searchParams}>
+      {page}
+    </Visitors>
+  )
 }

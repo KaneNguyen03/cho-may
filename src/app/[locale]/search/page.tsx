@@ -22,6 +22,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const page = (shown: Catalog) => <SearchView locale={locale} products={shown.products} address={searchParams} />
-  return <Visitors template={page(await templateCatalog())} read={myCatalog} own={page} />
+  const catalog = await templateCatalog()
+  const page = (theirs: Catalog | undefined, asked?: unknown) => <SearchView locale={locale} products={(theirs ?? catalog).products} asked={asked} />
+  return (
+    <Visitors read={myCatalog} address={searchParams}>
+      {page}
+    </Visitors>
+  )
 }

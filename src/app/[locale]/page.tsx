@@ -8,6 +8,6 @@ import { templateHome, type Home } from '../../server/data'
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  const page = (home: Home) => <HomeView home={home} locale={locale} />
-  return <Visitors template={page(await templateHome())} read={myHome} own={page} />
+  const home = await templateHome()
+  return <Visitors read={myHome}>{(theirs: Home | undefined) => <HomeView home={theirs ?? home} locale={locale} />}</Visitors>
 }

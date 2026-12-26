@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
@@ -91,16 +90,13 @@ function Searching({ label, withoutScript }: { label: string; withoutScript: str
   )
 }
 
-export function SearchView({ locale, products, address }: Shown & { address: Promise<unknown> }) {
+/** The search page. Without the address's query it only says it is searching: that is the page written ahead of a visit. */
+export function SearchView({ locale, products, asked }: Shown & { asked?: unknown }) {
   const text = dictionary(locale)
   return (
     <main id="main" className={page}>
       <Breadcrumbs label={text.catalog.trail} trail={[{ href: `/${locale}`, label: text.catalog.home }, { label: text.search.title }]} />
-      <Suspense fallback={<Searching label={text.search.loading} withoutScript={text.search.needsScript} />}>
-        {address.then((asked) => (
-          <Results locale={locale} products={products} asked={asked} />
-        ))}
-      </Suspense>
+      {asked === undefined ? <Searching label={text.search.loading} withoutScript={text.search.needsScript} /> : <Results locale={locale} products={products} asked={asked} />}
     </main>
   )
 }

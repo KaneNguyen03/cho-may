@@ -37,10 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
-  const page = (shown: Catalog | undefined) => {
+  const page = (theirs: Catalog | undefined) => {
+    const shown = theirs ?? catalog
     const product = productIn(shown, slug)
     if (!shown || !product) return <NotFound locale={locale} />
     return <ProductView catalog={shown} product={product} locale={locale} offer={<VisitorsOffer product={product} locale={locale} />} />
   }
-  return <Visitors template={page(catalog)} read={myCatalog} own={page} />
+  return <Visitors read={myCatalog}>{page}</Visitors>
 }

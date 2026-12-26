@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
-  const page = (shown: Catalog | undefined) => {
+  const page = (theirs: Catalog | undefined, asked?: unknown) => {
+    const shown = theirs ?? catalog
     const category = categoryIn(shown, slug)
     if (!shown || !category) return <NotFound locale={locale} />
     return (
@@ -40,9 +41,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         path={`/${locale}/c/${category.slug}`}
         title={locale === 'en' ? category.nameEn : category.nameVi}
         products={shown.products.filter((product) => product.category === category.slug)}
-        address={searchParams}
+        asked={asked}
       />
     )
   }
-  return <Visitors template={page(catalog)} read={myCatalog} own={page} />
+  return (
+    <Visitors read={myCatalog} address={searchParams}>
+      {page}
+    </Visitors>
+  )
 }
