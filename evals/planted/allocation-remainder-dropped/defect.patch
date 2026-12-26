@@ -1,14 +1,16 @@
 diff --git a/src/domain/pricing.ts b/src/domain/pricing.ts
-index 4c9c9f8..427f2b6 100644
+index a78dc9a..d4863c3 100644
 --- a/src/domain/pricing.ts
 +++ b/src/domain/pricing.ts
-@@ -32,9 +32,6 @@ export function allocate(discountVnd: number, subtotals: readonly number[]) {
-   if (whole === 0) return subtotals.map(() => 0)
-   const exact = subtotals.map((part) => portion(discountVnd, part, whole))
-   const shares = exact.map((share) => share.whole)
+@@ -42,11 +42,6 @@ export function allocate(discountVnd: number, orders: readonly { shopId: string;
+   if (itemsVnd === 0) return orders.map(() => 0)
+   const roundedDown = orders.map((order) => portion(discountVnd, order.subtotalVnd, itemsVnd))
+   const shares = roundedDown.map((share) => share.whole)
 -  const leftOver = discountVnd - sum(shares)
--  const byRemainder = exact.map((_, index) => index).sort((a, b) => exact[b].remainder - exact[a].remainder)
--  for (const index of byRemainder.slice(0, leftOver)) shares[index] += 1
+-  const servedFirst = orders
+-    .map((_, index) => index)
+-    .sort((a, b) => roundedDown[b].remainder - roundedDown[a].remainder || (orders[a].shopId < orders[b].shopId ? -1 : 1))
+-  for (const index of servedFirst.slice(0, leftOver)) shares[index] += 1
    return shares
  }
  

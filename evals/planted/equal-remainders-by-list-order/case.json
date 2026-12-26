@@ -1,0 +1,4 @@
+{
+  "rule": "Between equal remainders the shop whose id sorts first is served, so a shop's share does not depend on the order of the list (plan PR 13; decisions B40; review of pull request #15, finding 3)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/pricing.test.ts"]
+}

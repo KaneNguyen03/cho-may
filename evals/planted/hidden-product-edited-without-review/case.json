@@ -1,0 +1,4 @@
+{
+  "rule": "A hidden product whose title, description or photos change goes back to pending: hiding is no way round the review (plan PR 13; design §3.2; review of pull request #15, finding 1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/states.test.ts"]
+}

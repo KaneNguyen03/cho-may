@@ -31,6 +31,7 @@ const productTable: Table = {
   'active → hidden': 'seller',
   'hidden → active': 'seller',
   'active → pending': 'seller',
+  'hidden → pending': 'seller',
 }
 
 const shopTable: Table = {
@@ -66,7 +67,7 @@ test.each(named(everyPair(shopStatuses, shopTable)))('shop: $from → $to by the
 test('the tables cover every pair for every role, and allow only what the design names', () => {
   expect(orderPairs).toHaveLength(5 * 5 * 3)
   expect(orderPairs.filter((pair) => pair.allowed)).toHaveLength(10)
-  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(6)
+  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(7)
   expect(everyPair(shopStatuses, shopTable).filter((pair) => pair.allowed)).toHaveLength(4)
   expect(orderPairs.filter((pair) => pair.allowed && (pair.from === 'delivered' || pair.from === 'cancelled' || pair.from === pair.to))).toEqual([])
   expect(orderPairs.filter((pair) => pair.allowed && pair.role === 'buyer').map((pair) => `${pair.from} → ${pair.to}`)).toEqual(['pending → cancelled', 'confirmed → cancelled'])
@@ -98,12 +99,32 @@ test('the roles and the product and shop states are the database\'s own', () => 
   expect(shopStatuses).toEqual(shopStatus.enumValues)
 })
 
-test('an active product goes back to pending when its title, description or photos change, and for nothing else', () => {
-  for (const field of ['title', 'description', 'photos']) expect(statusAfterEdit('active', [field])).toBe('pending')
-  expect(statusAfterEdit('active', ['price', 'stock', 'dealPrice', 'category'])).toBe('active')
-  expect(statusAfterEdit('active', ['stock', 'title'])).toBe('pending')
-  expect(statusAfterEdit('active', [])).toBe('active')
-  for (const status of productStatuses.filter((status) => status !== 'active')) expect(statusAfterEdit(status, ['title', 'photos'])).toBe(status)
+test('only a change of price or stock applies at once: any other change sends a product on sale or hidden back to pending', () => {
+  for (const status of ['active', 'hidden'] as const) {
+    for (const field of ['title', 'description', 'photos', 'category'] as const) expect(statusAfterEdit(status, [field]), `${status}, ${field}`).toBe('pending')
+    expect(statusAfterEdit(status, ['price', 'dealPrice', 'stock'])).toBe(status)
+    expect(statusAfterEdit(status, ['stock', 'title'])).toBe('pending')
+    expect(statusAfterEdit(status, [])).toBe(status)
+  }
+})
+
+test('a seller cannot hide a product, change what it shows and put it back on sale unreviewed', () => {
+  expect(canProductTransition('active', 'hidden', 'seller')).toBe(true)
+  const afterTheEdit = statusAfterEdit('hidden', ['photos'])
+  expect(afterTheEdit).toBe('pending')
+  expect(canProductTransition(afterTheEdit, 'active', 'seller')).toBe(false)
+  expect(canProductTransition(afterTheEdit, 'active', 'admin')).toBe(true)
+})
+
+test('a field name the rule does not know is reviewed, never let through', () => {
+  for (const field of ['images', 'Title', 'price ', '', 'constructor']) expect(statusAfterEdit('active', [field as never]), field).toBe('pending')
+})
+
+test('an edit moves no product that is neither on sale nor hidden, and every move it makes is in the table', () => {
+  for (const status of ['draft', 'pending', 'rejected'] as const) expect(statusAfterEdit(status, ['title', 'photos'])).toBe(status)
+  const moved = productStatuses.filter((status) => statusAfterEdit(status, ['title']) !== status)
+  expect(moved).toEqual(['active', 'hidden'])
+  for (const status of moved) expect(canProductTransition(status, statusAfterEdit(status, ['title']), 'seller')).toBe(true)
 })
 
 test('a wallet order is paid at checkout and refunded when cancelled; a cash order is unpaid until delivered', () => {

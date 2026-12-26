@@ -64,6 +64,8 @@ test('a value that cannot be compared refuses the code, never lets it through', 
   expect(refusalOf({ ...tenPerCent, usageLimit: Number.NaN }, during)).toBe('used-up')
   expect(refusalOf({ ...tenPerCent, usedCount: nothing }, during)).toBe('used-up')
   expect(refusalOf({ ...tenPerCent, minSpendVnd: Number.NaN }, during)).toBe('below-minimum')
+  expect(refusalOf(tenPerCent, { ...during, usedByBuyer: nothing })).toBe('already-used')
+  expect(refusalOf({ ...tenPerCent, active: 'yes' as never }, during)).toBe('inactive')
   expect(() => refusalOf(tenPerCent, { ...during, subtotalVnd: 100_000.5 })).toThrow(RangeError)
 })
 
@@ -100,7 +102,9 @@ test.each([
   ['a percentage of 2.5', percent(2.5)],
   ['a percentage that is not a number', percent(Number.NaN)],
   ['a cap that is not whole đồng', percent(10, 0.5)],
+  ['a fixed amount of nothing', fixed(0)],
   ['a fixed amount below nothing', fixed(-1)],
+  ['a fixed amount larger than the column holds', fixed(mostVnd + 1)],
   ['a fixed amount that is not whole đồng', fixed(20_000.5)],
   ['a kind nobody knows', { ...tenPerCent, kind: 'half' as never }],
 ])('%s is refused, never worked around', (_, voucher) => {

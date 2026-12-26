@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import golden from '../../evals/golden/pricing.json'
 import { mostVnd } from './money'
-import { allocate, freeShippingFromVnd, lineTotal, priceCheckout, shippingFeeVnd, shippingFor, subtotal, unitPrice, type Code, type Line, type OrderPrice } from './pricing'
+import { allocate, freeShippingFromVnd, lineTotal, priceCheckout, shippingFeeVnd, shippingFor, subtotal, unitPrice, type Code, type Line, type OrderPrice, type Shop } from './pricing'
 import type { Voucher } from './voucher'
 
-type GoldenCart = { name: string; why: string; voucher?: string; usedByBuyer?: boolean; refused?: string; shops: Line[][]; orders: OrderPrice[] }
+type GoldenCart = { name: string; why: string; voucher?: string; usedByBuyer?: boolean; refused?: string; shopIds?: string[]; shops: Line[][]; orders: OrderPrice[] }
 type GoldenVoucher = Omit<Voucher, 'kind' | 'startsAt' | 'endsAt'> & { kind: string; startsAt: string; endsAt: string }
 
 const carts: GoldenCart[] = golden.carts
@@ -17,7 +17,12 @@ function codeOf(cart: GoldenCart): Code | undefined {
   return { voucher, at: new Date(golden.at), usedByBuyer: cart.usedByBuyer ?? false }
 }
 
-const priced = (cart: GoldenCart) => priceCheckout(cart.shops, codeOf(cart))
+const inOrder = 'abcdefgh'
+const shopsOf = (cart: GoldenCart): Shop[] => cart.shops.map((lines, index) => ({ shopId: cart.shopIds?.[index] ?? inOrder[index], lines }))
+const priced = (cart: GoldenCart) => priceCheckout(shopsOf(cart), codeOf(cart))
+const shop = (lines: Line[], shopId = 'a'): Shop => ({ shopId, lines })
+const split = (discountVnd: number, subtotals: number[], shopIds = inOrder) =>
+  allocate(discountVnd, subtotals.map((subtotalVnd, index) => ({ shopId: shopIds[index], subtotalVnd })))
 
 test.each(carts)('golden cart: $name', (cart) => {
   expect(priced(cart)).toEqual({ orders: cart.orders, refused: cart.refused ?? null })
@@ -36,6 +41,7 @@ test('the golden set holds at least 40 carts, each with its reason, and every ed
   expect(carts.some((cart) => cart.shops.length === 0)).toBe(true)
   expect(shared.length).toBeGreaterThanOrEqual(8)
   expect(carts.map((cart) => cart.refused)).toEqual(expect.arrayContaining(['inactive', 'not-started', 'ended', 'used-up', 'already-used', 'below-minimum']))
+  expect(carts.filter((cart) => cart.shopIds && cart.shopIds.join() !== cart.shopIds.toSorted().join()).length).toBeGreaterThanOrEqual(3)
 })
 
 test('the report: every golden cart with its totals', () => {
@@ -73,31 +79,69 @@ test('a price that is not whole đồng, or a sum too large for the column, is r
   expect(() => lineTotal({ priceVnd: mostVnd, quantity: 2 })).toThrow(RangeError)
   expect(() => subtotal([{ priceVnd: mostVnd, quantity: 1 }, { priceVnd: 1, quantity: 1 }])).toThrow(RangeError)
   expect(() => shippingFor(98_999.5)).toThrow(RangeError)
-  expect(priceCheckout([[{ priceVnd: mostVnd, quantity: 1 }]]).orders[0].totalVnd).toBe(mostVnd)
-  expect(() => priceCheckout([[{ priceVnd: mostVnd, quantity: 1 }], [{ priceVnd: 1, quantity: 1 }]])).toThrow(RangeError)
+  expect(priceCheckout([shop([{ priceVnd: mostVnd, quantity: 1 }])]).orders[0].totalVnd).toBe(mostVnd)
+  expect(() => priceCheckout([shop([{ priceVnd: mostVnd, quantity: 1 }]), shop([{ priceVnd: 1, quantity: 1 }], 'b')])).toThrow(RangeError)
 })
 
 test('a shop with no line is not an order', () => {
-  expect(() => priceCheckout([[]])).toThrow('an order has at least one line')
-  expect(() => priceCheckout([[{ priceVnd: 10_000, quantity: 1 }], []])).toThrow(RangeError)
+  expect(() => priceCheckout([shop([])])).toThrow('an order has at least one line')
+  expect(() => priceCheckout([shop([{ priceVnd: 10_000, quantity: 1 }]), shop([], 'b')])).toThrow(RangeError)
+})
+
+test('a price is at least 1 ₫, and a deal price at least 1 ₫ and under the price', () => {
+  expect(unitPrice({ priceVnd: 1, quantity: 1 })).toBe(1)
+  expect(unitPrice({ priceVnd: 50_000, dealPriceVnd: 1, quantity: 1 })).toBe(1)
+  expect(unitPrice({ priceVnd: 50_000, dealPriceVnd: 49_999, quantity: 1 })).toBe(49_999)
+  for (const line of [
+    { priceVnd: 0, quantity: 1 },
+    { priceVnd: 50_000, dealPriceVnd: 0, quantity: 1 },
+    { priceVnd: 50_000, dealPriceVnd: 50_000, quantity: 1 },
+    { priceVnd: 50_000, dealPriceVnd: 60_000, quantity: 1 },
+    { priceVnd: Number.NaN, dealPriceVnd: 40_000, quantity: 1 },
+    { priceVnd: 50_000.5, dealPriceVnd: 40_000, quantity: 1 },
+  ]) {
+    expect(() => unitPrice(line), JSON.stringify(line)).toThrow(RangeError)
+    expect(() => priceCheckout([shop([line])]), JSON.stringify(line)).toThrow(RangeError)
+  }
 })
 
 test('the shares of a discount are exact at the edges', () => {
-  expect(allocate(0, [])).toEqual([])
-  expect(allocate(0, [0, 0])).toEqual([0, 0])
-  expect(allocate(0, [50_000, 70_000])).toEqual([0, 0])
-  expect(allocate(1, [1, 1])).toEqual([1, 0])
-  expect(allocate(2, [1, 1, 1])).toEqual([1, 1, 0])
-  expect(allocate(1, [1, 2])).toEqual([0, 1])
-  expect(allocate(120_000, [50_000, 70_000])).toEqual([50_000, 70_000])
-  expect(allocate(10, [0, 30])).toEqual([0, 10])
-  expect(allocate(mostVnd - 1, [1_073_741_823, 1_073_741_824])).toEqual([1_073_741_823, 1_073_741_823])
+  expect(split(0, [])).toEqual([])
+  expect(split(0, [0, 0])).toEqual([0, 0])
+  expect(split(0, [50_000, 70_000])).toEqual([0, 0])
+  expect(split(1, [1, 1])).toEqual([1, 0])
+  expect(split(2, [1, 1, 1])).toEqual([1, 1, 0])
+  expect(split(1, [1, 2])).toEqual([0, 1])
+  expect(split(120_000, [50_000, 70_000])).toEqual([50_000, 70_000])
+  expect(split(10, [0, 30])).toEqual([0, 10])
+  expect(split(mostVnd - 1, [1_073_741_823, 1_073_741_824])).toEqual([1_073_741_823, 1_073_741_823])
+})
+
+test('between equal remainders the shop whose id sorts first is served, wherever it stands in the list', () => {
+  expect(split(2, [1, 3], 'ab')).toEqual([1, 1])
+  expect(split(2, [3, 1], 'ba')).toEqual([1, 1])
+  expect(split(2, [3, 1], 'ab')).toEqual([2, 0])
+  expect(split(2, [1, 3], 'ba')).toEqual([0, 2])
+  expect(split(7_014, [75_150, 25_050], 'ab')).toEqual([5_261, 1_753])
+  expect(split(7_014, [25_050, 75_150], 'ba')).toEqual([1_753, 5_261])
+  expect(split(2, [1, 1, 1], 'cab')).toEqual([0, 1, 1])
+  expect(allocate(1, [{ shopId: 'shop-10', subtotalVnd: 1 }, { shopId: 'shop-9', subtotalVnd: 1 }])).toEqual([1, 0])
+})
+
+test('a larger remainder still comes before an earlier id', () => {
+  expect(split(1, [1, 2], 'ab')).toEqual([0, 1])
+  expect(split(1, [2, 1], 'ba')).toEqual([1, 0])
+})
+
+test('two orders of one shop in a checkout are refused', () => {
+  expect(() => split(1, [1, 1], 'aa')).toThrow('a checkout has one order for each shop')
+  expect(() => priceCheckout([shop([{ priceVnd: 10_000, quantity: 1 }]), shop([{ priceVnd: 20_000, quantity: 1 }])])).toThrow(RangeError)
 })
 
 test('a discount larger than what it is taken from is refused, and so is one that is not money', () => {
-  expect(() => allocate(5, [2, 2])).toThrow('a discount is never more than what it is taken from')
-  expect(() => allocate(1, [])).toThrow(RangeError)
-  expect(() => allocate(-1, [10])).toThrow(RangeError)
-  expect(() => allocate(0.5, [10])).toThrow(RangeError)
-  expect(() => allocate(1, [10, 0.5])).toThrow(RangeError)
+  expect(() => split(5, [2, 2])).toThrow('a discount is never more than what it is taken from')
+  expect(() => split(1, [])).toThrow(RangeError)
+  expect(() => split(-1, [10])).toThrow(RangeError)
+  expect(() => split(0.5, [10])).toThrow(RangeError)
+  expect(() => split(1, [10, 0.5])).toThrow(RangeError)
 })

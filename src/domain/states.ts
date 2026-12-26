@@ -10,6 +10,7 @@ export type ProductStatus = (typeof productStatuses)[number]
 export type ShopStatus = (typeof shopStatuses)[number]
 export type PaymentMethod = (typeof paymentMethods)[number]
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
+export type ProductField = 'title' | 'description' | 'photos' | 'category' | 'price' | 'dealPrice' | 'stock'
 
 type Move<Status> = readonly [from: Status, to: Status, ...by: Role[]]
 
@@ -29,6 +30,7 @@ const productMoves: Move<ProductStatus>[] = [
   ['active', 'hidden', 'seller'],
   ['hidden', 'active', 'seller'],
   ['active', 'pending', 'seller'],
+  ['hidden', 'pending', 'seller'],
 ]
 
 const shopMoves: Move<ShopStatus>[] = [
@@ -56,11 +58,14 @@ export const canProductTransition = listedIn(productMoves)
 /** How a shop moves: only at an admin's hand. */
 export const canShopTransition = listedIn(shopMoves)
 
-const reviewed = ['title', 'description', 'photos']
+const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfies ProductField[]
 
-/** An edit to its title, description or photos sends an active product back to pending; a change of price or stock does not. */
-export const statusAfterEdit = (status: ProductStatus, changed: readonly string[]): ProductStatus =>
-  status === 'active' && changed.some((field) => reviewed.includes(field)) ? 'pending' : status
+/**
+ * Only a change of price or stock applies at once. Any other change, also of a field this rule does not know,
+ * sends a product that is on sale or hidden back to pending: hiding a product is no way round the review.
+ */
+export const statusAfterEdit = (status: ProductStatus, changed: readonly ProductField[]): ProductStatus =>
+  (status === 'active' || status === 'hidden') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
 
 /** Wallet: paid at checkout, refunded on cancellation. Cash on delivery: unpaid until delivered. */
 export function paymentStatus(method: PaymentMethod, status: OrderStatus): PaymentStatus {
