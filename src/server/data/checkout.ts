@@ -62,9 +62,8 @@ function whyNot(lines: Line[]): Blocked | undefined {
   return undefined
 }
 
-const added = (amounts: number[]) => dong(amounts.reduce((sum, amount) => sum + amount, 0))
+const withinAnAmount = (amounts: number[]) => dong(amounts.reduce((sum, amount) => sum + amount, 0))
 
-/** One order for each shop, priced by src/domain and by nothing else. A sum past what an amount may be is refused, never stored. */
 function billFor(lines: Line[]) {
   const ofShop = Map.groupBy(lines, (line) => line.shopId)
   const shopIds = [...ofShop.keys()].toSorted()
@@ -76,10 +75,10 @@ function billFor(lines: Line[]) {
       lines: (ofShop.get(shopId) ?? []).map((line) => ({ ...line, unitPriceVnd: unitPrice(line), lineTotalVnd: lineTotal(line) })),
     }))
     const sums = {
-      subtotalVnd: added(prices.map((price) => price.subtotalVnd)),
-      discountVnd: added(prices.map((price) => price.discountVnd)),
-      shippingVnd: added(prices.map((price) => price.shippingVnd)),
-      totalVnd: added(prices.map((price) => price.totalVnd)),
+      subtotalVnd: withinAnAmount(prices.map((price) => price.subtotalVnd)),
+      discountVnd: withinAnAmount(prices.map((price) => price.discountVnd)),
+      shippingVnd: withinAnAmount(prices.map((price) => price.shippingVnd)),
+      totalVnd: withinAnAmount(prices.map((price) => price.totalVnd)),
     }
     return { orders: bought, sums }
   } catch (error) {
@@ -130,8 +129,8 @@ async function lockedBuyer(tx: Database, actor: Actor) {
 
 /**
  * Orders everything in the actor's own cart, one order for each shop, in one transaction: stock, the demo wallet and the orders change together or not at all.
- * The caller chooses the address, the payment method and the key of this press; every price, fee and total is worked out here from rows locked in a fixed order:
- * the sandbox, the buyer, then the products by id. A key that was used before answers with what it ordered the first time.
+ * The caller chooses the address, the payment method and the key of this press. Every price, fee and total is worked out by src/domain from rows locked in a fixed order:
+ * the sandbox, the buyer, then the products by id. Sums past what an amount may be are refused, never stored. A key that was used before answers with what it ordered the first time.
  */
 export async function placeOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<CheckoutAnswer> {
   const wanted = asked.safeParse(typed)
