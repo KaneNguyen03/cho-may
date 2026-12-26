@@ -9,6 +9,18 @@ export function tidyQuery(typed: string) {
   return Array.from(typed.replace(/[\s\p{C}]+/gu, ' ').trim()).slice(0, longestQuery).join('').trim()
 }
 
+/**
+ * What a stranger typed, as one line of plain text to store: composed letters, every run of spaces, line breaks, control and format characters
+ * (zero-width and right-to-left marks among them) as one space, and no more than three marks stacked on one letter.
+ */
+export function tidyText(typed: string) {
+  return typed
+    .normalize('NFC')
+    .replace(/[\s\p{C}]+/gu, ' ')
+    .replace(/(\p{M}{3})\p{M}+/gu, '$1')
+    .trim()
+}
+
 export function foldQuery(typed: string) {
   return fold(tidyQuery(typed))
 }

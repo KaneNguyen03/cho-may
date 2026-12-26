@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { closeEnough, fold, wordSimilarity } from './text'
+import { closeEnough, fold, tidyText, wordSimilarity } from './text'
 
 const shapes = { a: 'aăâ', e: 'eê', i: 'i', o: 'oôơ', u: 'uư', y: 'y' }
 const tones = ['', '\u0300', '\u0301', '\u0309', '\u0303', '\u0323']
@@ -73,4 +73,25 @@ test('nothing is like an empty text, and an empty query is like nothing', () => 
   expect(wordSimilarity('', 'ca phe')).toBe(0)
   expect(wordSimilarity('ca phe', '')).toBe(0)
   expect(wordSimilarity('', '')).toBe(0)
+})
+
+test.each([
+  ['  Giỏ\tmây \n đan  tay ', 'Giỏ mây đan tay'],
+  ['Gio\u0309 ma\u0302y', 'Giỏ mây'],
+  ['a\u200bb\u200dc\ufeffd', 'a b c d'],
+  ['\u202egnort\u202c \u2066x\u2069 \u200fy', 'gnort x y'],
+  ['x\u0000y\u001bz', 'x y z'],
+  ['e\u0301\u0301\u0301\u0301\u0301\u0301', 'é\u0301\u0301\u0301'],
+  ['Nón lá 🎋 đẹp', 'Nón lá 🎋 đẹp'],
+  ['<b>đậm</b> & "nháy"', '<b>đậm</b> & "nháy"'],
+  ['\u200b \u00a0\u2028', ''],
+])('tidyText(%j) is %j', (typed, kept) => {
+  expect(tidyText(typed)).toBe(kept)
+})
+
+test('tidied text folds to what the typed text folds to, and tidying twice changes nothing', () => {
+  for (const typed of ['  Cà\u200b phê\u0301  ', 'A\u202eB', 'Tra\u0300 sen \n Tây Hồ']) {
+    expect(fold(tidyText(typed))).toBe(fold(typed.replace(/\p{C}/gu, ' ')))
+    expect(tidyText(tidyText(typed))).toBe(tidyText(typed))
+  }
 })
