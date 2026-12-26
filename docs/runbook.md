@@ -85,6 +85,8 @@ Plan PR 10 (the sandbox) carries `0002_limits.sql`, which only adds the table `r
 
 Plan PR 11 (sessions and accounts) carries `0003_sessions.sql`, which only adds the table `sessions`, its two foreign keys and one index. It is the same case as `0002_limits.sql`: an older build works on the migrated database, a revert cannot deploy because it deletes the file, and the undo is Instant Rollback or a fix forward that leaves the table in place, empty and unused.
 
+Plan PR 14 (orders) carries `0005_orders.sql`, which only adds four types, the tables `addresses`, `checkouts`, `orders`, `order_items`, `order_events` and `wallet_entries`, their keys and one index. It is the same case as `0002_limits.sql`: an older build reads none of them and works on the migrated database, a revert cannot deploy because it deletes the file, and the undo is Instant Rollback or a fix forward that leaves the tables in place. Its seed also gives the template's demo buyer and demo seller a demo wallet of 2.000.000 ₫ and an address. After a rollback the older build copies those wallets into new sandboxes without their ledger entries and addresses, which it never reads; such a sandbox ends within 24 hours like any other.
+
 ## After plan PR 11 goes live
 
 From this merge one tap by a stranger makes the server write about 119 rows. Use a private tab.

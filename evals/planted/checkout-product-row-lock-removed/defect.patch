@@ -1,0 +1,13 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 1cd2f01..db701f7 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -147,7 +147,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+     if (!buyer) throw new Refusal('nobody')
+     const first = await placedWith(tx, actor, key)
+     if (first) return { checkout: first }
+-    const lines = await cartOf(tx, actor).for('no key update', { of: products })
++    const lines = await cartOf(tx, actor)
+     const bill = whyNot(lines) ?? billFor(lines)
+     if (typeof bill === 'string') throw new Refusal(bill)
+     const dueVnd = bill.sums.totalVnd

@@ -1,0 +1,12 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 4837027..21adf60 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -123,7 +123,6 @@ async function lockedBuyer(tx: Database, actor: Actor) {
+     .select({ walletVnd: users.walletVnd })
+     .from(users)
+     .where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId), shopping(actor)))
+-    .for('no key update')
+   return buyer
+ }
+ 
