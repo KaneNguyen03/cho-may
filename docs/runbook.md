@@ -87,6 +87,10 @@ Plan PR 11 (sessions and accounts) carries `0003_sessions.sql`, which only adds 
 
 Plan PR 14 (orders) carries `0005_orders.sql`, which only adds four types, the tables `addresses`, `checkouts`, `orders`, `order_items`, `order_events` and `wallet_entries`, their keys and one index. It is the same case as `0002_limits.sql`: an older build reads none of them and works on the migrated database, a revert cannot deploy because it deletes the file, and the undo is Instant Rollback or a fix forward that leaves the tables in place. Its seed also gives the template's demo buyer and demo seller a demo wallet of 2.000.000 ₫ and an address. After a rollback the older build copies those wallets into new sandboxes without their ledger entries and addresses, which it never reads; such a sandbox ends within 24 hours like any other.
 
+Plan PR 16 (orders, cancel and codes) carries `0006_vouchers.sql`. It adds one type, the tables `vouchers` and `voucher_redemptions`, the column `checkouts.voucher_id`, which may be empty, and one index; it writes one ledger entry for every wallet that held more than its entries added up to; and it adds the triggers that hold the ledger and the sums (decision B70). It removes and rewrites nothing. An older build works on the migrated database: it reads none of the new tables, and everything it writes passes the triggers. A revert cannot deploy, because it deletes the file; the undo is Instant Rollback or a fix forward. After a rollback the older build makes new sandboxes without codes, which it never reads.
+
+**When a deploy adds seeded rows.** Sandboxes that are alive were copied from the template as it was. A new table of seeded rows is handed to them by the build itself, right after it writes the template (`addedSinceSandboxesBegan` in `seed/run.mjs`; decision B71). A sandbox made by the old deployment in the last minute before the switch misses them and ends within 24 hours.
+
 ## After plan PR 11 goes live
 
 From this merge one tap by a stranger makes the server write about 119 rows. Use a private tab.
@@ -107,6 +111,19 @@ From this merge a stranger can place orders inside their own demo: stock falls a
 - **How long a press takes** has never been measured against the hosted database. On a computer, with the browser's network panel open, the one `POST` to `/vi/checkout` is the press: about twenty statements in a row, from the function to the database and back. If the database was asleep, the first one waits for it to wake. While it runs, the button is busy and a line says "Đang đặt hàng, xin chờ một chút…". If no answer comes, the page says so and that pressing again cannot order twice.
 - **Add `e2e` to the required checks of `main`.** It is a repository setting, so it is yours: on GitHub, the repository's **Settings**, then **Branches** (or **Rules**), the rule for `main`, and add the check named `e2e` to the list of required status checks. The labels are from GitHub's documentation, not checked by clicking. Until then a pull request can merge with the end-to-end tests red.
 - Undoing this change is a plain revert: it carries no migration.
+
+## After plan PR 16 goes live
+
+From this merge a stranger can cancel their own orders, which returns stock and a simulated refund inside their own demo, and can use five seeded discount codes. No money is real. Use a private tab on the phone.
+
+- The deployment's build log says `migrations applied` and `template written: … wallet_entries 2, vouchers 5`.
+- Add two hats and a coffee filter, open the checkout, type `may10` and press "Áp dụng mã": the summary shows "Giảm giá (MAY10) −27.900 ₫" and each shop its share. Pay from the wallet. The footer's "Theo dõi đơn hàng" now opens the list with both orders.
+- Open one order, press "Hủy đơn này", then "Hủy đơn": it says the order is cancelled and what came back to the wallet; the product page shows its stock again. Press the browser's back button and try again: nothing is refunded twice.
+- Ask for that order's address with no cookie, and from a second private tab: both must say "Không tìm thấy đơn hàng này" and hold no name or address. If one does, roll back at once.
+- Type `HETHAN`, press "Áp dụng mã": the field says the code has ended. Press "Đặt hàng": the order is placed without a code, at the total the page showed.
+- A sandbox that was open before the deploy: its checkout lists the three codes too. If it lists none, the hand-on did not run: the visitor's "Làm lại từ đầu" gives a new sandbox that has them.
+- **One demo places 20 checkouts in its life** (decision B65). The 21st press says so and names "Làm lại từ đầu". The next day, read the storage figure in **Storage**, then **Usage**: the worst case this bound allows measured 388 to 400 MB for 400 demos on the build host (decision B76).
+- If a press of "Đặt hàng" or "Hủy đơn" answers "Chưa nhận được trả lời" every time for one visitor only, the database is refusing a sum (decision B70). The function's log names the rule, for example `users_wallet_is_its_entries`. Nothing was written; the visitor's "Làm lại từ đầu" clears it. Tell the coordinator.
 
 ## The daily clean-up
 

@@ -16,7 +16,7 @@ vi.mock('../../server/auth/actor', () => ({
 vi.mock('./mine', () => ({ orderAsShown: vi.fn() }))
 
 const answers = (answer: object) => vi.mocked(orderAsShown).mockResolvedValue(answer)
-const typed = { locale: 'vi', key: 'the-key', seen: 'the-mark', payment: 'wallet', recipient: 'Tôi', phone: '0912 345 678', line: '1 ngõ Chợ Mây', province: 'Huế' }
+const typed = { locale: 'vi', key: 'the-key', seen: 'the-mark', code: 'MAY10', payment: 'wallet', recipient: 'Tôi', phone: '0912 345 678', line: '1 ngõ Chợ Mây', province: 'Huế' }
 
 function form(fields: Record<string, string | Blob> = {}) {
   const sent = new FormData()
@@ -26,11 +26,11 @@ function form(fields: Record<string, string | Blob> = {}) {
 
 beforeEach(() => void vi.clearAllMocks())
 
-test('a press hands on the actor of the session, the key, the mark, the payment method and the address, and nothing else the form carries', async () => {
+test('a press hands on the actor of the session, the key, the mark, the code, the payment method and the address, and nothing else the form carries', async () => {
   answers({ refused: 'wallet' })
   const state = await order({}, form({ total: '1', totalVnd: '1', price: '1', sandbox: 'another', buyer: 'another' }))
-  const { locale, key, seen, payment, ...address } = typed
-  expect(orderAsShown).toHaveBeenCalledExactlyOnceWith('the actor of the session', { key, seen, payment, address })
+  const { locale, key, seen, code, payment, ...address } = typed
+  expect(orderAsShown).toHaveBeenCalledExactlyOnceWith('the actor of the session', { key, seen, code, payment, address })
   expect([locale, state]).toEqual(['vi', { refused: 'wallet', fields: [], typed: { ...address, payment } }])
   expect(refresh).toHaveBeenCalledOnce()
 })
@@ -38,9 +38,9 @@ test('a press hands on the actor of the session, the key, the mark, the payment 
 test('every field is cut to one character past its bound before anything reads it, and a field that is not text is empty', async () => {
   answers({ refused: 'invalid', fields: ['address.recipient'] })
   const long = 'x'.repeat(5000)
-  await order({}, form({ key: long, seen: long, payment: long, recipient: long, phone: long, line: long, province: new Blob(['x']) }))
+  await order({}, form({ key: long, seen: long, code: long, payment: long, recipient: long, phone: long, line: long, province: new Blob(['x']) }))
   const [, asked] = vi.mocked(orderAsShown).mock.calls[0]
-  expect([asked.key, asked.seen, asked.payment, asked.address.recipient, asked.address.phone, asked.address.line].map((value) => value.length)).toEqual([40, 64, 10, 61, 21, 201])
+  expect([asked.key, asked.seen, asked.code, asked.payment, asked.address.recipient, asked.address.phone, asked.address.line].map((value) => value.length)).toEqual([40, 64, 21, 10, 61, 21, 201])
   expect(asked.address.province).toBe('')
 })
 
@@ -76,7 +76,7 @@ test('a press whose outcome is not known says so and leaves the page, its key an
   expect(refresh).not.toHaveBeenCalled()
 })
 
-test.each(['changed', 'soldOut', 'gone', 'empty', 'limit', 'nobody'])('after a press refused as %s the page is asked again, so it shows the cart as it is now', async (refused) => {
+test.each(['changed', 'soldOut', 'gone', 'empty', 'limit', 'nobody', 'placed', 'spent', 'voucher'])('after a press refused as %s the page is asked again, so it shows the cart as it is now', async (refused) => {
   answers({ refused })
   expect(await order({}, form())).toMatchObject({ refused })
   expect(refresh).toHaveBeenCalledOnce()

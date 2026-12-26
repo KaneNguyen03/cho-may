@@ -231,7 +231,10 @@
       "wallet": "Ví demo không đủ tiền cho đơn này. Chưa có gì được đặt: bạn có thể chọn thanh toán khi nhận hàng.",
       "changed": "Giỏ hàng, giá hoặc số hàng còn lại đã thay đổi từ lúc trang này mở ra. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.",
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
-      "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau."
+      "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
+      "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 20 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa."
     },
     "doneKicker": "Hoàn tất",
     "doneTitle": "Đặt hàng thành công",
@@ -247,7 +250,32 @@
     "paid": "Đã thanh toán",
     "again": "Tiếp tục dạo chợ",
     "missingTitle": "Không tìm thấy đơn hàng này",
-    "missingNote": "Đơn hàng chỉ xem được trong bản demo nơi nó được đặt, và mất khi bản demo hết hạn."
+    "missingNote": "Đơn hàng chỉ xem được trong bản demo nơi nó được đặt, và mất khi bản demo hết hạn.",
+    "code": "Mã giảm giá",
+    "codeLabel": "Nhập mã",
+    "codeApply": "Áp dụng mã",
+    "codeRemove": "Bỏ mã",
+    "codeUse": "Dùng mã",
+    "codeOffers": "Mã đang dùng được",
+    "codeNone": "Lúc này phiên chợ của bạn không có mã nào dùng được.",
+    "codeApplied": "Đã giảm {amount} cho lần đặt này.",
+    "offPercent": "Giảm {value} %",
+    "offFixed": "Giảm {amount}",
+    "offUpTo": "tối đa {amount}",
+    "offFrom": "cho đơn từ {amount}",
+    "codeSaid": {
+      "unknown": "Không có mã giảm giá này.",
+      "inactive": "Mã này đã ngừng dùng.",
+      "not-started": "Mã này chưa đến ngày dùng.",
+      "ended": "Mã này đã hết hạn.",
+      "used-up": "Mã này đã hết lượt dùng.",
+      "already-used": "Bạn đã dùng mã này rồi. Mỗi người mua dùng một mã một lần.",
+      "below-minimum": "Mã này cần tiền hàng từ {amount} trở lên."
+    },
+    "discount": "Giảm giá",
+    "discountBy": "Giảm giá ({code})",
+    "toOrders": "Xem đơn hàng của bạn",
+    "placedBefore": "Phiên chợ của bạn đã có {count} đơn hàng. Nếu bạn vừa bấm đặt hàng, đơn nằm ở đó."
   },
   "home": {
     "categories": "Danh mục",
@@ -271,5 +299,73 @@
     "seeAll": "Xem tất cả",
     "stars": "{rating} trên 5 sao",
     "sold": "Đã bán {count}"
+  },
+  "orders": {
+    "title": "Đơn hàng của bạn",
+    "crumb": "Đơn hàng",
+    "loading": "Đang mở đơn hàng…",
+    "needsScript": "Trang đơn hàng cần JavaScript để hiện.",
+    "tabs": "Lọc đơn theo trạng thái",
+    "all": "Tất cả",
+    "tab": "{label} ({count})",
+    "status": {
+      "pending": "Chờ xác nhận",
+      "confirmed": "Đã xác nhận",
+      "shipping": "Đang giao",
+      "delivered": "Đã giao",
+      "cancelled": "Đã hủy"
+    },
+    "payment": {
+      "unpaid": "Chưa thanh toán",
+      "paid": "Đã thanh toán",
+      "refunded": "Đã hoàn tiền"
+    },
+    "emptyTitle": "Bạn chưa có đơn hàng nào",
+    "emptyNote": "Chọn vài món ở chợ, bấm “Thêm vào giỏ” rồi đặt hàng: đơn sẽ hiện ở đây.",
+    "noneTitle": "Không có đơn nào ở trạng thái này",
+    "noneNote": "Chọn “Tất cả” để xem mọi đơn hàng của bạn.",
+    "placedAt": "Đặt lúc {at}",
+    "andMore": "{name} và {count} món khác",
+    "total": "Tổng đơn",
+    "view": "Xem đơn",
+    "kicker": "Đơn hàng",
+    "from": "Đơn từ {shop}",
+    "progress": "Tiến trình đơn hàng",
+    "items": "Món đã đặt",
+    "pay": "Thanh toán",
+    "step": {
+      "pending": "Đã đặt hàng",
+      "confirmed": "Người bán xác nhận",
+      "shipping": "Đang giao hàng",
+      "delivered": "Đã giao hàng",
+      "cancelled": "Đã hủy"
+    },
+    "cancelledBy": {
+      "buyer": "Bạn đã hủy đơn này.",
+      "seller": "Người bán đã hủy đơn này.",
+      "admin": "Quản trị đã hủy đơn này."
+    },
+    "dueCod": "Trả {amount} bằng tiền mặt khi nhận hàng.",
+    "paidWallet": "Đã trả {amount} từ ví demo. Ví đang có {left}.",
+    "refunded": "Đã hoàn {amount} vào ví demo. Ví đang có {left}.",
+    "nothingDue": "Đơn đã hủy nên không còn gì phải trả.",
+    "cancel": "Hủy đơn này",
+    "cancelTitle": "Hủy đơn từ {shop}?",
+    "cancelWallet": "Hàng trở lại kho và {amount} trở lại ví demo.",
+    "cancelCod": "Hàng trở lại kho. Đơn này trả khi nhận hàng nên không có tiền phải hoàn.",
+    "cancelCode": "Mã {code} đã dùng cho lần đặt này không dùng lại được.",
+    "confirm": "Hủy đơn",
+    "keep": "Giữ đơn",
+    "close": "Đóng",
+    "cancelling": "Đang hủy đơn…",
+    "cancelled": "Đơn này đã hủy. Hàng đã trở lại kho.",
+    "tooLate": "Đơn đang giao hoặc đã giao nên không hủy được nữa.",
+    "back": "Về danh sách đơn hàng",
+    "said": {
+      "state": "Đơn này không còn hủy được: người bán đã gửi hàng đi, hoặc đơn đã giao.",
+      "missing": "Không tìm thấy đơn hàng này.",
+      "limit": "Bạn đã hủy quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
+      "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã hủy được hay chưa. Hãy tải lại trang để xem trạng thái của đơn."
+    }
   }
 }

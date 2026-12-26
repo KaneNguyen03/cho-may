@@ -1,0 +1,4 @@
+{
+  "rule": "An order is cancelled by its own buyer only: to another buyer of the same sandbox it is missing, and stays as it was (plan PR 16; design §6.4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "by its own buyer only"]
+}

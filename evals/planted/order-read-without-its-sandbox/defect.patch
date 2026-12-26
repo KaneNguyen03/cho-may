@@ -1,12 +1,13 @@
 diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
-index e4e306b..d42d17b 100644
+index c0f8d72..4b2e3bf 100644
 --- a/src/server/data/orders.ts
 +++ b/src/server/data/orders.ts
-@@ -64,7 +64,6 @@ export async function readOrders(actor: Actor | undefined, typed: unknown = {},
-     )
-     .where(
-       and(
--        eq(orders.sandboxId, actor.sandboxId),
-         eq(checkouts.buyerId, actor.userId),
-         checkout ? eq(orders.checkoutId, checkout) : undefined,
-         shopping(actor),
+@@ -24,7 +24,7 @@ const one = z.object({ id: z.uuid() })
+ const none = <Why extends string>(refused: Why) => ({ orders: [], counts: {} as Partial<Record<OrderStatus, number>>, refused })
+ 
+ const ofItsCheckout = and(eq(checkouts.sandboxId, orders.sandboxId), eq(checkouts.id, orders.checkoutId))
+-const placedBy = (actor: Actor) => and(eq(orders.sandboxId, actor.sandboxId), eq(checkouts.buyerId, actor.userId), shopping(actor))
++const placedBy = (actor: Actor) => and(eq(checkouts.buyerId, actor.userId), shopping(actor))
+ 
+ async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page?: number) {
+   const newestFirst = db.select({ id: orders.id }).from(orders).innerJoin(checkouts, ofItsCheckout).where(and(placedBy(actor), which))

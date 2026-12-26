@@ -11,8 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return isLocale(locale) ? { title: `${dictionary(locale).checkout.title} · Chợ Mây`, robots: { index: false } } : {}
 }
 
-export default async function CheckoutPage({ params }: Props) {
+export default async function CheckoutPage({ params, searchParams }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
-  return <CheckoutView locale={locale} />
+  return <CheckoutView locale={locale} address={searchParams} />
 }

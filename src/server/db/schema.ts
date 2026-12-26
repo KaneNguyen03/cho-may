@@ -25,6 +25,7 @@ export const orderStatus = pgEnum('order_status', ['pending', 'confirmed', 'ship
 export const paymentMethod = pgEnum('payment_method', ['cod', 'wallet'])
 export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'refunded'])
 export const walletReason = pgEnum('wallet_reason', ['seed', 'payment', 'refund'])
+export const voucherKind = pgEnum('voucher_kind', ['percent', 'fixed'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -266,6 +267,31 @@ export const addresses = pgTable(
   ],
 )
 
+export const vouchers = pgTable(
+  'vouchers',
+  {
+    ...inSandbox(),
+    code: text('code').notNull(),
+    kind: voucherKind('kind').notNull(),
+    value: integer('value').notNull(),
+    maxDiscountVnd: integer('max_discount_vnd'),
+    minSpendVnd: integer('min_spend_vnd').notNull().default(0),
+    startsAt: moment('starts_at').notNull(),
+    endsAt: moment('ends_at').notNull(),
+    usageLimit: integer('usage_limit').notNull(),
+    usedCount: integer('used_count').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('vouchers_code_per_sandbox').on(table.sandboxId, table.code),
+    check('vouchers_used_within_the_limit', sql`${table.usedCount} between 0 and ${table.usageLimit}`),
+    check('vouchers_value_fits_its_kind', sql`${table.value} >= 1 and (${table.kind} <> 'percent' or ${table.value} <= 100)`),
+    check('vouchers_amounts_in_range', sql`${table.minSpendVnd} >= 0 and ${table.maxDiscountVnd} >= 1`),
+    check('vouchers_starts_before_it_ends', sql`${table.startsAt} < ${table.endsAt}`),
+  ],
+)
+
 export const checkouts = pgTable(
   'checkouts',
   {
@@ -273,6 +299,7 @@ export const checkouts = pgTable(
     buyerId: uuid('buyer_id').notNull(),
     idempotencyKey: uuid('idempotency_key').notNull(),
     paymentMethod: paymentMethod('payment_method').notNull(),
+    voucherId: uuid('voucher_id'),
     ...totals(),
     createdAt: createdAt(),
   },
@@ -280,6 +307,11 @@ export const checkouts = pgTable(
     primaryKey({ columns: [table.sandboxId, table.id] }),
     unique('checkouts_key_per_buyer').on(table.sandboxId, table.buyerId, table.idempotencyKey),
     ofUser('checkouts_buyer', table, table.buyerId).onDelete('restrict'),
+    foreignKey({
+      name: 'checkouts_voucher',
+      columns: [table.sandboxId, table.voucherId],
+      foreignColumns: [vouchers.sandboxId, vouchers.id],
+    }).onDelete('restrict'),
     check('checkouts_total_adds_up', totalAddsUp(table)),
     check('checkouts_parts_in_range', partsInRange(table)),
   ],
@@ -381,6 +413,7 @@ export const walletEntries = pgTable(
   (table) => [
     primaryKey({ columns: [table.sandboxId, table.id] }),
     uniqueIndex('wallet_entries_one_payment_for_a_checkout').on(table.sandboxId, table.checkoutId).where(sql`${table.reason} = 'payment'`),
+    uniqueIndex('wallet_entries_one_refund_for_an_order').on(table.sandboxId, table.orderId).where(sql`${table.reason} = 'refund'`),
     ofUser('wallet_entries_user', table, table.userId).onDelete('restrict'),
     foreignKey({
       name: 'wallet_entries_checkout',
@@ -396,5 +429,32 @@ export const walletEntries = pgTable(
         else ${table.amountVnd} > 0 and ${table.orderId} is not null
       end`,
     ),
+  ],
+)
+
+export const voucherRedemptions = pgTable(
+  'voucher_redemptions',
+  {
+    ...inSandbox(),
+    voucherId: uuid('voucher_id').notNull(),
+    userId: uuid('user_id').notNull(),
+    checkoutId: uuid('checkout_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('voucher_redemptions_once_per_buyer').on(table.sandboxId, table.voucherId, table.userId),
+    unique('voucher_redemptions_one_for_a_checkout').on(table.sandboxId, table.checkoutId),
+    foreignKey({
+      name: 'voucher_redemptions_voucher',
+      columns: [table.sandboxId, table.voucherId],
+      foreignColumns: [vouchers.sandboxId, vouchers.id],
+    }).onDelete('cascade'),
+    ofUser('voucher_redemptions_user', table, table.userId).onDelete('cascade'),
+    foreignKey({
+      name: 'voucher_redemptions_checkout',
+      columns: [table.sandboxId, table.checkoutId],
+      foreignColumns: [checkouts.sandboxId, checkouts.id],
+    }).onDelete('cascade'),
   ],
 )

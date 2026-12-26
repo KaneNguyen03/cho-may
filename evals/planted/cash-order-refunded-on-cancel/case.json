@@ -1,0 +1,4 @@
+{
+  "rule": "Only an order the demo wallet paid for is refunded when it is cancelled: an order that is paid on delivery moves no money (plan PR 16; design §5.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "paid on delivery puts its stock back"]
+}

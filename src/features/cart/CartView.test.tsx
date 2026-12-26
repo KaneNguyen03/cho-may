@@ -9,11 +9,12 @@ import { CartView } from './CartView'
 import { VisitorsOffer, VisitorTools } from './Visitor'
 
 type Own = { own?: { slug: string; priceVnd: number; dealPriceVnd: number | null; stock: number } }
-const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined, offer: undefined as Own | undefined }))
+const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined, offer: undefined as Own | undefined, placed: 0 }))
 vi.mock('./mine', async (original) => ({ ...(await original<typeof import('./mine')>()), myCart: async () => mine.cart, myOffer: async () => mine.offer }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => mine.visitor, orResting: (work: () => unknown) => work() }))
+vi.mock('../orders/mine', () => ({ myOrderCount: async () => mine.placed }))
 
-beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined, offer: undefined }))
+beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined, offer: undefined, placed: 0 }))
 
 function line(slug: string, quantity: number, changes: Partial<CartLine> = {}): CartLine {
   const product = seededCatalog.products.find((each) => each.slug === slug)!
@@ -104,6 +105,13 @@ test.each([
   expect(hrefs(popular)).toEqual(bestSellers.map((product) => `/vi/p/${product.slug}`))
   expect(popular.querySelectorAll('img[srcset]')).toHaveLength(4)
   expect(hrefs(page).includes('/vi')).toBe(true)
+})
+
+test('an empty cart of a visitor who has placed orders leads to them: an order whose answer was lost is one tap away', async () => {
+  mine.placed = 3
+  const page = await cart()
+  expect(plain(page.querySelector('.text-center'))).toBe('Giỏ hàng của bạn đang trốngPhiên chợ của bạn đã có 3 đơn hàng. Nếu bạn vừa bấm đặt hàng, đơn nằm ở đó.Xem đơn hàng của bạn')
+  expect(page.querySelector('.text-center a')?.getAttribute('href')).toBe('/vi/orders')
 })
 
 test('the English cart uses English names and labels', async () => {

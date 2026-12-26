@@ -1,0 +1,13 @@
+diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
+index c0f8d72..be9a05b 100644
+--- a/src/server/data/orders.ts
++++ b/src/server/data/orders.ts
+@@ -145,7 +145,7 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db:
+     const paid = paymentStatus(order.paymentMethod, 'cancelled')
+     await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
+     await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: 'cancelled', actorId: actor.userId, actorRole: 'buyer' })
+-    if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
++    if (order.totalVnd > 0) {
+       await tx.update(users).set({ walletVnd: dong(buyer.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId)))
+       await tx.insert(walletEntries).values({ ...mine, userId: actor.userId, amountVnd: order.totalVnd, reason: 'refund', orderId: id })
+     }

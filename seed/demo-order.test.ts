@@ -34,7 +34,7 @@ test.skipIf(noDatabase)('the demo buyer orders a cart of two shops and pays from
       return Object.fromEntries(held.rows.map((row) => [row.slug, row.stock]))
     }
     for (const [product, quantity] of Object.entries(cart)) expect(await addToCart(buyer, { product, quantity }, database.db)).toEqual({ quantity })
-    const [before, shown] = [await stock(), await readCheckout(buyer, database.db)]
+    const [before, shown] = [await stock(), await readCheckout(buyer, {}, database.db)]
     const address = template.addresses.find((saved) => saved.user_id === buyer.userId)
     const { checkout, refused } = await placeOrder(buyer, { key: randomUUID(), payment: 'wallet', address: { recipient: address?.recipient, phone: address?.phone, line: address?.line, province: address?.province } }, database.db)
     expect(refused).toBeUndefined()

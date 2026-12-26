@@ -1,0 +1,4 @@
+{
+  "rule": "A key that was used answers with its first order only while the cart is empty: a cart filled again since is never shown the confirmation of an order it is not in (plan PR 16; decisions B63)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "filled again"]
+}

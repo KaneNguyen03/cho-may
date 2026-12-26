@@ -1,17 +1,20 @@
 diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
-index 4837027..3b3006e 100644
+index 4d01a5b..08bc178 100644
 --- a/src/server/data/checkout.ts
 +++ b/src/server/data/checkout.ts
-@@ -142,11 +142,11 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
-   if (before) return { checkout: before }
+@@ -180,6 +180,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+   if (before) return before
    if (!(await withinLimit(db, 'checkout', actor.sandboxId))) return { refused: 'limit' }
    return unlessRefused<CheckoutAnswer, CheckoutRefusal>(db, async (tx) => {
 +    const lines = await cartOf(tx, actor).for('no key update', { of: products })
      const buyer = await lockedBuyer(tx, actor)
      if (!buyer) throw new Refusal('nobody')
-     const first = await placedWith(tx, actor, key)
-     if (first) return { checkout: first }
+     const first = await answeredWith(tx, actor, key)
+@@ -187,7 +188,6 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+     if (first) return first
+     const placedHere = () => tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))
+     if ((await placedHere()) >= checkoutsPerSandbox) throw new Refusal('spent')
 -    const lines = await cartOf(tx, actor).for('no key update', { of: products })
-     const bill = whyNot(lines) ?? billFor(lines)
+     const voucher = await codeFor(tx, actor, code, true)
+     const bill = whyNot(lines) ?? billFor(lines, voucher?.use)
      if (typeof bill === 'string') throw new Refusal(bill)
-     const dueVnd = bill.sums.totalVnd

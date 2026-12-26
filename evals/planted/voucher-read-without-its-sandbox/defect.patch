@@ -1,0 +1,13 @@
+diff --git a/src/server/data/vouchers.ts b/src/server/data/vouchers.ts
+index 15c8ed1..5b1efa5 100644
+--- a/src/server/data/vouchers.ts
++++ b/src/server/data/vouchers.ts
+@@ -38,7 +38,7 @@ const held = (actor: Actor) => ({
+  * A code another sandbox holds is not found here, exactly as a code nobody holds. Inside a checkout the row is locked, so two buyers of the last use queue up.
+  */
+ export async function voucherFor(db: Database, actor: Actor, code: string, locked: boolean) {
+-  const named = db.select(held(actor)).from(vouchers).where(and(eq(vouchers.sandboxId, actor.sandboxId), eq(vouchers.code, code)))
++  const named = db.select(held(actor)).from(vouchers).where(eq(vouchers.code, code))
+   const [found] = await (locked ? named.for('no key update', { of: vouchers }) : named)
+   return found
+ }

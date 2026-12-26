@@ -1,0 +1,13 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 4d01a5b..8612070 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -120,7 +120,7 @@ function shownAs(bill: Bill, typed: Typed) {
+  * A code the page refused is no part of it: the form sends no such code, so the press orders the bill the page showed, without it.
+  */
+ export const seenAs = ({ voucher, ...bill }: ReturnType<typeof shownAs>) =>
+-  createHash('sha256').update(JSON.stringify({ ...bill, code: voucher?.refused ? undefined : voucher?.code })).digest('base64url')
++  createHash('sha256').update(JSON.stringify({ ...bill, voucher })).digest('base64url')
+ 
+ /**
+  * What the actor's cart would cost if it were ordered now, shop by shop, as placeOrder would store it, with the code they typed taken off or refused with its reason.

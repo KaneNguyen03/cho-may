@@ -6,14 +6,14 @@ import { Photo } from '../../ui/Photo'
 import { kickerLine } from '../catalog/ListingView'
 import { photo } from '../home/photos'
 
-type Sums = { subtotalVnd: number; shippingVnd: number; totalVnd: number }
+type Sums = { subtotalVnd: number; discountVnd?: number; shippingVnd: number; totalVnd: number }
 type Line = { slug: string; title: string; titleEn: string | null; photo: string | null; alt: string | null; quantity: number; unitPriceVnd: number; lineTotalVnd: number }
-type ShopOrderProps = { locale: Locale; order: Sums & { shop: string; shopName: string }; lines: Line[]; children?: ReactNode }
+type ShopOrderProps = { locale: Locale; order: Sums & { shop: string; shopName: string; code?: string | null }; lines: Line[]; children?: ReactNode }
 
 const row = 'flex items-baseline justify-between gap-4'
 export const written = (locale: Locale) => (vnd: number) => vnd.toLocaleString(locale, { style: 'currency', currency: 'VND' })
 
-function Fees({ locale, sums, total, count }: { locale: Locale; sums: Sums; total: ReactNode; count?: number }) {
+function Fees({ locale, sums, total, count, code }: { locale: Locale; sums: Sums; total: ReactNode; count?: number; code?: string | null }) {
   const { checkout: text, catalog } = dictionary(locale)
   const dong = written(locale)
   return (
@@ -28,6 +28,12 @@ function Fees({ locale, sums, total, count }: { locale: Locale; sums: Sums; tota
         <dt>{text.shipping}</dt>
         <dd>{sums.shippingVnd > 0 ? dong(sums.shippingVnd) : text.free}</dd>
       </div>
+      {Boolean(sums.discountVnd) && (
+        <div className={row}>
+          <dt>{code ? fill(text.discountBy, { code }) : text.discount}</dt>
+          <dd className="font-medium text-pine">−{dong(sums.discountVnd ?? 0)}</dd>
+        </div>
+      )}
       {total}
     </dl>
   )
@@ -68,14 +74,14 @@ export function ShopOrder({ locale, order, lines, children }: ShopOrderProps) {
         })}
       </ul>
       <div className="border-t border-line text-md">
-        <Fees locale={locale} sums={order} total={total} />
+        <Fees locale={locale} sums={order} total={total} code={order.code} />
       </div>
     </section>
   )
 }
 
 /** The sums of a whole checkout: items, delivery and what is to pay, with how many orders it becomes. */
-export function Totals({ locale, sums, count, orders }: { locale: Locale; sums: Sums; count: number; orders: number }) {
+export function Totals({ locale, sums, count, orders, code }: { locale: Locale; sums: Sums; count: number; orders: number; code?: string }) {
   const { checkout: text } = dictionary(locale)
   const total = (
     <div className={`${row} mt-2 border-t border-line pt-3`}>
@@ -85,7 +91,7 @@ export function Totals({ locale, sums, count, orders }: { locale: Locale; sums: 
   )
   return (
     <>
-      <Fees locale={locale} sums={sums} total={total} count={count} />
+      <Fees locale={locale} sums={sums} total={total} count={count} code={code} />
       <p className="mt-2 text-sm text-muted">
         {fill(orders === 1 ? text.ordersOne : text.orders, { count: orders })}. {text.perShop}
       </p>

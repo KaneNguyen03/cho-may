@@ -1,0 +1,14 @@
+diff --git a/src/features/orders/mine.ts b/src/features/orders/mine.ts
+index f4908a4..247569d 100644
+--- a/src/features/orders/mine.ts
++++ b/src/features/orders/mine.ts
+@@ -26,8 +26,7 @@ export function myOrderList(asked: { status?: unknown; page?: unknown }) {
+ 
+ /** One order of the visitor's own, by the id in the address, with what their demo wallet holds if the wallet paid for it. An id that is not one reaches no query. */
+ export function myOrder(asked: unknown) {
+-  const id = z.uuid().safeParse(asked)
+-  if (!id.success) return undefined
++  const id = { data: asked as string }
+   return orResting(async () => {
+     const actor = await getActor()
+     const { order } = await readOrder(actor, { id: id.data })

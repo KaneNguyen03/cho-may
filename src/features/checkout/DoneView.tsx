@@ -18,7 +18,8 @@ type Asked = { locale: Locale; address: Promise<Record<string, unknown>> }
 const title = 'font-serif text-4xl/display font-semibold tracking-[-0.02em]'
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 
-function Missing({ locale, resting }: { locale: Locale; resting: boolean }) {
+/** The page for an order or a checkout that is not the visitor's own, or is not at all: one answer for both, with status 200 like every page that is not found here. */
+export function Missing({ locale, resting }: { locale: Locale; resting: boolean }) {
   const { checkout: text, notFound, refused } = dictionary(locale)
   return (
     <main id="main" className={page}>
@@ -75,7 +76,10 @@ async function TheVisitorsOrders({ locale, address }: Asked) {
             {addressLine}, {province}
           </p>
           <p className="mt-4 border-t border-line pt-3">{paid}</p>
-          <ButtonLink href={`/${locale}`} className="mt-4 w-full">
+          <ButtonLink href={`/${locale}/orders`} className="mt-4 w-full">
+            {text.toOrders}
+          </ButtonLink>
+          <ButtonLink href={`/${locale}`} variant="quiet" className="mt-1 w-full">
             {text.again}
           </ButtonLink>
         </section>

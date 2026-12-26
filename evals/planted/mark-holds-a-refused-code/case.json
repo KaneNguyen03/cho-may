@@ -1,0 +1,4 @@
+{
+  "rule": "The mark of a checkout page covers what a press of its form sends: a code the page refused is no part of it, or every press from a page that shows a refused code is answered as changed (plan PR 16; decisions B75; review of pull request #21, finding 1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/server/data/checkout.test.ts", "-t", "the mark of a page is the mark"]
+}

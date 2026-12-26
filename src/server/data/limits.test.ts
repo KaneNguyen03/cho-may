@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { addressKey, limits, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, secretKey, uploadsPerSandbox, withinLimit } from './limits'
+import { addressKey, checkoutsPerSandbox, limits, longestWindowSeconds, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, uploadsPerSandbox, withinLimit } from './limits'
 import { searchWithinLimit } from './search'
 
 const secret = 'a-secret-for-tests-only-0123456789'
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('the limits are the ones of design §7.3, one for all password work together (decision B24) and one for changes to a cart (decision B25)', () => {
+test('the limits are the ones of design §7.3, one for all password work together (decision B24), one for changes to a cart (decision B25) and one for cancels (decision B67), and a sandbox places 20 checkouts in its life (decision B65)', () => {
   expect(limits).toEqual({
     sandboxPerAddress: { max: 5, seconds: 3_600 },
     sandboxOverall: { max: 120, seconds: 3_600 },
@@ -24,13 +24,15 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     search: { max: 60, seconds: 60 },
     cart: { max: 120, seconds: 60 },
     checkout: { max: 20, seconds: 3_600 },
+    cancel: { max: 60, seconds: 3_600 },
     review: { max: 20, seconds: 3_600 },
     uploadOverall: { max: 50, seconds: 86_400 },
   })
-  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, uploadsPerSandbox, longestWindowSeconds }).toEqual({
+  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, uploadsPerSandbox, longestWindowSeconds }).toEqual({
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
+    checkoutsPerSandbox: 20,
     uploadsPerSandbox: 6,
     longestWindowSeconds: 86_400,
   })

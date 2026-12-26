@@ -43,6 +43,13 @@
       "when": 1798290571195,
       "tag": "0005_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798307481058,
+      "tag": "0006_vouchers",
+      "breakpoints": true
     }
   ]
 }

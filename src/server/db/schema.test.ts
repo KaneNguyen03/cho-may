@@ -21,7 +21,7 @@ const structure = sql`
   from information_schema.columns where table_schema = 'public'
   union all
   select 'constraint', conrelid::regclass || '.' || conname, pg_get_constraintdef(oid)
-  from pg_constraint where connamespace = 'public'::regnamespace
+  from pg_constraint where connamespace = 'public'::regnamespace and contype <> 't'
   union all
   select 'index', indexname, indexdef from pg_indexes where schemaname = 'public'
   union all
@@ -74,6 +74,21 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
     }
   })
 
+  test('the rules a migration writes by hand, which the schema cannot say, are these triggers: three checked when a transaction commits, five at once', async () => {
+    const written = await database.db.execute(sql`
+      select tgrelid::regclass::text || '.' || tgname as name, tgdeferrable as at_commit, proname::text as runs
+      from pg_trigger join pg_proc on pg_proc.oid = tgfoid where not tgisinternal order by 1`)
+    expect(written.rows).toEqual([
+      { name: 'checkouts.checkouts_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
+      { name: 'order_items.order_items_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
+      { name: 'orders.orders_add_up', at_commit: true, runs: 'order_adds_up' },
+      { name: 'orders.orders_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
+      { name: 'users.users_wallet_is_its_entries', at_commit: true, runs: 'wallet_is_the_sum_of_its_entries' },
+      { name: 'wallet_entries.wallet_entries_add_up_to_the_wallet', at_commit: true, runs: 'wallet_is_the_sum_of_its_entries' },
+      { name: 'wallet_entries.wallet_entries_only_added', at_commit: false, runs: 'wallet_entry_stays_as_written' },
+    ])
+  })
+
   test('the migrations after the first keep the rows a live database already has', async () => {
     const live = await emptyDatabase()
     const firstOnly = mkdtempSync(join(tmpdir(), 'first-migration-'))
@@ -106,6 +121,39 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
       await expect(unfolded).rejects.toMatchObject({ cause: { column: 'title_folded' } })
     } finally {
       rmSync(firstOnly, { recursive: true, force: true })
+      await live.close()
+    }
+  })
+
+  test('the migration that adds the codes gives a live wallet that held more than its ledger the entry it lacked, leaves a wallet that adds up alone, and the wallet can then be paid from', async () => {
+    const live = await emptyDatabase()
+    const before = mkdtempSync(join(tmpdir(), 'before-the-codes-'))
+    try {
+      cpSync(fileURLToPath(new URL('./migrations', import.meta.url)), before, { recursive: true })
+      const journal = JSON.parse(readFileSync(join(before, 'meta/_journal.json'), 'utf8'))
+      expect(journal.entries[6].tag).toBe('0006_vouchers')
+      writeFileSync(join(before, 'meta/_journal.json'), JSON.stringify({ ...journal, entries: journal.entries.slice(0, 6) }))
+      await migrate(live.db, { migrationsFolder: before })
+      await live.db.execute(sql`
+        with place as (insert into sandboxes (expires_at) values (now() + interval '1 day') returning id),
+        people as (
+          insert into users (sandbox_id, email, display_name, role, wallet_vnd)
+          select id, name || '@example.com', name, 'buyer', held from place, (values ('copied-without-its-entry', 2000000), ('adds-up', 500), ('part', 900), ('empty', 0)) as each (name, held)
+          returning sandbox_id, id, display_name)
+        insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason)
+        select sandbox_id, id, 500, 'seed' from people where display_name in ('adds-up', 'part')`)
+      await applyMigrations(live.url)
+      const ledger = sql`select display_name as who, wallet_vnd as holds, array(select amount_vnd from wallet_entries e where e.sandbox_id = u.sandbox_id and e.user_id = u.id order by amount_vnd) as entries from users u order by 1`
+      expect((await live.db.execute(ledger)).rows).toEqual([
+        { who: 'adds-up', holds: 500, entries: [500] },
+        { who: 'copied-without-its-entry', holds: 2_000_000, entries: [2_000_000] },
+        { who: 'empty', holds: 0, entries: [] },
+        { who: 'part', holds: 900, entries: [400, 500] },
+      ])
+      await expect(live.db.execute(sql`update users set wallet_vnd = wallet_vnd - 1 where display_name = 'part'`)).rejects.toMatchObject(refusedBy('users_wallet_is_its_entries'))
+      expect((await live.db.execute(sql`select count(*)::int as held from checkouts where voucher_id is not null`)).rows).toEqual([{ held: 0 }])
+    } finally {
+      rmSync(before, { recursive: true, force: true })
       await live.close()
     }
   })

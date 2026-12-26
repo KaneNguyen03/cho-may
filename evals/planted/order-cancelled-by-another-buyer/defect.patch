@@ -1,0 +1,13 @@
+diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
+index c0f8d72..e54ebc1 100644
+--- a/src/server/data/orders.ts
++++ b/src/server/data/orders.ts
+@@ -129,7 +129,7 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db:
+       .select({ status: orders.status, totalVnd: orders.totalVnd, paymentStatus: orders.paymentStatus, paymentMethod: checkouts.paymentMethod })
+       .from(orders)
+       .innerJoin(checkouts, ofItsCheckout)
+-      .where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id), eq(checkouts.buyerId, actor.userId)))
++      .where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
+       .for('no key update', { of: orders })
+     if (!order) throw new Refusal('missing')
+     if (order.status === 'cancelled') return { cancelled: id }

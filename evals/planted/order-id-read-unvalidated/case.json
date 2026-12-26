@@ -1,0 +1,4 @@
+{
+  "rule": "The id of an order comes from the address, typed by anybody: it is held to a UUID before any query is made with it (plan PR 16; design §7.1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/orders/mine.test.ts", "-t", "reaches no query"]
+}

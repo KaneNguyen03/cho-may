@@ -1,0 +1,13 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 1e12608..87588d1 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -141,7 +141,7 @@ async function answeredWith(db: Database, actor: Actor, key: string): Promise<Ch
+     .from(checkouts)
+     .where(and(eq(checkouts.sandboxId, actor.sandboxId), eq(checkouts.buyerId, actor.userId), eq(checkouts.idempotencyKey, key), shopping(actor)))
+   if (!first) return undefined
+-  return first.refilled ? { refused: 'placed' } : { checkout: { id: first.id, paymentMethod: first.paymentMethod, totalVnd: first.totalVnd } }
++  return { checkout: { id: first.id, paymentMethod: first.paymentMethod, totalVnd: first.totalVnd } }
+ }
+ 
+ /**

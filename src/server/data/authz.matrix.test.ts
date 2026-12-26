@@ -10,9 +10,10 @@ import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
 import { readAddress } from './address'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
-import { readOrders } from './orders'
+import { cancelOrder, readOrder, readOrders } from './orders'
 import { createSandbox } from './sandbox'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
+import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
 
 vi.mock('../auth/passwords', async (original) => {
@@ -36,11 +37,15 @@ const actorOf = async (as: string | undefined, db: Database) => (as ? (await rea
 const kept = (answer: { quantity?: number; refused?: unknown }) => answer.quantity !== undefined && !answer.refused
 
 const sentTo = { recipient: 'Người nhận', phone: '0123 456 789', line: '1 ngõ Chợ Mây', province: 'Huế' }
+const anOrderOf = async (as: string | undefined, db: Database) => ({ id: (await readOrders(await actorOf(as, db), {}, db)).orders[0]?.id ?? randomUUID() })
 const matrix: Record<string, Row> = {
   'address.readAddress': { allowed: shoppers, call: async (as, db) => readAddress(await actorOf(as, db), db), done: (saved: { address?: unknown }) => Boolean(saved.address) },
   'checkout.placeOrder': { allowed: shoppers, call: async (as, db) => placeOrder(await actorOf(as, db), { key: randomUUID(), payment: 'cod', address: sentTo }, db), done: (answer: { checkout?: unknown }) => Boolean(answer.checkout) },
-  'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
+  'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), {}, db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
   'orders.readOrders': { allowed: shoppers, call: async (as, db) => readOrders(await actorOf(as, db), {}, db), done: (placed: { orders: unknown[] }) => placed.orders.length > 0 },
+  'orders.readOrder': { allowed: shoppers, call: async (as, db) => readOrder(await actorOf(as, db), await anOrderOf(as, db), db), done: (found: { order?: unknown }) => Boolean(found.order) },
+  'orders.cancelOrder': { allowed: shoppers, call: async (as, db) => cancelOrder(await actorOf(as, db), await anOrderOf(as, db), db), done: (answer: { cancelled?: string }) => Boolean(answer.cancelled) },
+  'vouchers.readVouchers': { allowed: shoppers, call: async (as, db) => readVouchers(await actorOf(as, db), db), done: (usable: { vouchers: unknown[] }) => usable.vouchers.length > 0 },
   'wallet.readWallet': { allowed: shoppers, call: async (as, db) => readWallet(await actorOf(as, db), db), done: (wallet: { balanceVnd?: number }) => wallet.balanceVnd !== undefined },
   'cart.addToCart': { allowed: shoppers, call: async (as, db) => addToCart(await actorOf(as, db), { product: 'doi-vong-tay-cham-hoa-van', quantity: 2 }, db), done: kept },
   'cart.setQuantity': { allowed: shoppers, call: async (as, db) => setQuantity(await actorOf(as, db), { product: inEveryCart, quantity: 3 }, db), done: kept },
@@ -60,6 +65,8 @@ const notInTheMatrixBecause = {
   'catalog.readCatalog': publicRead,
   'catalog.readHome': publicRead,
   'catalog.readOffer': publicRead,
+  'checkout.lockedBuyer': 'it locks the rows of the actor it is given inside the transaction of placeOrder or cancelOrder, which are rows here',
+  'checkout.seenAs': asksNothing,
   'index.databaseAnswers': 'it asks for no row, and its route answers only to CRON_SECRET',
   'index.ownOffer': 'it is a public read of the sandbox it is given, through catalog.readOffer; a page hands it the sandbox of the session',
   'index.templateCatalog': 'it reads the template only and takes no caller',
@@ -75,6 +82,7 @@ const notInTheMatrixBecause = {
   'sandbox.unlessRefused': asksNothing,
   'search.searchProducts': publicRead,
   'search.searchWithinLimit': publicRead,
+  'vouchers.voucherFor': 'it reads one code in the sandbox of the actor it is given, for readCheckout and placeOrder, which are rows here',
 }
 const source = new URL('../../', import.meta.url)
 

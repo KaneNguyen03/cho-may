@@ -1,4 +1,4 @@
-import { add, camera, expect, hat, placed, placeOrder, stockLine, summary, test, toCheckout } from './shop'
+import { add, applyCode, camera, cancelShown, expect, filter, hat, openOrder, placed, placeOrder, shown, stockLine, summary, test, toCheckout, toOrders } from './shop'
 
 const folder = process.env.E2E_SHOTS
 
@@ -52,4 +52,33 @@ test('the screens of the checkout, each at this size', async ({ page }, { projec
   await page.goto('/vi/checkout/done?id=khong-co')
   await expect(page.getByRole('heading', { level: 1, name: 'Không tìm thấy đơn hàng này' })).toBeVisible()
   await capture('confirmation-not-found')
+
+  await toOrders(page)
+  await capture('orders-one')
+  await add(page, hat.slug, 2)
+  await add(page, filter)
+  await add(page, 'xa-phong-thu-cong-dau-dua')
+  await toCheckout(page)
+  await applyCode(page, 'HETHAN')
+  await expect(page.getByRole('alert').filter({ hasText: 'Mã này đã hết hạn.' })).toBeVisible()
+  await capture('checkout-code-refused')
+  await applyCode(page, 'MAY10')
+  await expect(page.getByRole('link', { name: 'Bỏ mã' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Ví demo' }).check()
+  await capture('checkout-code-applied')
+  await placeOrder(page).click()
+  await placed(page)
+  await capture('confirmation-with-a-code')
+  await toOrders(page)
+  await capture('orders')
+  await openOrder(page, 'Mây Tre Lá')
+  await capture('order')
+  await cancelShown(page, 'Mây Tre Lá')
+  await page.screenshot({ path: `${folder}/order-cancel-dialog-${project.name}-${width}x${height}.png` })
+  await page.getByRole('dialog').getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await expect(shown(page, 'Đơn này đã hủy. Hàng đã trở lại kho.')).toBeVisible()
+  await capture('order-cancelled')
+  await page.goto('/vi/orders?status=cancelled')
+  await expect(page.getByRole('link', { name: 'Đã hủy (1)' })).toBeVisible()
+  await capture('orders-cancelled')
 })

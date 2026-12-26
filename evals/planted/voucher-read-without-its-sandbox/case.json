@@ -1,0 +1,4 @@
+{
+  "rule": "A code is looked up in the actor's own sandbox only: a code that only another sandbox has is answered exactly as a code nobody has, and takes nothing off (plan PR 16; design §4)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "only another sandbox has"]
+}

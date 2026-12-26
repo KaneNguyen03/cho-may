@@ -1,12 +1,12 @@
 diff --git a/src/i18n/en.json b/src/i18n/en.json
-index 089b1e2..a00d170 100644
+index 793f064..bea59c0 100644
 --- a/src/i18n/en.json
 +++ b/src/i18n/en.json
-@@ -49,7 +49,6 @@
+@@ -296,7 +296,6 @@
      "was": "Original price",
      "left": "{count} left",
      "fresh": "New at the stalls",
 -    "seeAll": "See all",
      "stars": "{rating} out of 5 stars",
      "sold": "{count} sold"
-   }
+   },

@@ -1,0 +1,4 @@
+{
+  "rule": "A sandbox at its bound is refused before its cart is read or anything is written: the count at the end alone would let every press write its orders and take them back (plan PR 16; decisions B76; review of pull request #21, finding 2)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "checkouts in its life"]
+}
