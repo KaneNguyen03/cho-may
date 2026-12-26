@@ -1,0 +1,12 @@
+{
+  "rule": "Stock never passes the most a product may hold: a cancel that would carry it past the bound stops there, so the seller's form can still be saved (plan PR 17; decision B87; review of pull request #22, finding 1)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "stock never passes"
+  ]
+}

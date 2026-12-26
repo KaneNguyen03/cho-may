@@ -1,0 +1,13 @@
+diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
+index 2712901..3eadb44 100644
+--- a/src/server/data/orders.ts
++++ b/src/server/data/orders.ts
+@@ -140,7 +140,7 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db:
+     await tx.select({ id: products.id }).from(products).where(ordered).orderBy(asc(products.id)).for('no key update')
+     const back = sql.join(lines.map((line) => sql`(${line.productId}::uuid, ${line.quantity}::int)`), sql`, `)
+     await tx.execute(sql`
+-      update ${products} set stock = least(${products.stock} + back.quantity, ${mostInStock}::int) from (values ${back}) as back (id, quantity)
++      update ${products} set stock = ${products.stock} + back.quantity from (values ${back}) as back (id, quantity)
+       where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = back.id`)
+     const paid = paymentStatus(order.paymentMethod, 'cancelled')
+     await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
