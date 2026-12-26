@@ -101,6 +101,29 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     expect([await add(elsewhere, hat), await add(elsewhere, box)]).toEqual([{ quantity: 1 }, { quantity: 1 }])
   })
 
+  test.each([
+    ['whose stock falls under what is asked', (actor: Actor) => sql`update products set stock = 1 where sandbox_id = ${actor.sandboxId} and slug = ${hat}`, 'most'],
+    ['that its seller hides', (actor: Actor) => sql`update products set status = 'hidden' where sandbox_id = ${actor.sandboxId} and slug = ${hat}`, 'gone'],
+    ['whose shop becomes the buyer\'s own', (actor: Actor) => sql`update shops set owner_id = ${actor.userId} where sandbox_id = ${actor.sandboxId} and slug = 'may-tre-la'`, 'own'],
+  ] as const)('a product %s after the request was let in and just before the cart is written is refused by the write itself, to add and to set', async (_, changed, why) => {
+    const justBeforeTheWrite = (actor: Actor) => {
+      let statements = 0
+      const get = (db: typeof database.db, key: string | symbol) =>
+        key !== 'execute'
+          ? Reflect.get(db, key, db)
+          : async (query: Parameters<typeof db.execute>[0]) => {
+              if (++statements === 2) await db.execute(changed(actor))
+              return db.execute(query)
+            }
+      return new Proxy(database.db, { get })
+    }
+    const [adding, setting] = [await enter(), await enter()]
+    await add(setting, hat, 2)
+    expect(await addToCart(adding, { product: hat, quantity: 5 }, justBeforeTheWrite(adding))).toEqual({ refused: why })
+    expect(await setQuantity(setting, { product: hat, quantity: 5 }, justBeforeTheWrite(setting))).toEqual({ refused: why })
+    expect([await held(adding.sandboxId), await held(setting.sandboxId)]).toEqual([[], [{ slug: hat, quantity: 2 }]])
+  })
+
   test('a seller cannot put a product of their own shop into their cart, and can put another shop\'s', async () => {
     const seller = await enter('seller')
     expect([await add(seller, hat), await add(seller, tea, 2)]).toEqual([{ refused: 'own' }, { quantity: 2 }])

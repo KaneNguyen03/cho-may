@@ -166,6 +166,7 @@
     "needsScript": "The cart needs JavaScript to show.",
     "remove": "Remove",
     "removeNamed": "Remove {name} from the cart",
+    "removed": "{name} was removed from the cart.",
     "lineTotal": "Line total",
     "shopSubtotal": "Subtotal for this shop",
     "summary": "Summary",

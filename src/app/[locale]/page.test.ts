@@ -279,7 +279,7 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
     const removed = await send('/vi/cart', 'line', { do: 'remove' }, mine)
     expect([cartOf(removed.page), removed.page.includes('Vườn Cao Nguyên</a>'), /475\.000\s₫/.test(removed.page)]).toEqual(['Giỏ hàng, 5 sản phẩm', false, true])
 
-    for (const from of [{ ...mine, origin: 'https://evil.example' }, { ...mine, origin: 'null' }, { origin: 'https://evil.example', address: '198.51.100.23' }]) {
+    for (const from of [{ ...mine, origin: 'https://evil.example' }, { ...mine, origin: 'null' }, { origin: 'https://evil.example', address: '198.51.100.23' }, { origin: 'null', address: '198.51.100.23' }]) {
       const forged = await add(hat, '1', from)
       expect([forged.status >= 400, forged.kept], from.origin).toEqual([true, ''])
     }
@@ -291,6 +291,8 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
     }
     const fromNobody = await add(hat, '0', { address: '198.51.100.25' })
     expect([fromNobody.status, fromNobody.kept, refusalOf(fromNobody.page), barOf(fromNobody.page).includes('Dùng thử ngay')]).toEqual([200, '', 'Chưa làm được việc này. Mời bạn thử lại.', true])
+    const noSuchProduct = await send(hat, 'buy', { do: 'add', quantity: '1', product: 'khong-co' }, { address: '198.51.100.26' })
+    expect([noSuchProduct.status, noSuchProduct.kept, refusalOf(noSuchProduct.page)]).toEqual([200, '', 'Món này hiện không còn bán.'])
     const aboveStock = await add('/vi/p/hop-go-kham-xa-cu', '4', mine)
     expect([aboveStock.status, refusalOf(aboveStock.page), cartOf(aboveStock.page)]).toEqual([200, 'Mỗi món mua tối đa 10, và không quá số còn trong kho.', 'Giỏ hàng, 5 sản phẩm'])
 

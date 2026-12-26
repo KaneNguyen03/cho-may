@@ -9,7 +9,7 @@ import { CartView } from './CartView'
 import { BuyBox, VisitorTools } from './Visitor'
 
 const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined }))
-vi.mock('./mine', () => ({ myCart: async () => mine.cart }))
+vi.mock('./mine', async (original) => ({ ...(await original<typeof import('./mine')>()), myCart: async () => mine.cart }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => mine.visitor, orResting: (work: () => unknown) => work() }))
 
 beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined }))
@@ -50,6 +50,7 @@ test('a cart with two shops lists the lines of each under its name, with photogr
   expect(hat.querySelector('input[name=product]')?.getAttribute('value')).toBe('non-la-co-dan-tay')
   expect(plain(page.querySelector('section[aria-labelledby=tom-tat]'))).toMatch(/^Tóm tắtTạm tính \(6 sản phẩm\)1\.967\.000 ₫Phí giao hàng và mã giảm giá/)
   expect(page.querySelector('[aria-busy]')).toBeNull()
+  expect([page.querySelector('h1')?.getAttribute('tabindex'), page.querySelector('h1 + [role=status]')?.textContent]).toEqual(['-1', ''])
 })
 
 test('the cart page has one main landmark, headings in order, an alt on every photograph and the tap target on every link and button', async () => {
@@ -98,9 +99,10 @@ test('the English cart uses English names and labels', async () => {
 test.each([
   [undefined, [], 'Đăng nhập', 'Giỏ hàng, chưa có sản phẩm', undefined],
   [{ name: 'Người mua thử' }, [line('non-la-co-dan-tay', 1)], 'Người mua thử', 'Giỏ hàng, 1 sản phẩm', '1'],
+  [{ name: 'Người mua thử' }, [line('non-la-co-dan-tay', 2, { listed: false }), line('hop-go-kham-xa-cu', 3, { stock: 1 })], 'Người mua thử', 'Giỏ hàng, 1 sản phẩm', '1'],
   [{ name: 'Tên <b>Riêng</b>' }, [line('non-la-co-dan-tay', 2), line('hong-tra-bao-loc-200-g', 10)], 'Tên <b>Riêng</b>', 'Giỏ hàng, 12 sản phẩm', '12'],
   [{}, [], 'Đăng nhập', 'Giỏ hàng, chưa có sản phẩm', undefined],
-])('the header names the visitor %j instead of asking them to sign in, and counts what their cart holds', async (visitor, lines, account, summary, badge) => {
+])('the header names the visitor %j instead of asking them to sign in, and counts what can be bought of their cart, as the cart\'s own summary does', async (visitor, lines, account, summary, badge) => {
   Object.assign(mine, { visitor, cart: { lines } })
   const tools = await shown(<VisitorTools locale="vi" />)
   const [toAccount, toCart] = [...tools.querySelectorAll('a')]

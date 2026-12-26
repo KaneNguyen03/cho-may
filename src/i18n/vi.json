@@ -166,6 +166,7 @@
     "needsScript": "Giỏ hàng cần JavaScript để hiện.",
     "remove": "Xóa",
     "removeNamed": "Xóa {name} khỏi giỏ",
+    "removed": "Đã xóa {name} khỏi giỏ.",
     "lineTotal": "Thành tiền",
     "shopSubtotal": "Tạm tính của gian hàng",
     "summary": "Tóm tắt",

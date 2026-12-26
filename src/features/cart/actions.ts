@@ -2,6 +2,7 @@
 
 import { refresh } from 'next/cache'
 import { clientAddress, getActor, keepSession, orResting, sessionHash } from '../../server/auth/actor'
+import { templateCatalogWith } from '../../server/data'
 import { addToCart, removeFromCart, setQuantity } from '../../server/data/cart'
 import { enterAs, readVisitor } from '../../server/data/users'
 
@@ -15,7 +16,9 @@ const typed = (form: FormData, field: string) => {
 async function addAsABuyer(asked: { product: string; quantity: string }) {
   const tried = await addToCart(await getActor(), asked)
   if (tried.refused !== 'nobody') return tried
-  const entered = await enterAs(await sessionHash(), 'buyer', await clientAddress())
+  const mine = await sessionHash()
+  if (!mine && !(await templateCatalogWith('products', asked.product))) return { refused: 'gone' }
+  const entered = await enterAs(mine, 'buyer', await clientAddress())
   if (!entered.session) return { refused: entered.refused ?? 'unavailable' }
   await keepSession(entered.session)
   return addToCart((await readVisitor(entered.session.tokenHash))?.actor, asked)

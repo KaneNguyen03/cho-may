@@ -87,7 +87,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     await database.db.execute(sql`
       insert into cart_items (sandbox_id, user_id, product_id, quantity)
       select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
-      where u.sandbox_id in (${a.id}, ${b.id}) and u.role <> 'admin'`)
+      where u.sandbox_id in (${a.id}, ${b.id})`)
     const as = async (sandboxId: string, who: SQL) => {
       const { tokenHash } = issueToken(new Date(Date.now() + 3_600_000))
       await database.db.execute(sql`

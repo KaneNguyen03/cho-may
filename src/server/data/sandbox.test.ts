@@ -206,6 +206,10 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
 
   test('clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else', async () => {
     const [kept, gone, alsoGone] = [await open(), await open(), await open()]
+    await database.db.execute(sql`
+      insert into cart_items (sandbox_id, user_id, product_id, quantity)
+      select u.sandbox_id, u.id, (select min(id::text)::uuid from products where sandbox_id = u.sandbox_id), 1
+      from users u where u.sandbox_id in (${kept.id}, ${gone.id}) and u.is_demo and u.role = 'buyer'`)
     await expire(gone.id)
     await expire(alsoGone.id)
     await database.db.execute(sql`insert into rate_limits values ('search:old', now() - interval '25 hours', 9), ('search:recent', now() - interval '23 hours', 9)`)
@@ -213,7 +217,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await removeExpired(database.db)).toEqual({ sandboxes: 0, counters: 0 })
     expect(await alive()).toEqual([kept.id])
     expect(await counts(templateId)).toEqual(seeded)
-    expect(await counts(kept.id)).toEqual(seeded)
+    expect(await counts(kept.id)).toEqual({ ...seeded, cart_items: 1 })
     expect(new Set(Object.values(await counts(gone.id)))).toEqual(new Set([0]))
     const counters = await rows<{ key: string }>(sql`select key from rate_limits where key like 'search:%'`)
     expect(counters).toEqual([{ key: 'search:recent' }])

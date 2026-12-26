@@ -17,13 +17,12 @@ import { pictured, ProductGrid } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 import { changeCart } from './actions'
 import { LineControls } from './LineControls'
-import { myCart } from './mine'
+import { counted, myCart } from './mine'
 
 type Shown = { locale: Locale; popular: CatalogProduct[] }
 
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 const link = 'tap inline-flex items-center decoration-1 underline-offset-4 hover:underline'
-const counted = (line: CartLine) => (line.listed ? Math.min(line.quantity, line.stock) : 0)
 const worth = (lines: CartLine[]) => lines.reduce((sum, line) => sum + (line.dealPriceVnd ?? line.priceVnd) * counted(line), 0)
 
 function Line({ line, locale }: { line: CartLine; locale: Locale }) {
@@ -34,7 +33,7 @@ function Line({ line, locale }: { line: CartLine; locale: Locale }) {
   const short = line.stock < line.quantity ? fill(text.onlyLeft, { count: line.stock }) : undefined
   const note = !line.listed ? text.unlisted : line.stock < 1 ? product.soldOut : short
   const { decrease, increase, remove } = text
-  const labels = { decrease, increase, remove, quantity: fill(text.quantityOf, { name }), removeNamed: fill(text.removeNamed, { name }) }
+  const labels = { decrease, increase, remove, quantity: fill(text.quantityOf, { name }), removeNamed: fill(text.removeNamed, { name }), removed: fill(text.removed, { name }) }
   return (
     <li className="grid grid-cols-[5.5rem_1fr] gap-4 py-4 lg:grid-cols-[7rem_1fr] lg:gap-6">
       <div>{picture && <Photo photo={picture.src} srcSet={picture.srcSet} sizes="112px" alt={line.alt ?? ''} width={400} height={500} className="aspect-4/5 w-full rounded-md bg-line object-cover" />}</div>
@@ -138,7 +137,10 @@ export function CartView({ locale, popular }: Shown) {
   return (
     <main id="main" className={page}>
       <Breadcrumbs label={catalog.trail} trail={[{ href: `/${locale}`, label: catalog.home }, { label: text.title }]} />
-      <h1 className="mt-3 font-serif text-4xl/display font-semibold tracking-[-0.02em]">{text.title}</h1>
+      <h1 tabIndex={-1} className="mt-3 font-serif text-4xl/display font-semibold tracking-[-0.02em]">
+        {text.title}
+      </h1>
+      <p role="status" className="sr-only" />
       <Suspense
         fallback={
           <div aria-busy="true">

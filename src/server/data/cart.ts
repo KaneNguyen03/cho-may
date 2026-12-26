@@ -32,36 +32,44 @@ function refusedBeforeAnyRow(actor: Actor | undefined): CartRefusal | undefined 
   return actor.role === 'admin' ? 'role' : undefined
 }
 
+async function whyNot(actor: Actor, product: string, how: 'add' | 'set', db: Database): Promise<CartRefusal> {
+  const [found] = await db
+    .select({ productId: products.id, stock: products.stock, listed, own: sql<boolean | null>`${shops.ownerId} = ${users.id}`, held: cartItems.quantity })
+    .from(users)
+    .leftJoin(products, and(eq(products.sandboxId, users.sandboxId), eq(products.slug, product)))
+    .leftJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
+    .leftJoin(cartItems, and(eq(cartItems.sandboxId, users.sandboxId), eq(cartItems.userId, users.id), eq(cartItems.productId, products.id)))
+    .where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId), shopping(actor)))
+  if (!found) return 'nobody'
+  if (!found.productId || !found.listed || (how === 'set' && !found.held)) return 'gone'
+  if (found.own) return 'own'
+  return (found.stock ?? 0) < 1 ? 'soldOut' : 'most'
+}
+
 async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'set', db: Database): Promise<CartAnswer> {
   const asked = counted.safeParse(typed)
   if (!asked.success) return { refused: 'invalid' }
   const refused = refusedBeforeAnyRow(actor)
   if (!actor || refused) return { refused }
   if (!(await withinLimit(db, 'cart', actor.sandboxId))) return { refused: 'limit' }
-  const [found] = await db
-    .select({ productId: products.id, stock: products.stock, listed, own: sql<boolean | null>`${shops.ownerId} = ${users.id}`, held: cartItems.quantity })
-    .from(users)
-    .leftJoin(products, and(eq(products.sandboxId, users.sandboxId), eq(products.slug, asked.data.product)))
-    .leftJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
-    .leftJoin(cartItems, and(eq(cartItems.sandboxId, users.sandboxId), eq(cartItems.userId, users.id), eq(cartItems.productId, products.id)))
-    .where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId), shopping(actor)))
-  if (!found) return { refused: 'nobody' }
-  const held = found.held ?? 0
-  if (!found.productId || !found.listed || (how === 'set' && !held)) return { refused: 'gone' }
-  if (found.own) return { refused: 'own' }
-  const most = Math.min(mostOfOne, found.stock ?? 0)
-  if (most < 1) return { refused: 'soldOut' }
-  const { quantity } = asked.data
-  if ((how === 'add' ? held : 0) + quantity > most) return { refused: 'most' }
-  const together = sql`${cartItems.quantity} + excluded.quantity`
+  const { product, quantity } = asked.data
+  const theLine = sql`${cartItems.sandboxId} = ${products.sandboxId} and ${cartItems.userId} = ${actor.userId} and ${cartItems.productId} = ${products.id}`
+  const inStock = sql`(select ${products.stock} from ${products} where ${products.sandboxId} = excluded.sandbox_id and ${products.id} = excluded.product_id)`
+  const together = how === 'add' ? sql`${cartItems.quantity} + excluded.quantity` : sql`excluded.quantity`
   const kept = await db.execute<{ quantity: number }>(sql`
     insert into ${cartItems} (sandbox_id, user_id, product_id, quantity)
-    select ${actor.sandboxId}::uuid, ${actor.userId}::uuid, ${found.productId}::uuid, ${quantity}::int where ${shopping(actor)}
+    select ${products.sandboxId}, ${actor.userId}::uuid, ${products.id}, ${quantity}::int
+    from ${products} join ${shops} on ${shops.sandboxId} = ${products.sandboxId} and ${shops.id} = ${products.shopId}
+    where ${products.sandboxId} = ${actor.sandboxId} and ${products.slug} = ${product}
+      and ${listed} and ${shops.ownerId} <> ${actor.userId}
+      and ${quantity}::int <= least(${mostOfOne}::int, ${products.stock})
+      and ${how === 'add' ? sql`true` : sql`exists (select 1 from ${cartItems} where ${theLine})`}
+      and ${shopping(actor)}
     on conflict (sandbox_id, user_id, product_id) do update
-      set quantity = ${how === 'add' ? together : sql`excluded.quantity`}
-      where ${how === 'add' ? sql`${together} <= ${most}::int` : sql`true`}
+      set quantity = ${together}
+      where ${together} <= least(${mostOfOne}::int, ${inStock})
     returning quantity`)
-  return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: 'most' }
+  return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: await whyNot(actor, product, how, db) }
 }
 
 /** Puts more of one product into the actor's own cart: 1 to 10 of a product in all, never more than its stock, never the actor's own product. */

@@ -7,7 +7,7 @@ import { mostOfOne } from '../../server/data/cart'
 import { HeaderTools } from '../../ui/Header'
 import { changeCart } from './actions'
 import { AddToCart } from './AddToCart'
-import { myCart } from './mine'
+import { counted, myCart } from './mine'
 
 type BuyBoxProps = { slug: string; stock: number; locale: Locale }
 
@@ -26,7 +26,7 @@ function tools(locale: Locale, name?: string, count = 0) {
 async function TheVisitorsTools({ locale }: { locale: Locale }) {
   const [visitor, { lines }] = await Promise.all([orResting(getVisitor), myCart()])
   const name = visitor && 'name' in visitor ? visitor.name : undefined
-  return tools(locale, name, lines.reduce((sum, line) => sum + line.quantity, 0))
+  return tools(locale, name, lines.reduce((sum, line) => sum + counted(line), 0))
 }
 
 export function VisitorTools({ locale }: { locale: Locale }) {
