@@ -32,6 +32,8 @@ test('the query is read from the address as typed, tidied and cut to its longest
   expect(parseSearch({ q: `${'x'.repeat(longestQuery - 1)} y` })).toBe('x'.repeat(longestQuery - 1))
   expect(Array.from(parseSearch({ q: '🍵'.repeat(200) }))).toHaveLength(longestQuery)
   expect(parseSearch({ q: '<b>"gốm"</b>' })).toBe('<b>"gốm"</b>')
+  expect(parseSearch({ q: 'gốm\u0000\u202e\u200b men\ud83d' })).toBe('gốm men')
+  expect(parseSearch({ q: '\u0000\u202e\u0007' })).toBe('')
 })
 
 test.each([undefined, null, 'q=gom', 7, [], {}, { q: ['gom', 'non'] }, { q: 7 }, { q: null }, { q: { $ne: '' } }, { Q: 'gom' }])(

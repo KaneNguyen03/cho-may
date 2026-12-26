@@ -6,7 +6,7 @@ export const closeEnough = 0.5
 export const longestQuery = 60
 
 export function tidyQuery(typed: string) {
-  return Array.from(typed.replace(/\s+/g, ' ').trim()).slice(0, longestQuery).join('').trim()
+  return Array.from(typed.replace(/[\s\p{C}]+/gu, ' ').trim()).slice(0, longestQuery).join('').trim()
 }
 
 export function foldQuery(typed: string) {
