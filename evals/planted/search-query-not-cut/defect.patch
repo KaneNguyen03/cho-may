@@ -1,8 +1,8 @@
 diff --git a/src/domain/text.ts b/src/domain/text.ts
-index 6a2f353..00e16c3 100644
+index f744646..cde2b67 100644
 --- a/src/domain/text.ts
 +++ b/src/domain/text.ts
-@@ -2,7 +2,7 @@ export const closeEnough = 0.5
+@@ -6,7 +6,7 @@ export const closeEnough = 0.5
  export const longestQuery = 60
  
  export function tidyQuery(typed: string) {

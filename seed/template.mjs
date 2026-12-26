@@ -1,4 +1,4 @@
-import { fold } from '../src/domain/text.ts'
+import { fold } from '../src/domain/fold.mjs'
 import { products } from './products.mjs'
 
 export const templateId = '00000000-0000-4000-8000-000000000000'

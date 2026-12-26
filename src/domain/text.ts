@@ -1,3 +1,7 @@
+import { fold } from './fold.mjs'
+
+export { fold }
+
 export const closeEnough = 0.5
 export const longestQuery = 60
 
@@ -7,16 +11,6 @@ export function tidyQuery(typed: string) {
 
 export function foldQuery(typed: string) {
   return fold(tidyQuery(typed))
-}
-
-export function fold(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replaceAll('đ', 'd')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
 }
 
 const wordsOf = (folded: string) => folded.split(' ').filter(Boolean)

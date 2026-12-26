@@ -18,11 +18,32 @@ type Shown = { locale: Locale; products: CatalogProduct[] }
 const title = 'font-serif text-4xl/display font-semibold tracking-[-0.02em] wrap-anywhere'
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 
+function Nothing({ locale, products }: Shown) {
+  const { search: text, home } = dictionary(locale)
+  const bestSellers = products.filter(pictured).toSorted((a, b) => b.soldCount - a.soldCount).slice(0, 4)
+  return (
+    <>
+      <div className="mt-6">
+        <EmptyState title={text.noneTitle} action={<ButtonLink href={`/${locale}/search`}>{text.browse}</ButtonLink>}>
+          {text.noneNote}
+        </EmptyState>
+      </div>
+      <section aria-labelledby="ban-chay" className="mt-12 lg:mt-18">
+        <h2 id="ban-chay" className={heading}>
+          {text.popular}
+        </h2>
+        <div className="mt-6 lg:mt-9">
+          <ProductGrid products={bestSellers} locale={locale} text={home} />
+        </div>
+      </section>
+    </>
+  )
+}
+
 function Results({ locale, products, asked }: Shown & { asked: unknown }) {
   const text = dictionary(locale)
-  const path = `/${locale}/search`
   const query = parseSearch(asked)
-  const listing = { path, query: parseQuery(asked), locale, text }
+  const listing = { path: `/${locale}/search`, query: parseQuery(asked), locale, text }
   if (!query)
     return (
       <>
@@ -31,7 +52,6 @@ function Results({ locale, products, asked }: Shown & { asked: unknown }) {
       </>
     )
   const found = matching(products, query).filter(pictured)
-  const bestSellers = products.filter(pictured).toSorted((a, b) => b.soldCount - a.soldCount).slice(0, 4)
   return (
     <>
       <p className={`mt-3 ${kickerLine}`}>{text.search.kicker}</p>
@@ -39,21 +59,7 @@ function Results({ locale, products, asked }: Shown & { asked: unknown }) {
       {found.length > 0 ? (
         <Listing {...listing} products={found} kept={{ q: query }} ownOrder={text.search.relevance} />
       ) : (
-        <>
-          <div className="mt-6">
-            <EmptyState title={text.search.noneTitle} action={<ButtonLink href={path}>{text.search.browse}</ButtonLink>}>
-              {text.search.noneNote}
-            </EmptyState>
-          </div>
-          <section aria-labelledby="ban-chay" className="mt-12 lg:mt-18">
-            <h2 id="ban-chay" className={heading}>
-              {text.search.popular}
-            </h2>
-            <div className="mt-6 lg:mt-9">
-              <ProductGrid products={bestSellers} locale={locale} text={text.home} />
-            </div>
-          </section>
-        </>
+        <Nothing locale={locale} products={products} />
       )}
     </>
   )
