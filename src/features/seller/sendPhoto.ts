@@ -1,4 +1,4 @@
-export type Sent = { upload?: string; src?: string; srcSet?: string; refused?: string }
+export type Sent = { upload?: string; src?: string; refused?: string }
 
 const longest = 1_600
 

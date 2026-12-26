@@ -85,3 +85,16 @@ test('an axe scan of the seller area finds nothing serious: what a visitor with 
   await page.goto('/vi/shop/may-tre-la')
   expect(await serious(page), 'shop page with its picture').toEqual([])
 })
+
+test('an axe scan of the product form with the upload control waiting, after a refusal and with a photograph uploaded finds nothing serious', async ({ page }) => {
+  await asSeller(page, '/products/new', 'Thêm sản phẩm')
+  await fillProduct(page, { ...basket, photos: undefined })
+  expect(await serious(page), 'the control waiting').toEqual([])
+  const file = page.locator('main form input[type=file]')
+  await file.setInputFiles({ name: 'ghi-chu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') })
+  await expect(page.getByRole('alert').filter({ hasText: 'Không đọc được tệp này.' })).toBeVisible()
+  expect(await serious(page), 'after a refusal').toEqual([])
+  await file.setInputFiles('public/catalog/gio-may-800.webp')
+  await expect(page.getByRole('status').filter({ hasText: 'Đã tải ảnh lên và thêm vào sản phẩm.' })).toBeVisible()
+  expect(await serious(page), 'with a photograph uploaded').toEqual([])
+})

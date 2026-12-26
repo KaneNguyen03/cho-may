@@ -54,7 +54,7 @@ test('a name the library does not list shows no picture, every control is a butt
 })
 
 const id = (number: number) => `00000000-0000-4000-8000-00000000000${number}`
-const stored = (number: number) => ({ photo: id(number), alt: `Ảnh bạn tải lên, số ${number}`, src: `/api/media/${id(number)}`, srcSet: `/api/media/${id(number)} 1200w` })
+const stored = (number: number) => ({ photo: id(number), alt: `Ảnh bạn tải lên, số ${number}`, src: `/api/media/${id(number)}` })
 const own = (changes: Partial<OwnPhotos> = {}): OwnPhotos => ({ held: [], left: 6, most: 6, text: words.seller, refused: words.seller.uploadRefused, ...changes })
 function uploading(theirs: OwnPhotos, chosen: string[] = [], answers: Sent[] = []) {
   const send = vi.fn(async () => answers.shift() ?? { refused: 'unavailable' })
@@ -69,7 +69,7 @@ test('without the upload there is the library and nothing else: no button to upl
 })
 
 test('a photograph that is uploaded is chosen at once, shown from the address the server gave, sent by its id, listed first in the library, and takes one of the uploads left', async () => {
-  const { container, send, choose, button } = uploading(own({ held: [stored(1)], left: 5 }), ['non-la'], [{ upload: id(2), src: `/api/media/${id(2)}`, srcSet: `/api/media/${id(2)} 1200w` }])
+  const { container, send, choose, button } = uploading(own({ held: [stored(1)], left: 5 }), ['non-la'], [{ upload: id(2), src: `/api/media/${id(2)}` }])
   expect(screen.getByText('Ảnh JPEG, PNG hoặc WebP. Chỉ bạn thấy ảnh này, trong bản demo của bạn. Còn 5 lượt tải.').tagName).toBe('P')
   choose()
   expect([screen.getByText('Đang tải ảnh lên…').getAttribute('role'), button().getAttribute('aria-busy')]).toEqual(['status', 'true'])

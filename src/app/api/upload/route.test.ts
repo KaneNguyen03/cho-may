@@ -100,7 +100,7 @@ test.each(golden.filter((each) => typeof each.expect !== 'string').map((each) =>
   const response = await sent(await build(each), { ...site, 'content-type': type, 'x-file-name': each.claims.name })
   const { upload, ...shown } = await response.json()
   expect([response.status, response.headers.get('cache-control')]).toEqual([201, 'no-store'])
-  expect(shown).toEqual({ src: `/api/media/${upload}`, srcSet: `/api/media/${upload} 1200w` })
+  expect(shown).toEqual({ src: `/api/media/${upload}` })
   expect(files()).toEqual([join(seller.sandboxId, `${upload}.webp`)])
   expect(vi.mocked(settleUpload).mock.calls).toEqual([[seller, { upload, stored: { ...(each.expect as object), bytes: expect.any(Number) } }]])
 })

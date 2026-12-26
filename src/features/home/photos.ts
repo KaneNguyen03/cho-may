@@ -1,6 +1,6 @@
 import { photos } from '../../../seed/photos.mjs'
 
-export type Picture = { src: string; srcSet: string }
+export type Picture = { src: string; srcSet?: string }
 
 const library = new Set(photos.map((credit) => credit.photo))
 
@@ -16,14 +16,16 @@ const covers: Record<string, string | undefined> = {
 }
 
 const uploaded = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
-const stored = (id: string) => ({ src: `/api/media/${id}`, srcSet: `/api/media/${id} 1200w` })
 
-/** The files of a photograph: one of the licensed library by its name there, or one a seller uploaded by its id, which only a session of its own sandbox is served. */
+/**
+ * The files of a photograph: one of the licensed library by its name there, in two sizes, or one a seller uploaded by its id,
+ * which is one file of its own size, served only to a session of its own sandbox.
+ */
 export const photo = (name: string): Picture | undefined =>
   library.has(name)
     ? { src: `/catalog/${name}-400.webp`, srcSet: `/catalog/${name}-400.webp 400w, /catalog/${name}-800.webp 800w` }
     : uploaded.test(name)
-      ? stored(name)
+      ? { src: `/api/media/${name}` }
       : undefined
 
 export const cover = (categorySlug: string) => photo(covers[categorySlug] ?? '')

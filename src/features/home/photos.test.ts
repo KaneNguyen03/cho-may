@@ -21,3 +21,9 @@ test('every photograph under CC BY is credited in the footer with its author, li
     expect(licenceUrl(credit.licence)).toBe(credit.licenceUrl)
   }
 })
+
+test('a photograph a seller uploaded is shown from the route that serves it, as one file with no second size, and anything else names no file', () => {
+  expect(photo('3f2b8c1e-5a47-4d09-9b6e-0c1d2e3f4a5b')).toEqual({ src: '/api/media/3f2b8c1e-5a47-4d09-9b6e-0c1d2e3f4a5b' })
+  for (const other of ['', 'khong-co', '../non-la', 'https://evil.example/x.png', '3F2B8C1E-5A47-4D09-9B6E-0C1D2E3F4A5B', '3f2b8c1e-5a47-4d09-9b6e-0c1d2e3f4a5b/../x', ' 3f2b8c1e-5a47-4d09-9b6e-0c1d2e3f4a5b'])
+    expect(photo(other), other).toBeUndefined()
+})

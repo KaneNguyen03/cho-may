@@ -129,3 +129,34 @@ test('the screens of the seller area, each at this size', async ({ page }, { pro
   await settled(page)
   await capture('shop-with-its-picture')
 })
+
+test('the screens of the upload control, each at this size', async ({ page }, { project }) => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+  const capture = captureWith(page, `${project.name}-${width}x${height}`)
+  await asSeller(page, '/products/new', 'Thêm sản phẩm')
+  await fillProduct(page, { ...basket, photos: [basket.photos[0]] })
+  const file = page.locator('main form input[type=file]')
+  await capture('upload-idle')
+  await file.setInputFiles({ name: 'ghi-chu.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no picture') })
+  await expect(page.getByRole('alert').filter({ hasText: 'Không đọc được tệp này.' })).toBeVisible()
+  await capture('upload-refused')
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/api/upload', async (route) => {
+    await held
+    await route.continue()
+  })
+  await file.setInputFiles('public/catalog/non-la-800.webp')
+  await expect(page.getByRole('status').filter({ hasText: 'Đang tải ảnh lên…' })).toBeVisible()
+  await capture('upload-sending')
+  release()
+  await expect(page.getByRole('status').filter({ hasText: 'Đã tải ảnh lên và thêm vào sản phẩm.' })).toBeVisible()
+  await capture('upload-done')
+  await page.getByRole('button', { name: 'Chọn ảnh từ thư viện' }).click()
+  await expect(page.getByRole('dialog', { name: 'Thư viện ảnh' })).toBeVisible()
+  await capture('upload-in-the-library', false)
+  await page.getByRole('dialog', { name: 'Thư viện ảnh' }).getByRole('button', { name: 'Xong' }).click()
+  await page.getByRole('button', { name: 'Gửi duyệt' }).click()
+  await expect(productRow(page, basket.name)).toContainText('Chờ duyệt')
+  await capture('upload-in-the-product-list')
+})

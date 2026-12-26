@@ -7,7 +7,7 @@ import { Photo } from '../../ui/Photo'
 import { Upload, type UploadState } from '../../ui/Upload'
 import type { Sent } from './sendPhoto'
 
-export type LibraryPhoto = { photo: string; alt: string; src: string; srcSet: string }
+export type LibraryPhoto = { photo: string; alt: string; src: string; srcSet?: string }
 export type OwnPhotos = {
   held: LibraryPhoto[]
   left: number
@@ -46,10 +46,10 @@ export function PhotoPicker({ name, label, hint, error, library, chosen: before,
   async function take(file: File) {
     if (!own || !send) return
     setSending({ is: 'sending' })
-    const { upload, src, srcSet = '', refused = 'unavailable' } = await send(file)
+    const { upload, src, refused = 'unavailable' } = await send(file)
     if (refused === 'full') setLeft(0)
     if (!upload || !src) return setSending({ is: 'refused', said: own.refused[said[refused] ?? 'unfit'] })
-    setMine((now) => [...now, { photo: upload, alt: counted(own.text.ownPhoto, { number: now.length + 1 }), src, srcSet }])
+    setMine((now) => [...now, { photo: upload, alt: counted(own.text.ownPhoto, { number: now.length + 1 }), src }])
     setChosen((now) => (now.length < most ? [...now, upload] : now))
     setLeft((now) => Math.max(0, now - 1))
     setSending({ is: 'done', said: own.text.uploaded })
