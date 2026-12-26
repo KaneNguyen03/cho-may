@@ -4,7 +4,7 @@ import { products } from '../../../seed/products.mjs'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { readHome } from './catalog'
+import { readCatalog, readHome } from './catalog'
 
 const otherSandbox = '00000000-0000-4000-8000-0000000000ff'
 const slugs = (rows: { slug: string }[]) => rows.map((row) => row.slug)
@@ -42,6 +42,31 @@ test.skipIf(noDatabase)('the template home has the eight categories, six deals a
   expect(home.fresh[0]).toMatchObject({ photo: firstFresh.photo, titleEn: firstFresh.title_en, soldCount: firstFresh.sold_count ?? 0 })
 })
 
+test.skipIf(noDatabase)('the template catalogue has every category, shop and product of the seed, newest first', async () => {
+  const catalog = await readCatalog(database.db, templateId)
+  expect(slugs(catalog.categories)).toEqual(template.categories.map((category) => category.slug))
+  expect(catalog.shops).toEqual(template.shops.map(({ slug, name, description, province }) => ({ slug, name, description, province })))
+  expect(slugs(catalog.products)).toEqual(seeded(all))
+  expect(catalog.products[0]).toEqual({
+    slug: firstDeal.slug,
+    title: firstDeal.title,
+    titleEn: firstDeal.title_en,
+    description: firstDeal.description,
+    descriptionEn: firstDeal.description_en,
+    priceVnd: firstDeal.price_vnd,
+    dealPriceVnd: firstDeal.deal_price_vnd,
+    stock: firstDeal.stock,
+    ratingSum: firstDeal.rating_sum,
+    ratingCount: firstDeal.rating_count,
+    soldCount: firstDeal.sold_count,
+    category: firstDeal.category,
+    shop: firstDeal.shop,
+    province: template.shops.find((shop) => shop.slug === firstDeal.shop)?.province,
+    photos: [{ photo: firstDeal.photo, alt: firstDeal.alt }],
+  })
+  expect(catalog.products.map((product) => product.photos)).toEqual(products.map(({ photo, alt }) => [{ photo, alt }]))
+})
+
 test.skipIf(noDatabase)('a product with a second photograph is listed once, with its first one', async () => {
   await database.db.execute(sql`
     insert into product_images (sandbox_id, product_id, position, kind, path, width, height, alt)
@@ -50,6 +75,12 @@ test.skipIf(noDatabase)('a product with a second photograph is listed once, with
   const home = await readHome(database.db, templateId)
   expect(slugs(home.fresh)).toEqual(fresh())
   expect(home.fresh[0]).toMatchObject({ slug: firstFresh.slug, photo: firstFresh.photo })
+  const catalog = await readCatalog(database.db, templateId)
+  expect(slugs(catalog.products)).toEqual(seeded(all))
+  expect(catalog.products.find((product) => product.slug === firstFresh.slug)?.photos).toEqual([
+    { photo: firstFresh.photo, alt: firstFresh.alt },
+    { photo: 'gio-may', alt: 'Ảnh thứ hai' },
+  ])
 })
 
 test.skipIf(noDatabase)('home lists only active products of active shops, and only from the sandbox asked for', async () => {
@@ -80,4 +111,12 @@ test.skipIf(noDatabase)('home lists only active products of active shops, and on
   expect(slugs(other.deals)).toEqual(deals())
   expect(slugs(other.fresh)).toEqual(fresh())
   expect(await readHome(database.db, '00000000-0000-4000-8000-0000000000aa')).toEqual({ categories: [], deals: [], fresh: [] })
+
+  const catalog = await readCatalog(database.db, templateId)
+  expect(slugs(catalog.products)).toEqual(seeded((product) => !gone(product)))
+  expect(slugs(catalog.shops)).toEqual(template.shops.map((shop) => shop.slug).filter((slug) => slug !== 'tiem-pho-nho'))
+  const copied = await readCatalog(database.db, otherSandbox)
+  expect(slugs(copied.products)).toEqual(seeded(all))
+  expect(slugs(copied.shops)).toEqual(template.shops.map((shop) => shop.slug))
+  expect(await readCatalog(database.db, '00000000-0000-4000-8000-0000000000aa')).toEqual({ categories: [], shops: [], products: [] })
 })

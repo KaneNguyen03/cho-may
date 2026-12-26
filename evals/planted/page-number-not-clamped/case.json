@@ -1,0 +1,4 @@
+{
+  "rule": "A page number past the last page shows the last page (plan PR 8, page bounds)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/catalog/listing.test.ts"]
+}

@@ -39,6 +39,55 @@
     "fonts": "Fonts",
     "fontsNote": "Fraunces and Be Vietnam Pro, under the SIL Open Font License 1.1, downloaded when the site is built and served from the site itself."
   },
+  "catalog": {
+    "trail": "Breadcrumb",
+    "home": "Home",
+    "counted": "{count} products",
+    "countedOne": "{count} product",
+    "sort": "Sort",
+    "sorts": {
+      "newest": "Newest",
+      "best-selling": "Best selling",
+      "rating": "Top rated",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    },
+    "filters": "Filters",
+    "filtersOn": "Filters ({count})",
+    "close": "Close filters",
+    "price": "Price range",
+    "anyPrice": "Any price",
+    "under": "Under {below}",
+    "between": "{from} to under {below}",
+    "over": "{from} and over",
+    "only": "Show only",
+    "inStock": "In stock",
+    "rated": "{rating} stars and up",
+    "apply": "Show results",
+    "clear": "Clear filters",
+    "pages": "Pages",
+    "previous": "← Previous",
+    "next": "Next →",
+    "page": "Page {page} of {pages}",
+    "emptyTitle": "Nothing matches these filters",
+    "emptyNote": "Try a wider price range or fewer conditions.",
+    "shop": "Shop",
+    "shipsFrom": "Ships from {province}"
+  },
+  "product": {
+    "photos": "Product photos",
+    "photo": "Photo {number}",
+    "inStock": "{count} in stock",
+    "soldOut": "Sold out",
+    "description": "Description",
+    "visitShop": "Visit the shop",
+    "related": "More in this category"
+  },
+  "notFound": {
+    "title": "This page is not here",
+    "note": "The address may have changed, or the item is no longer for sale.",
+    "home": "Back to the home page"
+  },
   "home": {
     "categories": "Categories",
     "kicker": "The year-end market",

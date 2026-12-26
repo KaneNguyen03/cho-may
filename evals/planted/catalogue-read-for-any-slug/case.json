@@ -1,0 +1,4 @@
+{
+  "rule": "A slug the seeded template does not list never reaches the catalogue query (plan PR 8; design §10.2)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/server/data/index.test.ts"]
+}
