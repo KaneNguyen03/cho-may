@@ -19,11 +19,16 @@ const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
 }
 const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and cart.test.ts from a second sandbox with a cart of its own'
+const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
+  'address.readAddress': ofCheckout,
   'cart.addToCart': byTheActor,
   'cart.readCart': byTheActor,
   'cart.removeFromCart': byTheActor,
   'cart.setQuantity': byTheActor,
+  'cart.shopping': 'it builds the condition the cart and the checkout carry and asks nothing itself',
+  'checkout.placeOrder': ofCheckout,
+  'checkout.readCheckout': ofCheckout,
   'index.databaseAnswers': 'it asks for no row',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
@@ -31,6 +36,7 @@ const notTriedBecause = {
   'limits.addressKey': 'it asks the database nothing',
   'limits.secretKey': 'it asks the database nothing',
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
+  'orders.readOrders': ofCheckout,
   'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
   'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
@@ -42,6 +48,7 @@ const notTriedBecause = {
   'users.signIn': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.signOut': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.startOver': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'wallet.readWallet': ofCheckout,
 }
 const outsideTheDataLayer = {
   'actor.clientAddress': 'it reads one header of the request',
@@ -62,8 +69,8 @@ const outsideTheDataLayer = {
 const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
-const seeded = { ...copied, sessions: 0, cart_items: 0 }
+const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2 }
+const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
@@ -358,7 +365,8 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       const { rows } = await one(sql`
         select 1 + (select count(*) from users where sandbox_id = s.id) + (select count(*) from shops where sandbox_id = s.id)
           + (select count(*) from categories where sandbox_id = s.id) + (select count(*) from products where sandbox_id = s.id)
-          + (select count(*) from product_images where sandbox_id = s.id) as rows
+          + (select count(*) from product_images where sandbox_id = s.id) + (select count(*) from addresses where sandbox_id = s.id)
+          + (select count(*) from wallet_entries where sandbox_id = s.id) as rows
         from sandboxes s where not is_template limit 1`)
       await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
       const started = performance.now()

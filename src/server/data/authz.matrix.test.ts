@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { sql, type SQL } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -6,9 +7,13 @@ import { templateId } from '../../../seed/template.mjs'
 import { hashPassword } from '../auth/passwords'
 import { issueToken } from '../auth/session'
 import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
+import { readAddress } from './address'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
+import { placeOrder, readCheckout } from './checkout'
+import { readOrders } from './orders'
 import { createSandbox } from './sandbox'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
+import { readWallet } from './wallet'
 
 vi.mock('../auth/passwords', async (original) => {
   const real = await original<typeof import('../auth/passwords')>()
@@ -30,7 +35,13 @@ const inEveryCart = 'luoc-go-thi-cong'
 const actorOf = async (as: string | undefined, db: Database) => (as ? (await readVisitor(as, db))?.actor : undefined)
 const kept = (answer: { quantity?: number; refused?: unknown }) => answer.quantity !== undefined && !answer.refused
 
+const sentTo = { recipient: 'Người nhận', phone: '0123 456 789', line: '1 ngõ Chợ Mây', province: 'Huế' }
 const matrix: Record<string, Row> = {
+  'address.readAddress': { allowed: shoppers, call: async (as, db) => readAddress(await actorOf(as, db), db), done: (saved: { address?: unknown }) => Boolean(saved.address) },
+  'checkout.placeOrder': { allowed: shoppers, call: async (as, db) => placeOrder(await actorOf(as, db), { key: randomUUID(), payment: 'cod', address: sentTo }, db), done: (answer: { checkout?: unknown }) => Boolean(answer.checkout) },
+  'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
+  'orders.readOrders': { allowed: shoppers, call: async (as, db) => readOrders(await actorOf(as, db), {}, db), done: (placed: { orders: unknown[] }) => placed.orders.length > 0 },
+  'wallet.readWallet': { allowed: shoppers, call: async (as, db) => readWallet(await actorOf(as, db), db), done: (wallet: { balanceVnd?: number }) => wallet.balanceVnd !== undefined },
   'cart.addToCart': { allowed: shoppers, call: async (as, db) => addToCart(await actorOf(as, db), { product: 'doi-vong-tay-cham-hoa-van', quantity: 2 }, db), done: kept },
   'cart.setQuantity': { allowed: shoppers, call: async (as, db) => setQuantity(await actorOf(as, db), { product: inEveryCart, quantity: 3 }, db), done: kept },
   'cart.removeFromCart': { allowed: shoppers, call: async (as, db) => removeFromCart(await actorOf(as, db), { product: inEveryCart }, db), done: kept },
@@ -45,6 +56,7 @@ const matrix: Record<string, Row> = {
 const publicRead = 'it is a public read of one sandbox, tried from another sandbox in sandbox.test.ts'
 const asksNothing = 'it asks the database nothing itself'
 const notInTheMatrixBecause = {
+  'cart.shopping': asksNothing,
   'catalog.readCatalog': publicRead,
   'catalog.readHome': publicRead,
   'index.databaseAnswers': 'it asks for no row, and its route answers only to CRON_SECRET',
@@ -84,10 +96,12 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     const [a, b] = [await createSandbox('203.0.113.1', database.db), await createSandbox('203.0.113.2', database.db)]
     if ('refused' in a || 'refused' in b) throw new Error('no sandbox for the test')
     await database.db.execute(sql`insert into users (sandbox_id, email, password_hash, display_name, role) values (${a.id}, 'b@chomay.example', ${passwordHash}, 'Người mua B', 'buyer')`)
-    await database.db.execute(sql`
-      insert into cart_items (sandbox_id, user_id, product_id, quantity)
-      select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
-      where u.sandbox_id in (${a.id}, ${b.id})`)
+    const fillEveryCart = () =>
+      database.db.execute(sql`
+        insert into cart_items (sandbox_id, user_id, product_id, quantity)
+        select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
+        where u.sandbox_id in (${a.id}, ${b.id}) on conflict do nothing`)
+    await fillEveryCart()
     const as = async (sandboxId: string, who: SQL) => {
       const { tokenHash } = issueToken(new Date(Date.now() + 3_600_000))
       await database.db.execute(sql`
@@ -105,6 +119,9 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
       adminA: await as(a.id, demo('admin')),
       adminElsewhere: await as(b.id, demo('admin')),
     }
+    for (const buying of [...shoppers.map((caller) => sessions[caller]), await as(b.id, demo('buyer'))])
+      expect(await placeOrder(await actorOf(buying, database.db), { key: randomUUID(), payment: 'cod', address: sentTo }, database.db)).toHaveProperty('checkout')
+    await fillEveryCart()
     return { a: a.id, b: b.id, sessions, home: (caller: Caller) => (caller === 'nobody' ? undefined : caller === 'adminElsewhere' ? b.id : a.id) }
   }
 
