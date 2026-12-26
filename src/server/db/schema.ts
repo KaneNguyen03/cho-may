@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   boolean,
   check,
   foreignKey,
@@ -20,6 +21,10 @@ export const userStatus = pgEnum('user_status', ['active', 'suspended'])
 export const shopStatus = pgEnum('shop_status', ['pending', 'active', 'rejected', 'suspended'])
 export const productStatus = pgEnum('product_status', ['draft', 'pending', 'active', 'rejected', 'hidden'])
 export const imageKind = pgEnum('image_kind', ['library', 'upload'])
+export const orderStatus = pgEnum('order_status', ['pending', 'confirmed', 'shipping', 'delivered', 'cancelled'])
+export const paymentMethod = pgEnum('payment_method', ['cod', 'wallet'])
+export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'refunded'])
+export const walletReason = pgEnum('wallet_reason', ['seed', 'payment', 'refund'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -228,5 +233,168 @@ export const cartItems = pgTable(
       foreignColumns: [products.sandboxId, products.id],
     }).onDelete('cascade'),
     check('cart_items_quantity_one_to_ten', sql`${table.quantity} between 1 and 10`),
+  ],
+)
+
+const totals = () => ({
+  subtotalVnd: integer('subtotal_vnd').notNull(),
+  discountVnd: integer('discount_vnd').notNull(),
+  shippingVnd: integer('shipping_vnd').notNull(),
+  totalVnd: integer('total_vnd').notNull(),
+})
+type Totals = { [Part in keyof ReturnType<typeof totals>]: AnyPgColumn }
+const totalAddsUp = (table: Totals) => sql`${table.totalVnd} = ${table.subtotalVnd} - ${table.discountVnd} + ${table.shippingVnd}`
+const partsInRange = (table: Totals) =>
+  sql`${table.subtotalVnd} > 0 and ${table.discountVnd} between 0 and ${table.subtotalVnd} and ${table.shippingVnd} >= 0`
+const ofUser = (name: string, table: { sandboxId: AnyPgColumn }, column: AnyPgColumn) =>
+  foreignKey({ name, columns: [table.sandboxId, column], foreignColumns: [users.sandboxId, users.id] })
+
+export const addresses = pgTable(
+  'addresses',
+  {
+    ...inSandbox(),
+    userId: uuid('user_id').notNull(),
+    recipient: text('recipient').notNull(),
+    phone: text('phone').notNull(),
+    line: text('line').notNull(),
+    province: text('province').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('addresses_one_per_user').on(table.sandboxId, table.userId),
+    ofUser('addresses_user', table, table.userId).onDelete('cascade'),
+  ],
+)
+
+export const checkouts = pgTable(
+  'checkouts',
+  {
+    ...inSandbox(),
+    buyerId: uuid('buyer_id').notNull(),
+    idempotencyKey: uuid('idempotency_key').notNull(),
+    paymentMethod: paymentMethod('payment_method').notNull(),
+    ...totals(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('checkouts_key_per_buyer').on(table.sandboxId, table.buyerId, table.idempotencyKey),
+    ofUser('checkouts_buyer', table, table.buyerId).onDelete('restrict'),
+    check('checkouts_total_adds_up', totalAddsUp(table)),
+    check('checkouts_parts_in_range', partsInRange(table)),
+  ],
+)
+
+export const orders = pgTable(
+  'orders',
+  {
+    ...inSandbox(),
+    checkoutId: uuid('checkout_id').notNull(),
+    shopId: uuid('shop_id').notNull(),
+    status: orderStatus('status').notNull().default('pending'),
+    paymentStatus: paymentStatus('payment_status').notNull(),
+    ...totals(),
+    recipient: text('recipient').notNull(),
+    phone: text('phone').notNull(),
+    addressLine: text('address_line').notNull(),
+    province: text('province').notNull(),
+    cancelReason: text('cancel_reason'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('orders_one_per_shop_in_a_checkout').on(table.sandboxId, table.checkoutId, table.shopId),
+    foreignKey({
+      name: 'orders_checkout',
+      columns: [table.sandboxId, table.checkoutId],
+      foreignColumns: [checkouts.sandboxId, checkouts.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      name: 'orders_shop',
+      columns: [table.sandboxId, table.shopId],
+      foreignColumns: [shops.sandboxId, shops.id],
+    }).onDelete('restrict'),
+    check('orders_total_adds_up', totalAddsUp(table)),
+    check('orders_parts_in_range', partsInRange(table)),
+  ],
+)
+
+const ofOrder = (name: string, table: { sandboxId: AnyPgColumn; orderId: AnyPgColumn }) =>
+  foreignKey({ name, columns: [table.sandboxId, table.orderId], foreignColumns: [orders.sandboxId, orders.id] })
+
+export const orderItems = pgTable(
+  'order_items',
+  {
+    ...inSandbox(),
+    orderId: uuid('order_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    title: text('title').notNull(),
+    titleEn: text('title_en'),
+    unitPriceVnd: integer('unit_price_vnd').notNull(),
+    quantity: integer('quantity').notNull(),
+    lineTotalVnd: integer('line_total_vnd').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('order_items_one_line_per_product').on(table.sandboxId, table.orderId, table.productId),
+    ofOrder('order_items_order', table).onDelete('cascade'),
+    foreignKey({
+      name: 'order_items_product',
+      columns: [table.sandboxId, table.productId],
+      foreignColumns: [products.sandboxId, products.id],
+    }).onDelete('restrict'),
+    check('order_items_line_total', sql`${table.lineTotalVnd} = ${table.unitPriceVnd} * ${table.quantity}`),
+    check('order_items_price_and_quantity_positive', sql`${table.unitPriceVnd} > 0 and ${table.quantity} > 0`),
+  ],
+)
+
+export const orderEvents = pgTable(
+  'order_events',
+  {
+    ...inSandbox(),
+    orderId: uuid('order_id').notNull(),
+    fromStatus: orderStatus('from_status'),
+    toStatus: orderStatus('to_status').notNull(),
+    actorId: uuid('actor_id').notNull(),
+    actorRole: userRole('actor_role').notNull(),
+    note: text('note'),
+    at: moment('at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    ofOrder('order_events_order', table).onDelete('cascade'),
+    ofUser('order_events_actor', table, table.actorId).onDelete('restrict'),
+  ],
+)
+
+export const walletEntries = pgTable(
+  'wallet_entries',
+  {
+    ...inSandbox(),
+    userId: uuid('user_id').notNull(),
+    amountVnd: integer('amount_vnd').notNull(),
+    reason: walletReason('reason').notNull(),
+    checkoutId: uuid('checkout_id'),
+    orderId: uuid('order_id'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    uniqueIndex('wallet_entries_one_payment_for_a_checkout').on(table.sandboxId, table.checkoutId).where(sql`${table.reason} = 'payment'`),
+    ofUser('wallet_entries_user', table, table.userId).onDelete('restrict'),
+    foreignKey({
+      name: 'wallet_entries_checkout',
+      columns: [table.sandboxId, table.checkoutId],
+      foreignColumns: [checkouts.sandboxId, checkouts.id],
+    }).onDelete('restrict'),
+    ofOrder('wallet_entries_order', table).onDelete('restrict'),
+    check(
+      'wallet_entries_reason_matches_what_it_moves',
+      sql`case ${table.reason}
+        when 'seed' then ${table.amountVnd} > 0 and ${table.checkoutId} is null and ${table.orderId} is null
+        when 'payment' then ${table.amountVnd} < 0 and ${table.checkoutId} is not null and ${table.orderId} is null
+        else ${table.amountVnd} > 0 and ${table.orderId} is not null
+      end`,
+    ),
   ],
 )
