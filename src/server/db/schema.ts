@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   foreignKey,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -72,6 +73,26 @@ export const users = pgTable(
     primaryKey({ columns: [table.sandboxId, table.id] }),
     uniqueIndex('users_email_per_sandbox').on(table.sandboxId, sql`lower(${table.email})`),
     check('users_wallet_not_negative', sql`${table.walletVnd} >= 0`),
+  ],
+)
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    sandboxId: uuid('sandbox_id')
+      .notNull()
+      .references(() => sandboxes.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id'),
+    expiresAt: moment('expires_at').notNull(),
+  },
+  (table) => [
+    index('sessions_of_a_sandbox').on(table.sandboxId),
+    foreignKey({
+      name: 'sessions_user',
+      columns: [table.sandboxId, table.userId],
+      foreignColumns: [users.sandboxId, users.id],
+    }).onDelete('cascade'),
   ],
 )
 

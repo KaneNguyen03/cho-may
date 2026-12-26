@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { readdirSync } from 'node:fs'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
-import { asAnotherSandbox, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
+import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
 import { readCatalog, readHome } from './catalog'
-import { addressKey, limits, sandboxesAlive } from './limits'
+import { addressKey, limits, sandboxesAlive, sandboxesAlivePerAddress } from './limits'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
 
@@ -25,25 +24,50 @@ const notTriedBecause = {
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
   'index.templateHome': 'it reads the template only and takes no sandbox',
   'limits.addressKey': 'it asks the database nothing',
+  'limits.secretKey': 'it asks the database nothing',
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
+  'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
   'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
   'sandbox.stillOpen': 'it builds the condition the reads carry and asks nothing itself',
+  'sandbox.unlessRefused': 'it runs the work it is given in one transaction and asks nothing itself',
+  'users.enterAs': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.readVisitor': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.register': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.signIn': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.signOut': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.startOver': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
 }
+const outsideTheDataLayer = {
+  'actor.clientAddress': 'it reads one header of the request',
+  'actor.dropSession': 'it writes the cookie',
+  'actor.getActor': 'it asks through users.readVisitor',
+  'actor.getVisitor': 'it asks through users.readVisitor',
+  'actor.keepSession': 'it writes the cookie',
+  'actor.sessionHash': 'it reads the cookie',
+  'bearer.sentWithTheSecret': 'it compares a header with a secret',
+  'passwords.hashPassword': 'it asks the database nothing',
+  'passwords.verifyPassword': 'it asks the database nothing',
+  'session.cookieOptions': 'it asks the database nothing',
+  'session.hashToken': 'it asks the database nothing',
+  'session.issueToken': 'it asks the database nothing',
+  'session.issuedHash': 'it asks the database nothing',
+}
+const strings = (answer: unknown): string[] =>
+  typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const seeded = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
+const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
+const seeded = { ...copied, sessions: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
-  const files = readdirSync(dataLayer, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.ts$/.test(file))
-  const exported = files.map(async (file) => {
-    const found: Record<string, unknown> = await import(new URL(file, dataLayer).href)
-    return Object.keys(found)
-      .filter((name) => typeof found[name] === 'function')
-      .map((name) => `${file.slice(0, -3)}.${name}`)
-  })
-  expect(files).toContain('catalog.ts')
-  expect((await Promise.all(exported)).flat().toSorted()).toEqual([...Object.keys(reads), ...Object.keys(notTriedBecause)].toSorted())
+  const found = await everyFunctionIn(dataLayer)
+  expect(found).toContain('catalog.readCatalog')
+  expect(found).toEqual([...Object.keys(reads), ...Object.keys(notTriedBecause)].toSorted())
+})
+
+test('src/server/auth, which lint keeps away from the database, holds only functions named here with what they do instead', { timeout: 60_000 }, async () => {
+  expect(await everyFunctionIn(new URL('../auth/', dataLayer))).toEqual(Object.keys(outsideTheDataLayer).toSorted())
 })
 
 describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', { timeout: 60_000 }, () => {
@@ -94,7 +118,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     const made = await open()
     expect(await counts(made.id)).toEqual(seeded)
     expect(await counts(templateId)).toEqual(seeded)
-    for (const table of Object.keys(seeded)) {
+    for (const table of Object.keys(copied)) {
       const of = (sandboxId: string) =>
         rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
       expect(await of(made.id), table).toEqual(await of(templateId))
@@ -130,6 +154,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     const [mine, theirs] = [await open(), await open()]
     const asThem = await asAnotherSandbox(database.db, theirs.id, read)
     expect(JSON.stringify(asThem)).toContain(strangersMark)
+    expect(strings(asThem).filter((text) => !text.endsWith(strangersMark))).toEqual([])
     expect(withoutTheMark(asThem)).toEqual(withoutTheMark(alone))
     expect(await read(mine.id)).toEqual(alone)
     expect(await read(templateId)).toEqual(alone)
@@ -176,7 +201,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await alive()).toEqual([kept.id])
     expect(await counts(templateId)).toEqual(seeded)
     expect(await counts(kept.id)).toEqual(seeded)
-    expect(Object.values(await counts(gone.id))).toEqual([0, 0, 0, 0, 0])
+    expect(new Set(Object.values(await counts(gone.id)))).toEqual(new Set([0]))
     const counters = await rows<{ key: string }>(sql`select key from rate_limits where key like 'search:%'`)
     expect(counters).toEqual([{ key: 'search:recent' }])
   })
@@ -191,7 +216,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
   test('making, changing, expiring and removing sandboxes leaves every row of the template as it was', async () => {
     const template = () =>
       Promise.all(
-        ['sandboxes', ...Object.keys(seeded)].map((table) => {
+        ['sandboxes', ...Object.keys(copied)].map((table) => {
           const key = sql.identifier(table === 'sandboxes' ? 'id' : 'sandbox_id')
           return rows(sql`select to_jsonb(each) as kept from ${sql.identifier(table)} each where ${key} = ${templateId} order by id`)
         }),
@@ -222,6 +247,30 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + 1)
   })
 
+  test('five made and ended within the hour leave no sixth for that address, whose places are all free', async () => {
+    for (let made = 1; made <= limits.sandboxPerAddress.max; made++) await expire((await open('203.0.113.200')).id)
+    expect(await createSandbox('203.0.113.200', database.db)).toEqual({ refused: 'address' })
+    await open('203.0.113.201')
+  })
+
+  test('an address holds at most five places at once, however many hours pass, and gets one back when one of its sandboxes ends', async () => {
+    const held = []
+    for (let made = 1; made <= sandboxesAlivePerAddress; made++) held.push(await open('2001:db8:1:2::1'))
+    await database.db.execute(sql`delete from rate_limits`)
+    expect(await createSandbox('2001:db8:1:2::1', database.db)).toEqual({ refused: 'address' })
+    expect(await createSandbox('2001:db8:1:ffff::9', database.db)).toEqual({ refused: 'address' })
+    await open('2001:db8:2::1')
+    await expire(held[0].id)
+    await open('2001:db8:1:3::1')
+    expect(await alive()).toHaveLength(sandboxesAlivePerAddress + 1)
+  })
+
+  test('an attempt that is refused spends none of the address\'s five and none of the hour\'s 120', async () => {
+    await database.db.execute(sql`insert into sandboxes (expires_at) select now() + interval '1 hour' from generate_series(1, ${sandboxesAlive}::int)`)
+    expect(await createSandbox('203.0.113.9', database.db)).toEqual({ refused: 'full' })
+    expect(await rows(sql`select key from rate_limits`)).toEqual([])
+  })
+
   test('sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour', async () => {
     for (let asked = 1; asked <= limits.sandboxPerAddress.max + 3; asked++) await createSandbox('203.0.113.200', database.db)
     const counted = sql`select count from rate_limits where key = 'sandboxOverall:everyone'`
@@ -229,7 +278,8 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     await database.db.execute(sql`update rate_limits set count = ${limits.sandboxOverall.max - 1} where key = 'sandboxOverall:everyone'`)
     await open('203.0.113.201')
     expect(await createSandbox('203.0.113.202', database.db)).toEqual({ refused: 'hour' })
-    expect(await rows(counted)).toEqual([{ count: limits.sandboxOverall.max + 1 }])
+    expect(await rows(counted)).toEqual([{ count: limits.sandboxOverall.max }])
+    expect(await rows(sql`select 1 from rate_limits where key = ${`sandboxPerAddress:${addressKey('203.0.113.202')}`}`)).toEqual([])
     expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + 1)
   })
 

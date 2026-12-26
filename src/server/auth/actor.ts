@@ -1,0 +1,37 @@
+import { cookies, headers } from 'next/headers'
+import { cache } from 'react'
+import { readVisitor, type Session } from '../data/users'
+import { cookieOptions, issuedHash, sessionCookie } from './session'
+
+/** The stored hash of the visitor's session, or nothing. A cookie this server did not issue never reaches the database. */
+export async function sessionHash() {
+  return issuedHash((await cookies()).get(sessionCookie)?.value)
+}
+
+/** The visitor's sandbox, and who they are in it. Asked once for each request. */
+export const getVisitor = cache(async () => {
+  const tokenHash = await sessionHash()
+  return tokenHash ? readVisitor(tokenHash) : undefined
+})
+
+/** The only way the application learns who acts: `{ sandboxId, userId, role, shopId }` from the session, or nothing. */
+export async function getActor() {
+  return (await getVisitor())?.actor
+}
+
+export async function keepSession({ token, expiresAt }: Pick<Session, 'token' | 'expiresAt'>) {
+  ;(await cookies()).set(sessionCookie, token, cookieOptions(expiresAt))
+}
+
+/** Sets the cookie empty and already ended, with its own attributes: a browser drops a `__Host-` cookie only for a Secure answer. */
+export async function dropSession() {
+  ;(await cookies()).set(sessionCookie, '', cookieOptions(new Date(0)))
+}
+
+/**
+ * The one address Vercel names for the client, which it sets itself and a client cannot: https://vercel.com/docs/headers/request-headers#x-real-ip
+ * Anything that is not one address is counted with every other such value.
+ */
+export async function clientAddress() {
+  return (await headers()).get('x-real-ip') ?? ''
+}
