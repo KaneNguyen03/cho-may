@@ -49,7 +49,7 @@ export function HeaderTools({ hrefs, labels, cartCount }: ToolsProps) {
           <path d="M4 10h16l-1.6 9a1.5 1.5 0 0 1-1.5 1.2H7.1a1.5 1.5 0 0 1-1.5-1.2L4 10z" />
           <path d="m8 10 3-6m5 6-3-6M9.5 13.5V17m2.5-3.5V17m2.5-3.5V17" />
         </svg>
-        <span className={toolLabel}>{labels.cart}</span>
+        <span className={toolLabel}>{labels.cart}</span>{' '}
         {cartCount > 0 && (
           <Badge count className="absolute top-1 right-0 lg:static">
             {cartCount}

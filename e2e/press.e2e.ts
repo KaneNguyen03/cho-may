@@ -1,0 +1,81 @@
+import { add, cartLink, expect, hat, placed, placeOrder, stockLine, summary, test, toCheckout } from './shop'
+
+const said = (page: Parameters<typeof summary>[0]) => summary(page).getByRole('alert')
+
+test('two presses of one form, sent before the first is answered, place one order', async ({ page }) => {
+  await add(page, hat.slug)
+  await toCheckout(page)
+  await page.locator('main form').evaluate((form: HTMLFormElement) => {
+    form.requestSubmit()
+    form.requestSubmit()
+  })
+  await placed(page)
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(1)
+  await page.goto(`/vi/p/${hat.slug}`)
+  await expect(stockLine(page)).toHaveText(`Còn ${hat.stock - 1} sản phẩm`)
+  await page.goto('/vi/checkout')
+  await expect(page.getByText('Giỏ hàng của bạn đang trống')).toBeVisible()
+})
+
+test('an order that went through while its answer was lost is not placed again by the next press: the same key leads to the same confirmation', async ({ page }) => {
+  await add(page, hat.slug, 2)
+  await toCheckout(page)
+  let lost = 0
+  await page.route('**/vi/checkout', async (route) => {
+    if (route.request().method() !== 'POST' || lost > 0) return route.fallback()
+    lost += 1
+    await route.fetch({ maxRedirects: 0 })
+    await route.abort()
+  })
+  await placeOrder(page).click()
+  await expect(said(page)).toHaveText('Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.')
+  await expect(page.getByRole('textbox', { name: 'Người nhận' })).toHaveValue('Người mua thử')
+  await placeOrder(page).click()
+  await placed(page)
+  expect(lost).toBe(1)
+  await page.goto(`/vi/p/${hat.slug}`)
+  await expect(stockLine(page)).toHaveText(`Còn ${hat.stock - 2} sản phẩm`)
+})
+
+test('a cart changed in another tab after the checkout was shown is not ordered: the visitor is told, sees the new sums, and orders those', async ({ page, context }) => {
+  await add(page, hat.slug)
+  await toCheckout(page)
+  await expect(summary(page)).toContainText('Tổng cộng110.000 ₫')
+  const tab = await context.newPage()
+  await add(tab, hat.slug, 1, 2)
+  await tab.close()
+
+  await placeOrder(page).click()
+  await expect(said(page)).toHaveText('Giỏ hàng, giá hoặc số hàng còn lại đã thay đổi từ lúc trang này mở ra. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.')
+  await expect(summary(page)).toContainText('Tiền hàng (2 sản phẩm)190.000 ₫')
+  await expect(summary(page)).toContainText('Tổng cộng190.000 ₫')
+  await expect(cartLink(page)).toHaveAccessibleName('Giỏ hàng, 2 sản phẩm')
+  await placeOrder(page).click()
+  await placed(page)
+  await expect(page.getByText('Bạn trả 190.000 ₫ bằng tiền mặt khi nhận hàng.')).toBeVisible()
+})
+
+test('a telephone number that is not one is refused beside its field, which takes the focus, and nothing is ordered until it is right', async ({ page }) => {
+  await add(page, hat.slug)
+  await toCheckout(page)
+  const phone = page.getByRole('textbox', { name: 'Số điện thoại' })
+  await phone.fill('123')
+  await page.getByRole('textbox', { name: 'Người nhận' }).fill('Trần Thị <b>Mây</b>')
+  await placeOrder(page).click()
+  await expect(page.getByText('Số điện thoại cần 10 hoặc 11 chữ số và bắt đầu bằng số 0.')).toBeVisible()
+  await expect(said(page)).toHaveText('Hãy xem lại các ô được đánh dấu.')
+  await expect(phone).toBeFocused()
+  await expect(phone).toHaveValue('123')
+  await expect(cartLink(page)).toHaveAccessibleName('Giỏ hàng, 1 sản phẩm')
+  await phone.fill('0912 345 678')
+  await page.getByRole('combobox', { name: 'Tỉnh, thành phố' }).selectOption('Huế')
+  await placeOrder(page).click()
+  await placed(page)
+  const sentTo = page.getByRole('region', { name: 'Giao đến' })
+  await expect(sentTo).toContainText('Trần Thị <b>Mây</b>0912 345 678')
+  await expect(sentTo).toContainText('Huế')
+  await expect(sentTo.locator('b')).toHaveCount(0)
+  await add(page, hat.slug)
+  await toCheckout(page)
+  await expect(page.getByRole('textbox', { name: 'Người nhận' })).toHaveValue('Trần Thị <b>Mây</b>')
+})

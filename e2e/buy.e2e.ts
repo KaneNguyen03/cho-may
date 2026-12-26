@@ -1,18 +1,21 @@
-import { add, anAddress, camera, cartLink, expect, hat, placed, placeOrder, stockLine, summary, test, toCheckout } from './shop'
+import { add, anAddress, camera, cartLink, choose, expect, hat, hydrated, placed, placeOrder, stockLine, summary, test, toCheckout } from './shop'
 
 test('a visitor browses, searches, adds from two shops and pays cash on delivery: two orders, an empty cart, and their own stock lowered', async ({ page, browser }) => {
   await page.goto('/vi')
   await page.getByRole('link', { name: 'Thủ công' }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Thủ công' })).toBeVisible()
   await page.getByRole('link', { name: new RegExp(hat.name) }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: hat.name })).toBeVisible()
   await expect(stockLine(page)).toHaveText(`Còn ${hat.stock} sản phẩm`)
-  await page.getByRole('button', { name: 'Thêm một' }).click()
+  await choose(page, 2)
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(page.getByText('Trong giỏ của bạn đã có 2 món này.')).toBeVisible()
+  await expect(page.getByText('Trong giỏ của bạn đã có 2 món này.').filter({ visible: true })).toBeVisible()
 
   await page.getByRole('searchbox', { name: 'Tìm sản phẩm' }).fill('ca phe')
   await page.getByRole('button', { name: 'Tìm', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /ca phe/ })).toBeVisible()
   await page.getByRole('link', { name: /Phin cà phê inox/ }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: /Phin cà phê inox/ })).toBeVisible()
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
   await expect(cartLink(page)).toHaveAccessibleName('Giỏ hàng, 3 sản phẩm')
 
@@ -22,6 +25,8 @@ test('a visitor browses, searches, adds from two shops and pays cash on delivery
   await page.getByRole('link', { name: 'Đặt hàng' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Đặt hàng' })).toBeVisible()
+  await expect(placeOrder(page)).toBeVisible()
+  await hydrated(page, 'main form')
   await expect(page.getByRole('textbox', { name: 'Người nhận' })).toHaveValue('Người mua thử')
   await expect(page.getByRole('radio', { name: 'Thanh toán khi nhận hàng' })).toBeChecked()
   await expect(summary(page)).toContainText('Tiền hàng (3 sản phẩm)279.000 ₫')

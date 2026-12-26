@@ -19,16 +19,29 @@ export const summary = (page: Page) => page.getByRole('region', { name: 'Tổng 
 export const placeOrder = (page: Page) => summary(page).getByRole('button', { name: 'Đặt hàng' })
 export const stockLine = (page: Page) => page.getByText(/^Còn \d+ sản phẩm$/).filter({ visible: true })
 
-export async function add(page: Page, slug: string, quantity = 1) {
+export const hydrated = (page: Page, selector: string) =>
+  page.waitForFunction((found) => Object.keys(document.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$')), selector)
+
+export async function choose(page: Page, quantity: number) {
+  const chosen = page.getByRole('group', { name: 'Số lượng' }).getByRole('status')
+  for (let wanted = 2; wanted <= quantity; wanted++)
+    await expect(async () => {
+      if ((await chosen.textContent()) !== String(wanted)) await page.getByRole('button', { name: 'Thêm một' }).click()
+      await expect(chosen).toHaveText(String(wanted), { timeout: 1_000 })
+    }).toPass()
+}
+
+export async function add(page: Page, slug: string, quantity = 1, held = quantity) {
   await page.goto(`/vi/p/${slug}`)
-  for (let more = 1; more < quantity; more++) await page.getByRole('button', { name: 'Thêm một' }).click()
+  await choose(page, quantity)
   await page.getByRole('button', { name: 'Thêm vào giỏ' }).click()
-  await expect(page.getByText(/Trong giỏ của bạn đã có \d+ món này\./)).toBeVisible()
+  await expect(page.getByText(`Trong giỏ của bạn đã có ${held} món này.`).filter({ visible: true })).toBeVisible()
 }
 
 export async function toCheckout(page: Page) {
   await page.goto('/vi/checkout')
   await expect(placeOrder(page)).toBeVisible()
+  await hydrated(page, 'main form')
 }
 
 export async function placed(page: Page) {

@@ -18,6 +18,8 @@ export default defineConfig({
     baseURL: origin,
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
     launchOptions: { executablePath: process.env.E2E_CHROMIUM || undefined },
   },
   projects: [
