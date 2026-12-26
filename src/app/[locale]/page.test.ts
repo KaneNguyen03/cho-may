@@ -312,9 +312,15 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
       expect([answer.status, answer.page.includes('__next_error__')], address).toEqual([200, false])
     }
     expect((await visit('/fr/cart')).status).toBeLessThan(500)
+    for (const [ahead, path] of ['2', '3', '4'].flatMap((kind) => [[kind, '/vi/cart'], [kind, hat]])) {
+      const asked = await fetch(`${base}${path}`, { headers: { rsc: '1', 'next-router-prefetch': ahead, cookie: buyerAgain.cookie } })
+      const answer = await asked.text()
+      expect([asked.status, /public|s-maxage/.test(asked.headers.get('cache-control') ?? ''), ahead !== '4' && /Tạm tính của gian hàng|đã có 5 món này/.test(answer)], `${path} asked for ahead of a visit (${ahead})`).toEqual([200, false, false])
+    }
+    await new Promise((wait) => setTimeout(wait, 1500))
     const after = await visit(hat)
     expect([cartOf(after.page), heldOf(after.page), barOf(after.page).includes('Dùng thử ngay')]).toEqual([nothing, undefined, true])
-    expect(complaints).not.toMatch(/Failed query|demo: resting|198\.51\.100/)
+    expect(complaints).not.toMatch(/Failed query|demo: resting|while prerendering|198\.51\.100/)
     for (const each of [first, other, admin, seller, buyerAgain]) expect(complaints).not.toContain(each.cookie.split('=')[1])
   } finally {
     app.kill()

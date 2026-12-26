@@ -1,12 +1,19 @@
+import { io } from 'next/cache'
 import { cookies, headers } from 'next/headers'
 import { unstable_rethrow } from 'next/navigation'
 import { cache } from 'react'
 import { readVisitor, type Session } from '../data/users'
 import { cookieOptions, issuedHash, sessionCookie } from './session'
 
-/** The stored hash of the visitor's session, or nothing. A cookie this server did not issue never reaches the database. */
+/**
+ * The stored hash of the visitor's session, or nothing. A cookie this server did not issue never reaches the database.
+ * A cookie is held against the clock, which Next.js lets a page read only once it has said the answer is for this request alone,
+ * so a page asked for ahead of a visit is never written for a visitor: https://nextjs.org/docs/messages/blocking-prerender-current-time
+ */
 export async function sessionHash() {
-  return issuedHash((await cookies()).get(sessionCookie)?.value)
+  const sent = (await cookies()).get(sessionCookie)?.value
+  if (sent) await io()
+  return issuedHash(sent)
 }
 
 /** The visitor's sandbox, and who they are in it. Asked once for each request. */

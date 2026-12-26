@@ -83,6 +83,17 @@ From plan PR 11. The rules are in [design §6.4](../design.md#64-authentication-
 - **Passwords, tokens and the cookie** are tried in `src/server/auth/*.test.ts`; sessions, limits and accounts against a real database in `src/server/data/users.test.ts`.
 - **On the built app**, `src/app/[locale]/page.test.ts` enters, switches role, registers, signs in and out and starts over through the pages' own forms, as a browser without scripts would. It holds the cookie to its attributes, three visitors to three different pages of one address, a post from another origin and a made-up cookie to a refusal, and the server's log to holding no token, password, email or address.
 
+## The cart
+
+From plan PR 12. The rules are in [design §3.1](../design.md#31-buyer), [§6.4](../design.md#64-authentication-and-role-checks) and [decisions](../decisions.md) B25 to B29.
+
+- **The rules of a cart** are tried against a real database in `src/server/data/cart.test.ts`: 1 to 10 of a product and never above its stock, also for twelve taps at the same moment; a product that is not active, of a shop that is not open, or of the seller's own shop; nobody, an admin, a suspended user, an expired sandbox and an actor who names the template; the limit of changes a minute.
+- **A cart is read from another sandbox that has a cart of its own**, with `asAnotherSandbox`, in the same file. The cart functions take an actor and never a sandbox, so they stand on the list of functions `sandbox.test.ts` does not try itself, with that reason; they are four rows of the matrix.
+- **On the built app**, the third test of `src/app/[locale]/page.test.ts` adds, changes and removes through the pages' own forms as three visitors. It holds each count and each cart to its own visitor, twice over, in the page and in the answer a script would fetch, and a post from another origin, a made-up product or quantity, an admin, a seller's own product and a sixth sandbox from one address to a refusal that is written on the page.
+- **What a visitor sees** is tried in `src/features/cart/*.test.tsx`: the cart page, the header's count and name, the buy box, and what each control sends.
+
+Known limits. A refusal is read from the page's markup, never from the whole answer: every refusal's words are handed to the forms, so they are in every page whether or not anything was refused. The stepper and the buy box are driven in a browser only by the builder's capture run, until plan PR 15 brings the end-to-end harness.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.
