@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import type { Locale } from '../../i18n/locales'
 import { seededCatalog } from '../catalog/testing'
-import { ProductView } from './ProductView'
+import { Offer, ProductView } from './ProductView'
 
 const find = (slug: string) => seededCatalog.products.find((product) => product.slug === slug)!
 const show = (slug: string, locale: Locale = 'vi', catalog = seededCatalog) =>
@@ -30,12 +30,13 @@ test('a product page gives the name, the way back, the deal price, the stock, th
   expect(shop.getByRole('link', { name: 'Xem gian hàng' }).getAttribute('href')).toBe('/vi/shop/vuon-cao-nguyen')
 })
 
-test('what the page is given to buy with stands under the stock and above the description', () => {
+test('the offer the page is given replaces its own, and what it buys with stands under the stock and above the description', () => {
   const catalog = seededCatalog
   const product = find('hong-tra-bao-loc-200-g')
-  render(<ProductView catalog={catalog} product={product} locale="vi" buy={<form aria-label="Mua" />} />)
+  render(<ProductView catalog={catalog} product={product} locale="vi" offer={<Offer product={{ ...product, stock: 38 }} locale="vi" buy={<form aria-label="Mua" />} />} />)
+  expect(screen.queryByText('Còn 40 sản phẩm')).toBeNull()
   const buy = screen.getByRole('form', { name: 'Mua' })
-  expect(screen.getByText('Còn 40 sản phẩm').compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getByText('Còn 38 sản phẩm').compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(buy.compareDocumentPosition(screen.getByRole('heading', { name: 'Mô tả' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
