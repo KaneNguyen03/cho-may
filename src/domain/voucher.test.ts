@@ -1,0 +1,113 @@
+import { expect, test } from 'vitest'
+import { mostVnd } from './money'
+import { discountOf, refusalOf, type Voucher } from './voucher'
+
+const starts = Date.parse('2026-12-01T00:00:00+07:00')
+const ends = Date.parse('2027-01-01T00:00:00+07:00')
+
+const tenPerCent: Voucher = {
+  kind: 'percent',
+  value: 10,
+  maxDiscountVnd: 30_000,
+  minSpendVnd: 100_000,
+  startsAt: new Date(starts),
+  endsAt: new Date(ends),
+  usageLimit: 100,
+  usedCount: 99,
+  active: true,
+}
+const during = { subtotalVnd: 100_000, at: new Date(starts + 1), usedByBuyer: false }
+const percent = (value: number, maxDiscountVnd: number | null = null): Voucher => ({ ...tenPerCent, value, maxDiscountVnd })
+const fixed = (value: number): Voucher => ({ ...tenPerCent, kind: 'fixed', value, maxDiscountVnd: null })
+
+test('a code that is active, in its dates, under its limit, new to the buyer and at its minimum spend can be used', () => {
+  expect(refusalOf(tenPerCent, during)).toBeNull()
+})
+
+test('a code is on from the instant it starts and off from the instant it ends', () => {
+  expect(refusalOf(tenPerCent, { ...during, at: new Date(starts - 1) })).toBe('not-started')
+  expect(refusalOf(tenPerCent, { ...during, at: new Date(starts) })).toBeNull()
+  expect(refusalOf(tenPerCent, { ...during, at: new Date(ends - 1) })).toBeNull()
+  expect(refusalOf(tenPerCent, { ...during, at: new Date(ends) })).toBe('ended')
+})
+
+test('the last use is allowed and the one after it is not', () => {
+  expect(refusalOf({ ...tenPerCent, usedCount: 99 }, during)).toBeNull()
+  expect(refusalOf({ ...tenPerCent, usedCount: 100 }, during)).toBe('used-up')
+  expect(refusalOf({ ...tenPerCent, usedCount: 101 }, during)).toBe('used-up')
+  expect(refusalOf({ ...tenPerCent, usageLimit: 0, usedCount: 0 }, during)).toBe('used-up')
+})
+
+test('the minimum spend is reached at exactly its amount', () => {
+  expect(refusalOf(tenPerCent, { ...during, subtotalVnd: 99_999 })).toBe('below-minimum')
+  expect(refusalOf(tenPerCent, { ...during, subtotalVnd: 100_000 })).toBeNull()
+  expect(refusalOf({ ...tenPerCent, minSpendVnd: 0 }, { ...during, subtotalVnd: 0 })).toBeNull()
+})
+
+test('a code with several things wrong gives the first reason, in the order the design lists them', () => {
+  const wrong = { ...tenPerCent, active: false, endsAt: new Date(starts), usedCount: 100 }
+  const use = { subtotalVnd: 1, at: new Date(starts), usedByBuyer: true }
+  expect(refusalOf(wrong, use)).toBe('inactive')
+  expect(refusalOf({ ...wrong, active: true }, { ...use, at: new Date(starts - 1) })).toBe('not-started')
+  expect(refusalOf({ ...wrong, active: true }, use)).toBe('ended')
+  expect(refusalOf({ ...wrong, active: true, endsAt: new Date(ends) }, use)).toBe('used-up')
+  expect(refusalOf({ ...wrong, active: true, endsAt: new Date(ends), usedCount: 0 }, use)).toBe('already-used')
+  expect(refusalOf({ ...wrong, active: true, endsAt: new Date(ends), usedCount: 0 }, { ...use, usedByBuyer: false })).toBe('below-minimum')
+})
+
+test('a value that cannot be compared refuses the code, never lets it through', () => {
+  const nothing = undefined as never
+  expect(refusalOf({ ...tenPerCent, active: nothing }, during)).toBe('inactive')
+  expect(refusalOf({ ...tenPerCent, startsAt: new Date('never') }, during)).toBe('not-started')
+  expect(refusalOf(tenPerCent, { ...during, at: new Date(Number.NaN) })).toBe('not-started')
+  expect(refusalOf({ ...tenPerCent, endsAt: nothing }, during)).toBe('ended')
+  expect(refusalOf({ ...tenPerCent, usageLimit: Number.NaN }, during)).toBe('used-up')
+  expect(refusalOf({ ...tenPerCent, usedCount: nothing }, during)).toBe('used-up')
+  expect(refusalOf({ ...tenPerCent, minSpendVnd: Number.NaN }, during)).toBe('below-minimum')
+  expect(() => refusalOf(tenPerCent, { ...during, subtotalVnd: 100_000.5 })).toThrow(RangeError)
+})
+
+test('a percentage is rounded down to whole đồng', () => {
+  expect(discountOf(percent(1), 99)).toBe(0)
+  expect(discountOf(percent(1), 100)).toBe(1)
+  expect(discountOf(percent(1), 199)).toBe(1)
+  expect(discountOf(percent(33), 100_000)).toBe(33_000)
+  expect(discountOf(percent(33), 100_001)).toBe(33_000)
+  expect(discountOf(percent(33), 100_004)).toBe(33_001)
+  expect(discountOf(percent(99), mostVnd)).toBe(2_126_008_810)
+  expect(discountOf(percent(100), 123_457)).toBe(123_457)
+})
+
+test('a percentage stops at its cap, and a code with no cap has none', () => {
+  expect(discountOf(percent(10, 30_000), 299_990)).toBe(29_999)
+  expect(discountOf(percent(10, 30_000), 300_000)).toBe(30_000)
+  expect(discountOf(percent(10, 30_000), 300_010)).toBe(30_000)
+  expect(discountOf(percent(10, 0), 300_000)).toBe(0)
+  expect(discountOf(percent(10), 3_000_000)).toBe(300_000)
+})
+
+test('no code takes off more than the subtotal', () => {
+  expect(discountOf(fixed(20_000), 150_000)).toBe(20_000)
+  expect(discountOf(fixed(50_000), 50_000)).toBe(50_000)
+  expect(discountOf(fixed(50_000), 49_999)).toBe(49_999)
+  expect(discountOf(fixed(50_000), 0)).toBe(0)
+  expect(discountOf(percent(100, 50_000), 49_999)).toBe(49_999)
+})
+
+test.each([
+  ['a percentage of 0', percent(0)],
+  ['a percentage of 101', percent(101)],
+  ['a percentage of 2.5', percent(2.5)],
+  ['a percentage that is not a number', percent(Number.NaN)],
+  ['a cap that is not whole đồng', percent(10, 0.5)],
+  ['a fixed amount below nothing', fixed(-1)],
+  ['a fixed amount that is not whole đồng', fixed(20_000.5)],
+  ['a kind nobody knows', { ...tenPerCent, kind: 'half' as never }],
+])('%s is refused, never worked around', (_, voucher) => {
+  expect(() => discountOf(voucher, 200_000)).toThrow(RangeError)
+})
+
+test('a subtotal that is not money is refused', () => {
+  expect(() => discountOf(tenPerCent, 200_000.5)).toThrow(RangeError)
+  expect(() => discountOf(fixed(20_000), -1)).toThrow(RangeError)
+})
