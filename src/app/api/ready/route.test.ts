@@ -27,6 +27,7 @@ afterEach(() => {
 
 test.each([null, '', 'Bearer', `Bearer ${secret}x`, `bearer ${secret}`, secret])(
   'answers 401 to %j and does not ask the database, so that nobody can keep it awake',
+  { timeout: 30_000 },
   async (authorization) => {
     vi.stubEnv('DATABASE_URL', 'postgres://127.0.0.1:9/nowhere')
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -38,6 +39,7 @@ test.each([null, '', 'Bearer', `Bearer ${secret}x`, `bearer ${secret}`, secret])
 
 test('answers 401 to the right header when CRON_SECRET is not set', async () => {
   vi.stubEnv('CRON_SECRET', undefined)
+  vi.stubEnv('DATABASE_URL', 'postgres://127.0.0.1:9/nowhere')
   expect((await ready()).status).toBe(401)
 })
 

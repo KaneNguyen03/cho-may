@@ -13,7 +13,7 @@ const typed = (form: FormData, field: string) => {
 }
 
 async function answered(form: FormData, work: (mine: string | undefined, address: string) => Promise<Answer>): Promise<AccountState> {
-  const { session, refused, fields } = await orResting<Answer>(async () => work(await sessionHash(), await clientAddress()))
+  const { session, refused, fields }: Omit<Answer, 'refused'> & { refused?: string } = await orResting<Answer>(async () => work(await sessionHash(), await clientAddress()))
   if (session) await keepSession(session)
   if (refused) return { refused, fields, typed: { name: typed(form, 'name').slice(0, 60), email: typed(form, 'email').slice(0, 254) } }
   const locale = typed(form, 'locale')

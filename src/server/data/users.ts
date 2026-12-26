@@ -14,7 +14,7 @@ type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 export type Role = (typeof userRole.enumValues)[number]
 export type Actor = { sandboxId: string; userId: string; role: Role; shopId: string | null }
-export type Visitor = { sandboxId: string; expiresAt: Date; name?: string; demo?: boolean; actor?: Actor }
+export type Visitor = { sandboxId: string; expiresAt: Date; secondsLeft: number; name?: string; demo?: boolean; actor?: Actor }
 export type Session = { token: string; tokenHash: string; sandboxId: string; expiresAt: Date }
 export type Refused = 'address' | 'hour' | 'full' | 'unavailable' | 'invalid' | 'limit' | 'taken' | 'wrong'
 export type Answer = { session?: Session; refused?: Refused; fields?: string[] }
@@ -32,6 +32,7 @@ export async function readVisitor(tokenHash: string, db: Database = getDb()): Pr
     .select({
       sandboxId: sessions.sandboxId,
       expiresAt: sessions.expiresAt,
+      secondsLeft: sql<number>`extract(epoch from ${sandboxes.expiresAt} - now())::int`,
       userId: users.id,
       role: users.role,
       name: users.displayName,
@@ -44,9 +45,9 @@ export async function readVisitor(tokenHash: string, db: Database = getDb()): Pr
     .leftJoin(shops, and(eq(shops.sandboxId, users.sandboxId), eq(shops.ownerId, users.id)))
     .where(current(tokenHash))
   if (!found) return undefined
-  const { sandboxId, expiresAt, userId, role, name, demo, shopId } = found
-  if (!userId || !role) return { sandboxId, expiresAt }
-  return { sandboxId, expiresAt, name: name ?? undefined, demo: demo ?? false, actor: { sandboxId, userId, role, shopId } }
+  const { sandboxId, expiresAt, secondsLeft, userId, role, name, demo, shopId } = found
+  if (!userId || !role) return { sandboxId, expiresAt, secondsLeft }
+  return { sandboxId, expiresAt, secondsLeft, name: name ?? undefined, demo: demo ?? false, actor: { sandboxId, userId, role, shopId } }
 }
 
 async function sandboxOf(db: Database, tokenHash: string | undefined) {
@@ -77,7 +78,7 @@ async function startSession(db: Database, sandboxId: string, who: SQL | null): P
   return kept.rows[0] && { token, tokenHash, sandboxId, expiresAt: new Date(kept.rows[0].ends) }
 }
 
-async function swapSession(db: Database, tokenHash: string | undefined, sandboxId: string, who: SQL | null, otherwise: Refused) {
+async function swapSession(db: Database, tokenHash: string | undefined, sandboxId: string, who: SQL | null, otherwise: Refused): Promise<Answer> {
   return unlessRefused<Answer, Refused>(db, async (tx) => {
     await endSession(tx, tokenHash)
     const session = await startSession(tx, sandboxId, who)

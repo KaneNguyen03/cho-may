@@ -56,8 +56,8 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     expect((await fetch(`${base}/api/ready`)).status).toBe(401)
     expect(complaints).not.toContain('not ready')
     expect((await fetch(`${base}/api/ready`, { headers: bearer })).status).toBe(503)
-    const madeUp = [`${sessionCookie}=x`, `${sessionCookie}=${'a'.repeat(43)}.${'b'.repeat(43)}`, `${sessionCookie}=${issueToken().token.replace(/^./, '-')}`]
-    for (const cookie of madeUp) {
+    const notIssued = [`${sessionCookie}=x`, `${sessionCookie}=${'a'.repeat(43)}.${'b'.repeat(43)}`, `${sessionCookie}=${issueToken().token.replace(/^./, '-')}`]
+    for (const cookie of notIssued) {
       const response = await fetch(`${base}/vi`, { headers: { cookie } })
       expect([response.status, barOf(await response.text()).includes('Dùng thử ngay')], cookie).toEqual([200, true])
     }
@@ -65,8 +65,8 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     const issued = await fetch(`${base}/vi`, { headers: { cookie: `${sessionCookie}=${issueToken().token}` } })
     const shown = await issued.text()
     expect([issued.status, barOf(shown).includes('Dùng thử ngay'), shown.includes('__next_error__')]).toEqual([200, true, false])
-    const asked = await fetch(`${base}/vi`, { method: 'POST', headers: { origin: base }, body: formIn(shown, 'aside', { do: 'buyer' }) })
-    expect([asked.status, barOf(await asked.text()).includes('Bản demo đang nghỉ, mời bạn quay lại sau.'), asked.headers.getSetCookie()]).toEqual([200, true, []])
+    const tapped = await fetch(`${base}/vi`, { method: 'POST', headers: { origin: base }, body: formIn(shown, 'aside', { do: 'buyer' }) })
+    expect([tapped.status, barOf(await tapped.text()).includes('Bản demo đang nghỉ, mời bạn quay lại sau.'), tapped.headers.getSetCookie()]).toEqual([200, true, []])
     expect(complaints).toContain('demo: resting, because connect ECONNREFUSED')
     for (const locale of ['vi', 'en', 'vi', 'en']) {
       const response = await fetch(`${base}/${locale}`)

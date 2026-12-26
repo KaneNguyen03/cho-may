@@ -10,13 +10,12 @@ async function TheVisitors({ locale }: { locale: Locale }) {
   const { demo: text, refused } = dictionary(locale)
   const visitor = await orResting(getVisitor)
   if (!visitor || 'refused' in visitor) return <DemoBar text={text} refusals={refused} act={demo} />
-  const ends = visitor.expiresAt.getTime()
   const shown = {
     who: visitor.name ? fill(text.as, { name: visitor.name }) : text.guest,
     role: visitor.demo ? visitor.actor?.role : undefined,
     signedIn: Boolean(visitor.actor),
-    ends,
-    minutesLeft: Math.max(0, Math.floor((ends - Date.now()) / 60_000)),
+    ends: visitor.expiresAt.getTime(),
+    minutesLeft: Math.max(0, Math.floor(visitor.secondsLeft / 60)),
   }
   return <DemoBar text={text} refusals={refused} act={demo} visitor={shown} />
 }

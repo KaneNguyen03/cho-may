@@ -54,6 +54,7 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
       sandboxId: sandbox.id,
       name: 'Người mua thử',
       demo: true,
+      secondsLeft: expect.closeTo(24 * 3_600, -2),
       actor: { sandboxId: sandbox.id, role: 'buyer', shopId: null },
     })
     expect(Math.abs(session.expiresAt.getTime() - Date.now() - 24 * 3_600_000)).toBeLessThan(60_000)
@@ -100,7 +101,7 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
   test('a session of a suspended user acts as nobody, and nobody can enter as that user', async () => {
     const buyer = await enter()
     await database.db.execute(sql`update users set status = 'suspended' where sandbox_id = ${buyer.sandboxId} and is_demo and role = 'buyer'`)
-    expect(await readVisitor(buyer.tokenHash, database.db)).toEqual({ sandboxId: buyer.sandboxId, expiresAt: buyer.expiresAt })
+    expect(await readVisitor(buyer.tokenHash, database.db)).toEqual({ sandboxId: buyer.sandboxId, expiresAt: buyer.expiresAt, secondsLeft: expect.any(Number) })
     expect(await enterAs(buyer.tokenHash, 'buyer', address(), database.db)).toEqual({ refused: 'unavailable' })
     expect(await rows(sql`select token_hash from sessions`)).toEqual([{ token_hash: buyer.tokenHash }])
     expect((await who((await entered(enterAs(buyer.tokenHash, 'seller', address(), database.db))).tokenHash))?.role).toBe('seller')
@@ -196,7 +197,7 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     const mine = await entered(register(undefined, second, address(), database.db))
     const out = await entered(signOut(mine.tokenHash, database.db))
     expect(await readVisitor(mine.tokenHash, database.db)).toBeUndefined()
-    expect(await readVisitor(out.tokenHash, database.db)).toEqual({ sandboxId: mine.sandboxId, expiresAt: mine.expiresAt })
+    expect(await readVisitor(out.tokenHash, database.db)).toEqual({ sandboxId: mine.sandboxId, expiresAt: mine.expiresAt, secondsLeft: expect.any(Number) })
     expect(await signOut(undefined, database.db)).toEqual({})
     const back = await entered(signIn(out.tokenHash, { email: second.email, password }, address(), database.db))
     expect(await readVisitor(back.tokenHash, database.db)).toMatchObject({ sandboxId: mine.sandboxId, name: second.name })
