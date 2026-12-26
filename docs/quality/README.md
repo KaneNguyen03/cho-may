@@ -73,6 +73,16 @@ From plan PR 10. The rules are in [design §4](../design.md#4-the-public-demo-a-
 
 Known limits. The tests use made-up values for `IP_HASH_SECRET` and `CRON_SECRET`; no check reads the real ones, so their presence and length in production are not verified by anything here. The time to make a sandbox is measured against a Postgres on the same machine, not against Neon from a Vercel function.
 
+## Sessions, accounts and the authorisation matrix
+
+From plan PR 11. The rules are in [design §6.4](../design.md#64-authentication-and-role-checks) and [§9.2](../design.md#92-the-authorisation-matrix).
+
+- **The matrix** is `src/server/data/authz.matrix.test.ts`. It calls each mutation and private read of the data layer as seven callers (nobody, two buyers and two sellers of one sandbox, its admin, and the admin of another sandbox) and holds each cell to "allowed" or "refused". Whatever the cell says, every row of every sandbox that is not the caller's, the template included, has to be unchanged afterwards.
+- **No function can be left out.** The same file reads the data layer from disk and fails on an exported function that is neither a row of the matrix nor on its list of functions that are not, each with its reason. `sandbox.test.ts` holds the same folder to its own two lists, and `src/server/auth` to a third, so a new function has to be placed in both files. A function is found in a script of any kind and inside an exported object.
+- **Only `src/server/auth/actor.ts` reads the cookie and the request's headers**; the matrix file fails when another file imports `next/headers`.
+- **Passwords, tokens and the cookie** are tried in `src/server/auth/*.test.ts`; sessions, limits and accounts against a real database in `src/server/data/users.test.ts`.
+- **On the built app**, `src/app/[locale]/page.test.ts` enters, switches role, registers, signs in and out and starts over through the pages' own forms, as a browser without scripts would. It holds the cookie to its attributes, three visitors to three different pages of one address, a post from another origin and a made-up cookie to a refusal, and the server's log to holding no token, password, email or address.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.

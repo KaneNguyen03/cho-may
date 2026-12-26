@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readdirSync } from 'node:fs'
 import { sql } from 'drizzle-orm'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Client } from 'pg'
@@ -65,4 +66,16 @@ export async function asAnotherSandbox(db: NodePgDatabase<typeof schema>, strang
     await db.execute(sql`update ${sql.identifier(held)} set ${sql.join(marked, sql`, `)} where sandbox_id = ${stranger}`)
   }
   return read(stranger)
+}
+
+function functionsIn(value: unknown, name: string): string[] {
+  if (typeof value === 'function') return [name]
+  const plain = value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
+  return plain ? Object.entries(value).flatMap(([key, inner]) => functionsIn(inner, `${name}.${key}`)) : []
+}
+
+export async function everyFunctionIn(folder: URL) {
+  const scripts = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.[cm]?[jt]sx?$/.test(file))
+  const found = scripts.map(async (file) => functionsIn({ ...(await import(new URL(file, folder).href)) }, file.replace(/\.\w+$/, '')))
+  return (await Promise.all(found)).flat().toSorted()
 }

@@ -1,0 +1,4 @@
+{
+  "rule": "A read answers with the caller's rows only, also through a join: every text of a stranger's answer is the stranger's own (plan PR 11; second review of pull request #12)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts", "-t", "called as an actor of another sandbox"]
+}

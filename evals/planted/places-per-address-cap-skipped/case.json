@@ -1,0 +1,4 @@
+{
+  "rule": "One address holds at most five sandboxes at once (plan PR 11; review of pull request #12)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/sandbox.test.ts", "-t", "at most five places at once"]
+}

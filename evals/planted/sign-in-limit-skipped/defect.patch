@@ -1,0 +1,12 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index 2eca3d2..b415daa 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -124,7 +124,6 @@ export async function signIn(tokenHash: string | undefined, typed: unknown, addr
+   if (!asked.success || !sandboxId) return { refused: 'wrong' }
+   const account = `${sandboxId}:${secretKey(`email:${asked.data.email}`)}`
+   const within = [await withinLimit(db, 'signIn', addressKey(address)), await withinLimit(db, 'signIn', account)]
+-  if (within.includes(false)) return { refused: 'limit' }
+   if (!(await withinLimit(db, 'passwordWork', 'everyone'))) return { refused: 'busy' }
+   const [user] = await db
+     .select({ id: users.id, passwordHash: users.passwordHash })

@@ -102,6 +102,48 @@
     "note": "Địa chỉ có thể đã đổi, hoặc món hàng không còn bán nữa.",
     "home": "Về trang chủ"
   },
+  "demo": {
+    "label": "Bản demo",
+    "invite": "Dùng thử ngay: chọn một vai. Bạn có một phiên chợ riêng trong 24 giờ, không ai khác nhìn thấy.",
+    "roles": "Vào chợ với vai",
+    "buyer": "Người mua",
+    "seller": "Người bán",
+    "admin": "Quản trị",
+    "as": "Bạn là {name}",
+    "guest": "Bạn chưa đăng nhập",
+    "timeLeft": "Bản demo tự xóa sau {hours} giờ {minutes} phút",
+    "startOver": "Làm lại từ đầu",
+    "signOut": "Đăng xuất"
+  },
+  "account": {
+    "signInTitle": "Đăng nhập",
+    "signInLede": "Đăng nhập bằng tài khoản bạn đã đăng ký trong bản demo của mình. Chưa có tài khoản thì chọn một vai ở thanh phía trên, hoặc đăng ký.",
+    "signInSubmit": "Đăng nhập",
+    "toRegister": "Chưa có tài khoản? Đăng ký",
+    "registerTitle": "Đăng ký",
+    "registerLede": "Tài khoản chỉ có trong bản demo của riêng bạn và tự xóa trong vòng 24 giờ. Không có email nào được gửi đi hay kiểm tra.",
+    "registerSubmit": "Tạo tài khoản",
+    "toSignIn": "Đã có tài khoản? Đăng nhập",
+    "name": "Tên hiển thị",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordHint": "Từ 8 ký tự. Đây là trang demo: đừng dùng mật khẩu thật của bạn."
+  },
+  "refused": {
+    "full": "Bản demo đang đầy. Mời bạn dạo chợ, rồi thử lại sau ít phút.",
+    "address": "Từ mạng của bạn đã mở đủ số bản demo cho lúc này. Mời bạn dạo chợ, rồi thử lại sau.",
+    "hour": "Bản demo đang đầy. Mời bạn dạo chợ, rồi thử lại sau ít phút.",
+    "resting": "Bản demo đang nghỉ, mời bạn quay lại sau.",
+    "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
+    "wrong": "Email hoặc mật khẩu không đúng. Tài khoản chỉ dùng được trong bản demo nơi nó được tạo.",
+    "limit": "Bạn đã thử quá nhiều lần. Mời bạn chờ một lúc rồi thử lại.",
+    "busy": "Lúc này có quá nhiều lượt đăng nhập và đăng ký trên trang demo. Mời bạn chọn một vai ở thanh phía trên, hoặc thử lại sau một giờ.",
+    "taken": "Email này đã có tài khoản trong bản demo của bạn.",
+    "invalid": "Hãy xem lại các ô được đánh dấu.",
+    "name": "Hãy nhập tên hiển thị, tối đa 60 ký tự.",
+    "email": "Email chưa đúng dạng.",
+    "password": "Mật khẩu cần từ 8 đến 128 ký tự."
+  },
   "home": {
     "categories": "Danh mục",
     "kicker": "Phiên chợ cuối năm",

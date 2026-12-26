@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { DemoPanel } from '../../features/demo/DemoPanel'
 import { PhotoCredits } from '../../features/home/PhotoCredits'
 import { dictionary } from '../../i18n/dictionaries'
 import { isLocale, locales } from '../../i18n/locales'
@@ -30,6 +31,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <a href="#main" className="absolute -top-20 left-4 z-10 bg-ink px-4 py-3 text-paper focus:top-2">
           {text.skip}
         </a>
+        <DemoPanel locale={locale} />
         <Header
           hrefs={{ home: at(''), search: at('/search'), account: at('/sign-in'), cart: at('/cart') }}
           labels={{ ...text, cartSummary: text.cartEmpty }}

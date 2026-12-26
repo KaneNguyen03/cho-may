@@ -1,0 +1,12 @@
+diff --git a/src/app/api/ready/route.ts b/src/app/api/ready/route.ts
+index f4ad8e4..5324254 100644
+--- a/src/app/api/ready/route.ts
++++ b/src/app/api/ready/route.ts
+@@ -4,7 +4,6 @@ import { databaseAnswers } from '../../../server/data'
+ 
+ export async function GET(request: Request) {
+   await connection()
+-  if (!sentWithTheSecret(request)) return new Response(null, { status: 401 })
+   try {
+     await databaseAnswers()
+     return new Response('ready')

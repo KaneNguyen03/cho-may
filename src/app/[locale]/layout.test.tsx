@@ -5,6 +5,7 @@ import { ccBy } from '../../features/home/photos'
 import LocaleLayout, { generateStaticParams } from './layout'
 
 vi.mock('../../ui/fonts', () => ({ fonts: 'fonts' }))
+vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => `/${asked.locale}/c/thu-cong`,
@@ -37,6 +38,16 @@ test.each([
   expect(languageSwitch?.textContent).toBe(switchLabel)
   expect(page.querySelector('a[href="#main"]')?.textContent).toBe(skipLabel)
   expect(hrefs(page.querySelector('header')!)).toContain(`/${locale}/cart`)
+})
+
+test.each([
+  ['vi', ['Người mua', 'Người bán', 'Quản trị']],
+  ['en', ['Buyer', 'Seller', 'Admin']],
+])('the shell of /%s, which is the same for every visitor, offers the three demo roles above the header and names nobody', async (locale, roles) => {
+  const page = await shell(locale)
+  const bar = page.querySelector('aside')!
+  expect([...bar.querySelectorAll('button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])).toEqual(roles.map((role) => [role, null]))
+  expect(bar.compareDocumentPosition(page.querySelector('header')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test.each(['vi', 'en'])('the footer of /%s credits every photograph under CC BY by author, source and licence', async (locale) => {

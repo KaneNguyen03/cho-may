@@ -1,0 +1,20 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index 2eca3d2..3d24fdb 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -125,7 +125,6 @@ export async function signIn(tokenHash: string | undefined, typed: unknown, addr
+   const account = `${sandboxId}:${secretKey(`email:${asked.data.email}`)}`
+   const within = [await withinLimit(db, 'signIn', addressKey(address)), await withinLimit(db, 'signIn', account)]
+   if (within.includes(false)) return { refused: 'limit' }
+-  if (!(await withinLimit(db, 'passwordWork', 'everyone'))) return { refused: 'busy' }
+   const [user] = await db
+     .select({ id: users.id, passwordHash: users.passwordHash })
+     .from(users)
+@@ -147,7 +146,6 @@ export async function register(tokenHash: string | undefined, typed: unknown, ad
+   }
+   const from = entered?.session?.tokenHash ?? tokenHash
+   if (!(await withinLimit(db, 'register', sandboxId))) return { ...entered, refused: 'limit' }
+-  if (!(await withinLimit(db, 'passwordWork', 'everyone'))) return { ...entered, refused: 'busy' }
+   const passwordHash = await hashPassword(asked.data.password)
+   const { name, email } = asked.data
+   const made = await db.execute<{ id: string }>(sql`

@@ -14,7 +14,7 @@ function Labelled({ id, label, hint, error, children }: Shell & { id: string; ch
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="pt-1.5 text-sm font-medium text-brick">
+        <p id={`${id}-error`} role="alert" className="pt-1.5 text-sm font-medium text-brick">
           {error}
         </p>
       )}

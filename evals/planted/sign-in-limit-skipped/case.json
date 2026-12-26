@@ -1,0 +1,4 @@
+{
+  "rule": "Sign-in is refused after ten tries in fifteen minutes, for an address and for an account (plan PR 11; design §7.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/users.test.ts", "-t", "eleventh sign-in"]
+}

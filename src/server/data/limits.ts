@@ -14,6 +14,7 @@ export const limits = {
   sandboxOverall: { max: 120, seconds: 3_600 },
   signIn: { max: 10, seconds: 900 },
   register: { max: 5, seconds: 3_600 },
+  passwordWork: { max: 30, seconds: 3_600 },
   search: { max: 60, seconds: 60 },
   checkout: { max: 20, seconds: 3_600 },
   review: { max: 20, seconds: 3_600 },
@@ -21,6 +22,7 @@ export const limits = {
 } as const
 
 export const sandboxesAlive = 400
+export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
 export const uploadsPerSandbox = 6
 export const longestWindowSeconds = Math.max(...Object.values(limits).map((limit) => limit.seconds))
@@ -36,24 +38,29 @@ function network(address: string) {
     .map((part) => part.split(':').filter(Boolean))
   const groups = tail ? [...head, ...Array<string>(8 - head.length - tail.length).fill('0'), ...tail] : head
   return groups
-    .slice(0, 4)
+    .slice(0, 3)
     .map((group) => Number.parseInt(group, 16).toString(16))
     .join(':')
 }
 
-export function addressKey(address: string) {
-  return createHmac('sha256', readSecret('IP_HASH_SECRET')).update(network(address)).digest('hex')
+export function secretKey(value: string) {
+  return createHmac('sha256', readSecret('IP_HASH_SECRET')).update(value).digest('hex')
 }
 
-export async function withinLimit(db: Database, action: keyof typeof limits, subject: string, at = new Date()) {
+export function addressKey(address: string) {
+  return secretKey(network(address))
+}
+
+export async function withinLimit(db: Database, action: keyof typeof limits, subject: string, at?: Date) {
   const { max, seconds } = limits[action]
   const key = `${action}:${subject}`
-  const windowStart = new Date(Math.floor(at.getTime() / (seconds * 1_000)) * seconds * 1_000).toISOString()
+  const moment = at ? sql`${at.toISOString()}::timestamptz` : sql`now()`
+  const windowStart = sql`to_timestamp(floor(extract(epoch from ${moment}) / ${seconds}::int) * ${seconds}::int)`
   const counted = await db.execute<{ count: number }>(sql`
     with passed as (
-      delete from ${rateLimits} where ${rateLimits.key} = ${key} and ${rateLimits.windowStart} < ${windowStart}::timestamptz
+      delete from ${rateLimits} where ${rateLimits.key} = ${key} and ${rateLimits.windowStart} < ${windowStart}
     )
-    insert into ${rateLimits} (key, window_start, count) values (${key}, ${windowStart}::timestamptz, 1)
+    insert into ${rateLimits} (key, window_start, count) values (${key}, ${windowStart}, 1)
     on conflict (key, window_start) do update set count = ${rateLimits.count} + 1
     returning count`)
   return counted.rows[0].count <= max

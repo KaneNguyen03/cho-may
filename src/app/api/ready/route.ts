@@ -1,8 +1,10 @@
 import { connection } from 'next/server'
+import { sentWithTheSecret } from '../../../server/auth/bearer'
 import { databaseAnswers } from '../../../server/data'
 
-export async function GET() {
+export async function GET(request: Request) {
   await connection()
+  if (!sentWithTheSecret(request)) return new Response(null, { status: 401 })
   try {
     await databaseAnswers()
     return new Response('ready')
