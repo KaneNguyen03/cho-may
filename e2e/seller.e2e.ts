@@ -86,6 +86,7 @@ test('a seller hides a product and sells it again, and deletes one: a product wi
     await productRow(page, name).getByRole('button', { name: `Xóa ${name}` }).click()
     const dialog = page.getByRole('dialog', { name: 'Xóa sản phẩm này?' })
     await expect(dialog).toContainText(`“${name}” sẽ bị xóa khỏi gian hàng.`)
+    await expect(dialog.getByText(/sẽ bị xóa khỏi gian hàng/), 'a dialog opened from a right-aligned cell still reads from the left').toHaveCSS('text-align', 'left')
     await dialog.getByRole('button', { name: 'Xóa sản phẩm' }).click()
     await expect(page.getByText(said)).toBeVisible()
     await expect(productRow(page, name)).toHaveCount(left)

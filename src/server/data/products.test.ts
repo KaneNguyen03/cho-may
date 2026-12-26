@@ -281,6 +281,20 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     expect(await rows(sql`select 1 from products where stock < 0`)).toEqual([])
   })
 
+  test('stock never passes 9.999: a cancel that would carry it past the bound stops there, the database refuses a row above it, and the seller\'s form saves again afterwards', async () => {
+    const seller = await enter()
+    const buyer = await ordered(seller.sandboxId, cup, 2)
+    expect(await save(seller, cup, { stock: mostInStock })).toMatchObject({ status: 'active' })
+    expect((await kept(seller.sandboxId, cup)).stock).toBe(mostInStock)
+    const [{ id }] = (await readOrders(buyer, {}, database.db)).orders
+    expect(await cancelOrder(buyer, { id }, database.db)).toEqual({ cancelled: id })
+    expect((await kept(seller.sandboxId, cup)).stock).toBe(mostInStock)
+    expect(await save(seller, cup, { priceVnd: 101_000, stock: mostInStock - 1 })).toEqual({ product: cup, status: 'active', sentIn: false })
+    expect(await kept(seller.sandboxId, cup)).toMatchObject({ stock: mostInStock - 1, price_vnd: 101_000 })
+    await expect(set(seller.sandboxId, cup, sql`stock = ${mostInStock + 1}`)).rejects.toMatchObject({ cause: { constraint: 'products_stock_within_its_bound' } })
+    await set(seller.sandboxId, cup, sql`stock = ${mostInStock}`)
+  })
+
   test('a checkout waits for a seller who holds the product, and then orders at the price and from the stock the seller left', async () => {
     const seller = await enter()
     const buyer = await as(seller.sandboxId, sql`u.is_demo and u.role = 'buyer'`)

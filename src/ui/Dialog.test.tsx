@@ -65,3 +65,14 @@ test('a dialog whose action is on its way keeps its button busy and does not ope
   fireEvent.click(opener)
   expect([opener.getAttribute('aria-busy'), document.querySelector('dialog')?.hasAttribute('open')]).toEqual(['true', false])
 })
+
+test('a dialog sets its own text to the left, whatever the cell or the column it is opened from sets', () => {
+  render(
+    <div className="lg:text-right">
+      <Dialog open="Xóa" title="Xóa sản phẩm này?" close="Đóng">
+        <p>Sản phẩm sẽ bị xóa khỏi gian hàng.</p>
+      </Dialog>
+    </div>,
+  )
+  expect(screen.getByRole('dialog', { hidden: true }).className.split(' ')).toContain('text-left')
+})
