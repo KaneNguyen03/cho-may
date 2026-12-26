@@ -1,28 +1,49 @@
 import { randomUUID } from 'node:crypto'
+import { readdirSync } from 'node:fs'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
-import { products, shops, users } from '../db/schema'
-import { asAnotherSandbox, migratedDatabase, noDatabase, rowsIn } from '../db/testing'
-import * as catalog from './catalog'
+import { products, sandboxes, shops, users } from '../db/schema'
+import { asAnotherSandbox, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
+import { readCatalog, readHome } from './catalog'
 import { addressKey, limits, sandboxesAlive } from './limits'
 import { createSandbox, removeExpired } from './sandbox'
-import * as search from './search'
+import { searchProducts, searchWithinLimit } from './search'
 
 type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 
 const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown>> = {
-  readHome: catalog.readHome,
-  readCatalog: catalog.readCatalog,
-  searchProducts: (db, sandboxId) => search.searchProducts(db, sandboxId, 'ca phe'),
-  searchWithinLimit: (db, sandboxId) => search.searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
+  'catalog.readHome': readHome,
+  'catalog.readCatalog': readCatalog,
+  'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
+  'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
 }
+const notTriedBecause = {
+  'index.databaseAnswers': 'it asks for no row',
+  'index.templateCatalog': 'it reads the template only and takes no sandbox',
+  'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
+  'index.templateHome': 'it reads the template only and takes no sandbox',
+  'limits.addressKey': 'it asks the database nothing',
+  'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
+  'sandbox.createSandbox': 'it writes under an id it has just made',
+  'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
+  'sandbox.stillOpen': 'it builds the condition the reads carry and asks nothing itself',
+}
+const dataLayer = new URL('.', import.meta.url)
 const seeded = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
-test('every read the data layer exports is on the list of reads tried from another sandbox', () => {
-  expect(Object.keys(reads).toSorted()).toEqual([...Object.keys(catalog), ...Object.keys(search)].toSorted())
+test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
+  const files = readdirSync(dataLayer, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.ts$/.test(file))
+  const exported = files.map(async (file) => {
+    const found: Record<string, unknown> = await import(new URL(file, dataLayer).href)
+    return Object.keys(found)
+      .filter((name) => typeof found[name] === 'function')
+      .map((name) => `${file.slice(0, -3)}.${name}`)
+  })
+  expect(files).toContain('catalog.ts')
+  expect((await Promise.all(exported)).flat().toSorted()).toEqual([...Object.keys(reads), ...Object.keys(notTriedBecause)].toSorted())
 })
 
 describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', { timeout: 60_000 }, () => {
@@ -97,15 +118,23 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
 
   test('the reads answer for a new sandbox as they answer for the template', async () => {
     const made = await open()
-    expect(await catalog.readCatalog(database.db, made.id)).toEqual(await catalog.readCatalog(database.db, templateId))
-    expect(await catalog.readHome(database.db, made.id)).toEqual(await catalog.readHome(database.db, templateId))
-    expect(await search.searchProducts(database.db, made.id, 'ca phe')).toEqual(await search.searchProducts(database.db, templateId, 'ca phe'))
+    expect(await readCatalog(database.db, made.id)).toEqual(await readCatalog(database.db, templateId))
+    expect(await readHome(database.db, made.id)).toEqual(await readHome(database.db, templateId))
+    expect(await searchProducts(database.db, made.id, 'ca phe')).toEqual(await searchProducts(database.db, templateId, 'ca phe'))
   })
 
-  test.each(Object.keys(reads))('%s, called as an actor of another sandbox, gets nothing back', async (name) => {
-    const full = await open()
-    expect(rowsIn(await reads[name](database.db, full.id))).not.toEqual([])
-    expect(await asAnotherSandbox(database.db, (stranger) => reads[name](database.db, stranger))).toEqual([])
+  test.each(Object.keys(reads))('%s, called as an actor of another sandbox, gets the rows of that sandbox and of no other', async (name) => {
+    const read = (sandboxId: string) => reads[name](database.db, sandboxId)
+    const alone = await read(templateId)
+    expect(rowsIn(alone)).not.toEqual([])
+    const [mine, theirs] = [await open(), await open()]
+    const asThem = await asAnotherSandbox(database.db, theirs.id, read)
+    expect(JSON.stringify(asThem)).toContain(strangersMark)
+    expect(withoutTheMark(asThem)).toEqual(withoutTheMark(alone))
+    expect(await read(mine.id)).toEqual(alone)
+    expect(await read(templateId)).toEqual(alone)
+    const [empty] = await database.db.insert(sandboxes).values({ expiresAt: sql`now() + interval '1 hour'` }).returning()
+    expect(rowsIn(await read(empty.id))).toEqual([])
   })
 
   test.each(Object.keys(reads))('%s cannot reach a sandbox that has expired', async (name) => {
@@ -117,13 +146,13 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
 
   test('what a visitor changes is seen in their sandbox only, never in another one or in the template', async () => {
     const [mine, theirs] = [await open(), await open()]
-    const before = { theirs: await catalog.readCatalog(database.db, theirs.id), template: await catalog.readCatalog(database.db, templateId) }
+    const before = { theirs: await readCatalog(database.db, theirs.id), template: await readCatalog(database.db, templateId) }
     await database.db.update(products).set({ title: 'Của riêng tôi', titleFolded: 'cua rieng toi' }).where(eq(products.sandboxId, mine.id))
-    expect(await catalog.readCatalog(database.db, theirs.id)).toEqual(before.theirs)
-    expect(await catalog.readCatalog(database.db, templateId)).toEqual(before.template)
-    expect(await search.searchProducts(database.db, theirs.id, 'cua rieng toi')).toEqual([])
-    expect(await search.searchProducts(database.db, templateId, 'cua rieng toi')).toEqual([])
-    expect(await search.searchProducts(database.db, mine.id, 'cua rieng toi')).toHaveLength(seeded.products)
+    expect(await readCatalog(database.db, theirs.id)).toEqual(before.theirs)
+    expect(await readCatalog(database.db, templateId)).toEqual(before.template)
+    expect(await searchProducts(database.db, theirs.id, 'cua rieng toi')).toEqual([])
+    expect(await searchProducts(database.db, templateId, 'cua rieng toi')).toEqual([])
+    expect(await searchProducts(database.db, mine.id, 'cua rieng toi')).toHaveLength(seeded.products)
   })
 
   test('a row that points into another sandbox is refused', async () => {

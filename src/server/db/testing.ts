@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { eq, sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Client } from 'pg'
 import { applyMigrations } from './migrate.mjs'
@@ -48,14 +48,21 @@ export function rowsIn(answer: unknown): unknown[] {
   return typeof answer === 'object' ? Object.values(answer).flatMap(rowsIn) : [answer]
 }
 
-export async function asAnotherSandbox(db: NodePgDatabase<typeof schema>, read: (sandboxId: string) => Promise<unknown>) {
-  const [stranger] = await db
-    .insert(schema.sandboxes)
-    .values({ expiresAt: sql`now() + interval '1 hour'` })
-    .returning({ id: schema.sandboxes.id })
-  try {
-    return rowsIn(await read(stranger.id))
-  } finally {
-    await db.delete(schema.sandboxes).where(eq(schema.sandboxes.id, stranger.id))
+export const strangersMark = ' xxkhac'
+
+export function withoutTheMark(answer: unknown): unknown {
+  return JSON.parse(JSON.stringify(answer ?? null).replaceAll(strangersMark, ''))
+}
+
+export async function asAnotherSandbox(db: NodePgDatabase<typeof schema>, stranger: string, read: (sandboxId: string) => Promise<unknown>) {
+  const texts = await db.execute<{ held: string; named: string }>(sql`
+    select worded.table_name as held, worded.column_name as named
+    from information_schema.columns worded
+    join information_schema.columns scoped using (table_schema, table_name)
+    where worded.table_schema = 'public' and worded.data_type = 'text' and scoped.column_name = 'sandbox_id'`)
+  for (const [held, columns] of Object.entries(Object.groupBy(texts.rows, (row) => row.held))) {
+    const marked = (columns ?? []).map(({ named }) => sql`${sql.identifier(named)} = ${sql.identifier(named)} || ${strangersMark}`)
+    await db.execute(sql`update ${sql.identifier(held)} set ${sql.join(marked, sql`, `)} where sandbox_id = ${stranger}`)
   }
+  return read(stranger)
 }

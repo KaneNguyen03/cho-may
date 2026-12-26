@@ -1,0 +1,12 @@
+diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
+index 58182da..a6dc231 100644
+--- a/src/server/data/sandbox.ts
++++ b/src/server/data/sandbox.ts
+@@ -65,7 +65,6 @@ export async function createSandbox(address: string, db: Database = getDb()) {
+     if (!template) throw new Error('the template is not in the database')
+     await removeExpired(tx)
+     const alive = await tx.$count(sandboxes, and(not(sandboxes.isTemplate), gt(sandboxes.expiresAt, sql`now()`)))
+-    if (alive >= sandboxesAlive) return { refused: 'full' as const }
+     const [made] = await tx
+       .insert(sandboxes)
+       .values({ ipHash, expiresAt: sql`now() + make_interval(hours => ${sandboxHours})` })
