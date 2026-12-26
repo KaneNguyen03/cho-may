@@ -1,0 +1,193 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/server/data/sandbox.test.ts (26 tests | 4 failed | 1 skipped) 30919ms
+   ❯ sandboxes, in a database that holds the template (24)
+     × five made and ended within the hour leave no sixth for that address, whose places are all free 1291ms
+     × an address holds at most five places at once, however many hours pass, and gets one back when one of its sandboxes ends 320ms
+     × an attempt that is refused spends none of the address's five and none of the hour's 120 292ms
+     × sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour 1303ms
+ ❯ src/server/data/limits.test.ts (26 tests | 4 failed) 16295ms
+   × the limits are the ones of design §7.3 1242ms
+   × two /64 networks of one IPv6 /48, which one home line or one tunnel is given whole share one key 103ms
+   × an email is kept in a counter only as a keyed hash, apart from the hash of an address that reads the same 42ms
+   ❯ the counters, in a database (11)
+     × a window is taken from the clock of the database, not from the clock of the function 92ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/data/limits.test.ts > the limits are the ones of design §7.3
+AssertionError: expected { sandboxesAlive: 400, …(4) } to deeply equal { sandboxesAlive: 400, …(4) }
+
+- Expected
++ Received
+
+  {
+    "longestWindowSeconds": 86400,
+    "sandboxHours": 24,
+    "sandboxesAlive": 400,
+-   "sandboxesAlivePerAddress": 5,
++   "sandboxesAlivePerAddress": undefined,
+    "uploadsPerSandbox": 6,
+  }
+
+ ❯ src/server/data/limits.test.ts:28:111
+     26|     uploadOverall: { max: 50, seconds: 86_400 },
+     27|   })
+     28|   expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, upl…
+       |                                                                                                               ^
+     29|     sandboxesAlive: 400,
+     30|     sandboxesAlivePerAddress: 5,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/server/data/limits.test.ts > two /64 networks of one IPv6 /48, which one home line or one tunnel is given whole share one key
+AssertionError: expected 'bf28092f73360b4035fc7d839e57b85ce803f…' to be '18d2e5ad03a9c7f5571b7aea536b74f6d56b1…' // Object.is equality
+
+Expected: "18d2e5ad03a9c7f5571b7aea536b74f6d56b132ef57758481e37edb221f9a809"
+Received: "bf28092f73360b4035fc7d839e57b85ce803f9c8034e2f46d50c866a3bd3cf82"
+
+ ❯ src/server/data/limits.test.ts:54:27
+     52|   ['two values that are not addresses', "' or 1=1 --", 'x'.repeat(100_…
+     53| ])('%s share one key', (_, one, other) => {
+     54|   expect(addressKey(one)).toBe(addressKey(other))
+       |                           ^
+     55| })
+     56|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/server/data/limits.test.ts > an email is kept in a counter only as a keyed hash, apart from the hash of an address that reads the same
+TypeError: secretKey is not a function
+ ❯ src/server/data/limits.test.ts:66:10
+     64|
+     65| test('an email is kept in a counter only as a keyed hash, apart from t…
+     66|   expect(secretKey('email:a@chomay.example')).toMatch(/^[0-9a-f]{64}$/)
+       |          ^
+     67|   expect(secretKey('email:a@chomay.example')).not.toBe(secretKey('emai…
+     68|   expect(secretKey('203.0.113.7')).toBe(addressKey('203.0.113.7'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/server/data/limits.test.ts > the counters, in a database > a window is taken from the clock of the database, not from the clock of the function
+AssertionError: expected [ { current: false } ] to deeply equal [ { current: true } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "current": true,
++     "current": false,
+    },
+  ]
+
+ ❯ src/server/data/limits.test.ts:110:25
+    108|     expect(await withinLimit(database.db, 'signIn', 'one')).toBe(true)
+    109|     const stored = await database.db.execute(sql`select window_start <…
+    110|     expect(stored.rows).toEqual([{ current: true }])
+       |                         ^
+    111|   })
+    112|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > five made and ended within the hour leave no sixth for that address, whose places are all free
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "0eea8c36-0ad1-4c81-a651-37035f00f799",
++ ]
+
+ ❯ src/server/data/sandbox.test.ts:229:27
+    227|     for (let made = 1; made <= limits.sandboxPerAddress.max; made++) a…
+    228|     expect(await createSandbox('203.0.113.200', database.db)).toEqual(…
+    229|     expect(await alive()).toEqual([])
+       |                           ^
+    230|   })
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an address holds at most five places at once, however many hours pass, and gets one back when one of its sandboxes ends
+AssertionError: expected { …(2) } to deeply equal { refused: 'address' }
+
+- Expected
++ Received
+
+  {
+-   "refused": "address",
++   "expiresAt": 2026-12-27T03:56:12.403Z,
++   "id": "3ac2883a-43ec-4e15-9697-8bb226755714",
+  }
+
+ ❯ src/server/data/sandbox.test.ts:236:65
+    234|     for (let made = 1; made <= sandboxesAlivePerAddress; made++) held.…
+    235|     await database.db.execute(sql`delete from rate_limits`)
+    236|     expect(await createSandbox('2001:db8:1:2::1', database.db)).toEqua…
+       |                                                                 ^
+    237|     expect(await createSandbox('2001:db8:1:ffff::9', database.db)).toE…
+    238|     await open('2001:db8:2::1')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an attempt that is refused spends none of the address's five and none of the hour's 120
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "key": "sandboxPerAddress:4eb78db09ef726917fa98aa701e5cdd9b76b1e9c28bf94c4c30e0cca4467c000",
++   },
++   {
++     "key": "sandboxOverall:everyone",
++   },
++ ]
+
+ ❯ src/server/data/sandbox.test.ts:247:58
+    245|     await database.db.execute(sql`insert into sandboxes (expires_at) s…
+    246|     expect(await createSandbox('203.0.113.9', database.db)).toEqual({ …
+    247|     expect(await rows(sql`select key from rate_limits`)).toEqual([])
+       |                                                          ^
+    248|   })
+    249|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour
+AssertionError: expected [ { count: 121 } ] to deeply equal [ { count: 120 } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "count": 120,
++     "count": 121,
+    },
+  ]
+
+ ❯ src/server/data/sandbox.test.ts:257:33
+    255|     await open('203.0.113.201')
+    256|     expect(await createSandbox('203.0.113.202', database.db)).toEqual(…
+    257|     expect(await rows(counted)).toEqual([{ count: limits.sandboxOveral…
+       |                                 ^
+    258|     expect(await rows(sql`select 1 from rate_limits where key = ${`san…
+    259|     expect(await alive()).toHaveLength(limits.sandboxPerAddress.max + …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 43 passed | 1 skipped (52)
+   Start at  03:55:23
+   Duration  108.13s (import 49%, tests 47%, transform 3%)
+
+exit 1

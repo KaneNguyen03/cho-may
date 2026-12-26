@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/server/db/testing.test.ts (2 tests | 1 failed | 1 skipped) 869ms
+   × a function is found in a script of any kind, in a folder, and inside an exported object, and never in a test file 866ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/db/testing.test.ts > a function is found in a script of any kind, in a folder, and inside an exported object, and never in a test file
+AssertionError: expected [ 'plain.read' ] to deeply equal [ 'deep/view.Shown', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "deep/view.Shown",
+-   "module.reads.inner.two",
+-   "module.reads.one",
+    "plain.read",
+  ]
+
+ ❯ src/server/db/testing.test.ts:38:19
+     36|   try {
+     37|     const found = await everyFunctionIn(pathToFileURL(`${folder}/`))
+     38|     expect(found).toEqual(['deep/view.Shown', 'module.reads.inner.two'…
+       |                   ^
+     39|   } finally {
+     40|     rmSync(folder, { recursive: true })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  04:01:32
+   Duration  27.97s (import 81%, transform 14%, tests 5%)
+

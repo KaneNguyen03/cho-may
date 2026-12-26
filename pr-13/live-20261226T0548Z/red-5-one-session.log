@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/server/data/users.test.ts (24 tests | 1 failed | 23 skipped) 7645ms
+   ❯ sessions and accounts, in a database that holds the template (24)
+     × eight requests at the same moment with one token leave one session in that sandbox, not eight 3248ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/data/users.test.ts > sessions and accounts, in a database that holds the template > eight requests at the same moment with one token leave one session in that sandbox, not eight
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "sandbox_id": "df901164-1432-40bc-a8f0-db698977e396",
++   },
++ ]
+
+ ❯ src/server/data/users.test.ts:214:102
+    212|     const from = address()
+    213|     await Promise.all(Array.from({ length: 8 }, () => enterAs(next.tok…
+    214|     expect(await rows(sql`select sandbox_id from sessions group by san…
+       |                                                                                                      ^
+    215|     expect(await rows(sql`select 1 from sessions where sandbox_id = ${…
+    216|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 skipped (24)
+   Start at  04:54:43
+   Duration  60.97s (import 72%, tests 14%, transform 13%)
+

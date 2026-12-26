@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/server/data/sandbox.test.ts (27 tests | 1 failed | 26 skipped) 3073ms
+   ❯ sandboxes, in a database that holds the template (24)
+     × catalog.readCatalog, called as an actor of another sandbox, gets the rows of that sandbox and of no other 531ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readCatalog, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+AssertionError: expected [ 'dac-san', 'dac-san', …(46) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dac-san",
++   "dac-san",
++   "thu-cong",
++   "dac-san",
++   "van-phong-pham",
++   "dac-san",
++   "thu-cong",
++   "cay-canh",
++   "thu-cong",
++   "dac-san",
++   "dien-tu",
++   "nha-cua",
++   "thoi-trang",
++   "lam-dep",
++   "nha-cua",
++   "van-phong-pham",
++   "dien-tu",
++   "thu-cong",
++   "dac-san",
++   "nha-cua",
++   "lam-dep",
++   "lam-dep",
++   "nha-cua",
++   "thu-cong",
++   "thoi-trang",
++   "cay-canh",
++   "van-phong-pham",
++   "thoi-trang",
++   "thoi-trang",
++   "thoi-trang",
++   "thoi-trang",
++   "nha-cua",
++   "nha-cua",
++   "dien-tu",
++   "dien-tu",
++   "dien-tu",
++   "dien-tu",
++   "lam-dep",
++   "lam-dep",
++   "thu-cong",
++   "thu-cong",
++   "van-phong-pham",
++   "van-phong-pham",
++   "van-phong-pham",
++   "cay-canh",
++   "cay-canh",
++   "cay-canh",
++   "cay-canh",
++ ]
+
+ ❯ src/server/data/sandbox.test.ts:157:77
+    155|     const asThem = await asAnotherSandbox(database.db, theirs.id, read)
+    156|     expect(JSON.stringify(asThem)).toContain(strangersMark)
+    157|     expect(strings(asThem).filter((text) => !text.endsWith(strangersMa…
+       |                                                                             ^
+    158|     expect(withoutTheMark(asThem)).toEqual(withoutTheMark(alone))
+    159|     expect(await read(mine.id)).toEqual(alone)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 skipped (27)
+   Start at  04:06:45
+   Duration  14.48s (import 53%, tests 25%, transform 22%)
+

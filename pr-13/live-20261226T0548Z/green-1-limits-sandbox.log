@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+
+ Test Files  2 passed (2)
+      Tests  52 passed | 1 skipped (53)
+   Start at  04:07:10
+   Duration  52.21s (tests 59%, import 36%, transform 5%, worker 1%)
+
+exit 0

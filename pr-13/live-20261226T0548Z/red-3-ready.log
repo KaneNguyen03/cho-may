@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr11-auth
+
+ ❯ src/app/api/ready/route.test.ts (10 tests | 7 failed) 9085ms
+   × answers 401 to null and does not ask the database, so that nobody can keep it awake 3209ms
+   × answers 401 to "" and does not ask the database, so that nobody can keep it awake 81ms
+   × answers 401 to "Bearer" and does not ask the database, so that nobody can keep it awake 28ms
+   × answers 401 to "Bearer a-secret-for-tests-only-0123456789x" and does not ask the database, so that nobody can keep it awake 80ms
+   × answers 401 to "bearer a-secret-for-tests-only-0123456789" and does not ask the database, so that nobody can keep it awake 62ms
+   × answers 401 to "a-secret-for-tests-only-0123456789" and does not ask the database, so that nobody can keep it awake 139ms
+   × answers 401 to the right header when CRON_SECRET is not set 218ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to null and does not ask the database, so that nobody can keep it awake
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to "" and does not ask the database, so that nobody can keep it awake
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to "Bearer" and does not ask the database, so that nobody can keep it awake
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to "Bearer a-secret-for-tests-only-0123456789x" and does not ask the database, so that nobody can keep it awake
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to "bearer a-secret-for-tests-only-0123456789" and does not ask the database, so that nobody can keep it awake
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to "a-secret-for-tests-only-0123456789" and does not ask the database, so that nobody can keep it awake
+AssertionError: expected [ 503, 'not ready' ] to deeply equal [ 401, '' ]
+
+- Expected
++ Received
+
+  [
+-   401,
+-   "",
++   503,
++   "not ready",
+  ]
+
+ ❯ src/app/api/ready/route.test.ts:34:54
+     32|     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+     33|     const response = await ready(authorization)
+     34|     expect([response.status, await response.text()]).toEqual([401, ''])
+       |                                                      ^
+     35|     expect(log).not.toHaveBeenCalled()
+     36|   },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/api/ready/route.test.ts > answers 401 to the right header when CRON_SECRET is not set
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ src/app/api/ready/route.test.ts:41:34
+     39| test('answers 401 to the right header when CRON_SECRET is not set', as…
+     40|   vi.stubEnv('CRON_SECRET', undefined)
+     41|   expect((await ready()).status).toBe(401)
+       |                                  ^
+     42| })
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 3 passed (10)
+   Start at  04:05:26
+   Duration  34.65s (import 56%, tests 35%, transform 8%, worker 1%)
+
