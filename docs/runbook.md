@@ -98,6 +98,16 @@ From this merge one tap by a stranger makes the server write about 119 rows. Use
 - When both forms say "Lúc này có quá nhiều lượt đăng nhập và đăng ký": 30 passwords were worked on within the hour, by everyone together (decision B24). It ends by itself when the hour turns, and the three roles of the bar are not affected. If it keeps coming back, somebody is using it up on purpose.
 - Optional, yours: Vercel's one rate-limit rule (**Firewall**, then **Rules**) on `POST` requests is the only thing that refuses a request before it costs a function call. It has to leave `/api/cron/` alone.
 
+## After plan PR 15 goes live
+
+From this merge a stranger can place orders inside their own demo: stock falls and a simulated wallet is debited there, and nowhere else. No money is real. Use a private tab on the phone.
+
+- Add two products from two shops, open the cart, press "Đặt hàng", press "Đặt hàng" again on the next page: the confirmation shows two orders. Open one of the products again: it has that many fewer left. In a second private tab the same product still shows the template's number.
+- Press "Đặt hàng" twice as fast as you can: one confirmation, and the stock has fallen once.
+- **How long a press takes** has never been measured against the hosted database. On a computer, with the browser's network panel open, the one `POST` to `/vi/checkout` is the press: about twenty statements in a row, from the function to the database and back. If the database was asleep, the first one waits for it to wake. While it runs, the button is busy and a line says "Đang đặt hàng, xin chờ một chút…". If no answer comes, the page says so and that pressing again cannot order twice.
+- **Add `e2e` to the required checks of `main`.** It is a repository setting, so it is yours: on GitHub, the repository's **Settings**, then **Branches** (or **Rules**), the rule for `main`, and add the check named `e2e` to the list of required status checks. The labels are from GitHub's documentation, not checked by clicking. Until then a pull request can merge with the end-to-end tests red.
+- Undoing this change is a plain revert: it carries no migration.
+
 ## The daily clean-up
 
 From plan PR 10. `vercel.json` asks Vercel to call `/api/cron/cleanup` once a day at 20:00 UTC, 03:00 in Vietnam; on the Hobby plan the call comes some time within that hour. The route removes the sandboxes that have expired, with everything in them, and the counters of windows long over. It never touches the template or a sandbox that is still alive.

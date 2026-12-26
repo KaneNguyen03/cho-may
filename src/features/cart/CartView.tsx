@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { subtotal } from '../../domain/pricing'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
@@ -23,7 +24,18 @@ type Shown = { locale: Locale; popular: CatalogProduct[] }
 
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 const link = 'tap inline-flex items-center decoration-1 underline-offset-4 hover:underline'
-const worth = (lines: CartLine[]) => lines.reduce((sum, line) => sum + (line.dealPriceVnd ?? line.priceVnd) * counted(line), 0)
+const orderable = (lines: CartLine[]) => lines.every((line) => line.listed && line.stock >= line.quantity)
+
+function worth(lines: CartLine[]) {
+  try {
+    return subtotal(lines.flatMap((line) => (counted(line) > 0 ? [{ ...line, quantity: counted(line) }] : [])))
+  } catch (error) {
+    if (error instanceof RangeError) return undefined
+    throw error
+  }
+}
+
+const written = (locale: Locale) => (vnd: number | undefined) => vnd?.toLocaleString(locale, { style: 'currency', currency: 'VND' }) ?? '—'
 
 function Line({ line, locale }: { line: CartLine; locale: Locale }) {
   const { cart: text, product, home, refused } = dictionary(locale)
@@ -47,7 +59,7 @@ function Line({ line, locale }: { line: CartLine; locale: Locale }) {
         {note && <p className="mt-1 text-sm font-medium text-brick">{note}</p>}
         <LineControls act={changeCart} product={line.slug} quantity={line.quantity} most={most} labels={labels} refusals={refused} />
         <p className="mt-2 text-sm text-muted">
-          {text.lineTotal}: <b className="font-semibold text-ink">{worth([line]).toLocaleString(locale, { style: 'currency', currency: 'VND' })}</b>
+          {text.lineTotal}: <b className="font-semibold text-ink">{written(locale)(worth([line]))}</b>
         </p>
       </div>
     </li>
@@ -56,7 +68,7 @@ function Line({ line, locale }: { line: CartLine; locale: Locale }) {
 
 function Lines({ lines, locale }: { lines: CartLine[]; locale: Locale }) {
   const { cart: text, catalog } = dictionary(locale)
-  const dong = (vnd: number) => vnd.toLocaleString(locale, { style: 'currency', currency: 'VND' })
+  const dong = written(locale)
   const count = lines.reduce((sum, line) => sum + counted(line), 0)
   return (
     <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_20rem] lg:items-start lg:gap-16">
@@ -91,7 +103,14 @@ function Lines({ lines, locale }: { lines: CartLine[]; locale: Locale }) {
           <b className="font-serif text-2xl/display font-semibold">{dong(worth(lines))}</b>
         </p>
         <p className="mt-3 text-sm text-muted">{text.note}</p>
-        <p className="mt-3">
+        {orderable(lines) ? (
+          <ButtonLink href={`/${locale}/checkout`} className="mt-4 w-full">
+            {text.order}
+          </ButtonLink>
+        ) : (
+          <p className="mt-4 text-sm font-medium text-brick">{text.fixFirst}</p>
+        )}
+        <p className="mt-2">
           <ButtonLink href={`/${locale}`} variant="quiet">
             {text.continue}
           </ButtonLink>

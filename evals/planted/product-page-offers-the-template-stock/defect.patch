@@ -1,0 +1,13 @@
+diff --git a/src/features/cart/Visitor.tsx b/src/features/cart/Visitor.tsx
+index bc66723..da82858 100644
+--- a/src/features/cart/Visitor.tsx
++++ b/src/features/cart/Visitor.tsx
+@@ -60,7 +60,7 @@ function box({ slug, stock, locale }: BuyBoxProps, held = 0) {
+ async function TheVisitorsOffer({ product, locale }: OfferProps) {
+   const [theirs, { lines }] = await Promise.all([myOffer(product.slug), myCart()])
+   if (theirs && !theirs.own) return <div className="mt-4"><Alert>{dictionary(locale).refused.gone}</Alert></div>
+-  const own = { ...product, ...theirs?.own }
++  const own = { ...product }
+   return <Offer product={own} locale={locale} buy={box({ slug: own.slug, stock: own.stock, locale }, lines.find((line) => line.slug === own.slug)?.quantity)} />
+ }
+ 

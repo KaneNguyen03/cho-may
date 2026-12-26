@@ -1,0 +1,12 @@
+{
+  "rule": "A product page shows a visitor the price and the stock of their own sandbox, which an order of theirs has lowered (plan PR 15; decision B22)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/features/cart/CartView.test.tsx",
+    "-t",
+    "is offered their own"
+  ]
+}

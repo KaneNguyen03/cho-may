@@ -17,7 +17,8 @@
     "db:migrate": "node --env-file=.env.example src/server/db/migrate.mjs",
     "db:seed": "node --env-file=.env.example seed/run.mjs",
     "db:reset": "scripts/docker.sh compose -p cho-may-dev -f infra/compose.dev.yml down -v && npm run db:up && npm run db:migrate && npm run db:seed",
-    "test:db": "node --env-file=.env.example node_modules/vitest/vitest.mjs run"
+    "test:db": "node --env-file=.env.example node_modules/vitest/vitest.mjs run",
+    "e2e": "playwright test"
   },
   "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations", "credits", "image-budget"],
   "dependencies": {
@@ -31,6 +32,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
@@ -46,5 +49,6 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
-  }
+  },
+  "overrides": { "playwright-core": "1.65.1" }
 }

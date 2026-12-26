@@ -11,12 +11,28 @@ import { kickerLine, page, shopWords } from '../catalog/ListingView'
 import { pictured, ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 
-type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale; buy?: ReactNode }
+type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale; offer?: ReactNode }
+type OfferProps = { product: CatalogProduct; locale: Locale; buy?: ReactNode }
 
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
 const perk = "before:mr-2 before:text-pine before:not-italic before:content-['✦']"
 
-export function ProductView({ catalog, product, locale, buy }: ProductViewProps) {
+/** The price, the stock and the way to buy: the one part of a product page that a visitor's own sandbox can change. */
+export function Offer({ product, locale, buy }: OfferProps) {
+  const { product: text, home } = dictionary(locale)
+  return (
+    <>
+      <div className="mt-4 flex items-start gap-3 text-2xl/[1.3]">
+        <ProductPrice product={product} locale={locale} text={home} />
+        {product.dealPriceVnd && <Badge className="mt-1">−{Math.round((1 - product.dealPriceVnd / product.priceVnd) * 100)}%</Badge>}
+      </div>
+      <p className="mt-3 font-semibold text-pine">{product.stock > 0 ? fill(text.inStock, { count: product.stock }) : text.soldOut}</p>
+      {buy}
+    </>
+  )
+}
+
+export function ProductView({ catalog, product, locale, offer }: ProductViewProps) {
   const { catalog: listing, product: text, home } = dictionary(locale)
   const category = catalog.categories.find((each) => each.slug === product.category)
   const shop = catalog.shops.find((each) => each.slug === product.shop)
@@ -43,12 +59,7 @@ export function ProductView({ catalog, product, locale, buy }: ProductViewProps)
         <div>
           <h1 className="font-serif text-3xl/display font-semibold tracking-[-0.01em] lg:text-4xl/display">{name}</h1>
           {standing && <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-muted">{standing}</p>}
-          <div className="mt-4 flex items-start gap-3 text-2xl/[1.3]">
-            <ProductPrice {...shown} />
-            {product.dealPriceVnd && <Badge className="mt-1">−{Math.round((1 - product.dealPriceVnd / product.priceVnd) * 100)}%</Badge>}
-          </div>
-          <p className="mt-3 font-semibold text-pine">{product.stock > 0 ? fill(text.inStock, { count: product.stock }) : text.soldOut}</p>
-          {buy}
+          {offer ?? <Offer product={product} locale={locale} />}
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-line pt-4 font-serif text-base/[1.4] font-medium italic">
             <li className={perk}>{home.freeShipping}</li>
             <li className={perk}>{home.cashOnDelivery}</li>

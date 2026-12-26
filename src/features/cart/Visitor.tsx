@@ -3,13 +3,17 @@ import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
 import { getVisitor, orResting } from '../../server/auth/actor'
+import type { CatalogProduct } from '../../server/data'
 import { mostOfOne } from '../../server/data/cart'
+import { Alert } from '../../ui/Alert'
 import { HeaderTools } from '../../ui/Header'
+import { Offer } from '../product/ProductView'
 import { changeCart } from './actions'
 import { AddToCart } from './AddToCart'
-import { counted, myCart } from './mine'
+import { counted, myCart, myOffer } from './mine'
 
 type BuyBoxProps = { slug: string; stock: number; locale: Locale }
+type OfferProps = { product: CatalogProduct; locale: Locale }
 
 function tools(locale: Locale, name?: string, count = 0) {
   const text = dictionary(locale).shell
@@ -53,15 +57,24 @@ function box({ slug, stock, locale }: BuyBoxProps, held = 0) {
   )
 }
 
-async function TheVisitorsBox(props: BuyBoxProps) {
-  const { lines } = await myCart()
-  return box(props, lines.find((line) => line.slug === props.slug)?.quantity)
+async function TheVisitorsOffer({ product, locale }: OfferProps) {
+  const [theirs, { lines }] = await Promise.all([myOffer(product.slug), myCart()])
+  if (theirs && !theirs.own) return <div className="mt-4"><Alert>{dictionary(locale).refused.gone}</Alert></div>
+  const own = { ...product, ...theirs?.own }
+  return <Offer product={own} locale={locale} buy={box({ slug: own.slug, stock: own.stock, locale }, lines.find((line) => line.slug === own.slug)?.quantity)} />
 }
 
-export function BuyBox(props: BuyBoxProps) {
+/** A product's price, stock and buy box: the template's at once, then the visitor's own sandbox's, which an order of theirs has changed. */
+export function VisitorsOffer({ product, locale }: OfferProps) {
   return (
-    <Suspense fallback={box(props)}>
-      <TheVisitorsBox {...props} />
+    <Suspense
+      fallback={
+        <div aria-busy="true">
+          <Offer product={product} locale={locale} buy={box({ slug: product.slug, stock: product.stock, locale })} />
+        </div>
+      }
+    >
+      <TheVisitorsOffer product={product} locale={locale} />
     </Suspense>
   )
 }

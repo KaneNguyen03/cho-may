@@ -1,18 +1,19 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react'
-import { renderToReadableStream } from 'react-dom/server'
+import { renderToReadableStream, renderToString } from 'react-dom/server'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Locale } from '../../i18n/locales'
 import type { CartLine } from '../../server/data/cart'
 import { seededCatalog } from '../catalog/testing'
 import { CartView } from './CartView'
-import { BuyBox, VisitorTools } from './Visitor'
+import { VisitorsOffer, VisitorTools } from './Visitor'
 
-const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined }))
-vi.mock('./mine', async (original) => ({ ...(await original<typeof import('./mine')>()), myCart: async () => mine.cart }))
+type Own = { own?: { slug: string; priceVnd: number; dealPriceVnd: number | null; stock: number } }
+const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined, offer: undefined as Own | undefined }))
+vi.mock('./mine', async (original) => ({ ...(await original<typeof import('./mine')>()), myCart: async () => mine.cart, myOffer: async () => mine.offer }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => mine.visitor, orResting: (work: () => unknown) => work() }))
 
-beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined }))
+beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined, offer: undefined }))
 
 function line(slug: string, quantity: number, changes: Partial<CartLine> = {}): CartLine {
   const product = seededCatalog.products.find((each) => each.slug === slug)!
@@ -48,7 +49,9 @@ test('a cart with two shops lists the lines of each under its name, with photogr
   expect(plain(tea)).toContain('Thành tiền: 327.000 ₫')
   expect(hat.querySelector('[role=group]')?.getAttribute('aria-label')).toBe('Số lượng Nón lá cọ đan tay')
   expect(hat.querySelector('input[name=product]')?.getAttribute('value')).toBe('non-la-co-dan-tay')
-  expect(plain(page.querySelector('section[aria-labelledby=tom-tat]'))).toMatch(/^Tóm tắtTạm tính \(6 sản phẩm\)1\.967\.000 ₫Phí giao hàng và mã giảm giá/)
+  const summary = page.querySelector('section[aria-labelledby=tom-tat]')!
+  expect(plain(summary)).toBe('Tóm tắtTạm tính (6 sản phẩm)1.967.000 ₫Phí giao hàng được tính ở bước đặt hàng.Đặt hàngTiếp tục dạo chợ')
+  expect(hrefs(summary)).toEqual(['/vi/checkout', '/vi'])
   expect(page.querySelector('[aria-busy]')).toBeNull()
   expect([page.querySelector('h1')?.getAttribute('tabindex'), page.querySelector('h1 + [role=status]')?.textContent]).toEqual(['-1', ''])
 })
@@ -69,6 +72,21 @@ test('a line that is no longer sold, or whose stock fell under what the cart hol
   expect([gone, short, out].map((each) => each.querySelectorAll('[role=group]').length)).toEqual([0, 1, 0])
   expect(plain(short)).toContain('Thành tiền: 1.450.000 ₫')
   expect(plain(gone)).toContain('Thành tiền: 0 ₫')
+})
+
+test('a cart with a line that cannot be bought whole has no way to the checkout and says what to do first', async () => {
+  mine.cart = { lines: [line('non-la-co-dan-tay', 2), line('hop-go-kham-xa-cu', 3, { stock: 1 })] }
+  const summary = (await cart()).querySelector('section[aria-labelledby=tom-tat]')!
+  expect(hrefs(summary)).toEqual(['/vi'])
+  expect(plain(summary)).toContain('Hãy xóa hoặc giảm các món được đánh dấu, rồi mới đặt hàng được.')
+})
+
+test('the sums of a cart are the money rules\' own: a cart worth more than an amount may be is given no sum, and the page still stands', async () => {
+  mine.cart = { lines: [line('non-la-co-dan-tay', 2, { priceVnd: 2_000_000_000 }), line('hong-tra-bao-loc-200-g', 3)] }
+  const page = await cart()
+  expect(plain(linesOf(page)[0])).toContain('Thành tiền: —')
+  expect(plain(linesOf(page)[1])).toContain('Thành tiền: 327.000 ₫')
+  expect(plain(page.querySelector('section[aria-labelledby=tom-tat]'))).toContain('Tạm tính (5 sản phẩm)—')
 })
 
 test.each([
@@ -110,11 +128,41 @@ test.each([
   expect([toCart.getAttribute('href'), toCart.getAttribute('aria-label'), toCart.querySelector('.rounded-full')?.textContent]).toEqual(['/vi/cart', summary, badge])
 })
 
-test('the buy box of a product page knows how many of that product the visitor\'s cart already holds', async () => {
+const hat = seededCatalog.products.find((each) => each.slug === 'non-la-co-dan-tay')!
+const offer = (locale: Locale = 'vi') => shown(<VisitorsOffer product={hat} locale={locale} />)
+const stockOf = (box: ParentNode) => plain(box.querySelector('p.text-pine'))
+
+test('the offer of a product page knows how many of that product the visitor\'s cart already holds', async () => {
   mine.cart = { lines: [line('non-la-co-dan-tay', 4), line('hong-tra-bao-loc-200-g', 1)] }
-  const box = await shown(<BuyBox slug="non-la-co-dan-tay" stock={40} locale="vi" />)
+  const box = await offer()
   expect(plain(box.querySelector('[role=status]:not(output)'))).toBe('Trong giỏ của bạn đã có 4 món này. Xem giỏ hàng')
   expect(box.querySelector('input[name=product]')?.getAttribute('value')).toBe('non-la-co-dan-tay')
-  const other = await shown(<BuyBox slug="hop-go-kham-xa-cu" stock={3} locale="en" />)
+  mine.cart = { lines: [] }
+  const other = await offer('en')
   expect([plain(other.querySelector('[role=status]:not(output)')), plain(other.querySelector('button[type=submit]'))]).toEqual(['', 'Add to cart'])
+})
+
+test('a visitor without a sandbox is offered the template\'s price and stock; one with a sandbox is offered their own, which an order has lowered', async () => {
+  expect([stockOf(await offer()), plain((await offer()).querySelector('span.block'))]).toEqual(['Còn 40 sản phẩm', '95.000 ₫'])
+  mine.offer = { own: { slug: hat.slug, priceVnd: 95_000, dealPriceVnd: 80_000, stock: 3 } }
+  const theirs = await offer()
+  expect([stockOf(theirs), plain(theirs.querySelector('span.block'))]).toEqual(['Còn 3 sản phẩm', '80.000 ₫Giá gốc 95.000 ₫'])
+  mine.cart = { lines: [line('non-la-co-dan-tay', 3, { stock: 3 })] }
+  expect((await offer()).querySelector('button[type=submit]')).toBeNull()
+  mine.offer = { own: { slug: hat.slug, priceVnd: 95_000, dealPriceVnd: null, stock: 0 } }
+  const soldOut = await offer()
+  expect([stockOf(soldOut), soldOut.querySelector('button[type=submit]')]).toEqual(['Tạm hết hàng', null])
+})
+
+test('until the visitor\'s own offer arrives the template\'s stands in for it and is marked busy; the visitor\'s own is not', async () => {
+  const standIn = renderToString(<VisitorsOffer product={hat} locale="vi" />)
+  expect([standIn.includes('<div aria-busy="true">'), standIn.includes('Còn 40 sản phẩm')]).toEqual([true, true])
+  expect((await offer()).querySelector('[aria-busy]')).toBeNull()
+})
+
+test('a product the visitor\'s own sandbox no longer sells is offered with no price, stock or button, only the word that it is gone', async () => {
+  mine.offer = {}
+  const gone = await offer()
+  expect(plain(gone.querySelector('[role=status]'))).toBe('Món này hiện không còn bán.')
+  expect([gone.querySelector('form'), gone.querySelector('span.block'), stockOf(gone)]).toEqual([null, null, undefined])
 })

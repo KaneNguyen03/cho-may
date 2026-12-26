@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { products } from '../../../seed/products.mjs'
 import { templateId } from '../../../seed/template.mjs'
-import { readCatalog } from './catalog'
-import { templateCatalogWith } from './index'
+import { readCatalog, readOffer } from './catalog'
+import { ownOffer, templateCatalogWith } from './index'
 
 vi.mock('../../../seed/template.mjs', async (original) => {
   const seed = await original<typeof import('../../../seed/template.mjs')>()
@@ -21,9 +21,9 @@ vi.mock('../../../seed/template.mjs', async (original) => {
 })
 vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 vi.mock('../db/client', () => ({ getDb: () => 'the database' }))
-vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue') }))
+vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue'), readOffer: vi.fn(async () => 'the offer') }))
 
-beforeEach(() => void vi.mocked(readCatalog).mockClear())
+beforeEach(() => void vi.clearAllMocks())
 
 test.each([
   ['categories', 'thu-cong'],
@@ -52,4 +52,11 @@ test.each([
 ] as const)('a slug the template does not list among its %s, %j, never reaches the database', async (kind, slug) => {
   expect(await templateCatalogWith(kind, slug)).toBeUndefined()
   expect(readCatalog).not.toHaveBeenCalled()
+})
+
+test('the price and stock of a product are asked of the sandbox that is named, and only for a slug the template lists', async () => {
+  expect(await ownOffer('a-sandbox', products[0].slug)).toBe('the offer')
+  expect(readOffer).toHaveBeenCalledExactlyOnceWith('the database', 'a-sandbox', products[0].slug)
+  for (const slug of ['khong-co', 'mon-cho-duyet', '', '__proto__', "x' or 1=1--", 'x'.repeat(5000)]) expect(await ownOffer('a-sandbox', slug), slug).toBeUndefined()
+  expect(readOffer).toHaveBeenCalledOnce()
 })

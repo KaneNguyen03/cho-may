@@ -1,0 +1,12 @@
+{
+  "rule": "Every rendered checkout form gets a key of its own, made on the server (plan PR 15; design §5.4, step 4)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/features/checkout/mine.test.ts",
+    "-t",
+    "a key of its own for every rendering"
+  ]
+}
