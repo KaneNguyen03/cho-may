@@ -203,6 +203,18 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     expect(await readVisitor(back.tokenHash, database.db)).toMatchObject({ sandboxId: mine.sandboxId, name: second.name })
   })
 
+  test('eight requests at the same moment with one token leave one session in that sandbox, not eight', async () => {
+    const mine = await enter()
+    const out = await Promise.all(Array.from({ length: 8 }, () => signOut(mine.tokenHash, database.db)))
+    expect(out.filter((answer) => answer.session)).toHaveLength(1)
+    expect(await rows(sql`select 1 from sessions where sandbox_id = ${mine.sandboxId}`)).toHaveLength(1)
+    const next = out.find((answer) => answer.session)!.session!
+    const from = address()
+    await Promise.all(Array.from({ length: 8 }, () => enterAs(next.tokenHash, 'admin', from, database.db)))
+    expect(await rows(sql`select sandbox_id from sessions group by sandbox_id having count(*) > 1`)).toEqual([])
+    expect(await rows(sql`select 1 from sessions where sandbox_id = ${mine.sandboxId}`)).toHaveLength(1)
+  })
+
   test('starting over removes the visitor\'s sandbox with its accounts and sessions, and no other sandbox', async () => {
     const [mine, theirs] = [await entered(register(undefined, second, address(), database.db)), await enter('admin')]
     expect(await startOver(undefined, database.db)).toBe(0)

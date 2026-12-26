@@ -60,10 +60,9 @@ async function sandboxOf(db: Database, tokenHash: string | undefined) {
   return mine?.sandboxId
 }
 
-async function endSession(db: Database, tokenHash: string | undefined) {
-  if (!tokenHash) return undefined
-  const [ended] = await db.delete(sessions).where(current(tokenHash)).returning({ sandboxId: sessions.sandboxId })
-  return ended?.sandboxId
+async function endSession(db: Database, tokenHash: string, sandboxId: string) {
+  const ended = await db.delete(sessions).where(and(current(tokenHash), eq(sessions.sandboxId, sandboxId))).returning({ sandboxId: sessions.sandboxId })
+  return ended.length === 1
 }
 
 async function startSession(db: Database, sandboxId: string, who: SQL | null): Promise<Session | undefined> {
@@ -78,18 +77,16 @@ async function startSession(db: Database, sandboxId: string, who: SQL | null): P
   return kept.rows[0] && { token, tokenHash, sandboxId, expiresAt: new Date(kept.rows[0].ends) }
 }
 
-async function swapSession(db: Database, tokenHash: string | undefined, sandboxId: string, who: SQL | null, otherwise: Refused): Promise<Answer> {
+async function swapSession(db: Database, from: string | undefined, sandboxId: string, who: SQL | null, otherwise: Refused): Promise<Answer> {
   return unlessRefused<Answer, Refused>(db, async (tx) => {
-    await endSession(tx, tokenHash)
+    if (from && !(await endSession(tx, from, sandboxId))) throw new Refusal('unavailable')
     const session = await startSession(tx, sandboxId, who)
     if (!session) throw new Refusal(otherwise)
     return { session }
   })
 }
 
-async function sandboxFor(db: Database, tokenHash: string | undefined, address: string) {
-  const mine = await sandboxOf(db, tokenHash)
-  if (mine) return mine
+async function newSandbox(db: Database, address: string) {
   const made = await createSandbox(address, db)
   if ('refused' in made) throw new Refusal(made.refused)
   return made.id
@@ -100,7 +97,8 @@ export async function enterAs(tokenHash: string | undefined, asked: unknown, add
   if (!wanted.success) return { refused: 'invalid' }
   return unlessRefused<Answer, Refused>(db, async (tx) => {
     const demoUser = sql`${users.isDemo} and ${users.role} = ${wanted.data}`
-    const answer = await swapSession(tx, tokenHash, await sandboxFor(tx, tokenHash, address), demoUser, 'unavailable')
+    const mine = await sandboxOf(tx, tokenHash)
+    const answer = await swapSession(tx, mine && tokenHash, mine ?? (await newSandbox(tx, address)), demoUser, 'unavailable')
     if (answer.refused) throw new Refusal(answer.refused)
     return answer
   })
