@@ -3,12 +3,12 @@ import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { categories, productImages, products, rateLimits, sandboxes, shops, users } from '../db/schema'
+import { addresses, categories, productImages, products, rateLimits, sandboxes, shops, users, walletEntries } from '../db/schema'
 import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, withinLimit } from './limits'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
-const copied = [users, shops, categories, products, productImages]
+const copied = [users, shops, categories, products, productImages, addresses, walletEntries]
 const moments = (table: (typeof copied)[number]) =>
   Object.values(getTableColumns(table)).filter((column) => column.columnType === 'PgTimestamp')
 

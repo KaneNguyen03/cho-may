@@ -70,7 +70,7 @@ export async function readOrders(actor: Actor | undefined, typed: unknown = {}, 
         shopping(actor),
       ),
     )
-    .orderBy(desc(orders.createdAt), asc(shops.createdAt), asc(orders.id), asc(orderItems.title), asc(orderItems.id))
+    .orderBy(desc(orders.createdAt), asc(orders.checkoutId), asc(shops.id), asc(orderItems.title), asc(orderItems.id))
   const placed = Map.groupBy(rows, (row) => row.order.id)
   return { orders: [...placed.values()].map((lines) => ({ ...lines[0].order, items: lines.map((line) => line.item) })) }
 }
