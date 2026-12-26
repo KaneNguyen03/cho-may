@@ -44,6 +44,7 @@ const outsideTheDataLayer = {
   'actor.getActor': 'it asks through users.readVisitor',
   'actor.getVisitor': 'it asks through users.readVisitor',
   'actor.keepSession': 'it writes the cookie',
+  'actor.orResting': 'it runs the call it is given and asks nothing itself',
   'actor.sessionHash': 'it reads the cookie',
   'bearer.sentWithTheSecret': 'it compares a header with a secret',
   'passwords.hashPassword': 'it asks the database nothing',

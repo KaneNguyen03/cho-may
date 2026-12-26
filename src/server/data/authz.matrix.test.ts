@@ -1,0 +1,130 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { sql, type SQL } from 'drizzle-orm'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
+import { writeTemplate } from '../../../seed/run.mjs'
+import { templateId } from '../../../seed/template.mjs'
+import { hashPassword } from '../auth/passwords'
+import { issueToken } from '../auth/session'
+import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
+import { createSandbox } from './sandbox'
+import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
+
+vi.mock('../auth/passwords', async (original) => {
+  const real = await original<typeof import('../auth/passwords')>()
+  return { ...real, hashPassword: (password: string) => real.hashPassword(password, { N: 1_024, r: 8, p: 1 }) }
+})
+
+type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
+type Row = { allowed: readonly Caller[]; call: (as: string | undefined, db: Database) => Promise<unknown>; done: (answer: never) => boolean }
+
+const callers = ['nobody', 'buyerA', 'buyerB', 'sellerA', 'sellerB', 'adminA', 'adminElsewhere'] as const
+type Caller = (typeof callers)[number]
+const signedIn = callers.filter((caller) => caller !== 'nobody')
+const ofSandboxA = signedIn.filter((caller) => caller !== 'adminElsewhere')
+const address = '203.0.113.9'
+const password = 'mật khẩu dài 12'
+const session = (answer: { session?: unknown; refused?: unknown }) => Boolean(answer.session) && !answer.refused
+
+const matrix: Record<string, Row> = {
+  'users.readVisitor': { allowed: signedIn, call: async (as, db) => as && readVisitor(as, db), done: (seen: { actor?: unknown } | undefined) => Boolean(seen?.actor) },
+  'users.enterAs': { allowed: callers, call: (as, db) => enterAs(as, 'seller', address, db), done: session },
+  'users.register': { allowed: callers, call: (as, db) => register(as, { name: 'Mới', email: 'moi@chomay.example', password }, address, db), done: session },
+  'users.signIn': { allowed: ofSandboxA, call: (as, db) => signIn(as, { email: 'b@chomay.example', password }, address, db), done: session },
+  'users.signOut': { allowed: signedIn, call: (as, db) => signOut(as, db), done: session },
+  'users.startOver': { allowed: signedIn, call: (as, db) => startOver(as, db), done: (removed: number) => removed === 1 },
+}
+const publicRead = 'it is a public read of one sandbox, tried from another sandbox in sandbox.test.ts'
+const asksNothing = 'it asks the database nothing itself'
+const notInTheMatrixBecause = {
+  'catalog.readCatalog': publicRead,
+  'catalog.readHome': publicRead,
+  'index.databaseAnswers': 'it asks for no row, and its route answers only to CRON_SECRET',
+  'index.templateCatalog': 'it reads the template only and takes no caller',
+  'index.templateCatalogWith': 'it reads the template only and takes no caller',
+  'index.templateHome': 'it reads the template only and takes no caller',
+  'limits.addressKey': asksNothing,
+  'limits.secretKey': asksNothing,
+  'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox, and no page or action calls it',
+  'sandbox.Refusal': asksNothing,
+  'sandbox.createSandbox': 'it takes no caller and writes under an id it has just made; a visitor reaches it only through users.enterAs and users.register',
+  'sandbox.removeExpired': 'it takes no caller; only the clean-up route, behind CRON_SECRET, and createSandbox call it',
+  'sandbox.stillOpen': asksNothing,
+  'sandbox.unlessRefused': asksNothing,
+  'search.searchProducts': publicRead,
+  'search.searchWithinLimit': publicRead,
+}
+const source = new URL('../../', import.meta.url)
+
+test('every function of the data layer is a row of the matrix, or is named with the reason it is not', { timeout: 60_000 }, async () => {
+  const found = await everyFunctionIn(new URL('.', import.meta.url))
+  expect(found).toEqual([...Object.keys(matrix), ...Object.keys(notInTheMatrixBecause)].toSorted())
+})
+
+test('only src/server/auth/actor.ts reads the cookie and the headers of a request, so getActor is the only way to learn who acts', () => {
+  const scripts = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.[cm]?[jt]sx?$/.test(file))
+  const reading = scripts.filter((file) => /['"]next\/headers['"]/.test(readFileSync(new URL(file, source), 'utf8')))
+  expect(reading).toEqual(['server/auth/actor.ts'])
+})
+
+describe.skipIf(noDatabase)('each mutation and private read, called as each of seven callers', { timeout: 120_000 }, () => {
+  let database: Awaited<ReturnType<typeof migratedDatabase>>
+  let passwordHash: string
+  const rows = async <Each>(query: SQL) => (await database.db.execute(query)).rows as Each[]
+
+  async function world() {
+    const [a, b] = [await createSandbox('203.0.113.1', database.db), await createSandbox('203.0.113.2', database.db)]
+    if ('refused' in a || 'refused' in b) throw new Error('no sandbox for the test')
+    await database.db.execute(sql`insert into users (sandbox_id, email, password_hash, display_name, role) values (${a.id}, 'b@chomay.example', ${passwordHash}, 'Người mua B', 'buyer')`)
+    const as = async (sandboxId: string, who: SQL) => {
+      const { tokenHash } = issueToken()
+      await database.db.execute(sql`
+        insert into sessions (token_hash, sandbox_id, user_id, expires_at)
+        select ${tokenHash}::text, s.id, u.id, s.expires_at from sandboxes s join users u on u.sandbox_id = s.id and ${who} where s.id = ${sandboxId}`)
+      return tokenHash
+    }
+    const demo = (role: string) => sql`u.is_demo and u.role::text = ${role}`
+    const sessions: Record<Caller, string | undefined> = {
+      nobody: undefined,
+      buyerA: await as(a.id, demo('buyer')),
+      buyerB: await as(a.id, sql`u.email = 'b@chomay.example'`),
+      sellerA: await as(a.id, demo('seller')),
+      sellerB: await as(a.id, sql`u.email = 'vuon@chomay.example'`),
+      adminA: await as(a.id, demo('admin')),
+      adminElsewhere: await as(b.id, demo('admin')),
+    }
+    return { a: a.id, b: b.id, sessions, home: (caller: Caller) => (caller === 'nobody' ? undefined : caller === 'adminElsewhere' ? b.id : a.id) }
+  }
+
+  async function everyRow() {
+    const tables = await rows<{ name: string }>(sql`select table_name::text as name from information_schema.columns where table_schema = 'public' and column_name = 'sandbox_id'`)
+    const held = tables.map(({ name }) => sql`select sandbox_id::text as sandbox, to_jsonb(each)::text as kept from ${sql.identifier(name)} each`)
+    const all = await rows<{ sandbox: string; kept: string }>(sql`${sql.join(held, sql` union all `)} union all select id::text, to_jsonb(s)::text from sandboxes s order by 1, 2`)
+    return Object.groupBy(all, (row) => row.sandbox)
+  }
+
+  beforeAll(async () => {
+    database = await migratedDatabase()
+    await writeTemplate(database.url)
+    passwordHash = await hashPassword(password)
+  }, 60_000)
+  afterAll(() => database?.close())
+  beforeEach(async () => {
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    await database.db.execute(sql`delete from rate_limits`)
+    await database.db.execute(sql`delete from sandboxes where not is_template`)
+  })
+  afterEach(() => void vi.unstubAllEnvs())
+
+  const cells = Object.keys(matrix).flatMap((name) => callers.map((caller) => [name, caller, matrix[name].allowed.includes(caller) ? 'allowed' : 'refused'] as const))
+
+  test.each(cells)('%s as %s is %s, and changes or shows no row of a sandbox that is not the caller\'s', async (name, caller, cell) => {
+    const { a, b, sessions, home } = await world()
+    const before = await everyRow()
+    const answer = (await matrix[name].call(sessions[caller], database.db)) as { session?: { sandboxId: string }; sandboxId?: string } | number | undefined
+    expect(matrix[name].done(answer as never) ? 'allowed' : 'refused').toBe(cell)
+    const after = await everyRow()
+    for (const sandbox of [a, b, templateId].filter((each) => each !== home(caller))) expect(after[sandbox], sandbox).toEqual(before[sandbox])
+    const reached = typeof answer === 'object' ? (answer.session?.sandboxId ?? answer.sandboxId) : undefined
+    expect([a, b, templateId].filter((each) => each !== home(caller))).not.toContain(reached)
+  })
+})

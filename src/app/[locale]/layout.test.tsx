@@ -39,6 +39,16 @@ test.each([
   expect(hrefs(page.querySelector('header')!)).toContain(`/${locale}/cart`)
 })
 
+test.each([
+  ['vi', ['Người mua', 'Người bán', 'Quản trị']],
+  ['en', ['Buyer', 'Seller', 'Admin']],
+])('the shell of /%s, which is the same for every visitor, offers the three demo roles above the header and names nobody', async (locale, roles) => {
+  const page = await shell(locale)
+  const bar = page.querySelector('aside')!
+  expect([...bar.querySelectorAll('button')].map((button) => [button.textContent, button.getAttribute('aria-pressed')])).toEqual(roles.map((role) => [role, null]))
+  expect(bar.compareDocumentPosition(page.querySelector('header')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
 test.each(['vi', 'en'])('the footer of /%s credits every photograph under CC BY by author, source and licence', async (locale) => {
   const footer = (await shell(locale)).querySelector('footer')!
   for (const credit of ccBy) {

@@ -35,3 +35,17 @@ export async function dropSession() {
 export async function clientAddress() {
   return (await headers()).get('x-real-ip') ?? ''
 }
+
+/**
+ * Runs one call for a page or an action. A failure becomes the answer "resting" of design §10.3, never an error page,
+ * and is logged by its cause alone: the statement and its values, which the driver's wrapper would print, stay out of the log.
+ */
+export async function orResting<Done extends object | undefined>(work: () => Promise<Done>) {
+  try {
+    return await work()
+  } catch (error) {
+    const cause = error instanceof Error ? (error.cause ?? error) : error
+    console.error(`demo: resting, because ${cause instanceof Error ? cause.message : cause}`)
+    return { refused: 'resting' as const, session: undefined }
+  }
+}
