@@ -11,7 +11,9 @@ import { readAddress } from './address'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
 import { cancelOrder, readOrder, readOrders } from './orders'
+import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
+import { openShop, readShop, saveShop } from './shops'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
 import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
@@ -38,7 +40,21 @@ const kept = (answer: { quantity?: number; refused?: unknown }) => answer.quanti
 
 const sentTo = { recipient: 'Người nhận', phone: '0123 456 789', line: '1 ngõ Chợ Mây', province: 'Huế' }
 const anOrderOf = async (as: string | undefined, db: Database) => ({ id: (await readOrders(await actorOf(as, db), {}, db)).orders[0]?.id ?? randomUUID() })
+const sellers = ['sellerA', 'sellerB'] as const
+const ofSellerA = 'coc-su-soc-vang-300-ml'
+const stall = { name: 'Sạp Mới', description: 'Một sạp nhỏ ở góc chợ.', province: 'Huế', picture: 'non-la' }
+const basket = { title: 'Giỏ cói đi chợ', description: 'Giỏ cói đan tay.', category: 'thu-cong', priceVnd: 180_000, stock: 5, photos: ['gio-may'] }
+const changed = (answer: { product?: string; shop?: string; refused?: unknown }) => Boolean(answer.product ?? answer.shop) && !answer.refused
 const matrix: Record<string, Row> = {
+  'products.createProduct': { allowed: sellers, call: async (as, db) => createProduct(await actorOf(as, db), basket, db), done: changed },
+  'products.readProducts': { allowed: sellers, call: async (as, db) => readProducts(await actorOf(as, db), {}, db), done: (mine: { products: unknown[] }) => mine.products.length > 0 },
+  'products.readProduct': { allowed: ['sellerA'], call: async (as, db) => readProduct(await actorOf(as, db), { product: ofSellerA }, db), done: (found: { product?: unknown }) => Boolean(found.product) },
+  'products.saveProduct': { allowed: ['sellerA'], call: async (as, db) => saveProduct(await actorOf(as, db), { ...basket, product: ofSellerA, stock: 3, stockSeen: 12 }, db), done: changed },
+  'products.showOrHide': { allowed: ['sellerA'], call: async (as, db) => showOrHide(await actorOf(as, db), { product: ofSellerA, shown: false }, db), done: changed },
+  'products.deleteProduct': { allowed: ['sellerA'], call: async (as, db) => deleteProduct(await actorOf(as, db), { product: ofSellerA }, db), done: changed },
+  'shops.readShop': { allowed: sellers, call: async (as, db) => readShop(await actorOf(as, db), db), done: (mine: { shop?: unknown }) => Boolean(mine.shop) },
+  'shops.saveShop': { allowed: sellers, call: async (as, db) => saveShop(await actorOf(as, db), stall, db), done: changed },
+  'shops.openShop': { allowed: ['buyerA', 'buyerB'], call: async (as, db) => openShop(await actorOf(as, db), stall, db), done: changed },
   'address.readAddress': { allowed: shoppers, call: async (as, db) => readAddress(await actorOf(as, db), db), done: (saved: { address?: unknown }) => Boolean(saved.address) },
   'checkout.placeOrder': { allowed: shoppers, call: async (as, db) => placeOrder(await actorOf(as, db), { key: randomUUID(), payment: 'cod', address: sentTo }, db), done: (answer: { checkout?: unknown }) => Boolean(answer.checkout) },
   'checkout.readCheckout': { allowed: shoppers, call: async (as, db) => readCheckout(await actorOf(as, db), {}, db), done: (bill: { shops: unknown[] }) => bill.shops.length > 0 },
@@ -64,11 +80,11 @@ const notInTheMatrixBecause = {
   'cart.shopping': asksNothing,
   'catalog.readCatalog': publicRead,
   'catalog.readHome': publicRead,
-  'catalog.readOffer': publicRead,
   'checkout.lockedBuyer': 'it locks the rows of the actor it is given inside the transaction of placeOrder or cancelOrder, which are rows here',
   'checkout.seenAs': asksNothing,
   'index.databaseAnswers': 'it asks for no row, and its route answers only to CRON_SECRET',
-  'index.ownOffer': 'it is a public read of the sandbox it is given, through catalog.readOffer; a page hands it the sandbox of the session',
+  'index.ownCatalog': 'it is a public read of the sandbox it is given, through catalog.readCatalog; a page hands it the sandbox of the session',
+  'index.ownHome': 'it is a public read of the sandbox it is given, through catalog.readHome; a page hands it the sandbox of the session',
   'index.templateCatalog': 'it reads the template only and takes no caller',
   'index.templateCatalogWith': 'it reads the template only and takes no caller',
   'index.templateHome': 'it reads the template only and takes no caller',
@@ -82,6 +98,10 @@ const notInTheMatrixBecause = {
   'sandbox.unlessRefused': asksNothing,
   'search.searchProducts': publicRead,
   'search.searchWithinLimit': publicRead,
+  'shops.fieldsOf': asksNothing,
+  'shops.line': asksNothing,
+  'shops.selling': asksNothing,
+  'shops.underANewSlug': 'it makes an address and hands it to the write it is given, inside openShop or createProduct, which are rows here',
   'vouchers.voucherFor': 'it reads one code in the sandbox of the actor it is given, for readCheckout and placeOrder, which are rows here',
 }
 const source = new URL('../../', import.meta.url)

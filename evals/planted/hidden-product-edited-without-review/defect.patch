@@ -1,13 +1,13 @@
 diff --git a/src/domain/states.ts b/src/domain/states.ts
-index d0b215d..77f917d 100644
+index c0d63ee..1bd8a63 100644
 --- a/src/domain/states.ts
 +++ b/src/domain/states.ts
-@@ -65,7 +65,7 @@ const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfi
-  * sends a product that is on sale or hidden back to pending: hiding a product is no way round the review.
+@@ -68,7 +68,7 @@ const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfi
+  * The same change is how a rejected product is sent in again: a new price alone leaves it rejected.
   */
  export const statusAfterEdit = (status: ProductStatus, changed: readonly ProductField[]): ProductStatus =>
--  (status === 'active' || status === 'hidden') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
-+  status === 'active' && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
+-  (status === 'active' || status === 'hidden' || status === 'rejected') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
++  (status === 'active' || status === 'rejected') && changed.some((field) => !appliedAtOnce.includes(field)) ? 'pending' : status
  
  /** Wallet: paid at checkout, refunded on cancellation. Cash on delivery: unpaid until delivered. */
  export function paymentStatus(method: PaymentMethod, status: OrderStatus): PaymentStatus {

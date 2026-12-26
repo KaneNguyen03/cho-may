@@ -18,6 +18,9 @@ type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 export type ProductRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'missing' | 'state' | 'full' | 'category' | 'ordered'
 export type ProductAnswer = { product?: string; status?: ProductStatus; hidden?: boolean; deleted?: boolean; refused?: ProductRefusal; fields?: string[] }
 
+export type OwnProduct = { slug: string; title: string; description: string; category: string; priceVnd: number; dealPriceVnd: number | null; stock: number; status: ProductStatus; rejectionReason: string | null; photos: string[] }
+export type ProductForm = { categories: { slug: string; nameVi: string; nameEn: string }[]; room: number; product?: OwnProduct; refused?: ProductRefusal }
+
 const slug = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const named = z.object({ product: slug })
 const shownOrNot = named.extend({ shown: z.boolean() })
@@ -91,16 +94,17 @@ export async function readProducts(actor: Actor | undefined, typed: unknown = {}
 }
 
 /** What the product form needs: the categories of the actor's sandbox, how many more products their shop may hold, and, given a product of their own shop, that product. Another seller's product is missing. */
-export async function readProduct(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
+export async function readProduct(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()): Promise<ProductForm> {
+  const none = { categories: [], room: 0 }
   const wanted = named.partial().safeParse(typed)
-  if (!wanted.success) return { refused: 'invalid' as const }
+  if (!wanted.success) return { ...none, refused: 'invalid' }
   const refused = refusedBeforeAnyRow(actor)
-  if (!actor || refused) return { refused }
+  if (!actor || refused) return { ...none, refused }
   const [inCategory, [shop]] = await Promise.all([
     db.select({ slug: categories.slug, nameVi: categories.nameVi, nameEn: categories.nameEn }).from(categories).where(and(eq(categories.sandboxId, actor.sandboxId), selling(actor))).orderBy(asc(categories.position)),
     db.select({ held: count(products.id) }).from(shops).leftJoin(products, ofItsShop).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor))).groupBy(shops.id),
   ])
-  if (!shop) return { refused: 'missing' as const }
+  if (!shop) return { ...none, refused: 'missing' }
   const form = { categories: inCategory, room: Math.max(0, productsPerShop - shop.held) }
   if (!wanted.data.product) return form
   const [found] = await db
@@ -120,7 +124,7 @@ export async function readProduct(actor: Actor | undefined, typed: unknown = {},
     .innerJoin(shops, ofItsShop)
     .innerJoin(categories, and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId)))
     .where(and(ofTheActor(actor), eq(products.slug, wanted.data.product)))
-  if (!found) return { refused: 'missing' as const }
+  if (!found) return { ...none, refused: 'missing' }
   const { id, ...product } = found
   const chosen = await db.select({ photo: productImages.path }).from(productImages).where(and(eq(productImages.sandboxId, actor.sandboxId), eq(productImages.productId, id))).orderBy(asc(productImages.position))
   return { ...form, product: { ...product, photos: chosen.map((each) => each.photo) } }

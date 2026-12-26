@@ -9,12 +9,13 @@ import { CartView } from './CartView'
 import { VisitorsOffer, VisitorTools } from './Visitor'
 
 type Own = { own?: { slug: string; priceVnd: number; dealPriceVnd: number | null; stock: number } }
-const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined, offer: undefined as Own | undefined, placed: 0 }))
+const mine = vi.hoisted(() => ({ cart: { lines: [] } as { lines: unknown[]; refused?: string }, visitor: undefined as { name?: string } | undefined, offer: undefined as Own | undefined, placed: 0, onSale: undefined as { products: typeof seededCatalog.products } | undefined }))
 vi.mock('./mine', async (original) => ({ ...(await original<typeof import('./mine')>()), myCart: async () => mine.cart, myOffer: async () => mine.offer }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => mine.visitor, orResting: (work: () => unknown) => work() }))
+vi.mock('../catalog/mine', () => ({ myCatalog: async () => mine.onSale }))
 vi.mock('../orders/mine', () => ({ myOrderCount: async () => mine.placed }))
 
-beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined, offer: undefined, placed: 0 }))
+beforeEach(() => Object.assign(mine, { cart: { lines: [] }, visitor: undefined, offer: undefined, placed: 0, onSale: undefined }))
 
 function line(slug: string, quantity: number, changes: Partial<CartLine> = {}): CartLine {
   const product = seededCatalog.products.find((each) => each.slug === slug)!

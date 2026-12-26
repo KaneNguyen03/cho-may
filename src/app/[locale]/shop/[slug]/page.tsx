@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ListingView, shopWords } from '../../../../features/catalog/ListingView'
+import { myCatalog } from '../../../../features/catalog/mine'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
+import { Visitors } from '../../../../features/catalog/Visitors'
+import { photo } from '../../../../features/home/photos'
 import { dictionary } from '../../../../i18n/dictionaries'
 import { fill } from '../../../../i18n/fill'
 import { isLocale } from '../../../../i18n/locales'
-import { templateCatalog, templateCatalogWith } from '../../../../server/data'
+import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
 
 type Props = PageProps<'/[locale]/shop/[slug]'>
 
@@ -16,32 +19,38 @@ export async function generateStaticParams() {
 async function asked(params: Props['params']) {
   const { locale, slug } = await params
   const catalog = isLocale(locale) ? await templateCatalogWith('shops', slug) : undefined
-  const shop = catalog?.shops.find((each) => each.slug === slug)
-  return { locale: isLocale(locale) ? locale : undefined, found: catalog && shop ? { catalog, shop } : undefined }
+  return { locale: isLocale(locale) ? locale : undefined, slug, catalog }
 }
 
+const shopIn = (catalog: Catalog | undefined, slug: string) => catalog?.shops.find((each) => each.slug === slug)
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, found } = await asked(params)
+  const { locale, slug, catalog } = await asked(params)
   if (!locale) return {}
-  return found ? { title: `${found.shop.name} · Chợ Mây`, description: shopWords(found.shop, locale).text } : notFoundMetadata(locale)
+  const shop = shopIn(catalog, slug)
+  return shop ? { title: `${shop.name} · Chợ Mây`, description: shopWords(shop, locale).text } : notFoundMetadata(locale)
 }
 
 export default async function ShopPage({ params, searchParams }: Props) {
-  const { locale, found } = await asked(params)
+  const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
-  if (!found) return <NotFound locale={locale} />
-  const { catalog, shop } = found
   const text = dictionary(locale).catalog
-  return (
-    <ListingView
-      locale={locale}
-      path={`/${locale}/shop/${shop.slug}`}
-      title={shop.name}
-      kicker={text.shop}
-      note={fill(text.shipsFrom, { province: shop.province })}
-      lede={shopWords(shop, locale)}
-      products={catalog.products.filter((product) => product.shop === shop.slug)}
-      address={searchParams}
-    />
-  )
+  const page = (shown: Catalog | undefined) => {
+    const shop = shopIn(shown, slug)
+    if (!shown || !shop) return <NotFound locale={locale} />
+    return (
+      <ListingView
+        locale={locale}
+        path={`/${locale}/shop/${shop.slug}`}
+        title={shop.name}
+        kicker={text.shop}
+        note={fill(text.shipsFrom, { province: shop.province })}
+        lede={shopWords(shop, locale)}
+        picture={photo(shop.picture ?? '')}
+        products={shown.products.filter((product) => product.shop === shop.slug)}
+        address={searchParams}
+      />
+    )
+  }
+  return <Visitors template={page(catalog)} read={myCatalog} own={page} />
 }

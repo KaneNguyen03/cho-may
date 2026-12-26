@@ -14,6 +14,7 @@ import { Photo } from '../../ui/Photo'
 import { Price } from '../../ui/Price'
 import { Skeleton } from '../../ui/Skeleton'
 import { kickerLine, page } from '../catalog/ListingView'
+import { myCatalog } from '../catalog/mine'
 import { pictured, ProductGrid } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 import { myOrderCount } from '../orders/mine'
@@ -127,6 +128,7 @@ async function TheVisitorsCart({ locale, popular }: Shown) {
   if (lines.length > 0) return <Lines lines={lines} locale={locale} />
   const placed = why === 'resting' ? 0 : await myOrderCount()
   const said = why === 'role' || why === 'resting' ? refused[why] : undefined
+  const onSale = (why !== 'resting' && (await myCatalog())?.products) || popular
   return (
     <>
       {said && (
@@ -146,7 +148,7 @@ async function TheVisitorsCart({ locale, popular }: Shown) {
           {search.popular}
         </h2>
         <div className="mt-6 lg:mt-9">
-          <ProductGrid products={popular.filter(pictured).toSorted((a, b) => b.soldCount - a.soldCount).slice(0, 4)} locale={locale} text={home} />
+          <ProductGrid products={onSale.filter(pictured).toSorted((a, b) => b.soldCount - a.soldCount).slice(0, 4)} locale={locale} text={home} />
         </div>
       </section>
     </>

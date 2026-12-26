@@ -5,7 +5,7 @@ import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
-import { readCatalog, readHome, readOffer } from './catalog'
+import { readCatalog, readHome } from './catalog'
 import { placeOrder } from './checkout'
 import { addressKey, checkoutsPerSandbox, limits, sandboxesAlive, sandboxesAlivePerAddress } from './limits'
 import { cancelOrder, readOrders } from './orders'
@@ -18,11 +18,11 @@ type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown>> = {
   'catalog.readHome': readHome,
   'catalog.readCatalog': readCatalog,
-  'catalog.readOffer': async (db, sandboxId) => (await readOffer(db, sandboxId, 'non-la-co-dan-tay')) ?? readOffer(db, sandboxId, `non-la-co-dan-tay${strangersMark}`),
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
 }
 const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and cart.test.ts from a second sandbox with a cart of its own'
+const bySeller = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and products.test.ts and shops.test.ts as a seller of a second sandbox with the same shop'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
@@ -36,7 +36,8 @@ const notTriedBecause = {
   'checkout.readCheckout': ofCheckout,
   'checkout.seenAs': 'it asks the database nothing',
   'index.databaseAnswers': 'it asks for no row',
-  'index.ownOffer': 'it hands the sandbox it is given to catalog.readOffer, which is tried here',
+  'index.ownCatalog': 'it hands the sandbox it is given to catalog.readCatalog, which is tried here',
+  'index.ownHome': 'it hands the sandbox it is given to catalog.readHome, which is tried here',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
   'index.templateHome': 'it reads the template only and takes no sandbox',
@@ -46,11 +47,24 @@ const notTriedBecause = {
   'orders.cancelOrder': ofCheckout,
   'orders.readOrder': ofCheckout,
   'orders.readOrders': ofCheckout,
+  'products.createProduct': bySeller,
+  'products.deleteProduct': bySeller,
+  'products.readProduct': bySeller,
+  'products.readProducts': bySeller,
+  'products.saveProduct': bySeller,
+  'products.showOrHide': bySeller,
   'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
   'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
   'sandbox.stillOpen': 'it builds the condition the reads carry and asks nothing itself',
   'sandbox.unlessRefused': 'it runs the work it is given in one transaction and asks nothing itself',
+  'shops.fieldsOf': 'it asks the database nothing',
+  'shops.line': 'it asks the database nothing',
+  'shops.openShop': bySeller,
+  'shops.readShop': bySeller,
+  'shops.saveShop': bySeller,
+  'shops.selling': 'it builds the condition a seller\'s statements carry and asks nothing itself',
+  'shops.underANewSlug': 'it makes an address and hands it to the write it is given, which is one of the rows here',
   'users.enterAs': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.readVisitor': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.register': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',

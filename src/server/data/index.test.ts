@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { products } from '../../../seed/products.mjs'
 import { templateId } from '../../../seed/template.mjs'
-import { readCatalog, readOffer } from './catalog'
-import { ownOffer, templateCatalogWith } from './index'
+import { readCatalog, readHome } from './catalog'
+import { ownCatalog, ownHome, templateCatalogWith } from './index'
 
 vi.mock('../../../seed/template.mjs', async (original) => {
   const seed = await original<typeof import('../../../seed/template.mjs')>()
@@ -21,7 +21,7 @@ vi.mock('../../../seed/template.mjs', async (original) => {
 })
 vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 vi.mock('../db/client', () => ({ getDb: () => 'the database' }))
-vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue'), readOffer: vi.fn(async () => 'the offer') }))
+vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue'), readHome: vi.fn(async () => 'the shelves') }))
 
 beforeEach(() => void vi.clearAllMocks())
 
@@ -54,9 +54,8 @@ test.each([
   expect(readCatalog).not.toHaveBeenCalled()
 })
 
-test('the price and stock of a product are asked of the sandbox that is named, and only for a slug the template lists', async () => {
-  expect(await ownOffer('a-sandbox', products[0].slug)).toBe('the offer')
-  expect(readOffer).toHaveBeenCalledExactlyOnceWith('the database', 'a-sandbox', products[0].slug)
-  for (const slug of ['khong-co', 'mon-cho-duyet', '', '__proto__', "x' or 1=1--", 'x'.repeat(5000)]) expect(await ownOffer('a-sandbox', slug), slug).toBeUndefined()
-  expect(readOffer).toHaveBeenCalledOnce()
+test('the catalogue and the shelves of a visitor are asked of the sandbox that is named, each time they are wanted, and of no other', async () => {
+  expect([await ownCatalog('a-sandbox'), await ownCatalog('a-sandbox'), await ownHome('a-sandbox')]).toEqual(['the catalogue', 'the catalogue', 'the shelves'])
+  expect(vi.mocked(readCatalog).mock.calls).toEqual([['the database', 'a-sandbox'], ['the database', 'a-sandbox']])
+  expect(vi.mocked(readHome).mock.calls).toEqual([['the database', 'a-sandbox']])
 })
