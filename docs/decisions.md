@@ -325,3 +325,11 @@ Builder's calls, made while answering the review. The owner or the coordinator c
 |---|---|---|
 | B53 | In a checkout the buyer's row is locked before the cart is read, never after. This adds to B45. | Review, Medium 1: only the products are locked and read again. A cart read before the buyer's lock keeps the lines it saw, so two presses of one buyer under two keys, as from two tabs, would order and charge one cart twice. A test that holds both presses inside their transactions, and two planted cases, hold it. |
 | B54 | Carried to plan PR 16, to be in place before a cancelled order returns stock: a bound on the checkouts of one sandbox's lifetime, read under the buyer's lock, with its test; and one refund for an order, held by a unique index as one payment for a checkout is. This adds to B52. | Review, Medium 2 and Low 4. The cost test measures a sandbox with no orders, so from plan PR 15 on no check holds the worst case, and plan PR 15 cannot touch the data layer. A double press on "cancel" must not refund twice. |
+
+## Answered by the owner on 2026-12-26, on the coverage check of plan PR 13
+
+Recorded by the builder of plan PR 23 from the coordinator's task, which passed the owner's words on from the tracking item. Plan PR 13 merged as pull request #15 with one check of its entry not enforced, "line coverage of `src/domain` at least 95 %": Vitest measures coverage only with a provider package, and that entry installs nothing. The coordinator put the install to the owner. The question's own wording was not passed on; his answer is as he gave it, in Vietnamese.
+
+| # | Put to the owner | The owner's words | What it settles |
+|---|---|---|---|
+| O3 | Whether to install the dev package `@vitest/coverage-v8`, so that CI can hold the 95 % | "Cài, làm thành một PR nhỏ riêng" | Install it, as a small pull request of its own. That pull request is plan PR 23 in the [plan](plan.md): the one package, pinned at 5.1.2, the version of the installed Vitest, as a dev dependency. It approves no other install. |
