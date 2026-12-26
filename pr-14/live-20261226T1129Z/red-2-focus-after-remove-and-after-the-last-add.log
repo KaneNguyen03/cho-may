@@ -1,0 +1,97 @@
+11:32:04Z the new focus tests, on LineControls.tsx and AddToCart.tsx as they were at 759048a
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr12-cart
+
+ ❯ src/features/cart/controls.test.tsx (16 tests | 2 failed | 13 skipped) 197ms
+   × when an add takes the last room the button that had the focus goes, and the focus moves to the link to the cart 141ms
+   × once a removed line has left the page, the focus is on the heading of the cart and a status line beside it says what was removed 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/cart/controls.test.tsx > when an add takes the last room the button that had the focus goes, and the focus moves to the link to the cart
+AssertionError: expected <body><div>…(1)</div></body> to be <a …(2)></a> // Object.is equality
+
+- Expected
++ Received
+
++ <body>
++   <div>
++     <form
++       action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')"
++       class="mt-5 grid gap-3"
++     >
++       <input
++         name="product"
++         type="hidden"
++         value="non-la-co-dan-tay"
++       />
++       <p
++         class="border-l-3 border-pine bg-card px-4 py-2 empty:hidden"
++         role="status"
++       >
++         Trong giỏ của bạn đã có 3 món này.
++          
++         Đó là số nhiều nhất mua được cho món này. 
+          <a
+            class="tap inline-flex items-center font-semibold text-pine underline decoration-[1.5px] underline-offset-[5px] hover:text-ink"
+            href="/vi/cart"
+          >
+            Xem giỏ hàng
+          </a>
++       </p>
++     </form>
++   </div>
++ </body>
+
+ ❯ src/features/cart/controls.test.tsx:60:34
+     58|   expect(document.activeElement).toBe(screen.getByRole('button', { nam…
+     59|   rerender(box({ most: 3, held: 3 }))
+     60|   expect(document.activeElement).toBe(screen.getByRole('link', { name:…
+       |                                  ^
+     61|   cleanup()
+     62|   render(box({ most: 3, held: 3 }))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/cart/controls.test.tsx > once a removed line has left the page, the focus is on the heading of the cart and a status line beside it says what was removed
+AssertionError: expected [ <body><div>…(1)</div></body>, '' ] to deeply equal [ <h1 tabindex="-1"></h1>, …(1) ]
+
+- Expected
++ Received
+
+  [
++   <body>
++     <div>
++       <main>
+          <h1
+            tabindex="-1"
+          >
+            Giỏ hàng
+-   </h1>,
+-   "Đã xóa Nón lá khỏi giỏ.",
++         </h1>
++         <p
++           role="status"
++         />
++       </main>
++     </div>
++   </body>,
++   "",
+  ]
+
+ ❯ src/features/cart/controls.test.tsx:105:76
+    103|   expect([document.activeElement, screen.getAllByRole('status').at(0)?…
+    104|   rerender(cart({ act }, false))
+    105|   expect([document.activeElement, screen.getByRole('status').textConte…
+       |                                                                            ^
+    106| })
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 13 skipped (16)
+   Start at  11:32:05
+   Duration  1.19s (environment 63%, tests 19%, import 15%, transform 2%, worker 1%)
+

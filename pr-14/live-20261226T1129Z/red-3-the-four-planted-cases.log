@@ -1,0 +1,25 @@
+=== cart-line-of-another-buyer-reached: the check exits 1 with the defect planted
+     × setting and removing act on the actor's own line, never on the line another buyer of the same sandbox holds 136ms
+      Tests  1 failed | 31 skipped (32)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [] to deeply equal [ { slug: 'non-la-co-dan-tay', …(1) } ]
+=== cart-more-than-ten-past-the-write: the check exits 1 with the defect planted
+     × twelve taps at the same moment leave ten in the cart, not twelve 149ms
+      Tests  1 failed | 31 skipped (32)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Caused by: error: new row for relation "cart_items" violates check constraint "cart_items_quantity_one_to_ten"
+=== sellers-own-product-into-cart: the check exits 1 with the defect planted
+     × a seller cannot put a product of their own shop into their cart, and can put another shop's 84ms
+      Tests  1 failed | 31 skipped (32)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ { quantity: 1 }, { quantity: 2 } ] to deeply equal [ { refused: 'own' }, { quantity: 2 } ]
+=== cart-stock-not-read-in-the-write: the check exits 1 with the defect planted
+     × a product whose stock falls under what is asked after the request was let in and just before the cart is written is refused by the write itself, to add and to set 88ms
+      Tests  1 failed | 31 skipped (32)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { quantity: 5 } to deeply equal { refused: 'most' }
+?? evals/planted/cart-line-of-another-buyer-reached/
+?? evals/planted/cart-more-than-ten-past-the-write/
+?? evals/planted/cart-stock-not-read-in-the-write/
+?? evals/planted/sellers-own-product-into-cart/
+

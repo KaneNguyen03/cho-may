@@ -1,0 +1,81 @@
+11:29:44Z the new test, on src/server/data/cart.ts as it was at 759048a (status, owner and stock read before the write)
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr12-cart
+
+ ❯ src/server/data/cart.test.ts (32 tests | 3 failed | 29 skipped) 598ms
+   ❯ the cart, in a database that holds the template (32)
+     × a product whose stock falls under what is asked after the request was let in and just before the cart is written is refused by the write itself, to add and to set 116ms
+     × a product that its seller hides after the request was let in and just before the cart is written is refused by the write itself, to add and to set 86ms
+     × a product whose shop becomes the buyer's own after the request was let in and just before the cart is written is refused by the write itself, to add and to set 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/data/cart.test.ts > the cart, in a database that holds the template > a product whose stock falls under what is asked after the request was let in and just before the cart is written is refused by the write itself, to add and to set
+AssertionError: expected { quantity: 5 } to deeply equal { refused: 'most' }
+
+- Expected
++ Received
+
+  {
+-   "refused": "most",
++   "quantity": 5,
+  }
+
+ ❯ src/server/data/cart.test.ts:122:96
+    120|     const [adding, setting] = [await enter(), await enter()]
+    121|     await add(setting, hat, 2)
+    122|     expect(await addToCart(adding, { product: hat, quantity: 5 }, just…
+       |                                                                                                ^
+    123|     expect(await setQuantity(setting, { product: hat, quantity: 5 }, j…
+    124|     expect([await held(adding.sandboxId), await held(setting.sandboxId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/server/data/cart.test.ts > the cart, in a database that holds the template > a product that its seller hides after the request was let in and just before the cart is written is refused by the write itself, to add and to set
+AssertionError: expected { quantity: 5 } to deeply equal { refused: 'gone' }
+
+- Expected
++ Received
+
+  {
+-   "refused": "gone",
++   "quantity": 5,
+  }
+
+ ❯ src/server/data/cart.test.ts:122:96
+    120|     const [adding, setting] = [await enter(), await enter()]
+    121|     await add(setting, hat, 2)
+    122|     expect(await addToCart(adding, { product: hat, quantity: 5 }, just…
+       |                                                                                                ^
+    123|     expect(await setQuantity(setting, { product: hat, quantity: 5 }, j…
+    124|     expect([await held(adding.sandboxId), await held(setting.sandboxId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/server/data/cart.test.ts > the cart, in a database that holds the template > a product whose shop becomes the buyer's own after the request was let in and just before the cart is written is refused by the write itself, to add and to set
+AssertionError: expected { quantity: 5 } to deeply equal { refused: 'own' }
+
+- Expected
++ Received
+
+  {
+-   "refused": "own",
++   "quantity": 5,
+  }
+
+ ❯ src/server/data/cart.test.ts:122:96
+    120|     const [adding, setting] = [await enter(), await enter()]
+    121|     await add(setting, hat, 2)
+    122|     expect(await addToCart(adding, { product: hat, quantity: 5 }, just…
+       |                                                                                                ^
+    123|     expect(await setQuantity(setting, { product: hat, quantity: 5 }, j…
+    124|     expect([await held(adding.sandboxId), await held(setting.sandboxId…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 29 skipped (32)
+   Start at  11:29:45
+   Duration  2.00s (import 63%, tests 33%, transform 4%)
+
