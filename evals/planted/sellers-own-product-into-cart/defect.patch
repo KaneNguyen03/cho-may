@@ -1,0 +1,13 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index 91dffd7..652ffe0 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -61,7 +61,7 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
+     select ${products.sandboxId}, ${actor.userId}::uuid, ${products.id}, ${quantity}::int
+     from ${products} join ${shops} on ${shops.sandboxId} = ${products.sandboxId} and ${shops.id} = ${products.shopId}
+     where ${products.sandboxId} = ${actor.sandboxId} and ${products.slug} = ${product}
+-      and ${listed} and ${shops.ownerId} <> ${actor.userId}
++      and ${listed}
+       and ${quantity}::int <= least(${mostOfOne}::int, ${products.stock})
+       and ${how === 'add' ? sql`true` : sql`exists (select 1 from ${cartItems} where ${theLine})`}
+       and ${shopping(actor)}

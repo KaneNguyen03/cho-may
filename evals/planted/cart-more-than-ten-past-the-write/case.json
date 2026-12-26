@@ -1,0 +1,4 @@
+{
+  "rule": "The statement that writes a cart line holds the sum to ten and to the stock itself, so taps at the same moment cannot pass it (plan PR 12; design §3.1; review of pull request #14, M1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/cart.test.ts", "-t", "twelve taps at the same moment"]
+}

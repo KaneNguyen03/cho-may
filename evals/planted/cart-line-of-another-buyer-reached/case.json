@@ -1,0 +1,4 @@
+{
+  "rule": "A buyer reads, changes and removes only the lines of their own cart, never those of another buyer of the same sandbox (plan PR 12; design §6.4, ownership; review of pull request #14, M1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/cart.test.ts", "-t", "never on the line another buyer"]
+}

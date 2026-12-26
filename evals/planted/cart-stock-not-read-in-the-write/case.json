@@ -1,0 +1,4 @@
+{
+  "rule": "The statement that writes a cart line reads the product's stock itself: a stock that falls after the request was let in is still held (plan PR 12; review of pull request #14, Low 3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/cart.test.ts", "-t", "whose stock falls under what is asked"]
+}
