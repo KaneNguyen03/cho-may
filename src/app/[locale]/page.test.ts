@@ -234,7 +234,8 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
 })
 
 const cartOf = (page: string) => [...page.matchAll(/aria-label="((?:Giỏ hàng|Cart),[^"]*)"/g)].at(-1)?.[1]
-const heldOf = (page: string) => /Trong giỏ của bạn đã có (\d+) món này\./.exec(page)?.[1]
+const heldOf = (page: string) => [...page.matchAll(/role="status"[^>]*>Trong giỏ của bạn đã có (\d+) món này\./g)].at(-1)?.[1]
+const refusalOf = (page: string) => plain(/role="alert"[^>]*>(?:<p>)?([^<]*)/.exec(forms.buy(page))?.[1] ?? '')
 
 test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s own: the first tap makes a buyer within the limits, no count or line reaches another visitor, and a forged or hostile request changes nothing', { timeout: 180_000 }, async () => {
   const base = `http://127.0.0.1:${await freePort()}`
@@ -255,7 +256,7 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
     expect([before.status, cartOf(before.page), forms.buy(before.page).includes('Thêm vào giỏ')]).toEqual([200, nothing, true])
 
     const first = await add(hat, '2', { address: '198.51.100.21' })
-    expect([first.status, cartOf(first.page), heldOf(first.page), barOf(first.page).includes('Bạn là Người mua thử')]).toEqual([200, 'Giỏ hàng, 2 sản phẩm', '2', true])
+    expect([first.status, cartOf(first.page), heldOf(first.page), refusalOf(first.page), barOf(first.page).includes('Bạn là Người mua thử')]).toEqual([200, 'Giỏ hàng, 2 sản phẩm', '2', '', true])
     expect(first.kept).toMatch(/; Secure; HttpOnly; SameSite=lax$/i)
     const mine = { cookie: first.cookie }
     const more = await add(hat, '3', mine)
@@ -285,24 +286,24 @@ test.skipIf(notBuilt || noDatabase)('on the built app a cart is one visitor\'s o
     const hostile: Record<string, string>[] = [{ quantity: '11' }, { quantity: '0' }, { quantity: '-1' }, { quantity: '1.5' }, { quantity: '1; drop table cart_items' }, { quantity: '' }, { product: "non-la' or 1=1 --" }, { product: '../../etc/passwd' }, { product: 'x'.repeat(5000) }, { product: '' }, { do: 'set', quantity: '999' }, { do: 'remove', product: 'khong-co' }, { do: "add' --", product: 'khong-co' }]
     for (const typed of hostile) {
       const refused = await send(hat, 'buy', { do: 'add', quantity: '1', ...typed }, mine)
-      const said = /Chưa làm được việc này\.|Món này hiện không còn bán\./.test(refused.page)
+      const said = ['Chưa làm được việc này. Mời bạn thử lại.', 'Món này hiện không còn bán.'].includes(refusalOf(refused.page))
       expect([refused.status, refused.kept, refused.page.includes('__next_error__'), said], JSON.stringify(typed).slice(0, 60)).toEqual([200, '', false, true])
     }
     const aboveStock = await add('/vi/p/hop-go-kham-xa-cu', '4', mine)
-    expect([aboveStock.status, aboveStock.page.includes('Mỗi món mua tối đa 10, và không quá số còn trong kho.'), cartOf(aboveStock.page)]).toEqual([200, true, 'Giỏ hàng, 5 sản phẩm'])
+    expect([aboveStock.status, refusalOf(aboveStock.page), cartOf(aboveStock.page)]).toEqual([200, 'Mỗi món mua tối đa 10, và không quá số còn trong kho.', 'Giỏ hàng, 5 sản phẩm'])
 
     const admin = await send(hat, 'bar', { do: 'admin' }, mine)
     const asAdmin = await add(hat, '1', { cookie: admin.cookie })
-    expect([asAdmin.page.includes('Vai quản trị không mua hàng.'), cartOf(asAdmin.page)]).toEqual([true, nothing])
+    expect([refusalOf(asAdmin.page), cartOf(asAdmin.page)]).toEqual(['Vai quản trị không mua hàng. Chọn vai Người mua ở thanh phía trên để mua thử.', nothing])
     const seller = await send(hat, 'bar', { do: 'seller' }, { cookie: admin.cookie })
     const ownProduct = await add(hat, '1', { cookie: seller.cookie })
-    expect([ownProduct.page.includes('Đây là sản phẩm của gian hàng bạn'), cartOf(ownProduct.page)]).toEqual([true, nothing])
+    expect([refusalOf(ownProduct.page), cartOf(ownProduct.page)]).toEqual(['Đây là sản phẩm của gian hàng bạn, nên bạn không tự mua được.', nothing])
     const buyerAgain = await send('/vi/cart', 'bar', { do: 'buyer' }, { cookie: seller.cookie })
     expect([cartOf(buyerAgain.page), /475\.000\s₫/.test(buyerAgain.page)]).toEqual(['Giỏ hàng, 5 sản phẩm', true])
 
     for (let made = 1; made <= 5; made++) expect((await add(hat, '1', { address: '198.51.100.24' })).kept, `sandbox ${made}`).not.toBe('')
     const full = await add(hat, '1', { address: '198.51.100.24' })
-    expect([full.status, full.kept, full.page.includes('Từ mạng của bạn đã mở đủ số bản demo cho lúc này.'), cartOf(full.page)]).toEqual([200, '', true, nothing])
+    expect([full.status, full.kept, refusalOf(full.page), cartOf(full.page)]).toEqual([200, '', 'Từ mạng của bạn đã mở đủ số bản demo cho lúc này. Mời bạn dạo chợ, rồi thử lại sau.', nothing])
 
     for (const address of ['/vi/cart?x[]=1&page=%00&q=%3Cscript%3E', '/en/cart?next=//evil.example&product=non-la-co-dan-tay&quantity=5', '/vi/cart/khong-co']) {
       const answer = await visit(address, buyerAgain.cookie)
