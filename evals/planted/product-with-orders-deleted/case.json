@@ -1,0 +1,12 @@
+{
+  "rule": "A product that was ever ordered is hidden, not deleted (plan PR 17; design §5.2)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "a product nobody ordered"
+  ]
+}

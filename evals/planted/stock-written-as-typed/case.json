@@ -1,0 +1,12 @@
+{
+  "rule": "A change of stock moves the locked row by what the seller added, so an order placed meanwhile is not lost (plan PR 17; decision B83)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "a change of stock waits"
+  ]
+}

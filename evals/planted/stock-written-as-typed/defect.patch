@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 5dd3c4a..c17072a 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -228,7 +228,7 @@ export async function saveProduct(actor: Actor | undefined, typed: unknown, db:
+       categoryId: changes.category ? await categoryOf(tx, actor, category) : undefined,
+       priceVnd,
+       dealPriceVnd,
+-      stock: Math.min(mostInStock, Math.max(0, before.stock + stock - stockSeen)),
++      stock,
+       status,
+       ...(changes.description && { descriptionEn: null }),
+       ...(status !== before.status && { rejectionReason: null }),

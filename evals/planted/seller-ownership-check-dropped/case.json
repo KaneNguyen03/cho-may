@@ -1,0 +1,12 @@
+{
+  "rule": "A seller reads and changes the products of their own shop only: seller B gets \"not found\" for a product of seller A (plan PR 17; design §6.4, ownership)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "seller B cannot"
+  ]
+}
