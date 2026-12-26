@@ -76,7 +76,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     if ('refused' in a || 'refused' in b) throw new Error('no sandbox for the test')
     await database.db.execute(sql`insert into users (sandbox_id, email, password_hash, display_name, role) values (${a.id}, 'b@chomay.example', ${passwordHash}, 'Người mua B', 'buyer')`)
     const as = async (sandboxId: string, who: SQL) => {
-      const { tokenHash } = issueToken()
+      const { tokenHash } = issueToken(new Date(Date.now() + 3_600_000))
       await database.db.execute(sql`
         insert into sessions (token_hash, sandbox_id, user_id, expires_at)
         select ${tokenHash}::text, s.id, u.id, s.expires_at from sandboxes s join users u on u.sandbox_id = s.id and ${who} where s.id = ${sandboxId}`)

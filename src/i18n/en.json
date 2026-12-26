@@ -137,6 +137,7 @@
     "unavailable": "That did not work. Please try again.",
     "wrong": "The email or the password is wrong. An account works only in the demo it was made in.",
     "limit": "Too many tries. Please wait a while and try again.",
+    "busy": "Too many people are signing in and registering on the demo right now. Pick a role in the bar above, or try again in an hour.",
     "taken": "This email already has an account in your demo.",
     "invalid": "Please check the marked fields.",
     "name": "Enter a display name of at most 60 characters.",

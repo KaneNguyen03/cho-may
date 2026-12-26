@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
@@ -18,8 +18,10 @@ export function AccountForm({ act, locale, newAccount, text, refusals }: Account
   const [state, send, pending] = useActionState(act, {})
   const taken = state.refused === 'taken'
   const wrong = (field: string) => (state.fields?.includes(field) ? refusals[field] : undefined)
+  const form = useRef<HTMLFormElement>(null)
+  useEffect(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), [state])
   return (
-    <form action={send} className="mt-7 grid max-w-md gap-5">
+    <form ref={form} action={send} className="mt-7 grid max-w-md gap-5">
       <input type="hidden" name="locale" value={locale} />
       {state.refused && !taken && (
         <Alert tone="error">{refusals[state.refused] ?? refusals.unavailable}</Alert>

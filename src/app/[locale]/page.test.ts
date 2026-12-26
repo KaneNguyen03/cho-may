@@ -60,13 +60,15 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     expect((await fetch(`${base}/api/ready`)).status).toBe(401)
     expect(complaints).not.toContain('not ready')
     expect((await fetch(`${base}/api/ready`, { headers: bearer })).status).toBe(503)
-    const notIssued = [`${sessionCookie}=x`, `${sessionCookie}=${'a'.repeat(43)}.${'b'.repeat(43)}`, `${sessionCookie}=${issueToken().token.replace(/^./, '-')}`]
+    const inAnHour = new Date(Date.now() + 3_600_000)
+    const nobodys = ['x', `${'a'.repeat(43)}.9999999999.${'b'.repeat(43)}`, issueToken(inAnHour).token.replace(/^./, '-'), issueToken(new Date(Date.now() - 1_000)).token]
+    const notIssued = nobodys.map((value) => `${sessionCookie}=${value}`)
     for (const cookie of notIssued) {
       const response = await fetch(`${base}/vi`, { headers: { cookie } })
       expect([response.status, barOf(await response.text()).includes('Dùng thử ngay')], cookie).toEqual([200, true])
     }
     expect(complaints).not.toContain('demo: resting')
-    const issued = await fetch(`${base}/vi`, { headers: { cookie: `${sessionCookie}=${issueToken().token}` } })
+    const issued = await fetch(`${base}/vi`, { headers: { cookie: `${sessionCookie}=${issueToken(inAnHour).token}` } })
     const shown = await issued.text()
     expect([issued.status, barOf(shown).includes('Dùng thử ngay'), shown.includes('__next_error__')]).toEqual([200, true, false])
     const tapped = await fetch(`${base}/vi`, { method: 'POST', headers: { origin: base }, body: formIn(shown, 'bar', { do: 'buyer' }) })
@@ -165,7 +167,7 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
 
     const buyer = await send('/vi', 'bar', { do: 'buyer' })
     expect(buyer.status).toBe(200)
-    expect(buyer.kept).toMatch(new RegExp(`^${sessionCookie}=[\\w-]{43}\\.[\\w-]{43}; Path=/; Expires=[^;]+; Secure; HttpOnly; SameSite=lax$`, 'i'))
+    expect(buyer.kept).toMatch(new RegExp(`^${sessionCookie}=[\\w-]{43}\\.\\d{10}\\.[\\w-]{43}; Path=/; Expires=[^;]+; Secure; HttpOnly; SameSite=lax$`, 'i'))
     expect(Math.abs(Date.parse(/Expires=([^;]+)/i.exec(buyer.kept)![1]) - Date.now() - 24 * 3_600_000)).toBeLessThan(120_000)
     expect(barOf(buyer.page)).toContain('Bạn là Người mua thử')
     const asBuyer = await visit('/vi', buyer.cookie)
@@ -199,8 +201,10 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
     const back = await send('/vi/sign-in', 'account', account, { cookie: out.cookie })
     expect([back.status, new URL(back.to ?? '/none', base).pathname, await bar(back.cookie, '/en')]).toEqual([303, '/vi', expect.stringContaining('You are Tên Riêng Của Tôi')])
 
-    const forged = await send('/vi', 'bar', { do: 'buyer' }, { origin: 'https://evil.example', address: '198.51.100.3' })
-    expect([forged.status >= 400, forged.kept]).toEqual([true, ''])
+    for (const origin of ['https://evil.example', 'null']) {
+      const forged = await send('/vi', 'bar', { do: 'buyer' }, { origin, address: '198.51.100.3' })
+      expect([forged.status >= 400, forged.kept], origin).toEqual([true, ''])
+    }
     for (const input of [{ do: "buyer' or 1=1 --" }, { do: '' }, { do: 'x'.repeat(5000) }]) {
       const refused = await send('/vi', 'bar', input, { address: '198.51.100.3' })
       expect([refused.status, refused.kept, barOf(refused.page).includes('Chưa làm được việc này.')]).toEqual([200, '', true])

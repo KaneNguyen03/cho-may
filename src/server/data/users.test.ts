@@ -47,6 +47,7 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
 
   test('one tap makes a sandbox and a session as its demo buyer, which ends when the sandbox does', async () => {
     const session = await enter()
+    expect(session.token.split('.')[1]).toBe(String(Math.ceil(session.expiresAt.getTime() / 1000)))
     const [sandbox] = await rows<{ id: string; ends: string }>(sql`select id, expires_at::text as ends from sandboxes where not is_template`)
     expect(session.sandboxId).toBe(sandbox.id)
     expect(await rows(sql`select sandbox_id, expires_at::text as ends from sessions`)).toEqual([{ sandbox_id: sandbox.id, ends: sandbox.ends }])
@@ -134,6 +135,8 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     [{ ...second, password: '1234567' }, ['password']],
     [{ name: ' ', email: `${'a'.repeat(250)}@b.example`, password: 'x'.repeat(129) }, ['name', 'email', 'password']],
     [{ ...second, name: 'x'.repeat(61) }, ['name']],
+    [{ ...second, name: 'Tên có \u0000 ở giữa' }, ['name']],
+    [{ ...second, name: 'Hai\ndòng' }, ['name']],
     [null, ['undefined']],
   ])('a registration of %j is refused by its fields, and nothing is made', async (typed, fields) => {
     expect(await register(undefined, typed, address(), database.db)).toEqual({ refused: 'invalid', fields })
@@ -191,6 +194,21 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     expect((await who(mine.tokenHash))?.role).toBe('buyer')
     const other = await entered(register(undefined, second, address(), database.db))
     await entered(signIn(other.tokenHash, { email: second.email, password }, address(), database.db))
+  })
+
+  test('the thirty-first password of an hour is not worked on, whoever asks and from any address, and the one-tap roles go on working', async () => {
+    const mine = await entered(register(undefined, second, address(), database.db))
+    const other = await enter()
+    await database.db.execute(sql`update rate_limits set count = ${limits.passwordWork.max - 1} where key = 'passwordWork:everyone'`)
+    const thirtieth = await entered(signIn(mine.tokenHash, { email: second.email, password }, address(), database.db))
+    vi.mocked(verifyPassword).mockClear()
+    expect(await signIn(thirtieth.tokenHash, { email: second.email, password }, address(), database.db)).toEqual({ refused: 'busy' })
+    expect(await signIn(other.tokenHash, { email: 'ai-do@chomay.example', password }, address(), database.db)).toEqual({ refused: 'busy' })
+    expect(await register(other.tokenHash, { ...second, email: 'moi@chomay.example' }, address(), database.db)).toEqual({ refused: 'busy' })
+    expect(verifyPassword).not.toHaveBeenCalled()
+    expect(await rows(sql`select 1 from users where email = 'moi@chomay.example'`)).toEqual([])
+    expect(await rows(sql`select count from rate_limits where key = 'passwordWork:everyone'`)).toEqual([{ count: limits.passwordWork.max + 3 }])
+    expect((await who((await entered(enterAs(other.tokenHash, 'seller', address(), database.db))).tokenHash))?.role).toBe('seller')
   })
 
   test('signing out keeps the sandbox under a new token with nobody signed in, and the visitor can sign in again', async () => {

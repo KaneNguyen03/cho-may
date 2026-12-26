@@ -137,6 +137,7 @@
     "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
     "wrong": "Email hoặc mật khẩu không đúng. Tài khoản chỉ dùng được trong bản demo nơi nó được tạo.",
     "limit": "Bạn đã thử quá nhiều lần. Mời bạn chờ một lúc rồi thử lại.",
+    "busy": "Lúc này có quá nhiều lượt đăng nhập và đăng ký trên trang demo. Mời bạn chọn một vai ở thanh phía trên, hoặc thử lại sau một giờ.",
     "taken": "Email này đã có tài khoản trong bản demo của bạn.",
     "invalid": "Hãy xem lại các ô được đánh dấu.",
     "name": "Hãy nhập tên hiển thị, tối đa 60 ký tự.",

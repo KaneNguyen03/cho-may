@@ -5,6 +5,7 @@ import { ccBy } from '../../features/home/photos'
 import LocaleLayout, { generateStaticParams } from './layout'
 
 vi.mock('../../ui/fonts', () => ({ fonts: 'fonts' }))
+vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => `/${asked.locale}/c/thu-cong`,

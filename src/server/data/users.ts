@@ -16,13 +16,13 @@ export type Role = (typeof userRole.enumValues)[number]
 export type Actor = { sandboxId: string; userId: string; role: Role; shopId: string | null }
 export type Visitor = { sandboxId: string; expiresAt: Date; secondsLeft: number; name?: string; demo?: boolean; actor?: Actor }
 export type Session = { token: string; tokenHash: string; sandboxId: string; expiresAt: Date }
-export type Refused = 'address' | 'hour' | 'full' | 'unavailable' | 'invalid' | 'limit' | 'taken' | 'wrong'
+export type Refused = 'address' | 'hour' | 'full' | 'unavailable' | 'invalid' | 'limit' | 'busy' | 'taken' | 'wrong'
 export type Answer = { session?: Session; refused?: Refused; fields?: string[] }
 
 const roles = z.enum(userRole.enumValues)
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email())
 const credentials = z.object({ email, password: z.string().min(1).max(128) })
-const registration = z.object({ name: z.string().trim().min(1).max(60), email, password: z.string().min(8).max(128) })
+const registration = z.object({ name: z.string().trim().min(1).max(60).regex(/^\P{Cc}*$/u), email, password: z.string().min(8).max(128) })
 
 const open = and(not(sandboxes.isTemplate), gt(sandboxes.expiresAt, sql`now()`))
 const current = (tokenHash: string) => and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, sql`now()`))
@@ -66,7 +66,9 @@ async function endSession(db: Database, tokenHash: string, sandboxId: string) {
 }
 
 async function startSession(db: Database, sandboxId: string, who: SQL | null): Promise<Session | undefined> {
-  const { token, tokenHash } = issueToken()
+  const [sandbox] = await db.select({ ends: sandboxes.expiresAt }).from(sandboxes).where(and(eq(sandboxes.id, sandboxId), open))
+  if (!sandbox?.ends) return undefined
+  const { token, tokenHash } = issueToken(sandbox.ends)
   const signedIn = sql`${sandboxes} join ${users} on ${users.sandboxId} = ${sandboxes.id} and ${users.status} = 'active' and ${who}`
   const kept = await db.execute<{ ends: number }>(sql`
     insert into ${sessions} (token_hash, sandbox_id, user_id, expires_at)
@@ -123,6 +125,7 @@ export async function signIn(tokenHash: string | undefined, typed: unknown, addr
   const account = `${sandboxId}:${secretKey(`email:${asked.data.email}`)}`
   const within = [await withinLimit(db, 'signIn', addressKey(address)), await withinLimit(db, 'signIn', account)]
   if (within.includes(false)) return { refused: 'limit' }
+  if (!(await withinLimit(db, 'passwordWork', 'everyone'))) return { refused: 'busy' }
   const [user] = await db
     .select({ id: users.id, passwordHash: users.passwordHash })
     .from(users)
@@ -144,6 +147,7 @@ export async function register(tokenHash: string | undefined, typed: unknown, ad
   }
   const from = entered?.session?.tokenHash ?? tokenHash
   if (!(await withinLimit(db, 'register', sandboxId))) return { ...entered, refused: 'limit' }
+  if (!(await withinLimit(db, 'passwordWork', 'everyone'))) return { ...entered, refused: 'busy' }
   const passwordHash = await hashPassword(asked.data.password)
   const { name, email } = asked.data
   const made = await db.execute<{ id: string }>(sql`
