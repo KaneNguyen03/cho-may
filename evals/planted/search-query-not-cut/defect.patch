@@ -1,0 +1,13 @@
+diff --git a/src/domain/text.ts b/src/domain/text.ts
+index 529c4aa..0374e2c 100644
+--- a/src/domain/text.ts
++++ b/src/domain/text.ts
+@@ -6,7 +6,7 @@ export const closeEnough = 0.5
+ export const longestQuery = 60
+ 
+ export function tidyQuery(typed: string) {
+-  return Array.from(typed.replace(/[\s\p{C}]+/gu, ' ').trim()).slice(0, longestQuery).join('').trim()
++  return typed.replace(/[\s\p{C}]+/gu, ' ').trim()
+ }
+ 
+ export function foldQuery(typed: string) {

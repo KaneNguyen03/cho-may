@@ -1,3 +1,4 @@
+import { fold } from '../src/domain/fold.mjs'
 import { products } from './products.mjs'
 
 export const templateId = '00000000-0000-4000-8000-000000000000'
@@ -28,6 +29,7 @@ const shops = [
     name: 'Mây Tre Lá',
     slug: 'may-tre-la',
     description: 'Đồ đan lát, gốm sứ và vật dụng trong nhà làm thủ công, gom từ các làng nghề miền Bắc.',
+    description_en: 'Wickerwork, pottery and handmade things for the home, gathered from craft villages in the north.',
     province: 'Hà Nội',
   },
   {
@@ -36,6 +38,7 @@ const shops = [
     name: 'Vườn Cao Nguyên',
     slug: 'vuon-cao-nguyen',
     description: 'Nông sản và đặc sản đóng gói tại vườn: cà phê, tiêu, mật ong và trái cây theo mùa.',
+    description_en: 'Produce and regional food packed at the farm: coffee, pepper, honey and fruit in season.',
     province: 'Lâm Đồng',
   },
   {
@@ -44,6 +47,7 @@ const shops = [
     name: 'Tiệm Phố Nhỏ',
     slug: 'tiem-pho-nho',
     description: 'Đồ da, phụ kiện và vài món đồ dùng hằng ngày cho người ở phố.',
+    description_en: 'Leather goods, accessories and a few everyday things for people who live in town.',
     province: 'TP. Hồ Chí Minh',
   },
   {
@@ -52,6 +56,7 @@ const shops = [
     name: 'Góc Cây Sân Thượng',
     slug: 'goc-cay-san-thuong',
     description: 'Cây để bàn, sen đá và cây lá trong nhà, ươm trên sân thượng và đóng thùng kỹ trước khi gửi.',
+    description_en: 'Desk plants, succulents and leafy houseplants, raised on a rooftop and boxed with care before they ship.',
     province: 'Cần Thơ',
   },
   {
@@ -60,6 +65,7 @@ const shops = [
     name: 'Hương Mộc',
     slug: 'huong-moc',
     description: 'Xà phòng, tinh dầu và đồ chăm sóc cơ thể từ thảo mộc, làm theo mẻ nhỏ.',
+    description_en: 'Soap, essential oils and body care made from herbs, in small batches.',
     province: 'Huế',
   },
   {
@@ -68,6 +74,7 @@ const shops = [
     name: 'Tiệm Giấy Mực',
     slug: 'tiem-giay-muc',
     description: 'Sổ tay, bút, mực và giấy cho người còn thích viết tay.',
+    description_en: 'Notebooks, pens, ink and paper for people who still like to write by hand.',
     province: 'Đà Nẵng',
   },
 ].map(({ id, owner, ...shop }) => ({
@@ -99,6 +106,7 @@ export function templateOf(list = products) {
       category_id: bySlug(categories, category),
       deal_price_vnd: null,
       ...product,
+      title_folded: fold(`${product.title} ${product.title_en}`),
       status: 'active',
       created_at: hoursBefore(newestFirst),
     },

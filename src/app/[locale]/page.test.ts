@@ -4,6 +4,7 @@ import { type AddressInfo, createServer } from 'node:net'
 import { expect, test } from 'vitest'
 import { list, parseQuery } from '../../features/catalog/listing'
 import { seededCatalog } from '../../features/catalog/testing'
+import { matching } from '../../features/search/search'
 
 const notBuilt = !process.env.BUILT_APP
 const ofTheShop = seededCatalog.products.filter((product) => product.shop === 'may-tre-la')
@@ -74,6 +75,26 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
       const page = await response.text()
       expect([response.status, page.includes(`${title}</h1>`), page.includes('__next_error__')], address).toEqual([200, true, false])
     }
+    const searched = async (address: string) => {
+      const response = await fetch(`${base}${address}`)
+      const page = await response.text()
+      const part = page.slice(page.indexOf('<div hidden id="S:'))
+      const shown = [...part.matchAll(/href="\/(?:vi|en)\/p\/([^"]+)"/g)].map(([, slug]) => slug)
+      return { shown: shown.toSorted(), part, sound: response.status === 200 && part.includes('</h1>') && !/\$RX\(|data-dgst/.test(page) }
+    }
+    const found = (query: string) => matching(seededCatalog.products, query).map((product) => product.slug).toSorted()
+    for (const [address, query] of [['/vi/search?q=ca+phe', 'ca phe'], ['/vi/search?q=ca+fe', 'ca fe'], ['/en/search?q=C%C3%A0+ph%C3%AA', 'Cà phê'], ['/en/search?q=coffee&sort=price-asc', 'coffee']])
+      expect(await searched(address), address).toMatchObject({ sound: true, shown: found(query) })
+    expect(found('ca fe')).toHaveLength(2)
+    expect((await (await fetch(`${base}/vi/search?q=ca+phe`)).text()).includes('<title>“ca phe” · Tìm kiếm · Chợ Mây</title>')).toBe(true)
+    expect((await (await fetch(`${base}/vi/search`)).text()).includes('<title>Tìm kiếm · Chợ Mây</title>')).toBe(true)
+    const madeUp = Array.from({ length: 12 }, (_, turn) => `/vi/search?q=${turn}zq${'xj'.repeat(turn)}&page=${turn}`)
+    const hostile = ["/vi/search?q=%27%3B+drop+table+products%3B+--", `/vi/search?q=${'x'.repeat(4000)}`, '/vi/search?q=1&q=2&sort=%00&page=x', '/vi/search?q=%3Cscript%3E']
+    for (const address of [...madeUp, ...hostile]) {
+      const nothing = await searched(address)
+      expect([nothing.sound, nothing.shown.length, nothing.part.includes('“<script>')], address.slice(0, 60)).toEqual([true, address.includes('q=1&q=2') ? 8 : 4, false])
+    }
+    expect((await searched('/vi/search')).shown).toHaveLength(8)
     expect((await fetch(`${base}/fr/p/non-la-co-dan-tay`)).status).toBeLessThan(500)
     await new Promise((wait) => setTimeout(wait, 2000))
     expect(complaints).not.toContain('Failed query')

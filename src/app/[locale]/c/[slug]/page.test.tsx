@@ -97,10 +97,22 @@ test('an address no page has gets the not-found page in its language, and a lang
   expect(await restRoute.generateMetadata(unknown('fr'))).toEqual({})
 })
 
-test('a shop page in English marks the shop\'s own words as Vietnamese', async () => {
-  const { description } = shops.find((shop) => shop.slug === 'may-tre-la')!
-  expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p lang="vi" class="mt-3 max-w-[40em] text-lg">${description}</p>`)
-  expect(await written(ShopPage(at('vi', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${description}</p>`)
+test('a shop describes itself in the language of the address, and words it has only in Vietnamese are marked as Vietnamese', async () => {
+  const shop = shops.find((each) => each.slug === 'may-tre-la')!
+  expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${shop.descriptionEn}</p>`)
+  expect(await written(ShopPage(at('vi', 'may-tre-la')))).toContain(`<p class="mt-3 max-w-[40em] text-lg">${shop.description}</p>`)
+  expect(await shopRoute.generateMetadata(at('en', 'may-tre-la'))).toMatchObject({ description: shop.descriptionEn })
+  expect(await shopRoute.generateMetadata(at('vi', 'may-tre-la'))).toMatchObject({ description: shop.description })
+  const product = products.find((each) => each.shop === 'may-tre-la')!
+  expect(await written(ProductPage(at('en', product.slug)))).toContain(`<p class="mt-2">${shop.descriptionEn}</p>`)
+  const english = shop.descriptionEn
+  shop.descriptionEn = null
+  try {
+    expect(await written(ShopPage(at('en', 'may-tre-la')))).toContain(`<p lang="vi" class="mt-3 max-w-[40em] text-lg">${shop.description}</p>`)
+    expect(await written(ProductPage(at('en', product.slug)))).toContain(`<p lang="vi" class="mt-2">${shop.description}</p>`)
+  } finally {
+    shop.descriptionEn = english
+  }
 })
 
 test('each page is titled after what it shows, in the language of the address', async () => {

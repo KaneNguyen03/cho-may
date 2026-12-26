@@ -1,0 +1,13 @@
+diff --git a/src/domain/text.ts b/src/domain/text.ts
+index f744646..9729918 100644
+--- a/src/domain/text.ts
++++ b/src/domain/text.ts
+@@ -10,7 +10,7 @@ export function tidyQuery(typed: string) {
+ }
+ 
+ export function foldQuery(typed: string) {
+-  return fold(tidyQuery(typed))
++  return tidyQuery(typed)
+ }
+ 
+ const wordsOf = (folded: string) => folded.split(' ').filter(Boolean)

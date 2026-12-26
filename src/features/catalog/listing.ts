@@ -35,8 +35,8 @@ export function parseQuery(address: unknown): ListingQuery {
   return parsed.success ? parsed.data : defaultQuery
 }
 
-export function listingHref(path: string, { sort, price, stock, rating, page }: ListingQuery) {
-  const search = new URLSearchParams()
+export function listingHref(path: string, { sort, price, stock, rating, page }: ListingQuery, kept: Record<string, string> = {}) {
+  const search = new URLSearchParams(kept)
   if (sort !== 'newest') search.set('sort', sort)
   if (price) search.set('price', price)
   if (stock) search.set('stock', stock)

@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api'
 import { and, eq, sql } from 'drizzle-orm'
+import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { applyMigrations } from './migrate.mjs'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import * as schema from './schema'
 import { emptyDatabase, migratedDatabase, noDatabase } from './testing'
@@ -41,7 +47,7 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
   }
 
   function product(place: typeof here, changes: Partial<typeof products.$inferInsert> = {}) {
-    return { ...place, slug: randomUUID(), title: 'Thing', description: '', priceVnd: 100_000, stock: 1, ...changes }
+    return { ...place, slug: randomUUID(), title: 'Thing', titleFolded: 'thing', description: '', priceVnd: 100_000, stock: 1, ...changes }
   }
 
   beforeAll(async () => {
@@ -65,6 +71,42 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
       expect(fromMigrations.rows).toEqual(fromSchema.rows)
     } finally {
       await built.close()
+    }
+  })
+
+  test('the migrations after the first keep the rows a live database already has', async () => {
+    const live = await emptyDatabase()
+    const firstOnly = mkdtempSync(join(tmpdir(), 'first-migration-'))
+    try {
+      cpSync(fileURLToPath(new URL('./migrations', import.meta.url)), firstOnly, { recursive: true })
+      const journal = JSON.parse(readFileSync(join(firstOnly, 'meta/_journal.json'), 'utf8'))
+      writeFileSync(join(firstOnly, 'meta/_journal.json'), JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }))
+      await migrate(live.db, { migrationsFolder: firstOnly })
+      await live.db.execute(sql`
+        with place as (insert into sandboxes (expires_at) values (now() + interval '1 day') returning id),
+        owner as (
+          insert into users (sandbox_id, email, display_name, role)
+          select id, 'seller@example.com', 'Seller', 'seller' from place returning sandbox_id, id),
+        shop as (
+          insert into shops (sandbox_id, owner_id, name, slug, description, province)
+          select sandbox_id, id, 'Shop', 'shop', 'Đồ đan lát', 'Hà Nội' from owner returning sandbox_id, id),
+        category as (
+          insert into categories (sandbox_id, slug, name_vi, name_en, position)
+          select id, 'things', 'Đồ', 'Things', 0 from place returning id)
+        insert into products (sandbox_id, shop_id, category_id, slug, title, description, price_vnd, stock)
+        select shop.sandbox_id, shop.id, category.id, 'non-la', 'Nón lá', '', 100000, 1 from shop, category`)
+      await applyMigrations(live.url)
+      const kept = await live.db.execute(sql`
+        select title, title_folded, shops.description, shops.description_en, strict_word_similarity('non la', 'non la co') as alike
+        from products join shops on shops.id = shop_id`)
+      expect(kept.rows).toEqual([{ title: 'Nón lá', title_folded: '', description: 'Đồ đan lát', description_en: null, alike: 1 }])
+      const unfolded = live.db.execute(sql`
+        insert into products (sandbox_id, shop_id, category_id, slug, title, description, price_vnd, stock)
+        select sandbox_id, shop_id, category_id, 'gom', 'Gốm', '', 100000, 1 from products`)
+      await expect(unfolded).rejects.toMatchObject({ cause: { column: 'title_folded' } })
+    } finally {
+      rmSync(firstOnly, { recursive: true, force: true })
+      await live.close()
     }
   })
 

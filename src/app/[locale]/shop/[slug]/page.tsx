@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ListingView } from '../../../../features/catalog/ListingView'
+import { ListingView, shopWords } from '../../../../features/catalog/ListingView'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { dictionary } from '../../../../i18n/dictionaries'
 import { fill } from '../../../../i18n/fill'
@@ -23,7 +23,7 @@ async function asked(params: Props['params']) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, found } = await asked(params)
   if (!locale) return {}
-  return found ? { title: `${found.shop.name} · Chợ Mây`, description: found.shop.description } : notFoundMetadata(locale)
+  return found ? { title: `${found.shop.name} · Chợ Mây`, description: shopWords(found.shop, locale).text } : notFoundMetadata(locale)
 }
 
 export default async function ShopPage({ params, searchParams }: Props) {
@@ -39,7 +39,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
       title={shop.name}
       kicker={text.shop}
       note={fill(text.shipsFrom, { province: shop.province })}
-      lede={shop.description}
+      lede={shopWords(shop, locale)}
       products={catalog.products.filter((product) => product.shop === shop.slug)}
       address={searchParams}
     />

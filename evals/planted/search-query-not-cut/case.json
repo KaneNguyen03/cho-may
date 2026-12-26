@@ -1,0 +1,4 @@
+{
+  "rule": "A search query is cut to its longest length before it is matched (plan PR 9; design §7.1, any input)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/search/search.test.ts"]
+}

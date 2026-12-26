@@ -5,8 +5,16 @@ import { ccBy } from '../../features/home/photos'
 import LocaleLayout, { generateStaticParams } from './layout'
 
 vi.mock('../../ui/fonts', () => ({ fonts: 'fonts' }))
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  usePathname: () => `/${asked.locale}/c/thu-cong`,
+  useSearchParams: () => new URLSearchParams('sort=rating&page=2'),
+}))
+
+const asked = vi.hoisted(() => ({ locale: '' }))
 
 async function shell(locale: string) {
+  asked.locale = locale
   const layout = await LocaleLayout({ children: <main id="main" />, params: Promise.resolve({ locale }) })
   return new DOMParser().parseFromString(renderToStaticMarkup(layout), 'text/html')
 }
@@ -20,11 +28,11 @@ test('the two languages of the site are the two addresses that are built', () =>
 test.each([
   ['vi', 'en', 'English', 'Bỏ qua đến nội dung chính'],
   ['en', 'vi', 'Tiếng Việt', 'Skip to main content'],
-])('/%s says its language, links to /%s and skips to the main content', async (locale, other, switchLabel, skipLabel) => {
+])('/%s says its language, links to the same page under /%s and skips to the main content', async (locale, other, switchLabel, skipLabel) => {
   const page = await shell(locale)
   expect(page.documentElement.lang).toBe(locale)
   const languageSwitch = page.querySelector(`header a[hreflang="${other}"]`)
-  expect(languageSwitch?.getAttribute('href')).toBe(`/${other}`)
+  expect(languageSwitch?.getAttribute('href')).toBe(`/${other}/c/thu-cong?sort=rating&page=2`)
   expect(languageSwitch?.getAttribute('lang')).toBe(other)
   expect(languageSwitch?.textContent).toBe(switchLabel)
   expect(page.querySelector('a[href="#main"]')?.textContent).toBe(skipLabel)

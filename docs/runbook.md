@@ -61,11 +61,25 @@ A failed build leaves the previous deployment serving. Open the failed deploymen
 | `build stopped: the template has no rows in …` | The merged change emptied the template; nothing was written. Revert it |
 | `because:` and the word `quota` | Neon's free compute or transfer for the month is used up. The change is not at fault: do not revert it. Builds stop until the month turns, and the site keeps serving its pages. **Storage**, then **Usage**, shows it |
 | `because:` and `password authentication failed`, `ENOTFOUND`, `ECONNREFUSED` or `ETIMEDOUT` | The build could not reach the database. The change is not at fault. If you changed anything in **Storage**, undo it or connect the database again, as in "The database, from the Vercel dashboard". Then **Redeploy** |
-| `build stopped: Failed query:` and a migration's SQL, then `because:` and a Postgres error | A migration of the merged change failed, and none of its migrations was applied. Revert the change |
+| `build stopped: Failed query:` and a migration's SQL, then `because:` and a Postgres error | A migration of the merged change failed, and none of its migrations was applied. The previous deployment keeps serving. Fix the migration in a new pull request; see "Undoing a change that carried a migration" |
 | `build stopped:` after `migrations applied` | Writing the template failed and was rolled back. The migrations stay, and the previous deployment works with them. The rest of the line says why |
 | An error after `template written` | `next build` failed; the database is migrated and still works with the previous deployment |
 
 A database that is only asleep is not a cause: Neon wakes it within seconds when the build connects.
+
+## Undoing a change that carried a migration
+
+**A `git revert` cannot undo plan PR 9 (search) once it has deployed, and it cannot deploy.** Two things stop it:
+
+- Its migration, `0001_search.sql`, leaves `products.title_folded` as `NOT NULL` with no default. A reverted seed writes its products without that column, so the build stops after `migrations applied` and nothing new goes live.
+- The `migrations` guard refuses any pull request that deletes or changes a merged migration, and a revert deletes `0001_search.sql`.
+
+The undo is one of these:
+
+- **Instant Rollback, by the owner.** On the project's overview page in the Vercel dashboard, the Production Deployment tile has **Instant Rollback**; choose the previous deployment, **Continue**, then **Confirm Rollback**. The previous deployment reads neither new column and works on the migrated database. On the Hobby plan only the deployment just before the current one can be chosen, so roll back before another merge. Afterwards Vercel stops putting new merges live until a deployment is promoted: **Manage** on the same tile, choose it, **Confirm** ([Instant Rollback](https://vercel.com/docs/instant-rollback)).
+- **A fix forward**: a new pull request that repairs what is wrong and leaves the migration in place.
+
+The same holds for every later migration that adds a column the seed must fill.
 
 ## Bringing the site up elsewhere
 
