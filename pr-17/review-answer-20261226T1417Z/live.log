@@ -1,0 +1,154 @@
+Answer to the review of pull request #17 (MERGE at 43ceffd), at ee0a10a, 2026-12-26T14:13Z
+Host: shared 2-core machine, 1-minute load 0.85. Postgres 18 from infra/compose.dev.yml; the file below makes a database of its own on it. One test file at a time, under nice 19; no full test run, build or planted run on this host.
+
+== 1. src/server/data/checkout.test.ts, every test by name (50; the new one is 'one buyer presses twice at the same moment under two keys…')
+
+ RUN  v5.1.2 <the worktree>
+
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a cart of two shops becomes one order for each shop, priced by the rules, with stock, wallet, ledger, address and cart changed together 140ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > cash on delivery leaves the wallet alone: the orders are unpaid and the ledger has no new entry, also for a buyer with an empty wallet 62ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > eight buyers order the last unit, each held until all eight are in their transaction: one order, stock 0, and seven are told it is sold out with nothing of theirs written 193ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > eight buyers whose carts hold the same products, put in in opposite order, all get their order, and the stock falls by exactly what they bought 227ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key that was used before answers with the first result and orders nothing twice, also when it is pressed twice at the same moment 136ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 99ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key shows its order to the buyer who used it and to nobody else: another buyer of the sandbox, or the same user id in another sandbox, orders their own cart under it 147ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product its seller hid is refused, and nothing is written 63ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product of a shop that is no longer open is refused, and nothing is written 58ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a product of the buyer's own shop is refused, and nothing is written 58ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with more of a product than is left is refused, and nothing is written 57ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a wallet one đồng short is refused, and nothing is written 60ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a buyer who was suspended is refused, and nothing is written 56ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout with a sandbox that has expired is refused, and nothing is written 58ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a wallet that holds exactly the total pays it and is left with nothing 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > nobody, an admin, an actor who names the template and a buyer with an empty cart order nothing 125ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > no key is refused before any row is read, and spends none of the hour's checkouts 59ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a key that is no UUID is refused before any row is read, and spends none of the hour's checkouts 52ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a payment method that does not exist is refused before any row is read, and spends none of the hour's checkouts 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > no address is refused before any row is read, and spends none of the hour's checkouts 50ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a recipient of 61 letters is refused before any row is read, and spends none of the hour's checkouts 53ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a recipient with a control character is refused before any row is read, and spends none of the hour's checkouts 51ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a telephone number with letters is refused before any row is read, and spends none of the hour's checkouts 51ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a telephone number of 30 digits is refused before any row is read, and spends none of the hour's checkouts 48ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > an address line of 201 letters is refused before any row is read, and spends none of the hour's checkouts 53ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a province that is not on the list is refused before any row is read, and spends none of the hour's checkouts 57ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > an address that is a list is refused before any row is read, and spends none of the hour's checkouts 67ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a typed total, price or buyer is never read: the order costs what the rules say 45ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a checkout whose orders add up past what an amount may be is refused, shown as such, and is no server error; one đồng less is ordered 127ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the 21st checkout of an hour in one sandbox is refused, a key used before still answers, and another sandbox still orders 96ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order whose total is one đồng off 74ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order with a negative fee 84ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses an order discounted by more than its lines 76ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a checkout whose total is one đồng off 80ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a checkout with a negative discount 75ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a line whose total is not its price times its quantity 103ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a line of no units 109ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second order for one shop in one checkout 99ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second checkout under one key of one buyer 138ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a payment that adds to the wallet 97ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a payment that belongs to no checkout 97ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second payment for one checkout 86ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a wallet below zero 91ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses stock below zero 87ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses a second address for one user 85ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses removing a product an order line points at 88ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > the database itself refuses removing a buyer who has a checkout 85ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a row of the new tables that points into another sandbox is refused, and a product only another sandbox has cannot be ordered 213ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > orders, wallet, address and the price of a cart are read in the actor's own sandbox only, though buyers and products have the same ids in every sandbox 181ms
+ ✓ src/server/data/checkout.test.ts > the checkout, in a database that holds the template > a sandbox that ends takes its orders, lines, events, ledger and addresses with it, and nothing of another sandbox or of the template 166ms
+
+ Test Files  1 passed (1)
+      Tests  50 passed (50)
+   Start at  14:13:17
+   Duration  5.95s (tests 85%, import 13%, transform 2%)
+
+
+== 2. The two new planted cases, by hand: the patch applied to the working tree, the case's own check run three times, the patch taken out again
+-- checkout-cart-read-before-the-buyer-lock
+rule: The buyer's row is locked before the cart is read: two presses of one buyer under two keys order the cart once, and the second finds it empty (plan PR 14; design §5.4; review of pull request #17, Medium 1)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t under two keys
+the patch:
+@@ -142,11 +142,11 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+   if (before) return { checkout: before }
+   if (!(await withinLimit(db, 'checkout', actor.sandboxId))) return { refused: 'limit' }
+   return unlessRefused<CheckoutAnswer, CheckoutRefusal>(db, async (tx) => {
++    const lines = await cartOf(tx, actor).for('no key update', { of: products })
+     const buyer = await lockedBuyer(tx, actor)
+     if (!buyer) throw new Refusal('nobody')
+     const first = await placedWith(tx, actor, key)
+     if (first) return { checkout: first }
+-    const lines = await cartOf(tx, actor).for('no key update', { of: products })
+     const bill = whyNot(lines) ?? billFor(lines)
+     if (typeof bill === 'string') throw new Refusal(bill)
+     const dueVnd = bill.sums.totalVnd
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 160ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 156ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 175ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+   without the patch:
+      Tests  1 passed | 49 skipped (50)
+-- checkout-buyer-lock-removed
+rule: A checkout locks the buyer's row, so that two presses of one buyer queue up and the second reads the cart the first has emptied (plan PR 14; design §5.4; review of pull request #17, Medium 1)
+check: node --env-file=.env.example node_modules/vitest/vitest.mjs run src/server/data/checkout.test.ts -t under two keys
+the patch:
+@@ -123,7 +123,6 @@ async function lockedBuyer(tx: Database, actor: Actor) {
+     .select({ walletVnd: users.walletVnd })
+     .from(users)
+     .where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId), shopping(actor)))
+-    .for('no key update')
+   return buyer
+ }
+ 
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 161ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 148ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+     × one buyer presses twice at the same moment under two keys, as from two tabs: the cart is ordered once, and the other press is told it is empty 157ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'ordered', 'ordered' ] to deeply equal [ 'empty', 'ordered' ]
+- Expected
++ Received
+-   "empty",
++   "ordered",
+      Tests  1 failed | 49 skipped (50)
+   without the patch:
+      Tests  1 passed | 49 skipped (50)
+
+== 3. Before the push
+git apply --check on every evals/planted/*/defect.patch: 0 that do not apply, of 51 cases.
+2:13PM INF 8 commits scanned.
+2:13PM INF scanned ~146108 bytes (146.11 KB) in 251ms
+2:13PM INF no leaks found
+secrets: ok
+doc-links: ok
