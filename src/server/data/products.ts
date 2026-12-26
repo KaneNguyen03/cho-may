@@ -16,7 +16,7 @@ import type { Actor } from './users'
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 export type ProductRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'missing' | 'state' | 'full' | 'category' | 'ordered'
-export type ProductAnswer = { product?: string; status?: ProductStatus; hidden?: boolean; deleted?: boolean; refused?: ProductRefusal; fields?: string[] }
+export type ProductAnswer = { product?: string; status?: ProductStatus; sentIn?: boolean; hidden?: boolean; deleted?: boolean; refused?: ProductRefusal; fields?: string[] }
 
 export type OwnProduct = { slug: string; title: string; description: string; category: string; priceVnd: number; dealPriceVnd: number | null; stock: number; status: ProductStatus; rejectionReason: string | null; photos: string[] }
 export type ProductForm = { categories: { slug: string; nameVi: string; nameEn: string }[]; room: number; product?: OwnProduct; refused?: ProductRefusal }
@@ -238,7 +238,7 @@ export async function saveProduct(actor: Actor | undefined, typed: unknown, db: 
       await tx.delete(productImages).where(and(eq(productImages.sandboxId, actor.sandboxId), eq(productImages.productId, before.id)))
       await tx.insert(productImages).values(pictures(actor, before.id, photos))
     }
-    return { product, status }
+    return { product, status, sentIn: status !== before.status }
   })
 }
 

@@ -3,7 +3,7 @@
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import { Button } from './Button'
 
-type DialogProps = { open: string; title: string; close: string; variant?: ComponentProps<typeof Button>['variant']; pending?: boolean; children: ReactNode }
+type DialogProps = { open: ReactNode; title: string; close: string; variant?: ComponentProps<typeof Button>['variant']; pending?: boolean; children: ReactNode }
 
 /** A button that opens a question over the page. It closes on its close button, on a press outside it, on Escape, and when a form inside it is sent. */
 export function Dialog({ open, title, close, variant = 'primary', pending = false, children }: DialogProps) {

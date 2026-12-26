@@ -88,7 +88,7 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     const before = [await everyShop(seller.sandboxId), await everyShop(templateId)]
     expect([await saveShop(undefined, stall, database.db), await saveShop(buyer, stall, database.db), await saveShop(admin, stall, database.db), await saveShop({ ...buyer, role: 'seller' }, stall, database.db), await saveShop({ ...seller, sandboxId: templateId }, stall, database.db)].map((answer) => answer.refused)).toEqual(['nobody', 'role', 'role', 'missing', 'missing'])
     expect([await openShop(undefined, stall, database.db), await openShop(seller, stall, database.db), await openShop(admin, stall, database.db), await openShop({ ...seller, role: 'buyer' }, stall, database.db), await openShop({ ...buyer, sandboxId: templateId }, stall, database.db)].map((answer) => answer.refused)).toEqual(['nobody', 'role', 'role', 'nobody', 'nobody'])
-    expect([await readShop(undefined, database.db), await readShop(admin, database.db), await readShop(buyer, database.db)]).toEqual([{ refused: 'nobody' }, { refused: 'role' }, { counts: {}, soldOut: 0 }])
+    expect([await readShop(undefined, database.db), await readShop(admin, database.db), await readShop(buyer, database.db)]).toEqual([{ counts: {}, soldOut: 0, refused: 'nobody' }, { counts: {}, soldOut: 0, refused: 'role' }, { counts: {}, soldOut: 0 }])
     expect(await saveShop(elsewhere, stall, database.db)).toEqual({ shop: 'may-tre-la' })
     expect([await everyShop(seller.sandboxId), await everyShop(templateId)]).toEqual(before)
   })

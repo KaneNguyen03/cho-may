@@ -5,7 +5,7 @@ import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { products as seeded } from '../../../seed/products.mjs'
 import { template } from '../../../seed/template.mjs'
-import { canShopTransition, type ProductStatus } from '../../domain/states'
+import { canShopTransition, type ProductStatus, type ShopStatus } from '../../domain/states'
 import { fold, tidyText } from '../../domain/text'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
@@ -19,6 +19,8 @@ import type { Actor } from './users'
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 export type ShopRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'missing' | 'state' | 'full'
+export type OwnShop = { slug: string; name: string; description: string; province: string; picture: string | null; status: ShopStatus }
+export type OwnShopAnswer = { shop?: OwnShop; counts: Partial<Record<ProductStatus, number>>; soldOut: number; refused?: 'nobody' | 'role' }
 export type ShopAnswer = { shop?: string; refused?: ShopRefusal; fields?: string[] }
 
 export const longest = { shopName: 40, shopDescription: 300, title: 80, description: 500 }
@@ -62,22 +64,22 @@ export async function underANewSlug<Row>(name: string, write: (slug: string) => 
 const mine = (actor: Actor) => and(eq(shops.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId))
 
 /** The actor's own shop, whatever its state, with how many products it holds in each state and how many are sold out. An admin has none. */
-export async function readShop(actor: Actor | undefined, db: Database = getDb()) {
-  if (!actor) return { refused: 'nobody' as const }
-  if (actor.role === 'admin') return { refused: 'role' as const }
+export async function readShop(actor: Actor | undefined, db: Database = getDb()): Promise<OwnShopAnswer> {
+  const none = { counts: {}, soldOut: 0 }
+  if (!actor) return { ...none, refused: 'nobody' }
+  if (actor.role === 'admin') return { ...none, refused: 'role' }
   const [shop] = await db
     .select({ slug: shops.slug, name: shops.name, description: shops.description, province: shops.province, picture: shops.picture, status: shops.status })
     .from(shops)
     .where(and(mine(actor), shopping(actor)))
-  if (!shop) return { counts: {}, soldOut: 0 }
+  if (!shop) return none
   const held = await db
     .select({ status: products.status, held: count(), soldOut: sql<number>`(count(*) filter (where ${products.stock} = 0))::int` })
     .from(products)
     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
     .where(mine(actor))
     .groupBy(products.status)
-  const counts: Partial<Record<ProductStatus, number>> = Object.fromEntries(held.map((each) => [each.status, each.held]))
-  return { shop, counts, soldOut: held.reduce((sum, each) => sum + each.soldOut, 0) }
+  return { shop, counts: Object.fromEntries(held.map((each) => [each.status, each.held])), soldOut: held.reduce((sum, each) => sum + each.soldOut, 0) }
 }
 
 /**
