@@ -130,10 +130,6 @@ export async function readProduct(actor: Actor | undefined, typed: unknown = {},
   return { ...form, product: { ...product, photos: chosen.map((each) => each.photo) } }
 }
 
-/**
- * Locks what a seller's change starts from, in the order every transaction takes its rows: the sandbox, shared, then the one product, which must be of the actor's own shop.
- * A checkout locks the same product rows the same way, so a change of stock and an order of the same product wait for each other and never both read the old stock.
- */
 async function lockedProduct(tx: Database, actor: Actor, product: string, strength: 'no key update' | 'update' = 'no key update') {
   await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
   const [found] = await tx
@@ -196,6 +192,7 @@ export async function createProduct(actor: Actor | undefined, typed: unknown, db
  * A seller changes a product of their own shop. What the change does to its state is src/domain's to say: a new price, deal price or stock applies at once,
  * and any other change sends a product that is on sale, hidden or rejected to an admin again.
  * Stock moves by the difference between what the form showed and what was typed, applied to the locked row and never below zero: units ordered or returned meanwhile are not lost.
+ * Rows are locked in the order every transaction takes them, the sandbox, shared, then the product, as a checkout locks it: a change of stock and an order of the same product wait for each other.
  * Words a seller changes are shown as typed in both languages, so the seeded translation of a changed title or description is dropped.
  */
 export async function saveProduct(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<ProductAnswer> {
