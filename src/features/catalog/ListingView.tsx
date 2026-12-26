@@ -31,7 +31,7 @@ export function ListingView({ locale, path, title, kicker, note, lede, picture, 
   return (
     <main id="main" className={page}>
       <Breadcrumbs label={text.catalog.trail} trail={[{ href: `/${locale}`, label: text.catalog.home }, { label: title }]} />
-      <div className="flex items-end gap-4">
+      <div className="flex items-center gap-4">
         {picture && (
           <Photo photo={picture.src} srcSet={picture.srcSet} sizes="80px" alt="" width={400} height={400} className="mt-3 size-18 shrink-0 rounded-full border border-line bg-card object-cover p-0.75 lg:size-20" />
         )}

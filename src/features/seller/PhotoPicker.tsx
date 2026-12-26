@@ -56,9 +56,6 @@ export function PhotoPicker({ name, label, hint, error, library, chosen: before,
       </ul>
       <div className="mt-2 inline-flex">
         <Dialog open={text.choose} title={text.library} close={text.close} variant="quiet">
-          <p role="status" className="mt-3 text-sm text-muted">
-            {counted(text.chosen, { count: chosen.length, most })}
-          </p>
           <ul className="mt-3 grid grid-cols-3 gap-2">
             {library.map((file) => {
               const on = chosen.includes(file.photo)
@@ -82,9 +79,12 @@ export function PhotoPicker({ name, label, hint, error, library, chosen: before,
               )
             })}
           </ul>
-          <Button className="mt-5 w-full" onClick={(event) => event.currentTarget.closest('dialog')?.close()}>
-            {text.doneChoosing}
-          </Button>
+          <div className="sticky bottom-0 -mx-5 mt-4 -mb-6 flex items-center justify-between gap-4 border-t border-line bg-paper px-5 py-3">
+            <p role="status" className="text-sm text-muted">
+              {counted(text.chosen, { count: chosen.length, most })}
+            </p>
+            <Button onClick={(event) => event.currentTarget.closest('dialog')?.close()}>{text.doneChoosing}</Button>
+          </div>
         </Dialog>
       </div>
       {error && (
