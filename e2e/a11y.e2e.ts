@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { add, expect, hat, placed, placeOrder, test, toCheckout } from './shop'
+import { add, applyCode, cancelShown, expect, filter, hat, openOrder, placed, placeOrder, test, toCheckout } from './shop'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -31,4 +31,28 @@ test('an axe scan of the home page, a product, the cart, the checkout with an er
   await placeOrder(page).click()
   await placed(page)
   expect(await serious(page), 'confirmation').toEqual([])
+})
+
+test('an axe scan of the checkout with a code applied and with one refused, the order list, an order, its cancel dialog and the cancelled order finds nothing serious', async ({ page }) => {
+  await add(page, hat.slug, 2)
+  await add(page, filter)
+  await toCheckout(page)
+  await applyCode(page, 'HETHAN')
+  await expect(page.getByRole('alert').filter({ hasText: 'Mã này đã hết hạn.' })).toBeVisible()
+  expect(await serious(page), 'checkout with a refused code').toEqual([])
+  await applyCode(page, 'MAY10')
+  await expect(page.getByRole('link', { name: 'Bỏ mã' })).toBeVisible()
+  expect(await serious(page), 'checkout with a code applied').toEqual([])
+  await placeOrder(page).click()
+  await placed(page)
+  await page.getByRole('link', { name: 'Xem đơn hàng của bạn' }).click()
+  await expect(page.getByRole('link', { name: 'Tất cả (2)' })).toBeVisible()
+  expect(await serious(page), 'order list').toEqual([])
+  await openOrder(page, 'Mây Tre Lá')
+  expect(await serious(page), 'order').toEqual([])
+  const dialog = await cancelShown(page, 'Mây Tre Lá')
+  expect(await serious(page), 'cancel dialog').toEqual([])
+  await dialog.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
+  await expect(page.getByText('Đơn này đã hủy. Hàng đã trở lại kho.').filter({ visible: true })).toBeVisible()
+  expect(await serious(page), 'cancelled order').toEqual([])
 })

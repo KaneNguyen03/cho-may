@@ -49,3 +49,30 @@ export async function placed(page: Page) {
   await page.waitForURL(/\/vi\/checkout\/done\?id=[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Đặt hàng thành công' })).toBeVisible()
 }
+
+export const filter = 'phin-ca-phe-inox-kem-ly-thuy-tinh'
+export const shown = (page: Page, text: string | RegExp) => page.getByText(text).filter({ visible: true })
+
+export async function applyCode(page: Page, code: string) {
+  await page.getByRole('textbox', { name: 'Nhập mã' }).fill(code)
+  await page.getByRole('button', { name: 'Áp dụng mã' }).click()
+}
+
+export async function toOrders(page: Page) {
+  await page.goto('/vi/orders')
+  await expect(page.getByRole('heading', { level: 1, name: 'Đơn hàng của bạn' })).toBeVisible()
+  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
+}
+
+export async function openOrder(page: Page, shop: string) {
+  await page.getByRole('link', { name: new RegExp(`^Xem đơn: ${shop}`) }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: `Đơn từ ${shop}` })).toBeVisible()
+  await hydrated(page, 'main button[aria-haspopup=dialog]')
+}
+
+export async function cancelShown(page: Page, shop: string) {
+  await page.getByRole('button', { name: 'Hủy đơn này' }).click()
+  const dialog = page.getByRole('dialog', { name: `Hủy đơn từ ${shop}?` })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
