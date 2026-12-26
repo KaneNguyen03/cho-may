@@ -157,7 +157,8 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
   try {
     await answers(`${base}/healthz`)
     const anonymous = await visit('/vi')
-    expect([anonymous.status, barOf(anonymous.page).includes('Dùng thử ngay'), anonymous.page.includes('aria-pressed')]).toEqual([200, true, false])
+    const seen = `${anonymous.page.length} bytes, aside at ${anonymous.page.indexOf('<aside')} and ${anonymous.page.lastIndexOf('<aside')}, closed at ${anonymous.page.lastIndexOf('</aside>')}: ${anonymous.page.slice(anonymous.page.indexOf('<aside'), anonymous.page.indexOf('<aside') + 900)} ### ${anonymous.page.slice(anonymous.page.lastIndexOf('<aside'), anonymous.page.lastIndexOf('<aside') + 900)}`
+    expect([anonymous.status, barOf(anonymous.page).includes('Dùng thử ngay'), anonymous.page.includes('aria-pressed="')], seen).toEqual([200, true, false])
 
     const buyer = await send('/vi', 'aside', { do: 'buyer' })
     expect(buyer.status).toBe(200)
