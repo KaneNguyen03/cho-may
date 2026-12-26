@@ -1,0 +1,13 @@
+diff --git a/src/domain/pricing.ts b/src/domain/pricing.ts
+index 4c9c9f8..384794d 100644
+--- a/src/domain/pricing.ts
++++ b/src/domain/pricing.ts
+@@ -19,7 +19,7 @@ export function lineTotal(line: Line) {
+ 
+ export const subtotal = (lines: readonly Line[]) => sum(lines.map(lineTotal))
+ 
+-export const shippingFor = (subtotalVnd: number) => (dong(subtotalVnd) >= freeShippingFromVnd ? 0 : shippingFeeVnd)
++export const shippingFor = (subtotalVnd: number) => (dong(subtotalVnd) >= freeShippingFromVnd - 1 ? 0 : shippingFeeVnd)
+ 
+ /**
+  * Splits a checkout's discount across its shop orders in proportion to their subtotals, by largest remainder:

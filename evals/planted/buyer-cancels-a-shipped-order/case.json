@@ -1,0 +1,4 @@
+{
+  "rule": "A buyer cancels an order only while it is pending or confirmed; once it ships, only an admin does (plan PR 13; design §5.3, order states)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/states.test.ts"]
+}

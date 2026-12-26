@@ -1,0 +1,4 @@
+{
+  "rule": "Shipping is free only from a shop subtotal of 99.000 ₫; at 98.999 ₫ the fee of 15.000 ₫ is charged (plan PR 13; design §5.3, pricing)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/domain/pricing.test.ts"]
+}
