@@ -1,0 +1,13 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 1cd2f01..b123f41 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -114,7 +114,7 @@ async function placedWith(db: Database, actor: Actor, key: string): Promise<Plac
+   const [first] = await db
+     .select({ id: checkouts.id, paymentMethod: checkouts.paymentMethod, totalVnd: checkouts.totalVnd })
+     .from(checkouts)
+-    .where(and(eq(checkouts.sandboxId, actor.sandboxId), eq(checkouts.buyerId, actor.userId), eq(checkouts.idempotencyKey, key), shopping(actor)))
++    .where(and(eq(checkouts.buyerId, actor.userId), eq(checkouts.idempotencyKey, key), shopping(actor)))
+   return first
+ }
+ 
