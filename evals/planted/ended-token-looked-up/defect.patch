@@ -1,0 +1,13 @@
+diff --git a/src/server/auth/session.ts b/src/server/auth/session.ts
+index 19f681b..ab0c0cb 100644
+--- a/src/server/auth/session.ts
++++ b/src/server/auth/session.ts
+@@ -22,7 +22,7 @@ export function issuedHash(cookie: string | undefined) {
+   const [id, ends, seal] = cookie.split('.')
+   try {
+     if (!timingSafeEqual(Buffer.from(seal), Buffer.from(sealOf(`${id}.${ends}`)))) return undefined
+-    return Number(ends) * 1000 > Date.now() ? hashToken(cookie) : undefined
++    return ends ? hashToken(cookie) : undefined
+   } catch {
+     return undefined
+   }

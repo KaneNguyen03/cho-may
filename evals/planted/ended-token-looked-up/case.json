@@ -1,0 +1,4 @@
+{
+  "rule": "A token whose sandbox has ended is nobody's and never reaches the database (plan PR 11; review of pull request #13, M1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/server/auth/session.test.ts"]
+}
