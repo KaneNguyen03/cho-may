@@ -31,7 +31,7 @@ export async function emptyDatabase() {
   const url = new URL(process.env.DATABASE_URL ?? '')
   url.pathname = `/${name}`
   const db = drizzle({ connection: url.href, schema })
-  db.$client.on('connect', (client) => void client.on('error', cutOffWhenItsDatabaseIsDropped))
+  db.$client.on('error', cutOffWhenItsDatabaseIsDropped)
   return {
     db,
     url: url.href,
