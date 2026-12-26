@@ -91,6 +91,8 @@ Plan PR 16 (orders, cancel and codes) carries `0006_vouchers.sql`. It adds one t
 
 Plan PR 17 (the seller's shop and products) carries `0007_seller.sql`. It adds one column, `shops.picture`, which may be empty, and fills it for the six seeded shops in every sandbox, the template and the ones alive included. It removes and rewrites nothing else. An older build works on the migrated database: it never reads the column and copies the template without it. A revert cannot deploy, because it deletes the file; the undo is Instant Rollback or a fix forward.
 
+It also carries `0008_stock.sql`, which adds one check: a product's stock is at most 9.999 (decision B87). No row of a seeded or a live sandbox is above it. An older build works on the migrated database; the undo is the same.
+
 **When a deploy adds seeded rows.** Sandboxes that are alive were copied from the template as it was. A new table of seeded rows is handed to them by the build itself, right after it writes the template (`addedSinceSandboxesBegan` in `seed/run.mjs`; decision B71). A sandbox made by the old deployment in the last minute before the switch misses them and ends within 24 hours.
 
 ## After plan PR 11 goes live
@@ -136,8 +138,9 @@ From this merge a stranger, as the seller of their own demo, types a shop's name
 - "Hồ sơ gian hàng": change the name, save. Open "Xem gian hàng như người mua": the new name is there. In a second private tab the shop still has its old name, and `curl -s https://cho-may.vercel.app/vi/shop/may-tre-la | grep -c '<the new name>'` prints 0, five times running. If it ever prints 1, roll back at once: a page of one demo reached somebody else.
 - "Sản phẩm", "Thêm sản phẩm": fill the form, choose two photographs, send. The list shows it as "Chờ duyệt". It is on no page of the market until plan PR 21 gives an admin the approval; that is intended.
 - Edit a product's price: the product's page shows the new price at once. Edit another product's name: it says the product waits for approval again and has left the market.
-- A demo that was open before the deploy: its six seeded shops show their pictures too (the migration fills them). If a shop's page shows no picture, tell the coordinator.
+- A demo that was open before the deploy: its six seeded shops show their pictures too (the migration fills them). A demo made in the minute or two while the deploy was building was copied by the old build, without the pictures: its six shops show none for its 24 hours, and that is expected. If a demo made after the deploy shows a shop without a picture, tell the coordinator.
 - **What one demo can hold now** (decision B82): 12 shops, 20 products in a shop, 30 seller changes a minute. The worst case measured 379 to 416 MB for 400 demos on the build host; the next day, read the storage figure in **Storage**, then **Usage**.
+- **What a page view takes from the database** (decisions B88 and C9): 35 kB for every category, shop, product and search page of a visitor who has a demo, nothing for a visitor who has none. The free database sends 5 GB a month, about 150.000 such page views, and is suspended past it until the month turns. The next day, and in the monthly look, read two figures: Neon's **Monitoring** page for the data it sent, and Vercel's **Usage** for active CPU, and set both against the day's page views. Nobody has measured either on the hosted site.
 - A buyer who asks to open a shop is told it waits and that approving comes with a later update. That is the page saying what is missing, not a fault.
 
 ## The daily clean-up
