@@ -29,8 +29,8 @@ const held = (actor: Actor) => ({
   active: vouchers.active,
   at: sql`now()`.mapWith(vouchers.startsAt),
   usedByBuyer: sql<boolean>`exists (
-    select 1 from ${voucherRedemptions}
-    where ${voucherRedemptions.sandboxId} = ${vouchers.sandboxId} and ${voucherRedemptions.voucherId} = ${vouchers.id} and ${voucherRedemptions.userId} = ${actor.userId})`,
+    select 1 from ${voucherRedemptions} used
+    where used.sandbox_id = ${vouchers}.sandbox_id and used.voucher_id = ${vouchers}.id and used.user_id = ${actor.userId})`,
 })
 
 /**

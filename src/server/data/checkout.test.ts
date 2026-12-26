@@ -39,7 +39,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
   }
 
   async function enter(role = 'buyer'): Promise<Actor> {
-    const { session } = await enterAs(undefined, role, `203.0.113.${++visitors}`, database.db)
+    const { session } = await enterAs(undefined, role, `198.51.${Math.floor(++visitors / 250)}.${visitors % 250}`, database.db)
     const actor = session && (await readVisitor(session.tokenHash, database.db))?.actor
     if (!actor) throw new Error('no sandbox for the test')
     return actor
@@ -56,12 +56,12 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     return made.map(({ id }) => ({ sandboxId, userId: id, role: 'buyer', shopId: null }))
   }
 
-  async function heldUntilAllWait<Answer>(presses: (() => Promise<Answer>)[]) {
+  async function heldUntilAllWait<Answer>(presses: (() => Promise<Answer>)[], written = 'checkouts') {
     const gate = new Client({ connectionString: database.url })
     await gate.connect()
     try {
       await gate.query('create function wait_at_the_gate() returns trigger language plpgsql as $$ begin perform pg_advisory_xact_lock_shared(14); return new; end $$')
-      await gate.query('create trigger held_at_the_gate before insert on checkouts for each row execute function wait_at_the_gate()')
+      await gate.query(`create trigger held_at_the_gate before insert on ${written} for each row execute function wait_at_the_gate()`)
       await gate.query('select pg_advisory_lock(14)')
       const answers = Promise.allSettled(presses.map((press) => press()))
       for (let asked = 0; asked < 400; asked++) {
@@ -72,7 +72,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       await gate.query('select pg_advisory_unlock(14)')
       return (await answers).map((answer) => (answer.status === 'fulfilled' ? answer.value : { failed: String(answer.reason.cause ?? answer.reason) }))
     } finally {
-      await gate.query('drop trigger held_at_the_gate on checkouts')
+      await gate.query(`drop trigger held_at_the_gate on ${written}`)
       await gate.query('drop function wait_at_the_gate()')
       await gate.end()
     }
@@ -84,6 +84,17 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect([await add(buyer, hat, 2), await add(buyer, chilli, 3), await add(buyer, cup)]).toEqual([{ quantity: 2 }, { quantity: 3 }, { quantity: 1 }])
     return buyer
   }
+
+  async function code(sandboxId: string, name: string, changed = sql`active = true`) {
+    await database.db.execute(sql`insert into vouchers (sandbox_id, code, kind, value, starts_at, ends_at, usage_limit) values (${sandboxId}, ${name}, 'percent', 10, now() - interval '1 day', now() + interval '1 day', 100)`)
+    await database.db.execute(sql`update vouchers set ${changed} where sandbox_id = ${sandboxId} and code = ${name}`)
+  }
+  const ledgerOf = (actor: Actor) => readWallet(actor, database.db).then((wallet) => ({ balanceVnd: wallet.balanceVnd, entries: wallet.entries.map((entry) => [entry.reason, entry.amountVnd]) }))
+  const sumsHold = () =>
+    rows<{ wrong: number }>(sql`
+      select (select count(*) from orders o where subtotal_vnd <> (select sum(line_total_vnd) from order_items i where i.sandbox_id = o.sandbox_id and i.order_id = o.id))
+        + (select count(*) from checkouts c where (subtotal_vnd, discount_vnd, shipping_vnd, total_vnd) <> (select sum(subtotal_vnd), sum(discount_vnd), sum(shipping_vnd), sum(total_vnd) from orders o where o.sandbox_id = c.sandbox_id and o.checkout_id = c.id))
+        + (select count(*) from users u where wallet_vnd <> (select coalesce(sum(amount_vnd), 0) from wallet_entries e where e.sandbox_id = u.sandbox_id and e.user_id = u.id)) as wrong`)
 
   beforeAll(async () => {
     database = await migratedDatabase()
@@ -225,11 +236,11 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
     expect(checkoutsPerSandbox).toBe(40)
-    expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
+    expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })].map((answer) => answer.refused ?? 'ordered').toSorted()).toEqual(['empty', 'spent'])
     expect(await everyRow()).toEqual(before)
-    await database.db.execute(sql`delete from cart_items`)
+    await database.db.execute(sql`delete from cart_items where sandbox_id = ${buyer.sandboxId}`)
     expect(await order(buyer, { key })).toEqual(first)
     const elsewhere = await withTwoShopsInTheCart()
     expect(await order(elsewhere)).toHaveProperty('checkout')
@@ -355,6 +366,87 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await order(buyer)).toEqual({ refused: 'limit' })
     expect(await order(elsewhere)).toHaveProperty('checkout')
     expect(await rows(sql`select count(*)::int as checkouts from checkouts`)).toEqual([{ checkouts: 2 }])
+  })
+
+  test('a code takes 10 % off a checkout of two shops up to its cap: each order carries its share, the shares add up to the discount, and the wallet pays what the page showed', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const shown = await readCheckout(buyer, { code: ' may10 ' }, database.db)
+    expect(shown).toMatchObject({ voucher: { code: 'MAY10' }, subtotalVnd: 316_000, discountVnd: 30_000, shippingVnd: 15_000, totalVnd: 301_000, shops: [{ discountVnd: 24_589, totalVnd: 234_411 }, { discountVnd: 5_411, totalVnd: 66_589 }] })
+    expect((await readVouchers(buyer, database.db)).vouchers.map((each) => each.code)).toEqual(['GIAM20K', 'MAY10', 'TET7'])
+    const { checkout } = await order(buyer, { code: 'May10', seen: seenAs(shown as Parameters<typeof seenAs>[0]) })
+    expect(checkout).toMatchObject({ totalVnd: 301_000 })
+    const { orders } = await readOrders(buyer, { checkout: checkout?.id }, database.db)
+    expect(orders.map((each) => [each.code, each.subtotalVnd, each.discountVnd, each.shippingVnd, each.totalVnd])).toEqual([['MAY10', 259_000, 24_589, 0, 234_411], ['MAY10', 57_000, 5_411, 15_000, 66_589]])
+    expect(await rows(sql`
+      select c.discount_vnd, c.total_vnd, v.code, v.used_count, (select count(*)::int from voucher_redemptions r where r.sandbox_id = c.sandbox_id and r.voucher_id = v.id and r.user_id = c.buyer_id and r.checkout_id = c.id) as redeemed
+      from checkouts c join vouchers v on v.sandbox_id = c.sandbox_id and v.id = c.voucher_id`)).toEqual([{ discount_vnd: 30_000, total_vnd: 301_000, code: 'MAY10', used_count: 1, redeemed: 1 }])
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd - 301_000, entries: [['payment', -301_000], ['seed', walletVnd]] })
+    expect((await readVouchers(buyer, database.db)).vouchers.map((each) => each.code)).toEqual(['GIAM20K', 'TET7'])
+    expect(await sumsHold()).toEqual([{ wrong: '0' }])
+    expect(await rows(sql`select used_count from vouchers where sandbox_id = ${templateId} and code = 'MAY10'`)).toEqual([{ used_count: 0 }])
+  })
+
+  test.each([
+    ['inactive', 'a code that is switched off', sql`active = false`],
+    ['not-started', 'a code that has not started', sql`starts_at = now() + interval '1 hour'`],
+    ['ended', 'a code that ended a second ago', sql`starts_at = now() - interval '2 days', ends_at = now() - interval '1 second'`],
+    ['used-up', 'a code with no use left', sql`usage_limit = 3, used_count = 3`],
+    ['below-minimum', 'a cart one đồng under the minimum spend', sql`min_spend_vnd = 316001`],
+    ['already-used', 'a code this buyer has used', sql`value = 1`],
+    ['unknown', 'a code that only another sandbox has', undefined],
+  ] as const)('%s: %s is refused with its reason, takes nothing off, and a press with it orders nothing', async (why, _, changed) => {
+    const [buyer, elsewhere] = [await withTwoShopsInTheCart(), await enter()]
+    await code(changed ? buyer.sandboxId : elsewhere.sandboxId, 'THUMA', changed)
+    if (why === 'already-used') {
+      expect(await order(buyer, { code: 'THUMA' })).toHaveProperty('checkout')
+      for (const [slug, quantity] of [[hat, 2], [chilli, 3], [cup, 1]] as const) await add(buyer, slug, quantity)
+    }
+    const shown = await readCheckout(buyer, { code: 'thuma' }, database.db)
+    expect(shown).toMatchObject({ ...twoShops, voucher: { code: 'THUMA', refused: why, minSpendVnd: why === 'below-minimum' ? 316_001 : undefined } })
+    if (why === 'unknown') expect({ ...shown, voucher: undefined }).toEqual({ ...(await readCheckout(buyer, { code: 'KHONGCO' }, database.db)), voucher: undefined })
+    const before = await everyRow()
+    expect(await order(buyer, { code: 'THUMA' })).toEqual({ refused: 'voucher' })
+    expect(await order(buyer, { code: 'THUMA', seen: seenAs(shown as Parameters<typeof seenAs>[0]) })).toEqual({ refused: 'voucher' })
+    expect(await everyRow()).toEqual(before)
+    expect(await readCheckout(elsewhere, { code: 'THUMA' }, database.db)).toMatchObject({ blocked: 'empty' })
+  })
+
+  test.each([[''], [' '], ['ab'], ['a'.repeat(21)], ['a'.repeat(5_000)], ["MAY10' or '1'='1"], ['MAY10\u0000'], ['MÂY10'], ['may-10'], [['MAY10']], [{ code: 'MAY10' }], [10], [null]])('a code typed as %j is no code: nothing is looked up by it and nothing is taken off', async (typed) => {
+    const buyer = await withTwoShopsInTheCart()
+    const shown = await readCheckout(buyer, { code: typed }, database.db)
+    expect(shown).toMatchObject(twoShops)
+    expect('voucher' in shown ? shown.voucher : 'no code typed').toEqual(typed === '' ? 'no code typed' : { code: undefined, refused: 'unknown', minSpendVnd: undefined })
+    const before = await everyRow()
+    expect(await order(buyer, { code: typed })).toEqual({ refused: 'invalid', fields: ['code'] })
+    expect(await everyRow()).toEqual(before)
+  })
+
+  test('two buyers press with a code that has one use left, each held until both are in their transaction: one order takes it, the other is told and orders nothing, and the count never passes the limit', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
+    await add(neighbour, 'luoc-go-thi-cong')
+    await code(buyer.sandboxId, 'MOTLUOT', sql`usage_limit = 5, used_count = 4`)
+    const answers = await heldUntilAllWait([() => order(buyer, { code: 'MOTLUOT' }), () => order(neighbour, { code: 'MOTLUOT' })])
+    expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'voucher'])
+    expect(await rows(sql`
+      select used_count, usage_limit, (select count(*)::int from voucher_redemptions) as redeemed, (select count(*)::int from checkouts) as checkouts, (select count(distinct user_id)::int from cart_items c where c.sandbox_id = vouchers.sandbox_id) as carts_left
+      from vouchers where sandbox_id = ${buyer.sandboxId} and code = 'MOTLUOT'`)).toEqual([{ used_count: 5, usage_limit: 5, redeemed: 1, checkouts: 1, carts_left: 1 }])
+    await expect(database.db.execute(sql`insert into voucher_redemptions (sandbox_id, voucher_id, user_id, checkout_id) select sandbox_id, voucher_id, user_id, checkout_id from voucher_redemptions`)).rejects.toMatchObject({ cause: { constraint: 'voucher_redemptions_once_per_buyer' } })
+  })
+
+  test('a code worth more than the cart brings a wallet order to 0 ₫: it is paid, the ledger gets no entry, and cancelling it returns the stock and moves no money', async () => {
+    const buyer = await enter()
+    await add(buyer, hat, 2)
+    await code(buyer.sandboxId, 'TANG', sql`kind = 'fixed', value = 500000`)
+    const [before] = await stockOf(buyer.sandboxId, hat)
+    const { checkout } = await order(buyer, { code: 'TANG' })
+    expect(checkout).toMatchObject({ paymentMethod: 'wallet', totalVnd: 0 })
+    const { orders: [placed] } = await readOrders(buyer, {}, database.db)
+    expect(placed).toMatchObject({ paymentStatus: 'paid', subtotalVnd: 190_000, discountVnd: 190_000, totalVnd: 0 })
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd, entries: [['seed', walletVnd]] })
+    expect(await cancelOrder(buyer, { id: placed.id }, database.db)).toEqual({ cancelled: placed.id })
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd, entries: [['seed', walletVnd]] })
+    expect(await stockOf(buyer.sandboxId, hat)).toEqual([before])
   })
 
   test.each([
