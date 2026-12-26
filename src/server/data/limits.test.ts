@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('the limits are the ones of design §7.3, one for all password work together (decision B24), one for changes to a cart (decision B25) and one for cancels (decision B67), and a sandbox places 25 checkouts in its life (decision B65)', () => {
+test('the limits are the ones of design §7.3, one for all password work together (decision B24), one for changes to a cart (decision B25) and one for cancels (decision B67), and a sandbox places 20 checkouts in its life (decision B65)', () => {
   expect(limits).toEqual({
     sandboxPerAddress: { max: 5, seconds: 3_600 },
     sandboxOverall: { max: 120, seconds: 3_600 },
@@ -32,7 +32,7 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
-    checkoutsPerSandbox: 25,
+    checkoutsPerSandbox: 20,
     uploadsPerSandbox: 6,
     longestWindowSeconds: 86_400,
   })

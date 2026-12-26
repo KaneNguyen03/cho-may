@@ -233,7 +233,7 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 25 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 20 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa."
     },
     "doneKicker": "Hoàn tất",

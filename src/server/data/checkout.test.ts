@@ -223,7 +223,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await rows(sql`select subtotal_vnd from checkouts`)).toEqual([{ subtotal_vnd: twoShops.subtotalVnd + 95_000 + 3_000 }])
   })
 
-  test('a sandbox places 25 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
+  test('a sandbox places 20 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
     const buyer = await withTwoShopsInTheCart()
     const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
     await add(neighbour, hat)
@@ -235,7 +235,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       select ${buyer.sandboxId}::uuid, ${buyer.userId}::uuid, gen_random_uuid(), 'cod', 1, 0, 0, 1 from generate_series(1, ${checkoutsPerSandbox - 2}::int)`)
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
-    expect(checkoutsPerSandbox).toBe(25)
+    expect(checkoutsPerSandbox).toBe(20)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })].map((answer) => answer.refused ?? 'ordered').toSorted()).toEqual(['empty', 'spent'])

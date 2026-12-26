@@ -121,7 +121,7 @@ From this merge a stranger can cancel their own orders, which returns stock and 
 - Open one order, press "Hủy đơn này", then "Hủy đơn": it says the order is cancelled and what came back to the wallet; the product page shows its stock again. Press the browser's back button and try again: nothing is refunded twice.
 - Ask for that order's address with no cookie, and from a second private tab: both must say "Không tìm thấy đơn hàng này" and hold no name or address. If one does, roll back at once.
 - A sandbox that was open before the deploy: its checkout lists the three codes too. If it lists none, the hand-on did not run: the visitor's "Làm lại từ đầu" gives a new sandbox that has them.
-- **One demo places 25 checkouts in its life** (decision B65). The 26th press says so and names "Làm lại từ đầu". The next day, read the storage figure in **Storage**, then **Usage**: the worst case this bound allows is about 394 MB for 400 demos.
+- **One demo places 20 checkouts in its life** (decision B65). The 21st press says so and names "Làm lại từ đầu". The next day, read the storage figure in **Storage**, then **Usage**: the worst case this bound allows measured 350 to 356 MB for 400 demos on the build host.
 - If a press of "Đặt hàng" or "Hủy đơn" answers "Chưa nhận được trả lời" every time for one visitor only, the database is refusing a sum (decision B70). The function's log names the rule, for example `users_wallet_is_its_entries`. Nothing was written; the visitor's "Làm lại từ đầu" clears it. Tell the coordinator.
 
 ## The daily clean-up

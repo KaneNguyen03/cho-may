@@ -233,7 +233,7 @@
       "unsure": "No answer came back, so it is not known whether the order went through. Press place order again: you will not be ordered twice.",
       "limit": "Your demo has placed too many orders this hour. Please try again later.",
       "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
-      "spent": "This demo has placed 25 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
+      "spent": "This demo has placed 20 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
       "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again."
     },
     "doneKicker": "Done",
