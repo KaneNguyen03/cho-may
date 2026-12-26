@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { build, cases } from '../../../evals/golden/uploads/make.mjs'
+import { named } from '../../../evals/golden/uploads/make.mjs'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { removeExpired } from '../data/sandbox'
 import { claimUpload, readUpload, settleUpload } from '../data/uploads'
@@ -39,7 +39,7 @@ describe.skipIf(noDatabase)('the files of photographs, in a database that holds 
     database = await migratedDatabase()
     held.db = database.db
     await writeTemplate(database.url)
-    photo = await build(cases.find((each: { name: string }) => each.name === 'webp'))
+    photo = await named('webp')
   }, 60_000)
   afterAll(() => database?.close())
   beforeEach(async () => {

@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { build, cases } from '../../../../evals/golden/uploads/make.mjs'
+import { build, cases, named } from '../../../../evals/golden/uploads/make.mjs'
 import { getActor } from '../../../server/auth/actor'
 import { claimUpload, settleUpload } from '../../../server/data/uploads'
 import { bounds } from '../../../server/media/image'
@@ -13,7 +13,7 @@ vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
 vi.mock('../../../server/auth/actor', () => ({ getActor: vi.fn() }))
 vi.mock('../../../server/data/uploads', () => ({ claimUpload: vi.fn(), settleUpload: vi.fn(), removeQueuedFiles: vi.fn(), unheldFiles: vi.fn() }))
 
-type Case = { name: string; claims: { name: string; type: string }; expect: string | { width: number; height: number }; refusedWhile?: string }
+type Case = { name: string; claims: { name: string; type: string }; made: unknown; expect: string | { width: number; height: number }; refusedWhile?: string }
 const golden: Case[] = cases
 const seller = { sandboxId: randomUUID(), userId: randomUUID(), role: 'seller' as const, shopId: randomUUID() }
 const site = { origin: 'https://chomay.example', host: 'chomay.example' }
@@ -98,21 +98,22 @@ test.each(golden.filter((each) => typeof each.expect === 'string' && !each.refus
 
 test.each(golden.filter((each) => typeof each.expect !== 'string').map((each) => [each.name, each.claims.type, each] as const))('the golden file %s, declared as %s, is stored under a name that holds nothing of its own', async (_, type, each) => {
   const response = await sent(await build(each), { ...site, 'content-type': type, 'x-file-name': each.claims.name })
-  const { upload } = await response.json()
+  const { upload, ...shown } = await response.json()
   expect([response.status, response.headers.get('cache-control')]).toEqual([201, 'no-store'])
+  expect(shown).toEqual({ src: `/api/media/${upload}`, srcSet: `/api/media/${upload} 1200w` })
   expect(files()).toEqual([join(seller.sandboxId, `${upload}.webp`)])
   expect(vi.mocked(settleUpload).mock.calls).toEqual([[seller, { upload, stored: { ...(each.expect as object), bytes: expect.any(Number) } }]])
 })
 
 test('a file damaged inside is refused once it is decoded, and its place is given back', async () => {
-  const response = await sent(await build(golden.find((each) => each.refusedWhile === 'decoding')))
+  const response = await sent(await named('png-with-damaged-data'))
   expect([response.status, await response.json(), files()]).toEqual([422, { refused: 'broken' }, []])
   expect(vi.mocked(settleUpload).mock.calls).toEqual([[seller, { upload: expect.any(String) }]])
 })
 
 test.each([['full', 429], ['limit', 429], ['missing', 403]] as const)('a claim refused as "%s" is answered %i and nothing is decoded or stored', async (refused, status) => {
   vi.mocked(claimUpload).mockResolvedValue({ refused })
-  const response = await sent(await build(golden.find((each) => each.name === 'webp')))
+  const response = await sent(await named('webp'))
   expect([response.status, await response.json(), files()]).toEqual([status, { refused }, []])
 })
 

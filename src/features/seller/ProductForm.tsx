@@ -6,7 +6,8 @@ import { Alert } from '../../ui/Alert'
 import { Button, ButtonLink } from '../../ui/Button'
 import { Field, Select, TextArea } from '../../ui/Field'
 import type { SellerState } from './actions'
-import { PhotoPicker, type LibraryPhoto } from './PhotoPicker'
+import { PhotoPicker, type LibraryPhoto, type OwnPhotos } from './PhotoPicker'
+import { sendPhoto } from './sendPhoto'
 
 type Words = 'fieldTitle' | 'fieldTitleHint' | 'fieldDescription' | 'fieldDescriptionHint' | 'category' | 'chooseCategory' | 'price' | 'priceHint' | 'dealPrice' | 'dealPriceHint' | 'stock' | 'stockHint' | 'photos' | 'photosHint' | 'submit' | 'cancel' | 'saving'
 type ProductFormProps = {
@@ -15,6 +16,7 @@ type ProductFormProps = {
   product?: { slug: string; title: string; description: string; category: string; priceVnd: number; dealPriceVnd: number | null; stock: number; photos: string[] }
   categories: { slug: string; name: string }[]
   library: LibraryPhoto[]
+  own?: OwnPhotos
   most: number
   listHref: string
   text: Record<Words, string>
@@ -26,7 +28,7 @@ type ProductFormProps = {
 const typedFields = ['title', 'description', 'category', 'price', 'dealPrice', 'stock']
 const shown = ['title', 'description', 'category', 'priceVnd', 'dealPriceVnd', 'stock', 'photos']
 
-export function ProductForm({ act, locale, product, categories, library, most, listHref, text, picker, wrong, said }: ProductFormProps) {
+export function ProductForm({ act, locale, product, categories, library, own, most, listHref, text, picker, wrong, said }: ProductFormProps) {
   const [state, send, pending] = useActionState(async (before: SellerState, form: FormData): Promise<SellerState> => {
     try {
       return await act(before, form)
@@ -64,7 +66,7 @@ export function ProductForm({ act, locale, product, categories, library, most, l
         <Field label={text.dealPrice} name="dealPrice" inputMode="numeric" maxLength={13} defaultValue={typed.dealPrice} hint={text.dealPriceHint} error={error('dealPriceVnd')} />
       </div>
       <Field label={text.stock} name="stock" inputMode="numeric" maxLength={5} required defaultValue={typed.stock} hint={text.stockHint} error={error('stock')} />
-      <PhotoPicker name="photos" label={text.photos} hint={text.photosHint} error={error('photos')} library={library} chosen={state.photos ?? product?.photos ?? []} most={most} text={picker} />
+      <PhotoPicker name="photos" label={text.photos} hint={text.photosHint} error={error('photos')} library={library} chosen={state.photos ?? product?.photos ?? []} most={most} text={picker} own={own} send={sendPhoto} />
       <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <Button type="submit" pending={pending}>
           {text.submit}

@@ -1,9 +1,9 @@
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
-import { build, cases } from '../../../evals/golden/uploads/make.mjs'
+import { build, cases, named } from '../../../evals/golden/uploads/make.mjs'
 import { asWebp, bounds, examine, kindOf } from './image'
 
-type Case = { name: string; claims: { name: string; type: string }; expect: string | { width: number; height: number }; refusedWhile?: string }
+type Case = { name: string; claims: { name: string; type: string }; made: unknown; expect: string | { width: number; height: number }; refusedWhile?: string }
 
 const golden: Case[] = cases
 const refusedOnes = golden.filter((each) => typeof each.expect === 'string')
@@ -50,7 +50,7 @@ test.each(storedOnes.map((each) => [each.name, each] as const))('%s is stored as
 })
 
 test('the file with a location really carries one, and the picture stored from it carries no EXIF at all', async () => {
-  const bytes = await build(golden.find((each) => each.name === 'jpeg-with-a-location') ?? golden[0])
+  const bytes = await named('jpeg-with-a-location')
   const before = await sharp(bytes).metadata()
   expect(before.exif?.includes(Buffer.from('N\0')) && before.exif.includes(Buffer.from('E\0'))).toBe(true)
   const stored = await asWebp(bytes)

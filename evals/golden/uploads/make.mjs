@@ -83,6 +83,13 @@ export async function build({ made }) {
   return (made.then ?? []).reduce((bytes, change) => Object.entries(change).reduce((now, [how, by]) => changes[how](now, by), bytes), first)
 }
 
+/** The bytes of the case of this name. */
+export function named(name) {
+  const found = cases.find((each) => each.name === name)
+  if (!found) throw new Error(`the golden set has no case named ${name}`)
+  return build(found)
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const folder = process.argv[2] ?? 'golden-uploads'
   mkdirSync(folder, { recursive: true })

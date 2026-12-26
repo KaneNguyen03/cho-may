@@ -1,4 +1,5 @@
 import { connection } from 'next/server'
+import { photo } from '../../../features/home/photos'
 import { getActor } from '../../../server/auth/actor'
 import { bounds } from '../../../server/media/image'
 import { accepting } from '../../../server/media/store'
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
     const bytes = await bytesOf(request, bounds.bytes)
     if (!bytes) return refusal('large')
     const { upload, refused } = await receive(actor, bytes)
-    return upload ? Response.json({ upload }, { status: 201, headers: { 'Cache-Control': 'no-store' } }) : refusal(refused ?? 'unavailable')
+    return upload ? Response.json({ upload, ...photo(upload) }, { status: 201, headers: { 'Cache-Control': 'no-store' } }) : refusal(refused ?? 'unavailable')
   } catch (error) {
     const cause = error instanceof Error ? (error.cause ?? error) : error
     console.error(`upload: resting, because ${cause instanceof Error ? cause.message : cause}`)

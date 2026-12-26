@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { build, cases } from '../../../evals/golden/uploads/make.mjs'
+import { cases, named } from '../../../evals/golden/uploads/make.mjs'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { limits, uploadsPerSandbox, withinLimit } from '../data/limits'
 import { claimUpload, pathnameOf, readUpload, settleUpload } from '../data/uploads'
@@ -18,7 +18,6 @@ vi.mock('../db/client', () => ({ getDb: () => held.db }))
 
 type Case = { name: string; expect: string | object; refusedWhile?: string }
 const golden: Case[] = cases
-const named = (name: string) => build(golden.find((each) => each.name === name))
 
 describe.skipIf(noDatabase)('a photograph a seller sends, in a database that holds the template', { timeout: 120_000 }, () => {
   let database: Awaited<ReturnType<typeof migratedDatabase>>
