@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react'
-import { renderToReadableStream } from 'react-dom/server'
+import { renderToReadableStream, renderToString } from 'react-dom/server'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Locale } from '../../i18n/locales'
 import type { CartLine } from '../../server/data/cart'
@@ -152,6 +152,12 @@ test('a visitor without a sandbox is offered the template\'s price and stock; on
   mine.offer = { own: { slug: hat.slug, priceVnd: 95_000, dealPriceVnd: null, stock: 0 } }
   const soldOut = await offer()
   expect([stockOf(soldOut), soldOut.querySelector('button[type=submit]')]).toEqual(['Tạm hết hàng', null])
+})
+
+test('until the visitor\'s own offer arrives the template\'s stands in for it and is marked busy; the visitor\'s own is not', async () => {
+  const standIn = renderToString(<VisitorsOffer product={hat} locale="vi" />)
+  expect([standIn.includes('<div aria-busy="true">'), standIn.includes('Còn 40 sản phẩm')]).toEqual([true, true])
+  expect((await offer()).querySelector('[aria-busy]')).toBeNull()
 })
 
 test('a product the visitor\'s own sandbox no longer sells is offered with no price, stock or button, only the word that it is gone', async () => {

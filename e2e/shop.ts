@@ -23,6 +23,7 @@ export const hydrated = (page: Page, selector: string) =>
   page.waitForFunction((found) => Object.keys(document.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$')), selector)
 
 export async function choose(page: Page, quantity: number) {
+  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
   const chosen = page.getByRole('group', { name: 'Số lượng' }).getByRole('status')
   for (let wanted = 2; wanted <= quantity; wanted++)
     await expect(async () => {

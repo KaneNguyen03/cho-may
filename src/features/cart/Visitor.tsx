@@ -67,7 +67,13 @@ async function TheVisitorsOffer({ product, locale }: OfferProps) {
 /** A product's price, stock and buy box: the template's at once, then the visitor's own sandbox's, which an order of theirs has changed. */
 export function VisitorsOffer({ product, locale }: OfferProps) {
   return (
-    <Suspense fallback={<Offer product={product} locale={locale} buy={box({ slug: product.slug, stock: product.stock, locale })} />}>
+    <Suspense
+      fallback={
+        <div aria-busy="true">
+          <Offer product={product} locale={locale} buy={box({ slug: product.slug, stock: product.stock, locale })} />
+        </div>
+      }
+    >
       <TheVisitorsOffer product={product} locale={locale} />
     </Suspense>
   )
