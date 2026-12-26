@@ -81,6 +81,7 @@
     "quoted": "“{query}”",
     "relevance": "Phù hợp nhất",
     "loading": "Đang tìm…",
+    "needsScript": "Trang tìm kiếm cần JavaScript để hiện kết quả.",
     "noneTitle": "Chưa thấy món nào khớp",
     "noneNote": "Thử một từ ngắn hơn, hoặc tên khác của món hàng. Gõ không dấu cũng được.",
     "browse": "Xem tất cả sản phẩm",

@@ -81,6 +81,7 @@
     "quoted": "“{query}”",
     "relevance": "Best match",
     "loading": "Searching…",
+    "needsScript": "Search needs JavaScript to show its results.",
     "noneTitle": "Nothing matches yet",
     "noneNote": "Try a shorter word, or another name for it. Vietnamese works with or without its accents.",
     "browse": "See all products",

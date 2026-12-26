@@ -59,12 +59,15 @@ function Results({ locale, products, asked }: Shown & { asked: unknown }) {
   )
 }
 
-function Searching({ label }: { label: string }) {
+function Searching({ label, withoutScript }: { label: string; withoutScript: string }) {
   return (
     <div aria-busy="true">
       <p role="status" className="sr-only">
         {label}
       </p>
+      <noscript>
+        <p className="mt-3 text-lg">{withoutScript}</p>
+      </noscript>
       <Skeleton className="mt-3 h-11 w-56" />
       <Skeleton className="mt-5 h-6 w-28" />
       <Skeleton className="mt-3 h-12" />
@@ -82,7 +85,7 @@ export function SearchView({ locale, products, address }: Shown & { address: Pro
   return (
     <main id="main" className={page}>
       <Breadcrumbs label={text.catalog.trail} trail={[{ href: `/${locale}`, label: text.catalog.home }, { label: text.search.title }]} />
-      <Suspense fallback={<Searching label={text.search.loading} />}>
+      <Suspense fallback={<Searching label={text.search.loading} withoutScript={text.search.needsScript} />}>
         {address.then((asked) => (
           <Results locale={locale} products={products} asked={asked} />
         ))}

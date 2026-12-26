@@ -185,3 +185,13 @@ Builder's calls, made after the review of pull request #9. The owner or the coor
 |---|---|---|
 | B3 | The template's units sold and ratings (`sold_count`, `rating_sum`, `rating_count` in `seed/products.mjs`) have no order or review rows behind them yet. Plan PR 14 and plan PR 19, when they seed delivered orders and reviews, seed rows that add up to exactly these columns, or set the columns to what their rows add up to. | A product page must never show a count of ratings that its list of reviews does not match. |
 | B4 | A catalogue photograph that is replaced gets a new file name. | `next.config.ts` tells browsers to keep `/catalog/*` for 30 days, as design §10 asks of photos, and the names carry no hash: a file changed under the same name could stay old for a returning visitor. |
+
+## Recorded by the builder of plan PR 9 on 2026-12-26
+
+Builder's calls, made while building search. The owner or the coordinator can overturn any of them.
+
+| # | Call | Why |
+|---|---|---|
+| B5 | A search of the template is answered in code from the cached catalogue, by the rule pg_trgm uses, and never asks the database. `searchProducts` in `src/server/data/search.ts` asks the database with pg_trgm; it is for a visitor's own sandbox, where the database is awake anyway, from plan PR 10 on. This replaces "Matching uses `pg_trgm` word similarity" in design §6.6 for the template only. | Design §10.2 promises that anonymous pages never wake the database. A search that asked it would let anyone keep it awake with made-up queries: one every five minutes is 720 hours a month against 400 free ones. The limiter of §7.3 is itself a table in that database, and a cache keyed by the query can be filled without end. A test holds the two ways to the same answer in the same order. |
+| B6 | The measure is pg_trgm's `strict_word_similarity`, and a title matches from 0.5, pg_trgm's own default for that measure. | Under plain `word_similarity` a three-letter query meets every word that shares its first two letters at 0.5 ("bag" finds "back", "basket" and "bamboo"), and "ca fe" meets "cà phê" at exactly 0.5, so no threshold keeps one without the other. The strict measure compares whole words: "ca fe" still scores 0.5 and the look-alikes fall under it. |
+| B7 | `title_folded` holds the folded title and, after it, the folded English title when the product has one. Folding also turns every character that is not a letter from a to z or a digit into a space. | An English page shows English titles (N5), so "coffee" has to find "Cà phê". With only plain letters, digits and spaces stored, pg_trgm gives the same answer under every database locale, and the same answer as the code. |
