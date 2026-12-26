@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { type AddressInfo, createServer } from 'node:net'
 import { expect, test } from 'vitest'
-import { issueToken, sessionCookie } from '../../server/auth/session'
+import { issuedHash, issueToken, sessionCookie } from '../../server/auth/session'
 import { noDatabase } from '../../server/db/testing'
 import { list, parseQuery } from '../../features/catalog/listing'
 import { seededCatalog } from '../../features/catalog/testing'
@@ -22,6 +22,7 @@ async function freePort() {
 const secrets = { IP_HASH_SECRET: 'a-secret-for-tests-only-0123456789', CRON_SECRET: 'another-secret-for-tests-0123456789' }
 Object.assign(process.env, secrets)
 const bearer = { authorization: `Bearer ${secrets.CRON_SECRET}` }
+const withAnotherFirstCharacter = (token: string) => token.replace(/^./, (first) => (first === '-' ? '_' : '-'))
 const plain = (text: string) => text.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
 const formsOf = (page: string) => [...page.matchAll(/<form[\s\S]*?<\/form>/g)].map(([form]) => form)
 const forms = {
@@ -64,6 +65,14 @@ function browser(base: string) {
   return { visit, send }
 }
 
+test('a token with another first character is nobody\'s, also when the issued one starts with "-"', () => {
+  const inAnHour = new Date(Date.now() + 3_600_000)
+  let issued = issueToken(inAnHour).token
+  while (!issued.startsWith('-')) issued = issueToken(inAnHour).token
+  expect(issuedHash(issued)).toBeDefined()
+  expect(issuedHash(withAnotherFirstCharacter(issued))).toBeUndefined()
+})
+
 test.skipIf(notBuilt)('the built home page answers every request without the database', { timeout: 90_000 }, async () => {
   const base = `http://127.0.0.1:${await freePort()}`
   const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', new URL(base).port], {
@@ -78,7 +87,7 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     expect(complaints).not.toContain('not ready')
     expect((await fetch(`${base}/api/ready`, { headers: bearer })).status).toBe(503)
     const inAnHour = new Date(Date.now() + 3_600_000)
-    const nobodys = ['x', `${'a'.repeat(43)}.9999999999.${'b'.repeat(43)}`, issueToken(inAnHour).token.replace(/^./, '-'), issueToken(new Date(Date.now() - 1_000)).token]
+    const nobodys = ['x', `${'a'.repeat(43)}.9999999999.${'b'.repeat(43)}`, withAnotherFirstCharacter(issueToken(inAnHour).token), issueToken(new Date(Date.now() - 1_000)).token]
     const notIssued = nobodys.map((value) => `${sessionCookie}=${value}`)
     for (const cookie of notIssued) {
       const response = await fetch(`${base}/vi`, { headers: { cookie } })
