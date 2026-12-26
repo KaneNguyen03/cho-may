@@ -6,9 +6,12 @@ import { templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
 import { readCatalog, readHome, readOffer } from './catalog'
-import { addressKey, limits, sandboxesAlive, sandboxesAlivePerAddress } from './limits'
+import { placeOrder } from './checkout'
+import { addressKey, checkoutsPerSandbox, limits, sandboxesAlive, sandboxesAlivePerAddress } from './limits'
+import { cancelOrder, readOrders } from './orders'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
+import { enterAs, readVisitor } from './users'
 
 type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 
@@ -28,8 +31,10 @@ const notTriedBecause = {
   'cart.removeFromCart': byTheActor,
   'cart.setQuantity': byTheActor,
   'cart.shopping': 'it builds the condition the cart and the checkout carry and asks nothing itself',
+  'checkout.lockedBuyer': 'it locks the rows of the actor it is given inside a transaction and hands back nothing of a sandbox',
   'checkout.placeOrder': ofCheckout,
   'checkout.readCheckout': ofCheckout,
+  'checkout.seenAs': 'it asks the database nothing',
   'index.databaseAnswers': 'it asks for no row',
   'index.ownOffer': 'it hands the sandbox it is given to catalog.readOffer, which is tried here',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
@@ -38,6 +43,8 @@ const notTriedBecause = {
   'limits.addressKey': 'it asks the database nothing',
   'limits.secretKey': 'it asks the database nothing',
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
+  'orders.cancelOrder': ofCheckout,
+  'orders.readOrder': ofCheckout,
   'orders.readOrders': ofCheckout,
   'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
@@ -50,6 +57,8 @@ const notTriedBecause = {
   'users.signIn': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.signOut': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.startOver': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'vouchers.readVouchers': ofCheckout,
+  'vouchers.voucherFor': 'it takes an actor, never a sandbox: checkout.test.ts asks through readCheckout for a code that only another sandbox has',
   'wallet.readWallet': ofCheckout,
 }
 const outsideTheDataLayer = {
@@ -71,8 +80,8 @@ const outsideTheDataLayer = {
 const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2 }
-const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0 }
+const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5 }
+const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0, voucher_redemptions: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
@@ -135,7 +144,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await counts(templateId)).toEqual(seeded)
     for (const table of Object.keys(copied)) {
       const of = (sandboxId: string) =>
-        rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
+        rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' - 'starts_at' - 'ends_at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
       expect(await of(made.id), table).toEqual(await of(templateId))
     }
     const moved = await rows<{ seconds: string; newest: string }>(sql`
@@ -150,6 +159,11 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(moved).toHaveLength(1)
     expect(Number(moved[0].seconds)).toBeGreaterThan(0)
     expect(Math.abs(Number(moved[0].newest))).toBeLessThan(60)
+    const codes = await rows(sql`
+      select distinct extract(epoch from copy.starts_at - seed.starts_at) as began, extract(epoch from copy.ends_at - seed.ends_at) as ended
+      from vouchers copy join vouchers seed using (id) where copy.sandbox_id = ${made.id} and seed.sandbox_id = ${templateId}`)
+    expect(codes).toEqual([{ began: moved[0].seconds, ended: moved[0].seconds }])
+    expect(await rows(sql`select code from vouchers where sandbox_id = ${made.id} and starts_at <= now() and now() < ends_at and used_count < usage_limit order by code`)).toEqual([{ code: 'GIAM20K' }, { code: 'MAY10' }, { code: 'TET7' }])
     const [kept] = await rows(sql`select is_template, extract(epoch from expires_at - created_at)::int / 3600 as hours from sandboxes where id = ${made.id}`)
     expect(kept).toEqual({ is_template: false, hours: 24 })
     expect(made.expiresAt?.getTime()).toBeGreaterThan(Date.now() + 23 * 3_600_000)
@@ -368,7 +382,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
         select 1 + (select count(*) from users where sandbox_id = s.id) + (select count(*) from shops where sandbox_id = s.id)
           + (select count(*) from categories where sandbox_id = s.id) + (select count(*) from products where sandbox_id = s.id)
           + (select count(*) from product_images where sandbox_id = s.id) + (select count(*) from addresses where sandbox_id = s.id)
-          + (select count(*) from wallet_entries where sandbox_id = s.id) as rows
+          + (select count(*) from wallet_entries where sandbox_id = s.id) + (select count(*) from vouchers where sandbox_id = s.id) as rows
         from sandboxes s where not is_template limit 1`)
       await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
       const started = performance.now()
@@ -387,6 +401,47 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       console.log(`sandbox cost (the wal figures count the whole server, so they hold only when this file runs alone): ${JSON.stringify(measured)}`)
       expect(measured.rowsEach).toBe(1 + Object.values(seeded).reduce((sum, held) => sum + held))
       expect(measured.bytesEach * sandboxesAlive).toBeLessThan(100 * 1024 * 1024)
+    } finally {
+      vi.unstubAllEnvs()
+      await database.close()
+    }
+  })
+
+  test('a sandbox that places every checkout it may, each one a cart of every product paid from the wallet, and cancels every order, and 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
+    vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
+    const database = await migratedDatabase()
+    const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
+    const bytes = async () => Number((await one(sql`select pg_database_size(current_database()) as bytes`)).bytes)
+    const address = { recipient: 'Người mua thử', phone: '0123 456 789', line: '12 ngõ Chợ Mây', province: 'Hà Nội' }
+    try {
+      await writeTemplate(database.url)
+      const empty = await bytes()
+      const { session } = await enterAs(undefined, 'buyer', '198.51.100.1', database.db)
+      const buyer = session && (await readVisitor(session.tokenHash, database.db))?.actor
+      if (!buyer) throw new Error('no sandbox for the test')
+      const mine = sql`sandbox_id = ${buyer.sandboxId}`
+      await database.db.transaction(async (tx) => {
+        await tx.execute(sql`update users set wallet_vnd = 2000000000 where ${mine} and id = ${buyer.userId}`)
+        await tx.execute(sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason) values (${buyer.sandboxId}, ${buyer.userId}, 1998000000, 'seed')`)
+      })
+      const fresh = await bytes()
+      for (let placed = 1; placed <= checkoutsPerSandbox; placed++) {
+        await database.db.execute(sql`delete from rate_limits`)
+        await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine}`)
+        expect(await placeOrder(buyer, { key: randomUUID(), payment: 'wallet', address, code: placed === 1 ? 'TET7' : undefined }, database.db)).toHaveProperty('checkout')
+        for (const { id, status } of (await readOrders(buyer, {}, database.db)).orders) if (status === 'pending') expect(await cancelOrder(buyer, { id }, database.db)).toEqual({ cancelled: id })
+      }
+      await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine}`)
+      expect(await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address }, database.db)).toEqual({ refused: 'spent' })
+      const { rows: held } = await one(sql`
+        select (select count(*) from checkouts where ${mine}) + (select count(*) from orders where ${mine}) + (select count(*) from order_items where ${mine})
+          + (select count(*) from order_events where ${mine}) + (select count(*) from wallet_entries where ${mine}) + (select count(*) from voucher_redemptions where ${mine}) as rows`)
+      const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - (select sum(stock)::int from products where sandbox_id = ${templateId}) as left from products where ${mine}`)]
+      const measured = { checkouts: checkoutsPerSandbox, rowsOfOrders: Number(held), bytesOfANewSandbox: fresh - empty, bytesOfItsOrders: (await bytes()) - fresh }
+      const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesOfItsOrders) * sandboxesAlive) / 1024 / 1024)
+      console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, megabytesAt400 })}`)
+      expect([wallet, stock]).toEqual([2_000_000_000, 0])
+      expect(megabytesAt400).toBeLessThan(512)
     } finally {
       vi.unstubAllEnvs()
       await database.close()

@@ -26,7 +26,7 @@ export const limits = {
 export const sandboxesAlive = 400
 export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
-export const checkoutsPerSandbox = 40
+export const checkoutsPerSandbox = 25
 export const uploadsPerSandbox = 6
 export const longestWindowSeconds = Math.max(...Object.values(limits).map((limit) => limit.seconds))
 

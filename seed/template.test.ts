@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import golden from '../evals/golden/pricing.json'
 import { photos } from './photos.mjs'
 import { products } from './products.mjs'
 import { addressOf } from '../src/server/data/address'
@@ -100,4 +101,17 @@ test('gives the two demo accounts that can shop a wallet of 2.000.000 ₫ with t
     expect(template.addresses.filter((address) => address.user_id === user.id), user.email).toHaveLength(shoppers.includes(user.id) ? 1 : 0)
   }
   for (const { recipient, phone, line, province } of template.addresses) expect(addressOf.safeParse({ recipient, phone, line, province }).success, line).toBe(true)
+})
+
+test('holds five codes with the rules the golden set prices under the same names: three open for ten years from the seed, one that has ended and one with no use left', () => {
+  const rules = (voucher: (typeof template.vouchers)[number]) => ({ kind: voucher.kind, value: voucher.value, maxDiscountVnd: voucher.max_discount_vnd, minSpendVnd: voucher.min_spend_vnd })
+  const priced: Record<string, object> = golden.vouchers
+  expect(template.vouchers.map((voucher) => voucher.code)).toEqual(['MAY10', 'GIAM20K', 'TET7', 'HETHAN', 'HETLUOT'])
+  for (const voucher of template.vouchers) expect(priced[voucher.code], voucher.code).toMatchObject(rules(voucher))
+  const seededAt = Date.parse(template.products.map((product) => product.created_at).toSorted().at(-1) ?? '')
+  const open = template.vouchers.filter((voucher) => Date.parse(voucher.starts_at) <= seededAt && seededAt + 9 * 365 * 86_400_000 < Date.parse(voucher.ends_at) && voucher.used_count < voucher.usage_limit)
+  expect(open.map((voucher) => voucher.code)).toEqual(['MAY10', 'GIAM20K', 'TET7'])
+  expect(template.vouchers.filter((voucher) => Date.parse(voucher.ends_at) < seededAt).map((voucher) => voucher.code)).toEqual(['HETHAN'])
+  expect(template.vouchers.filter((voucher) => voucher.used_count >= voucher.usage_limit).map((voucher) => voucher.code)).toEqual(['HETLUOT'])
+  expect(template.vouchers.every((voucher) => /^[A-Z0-9]{3,20}$/.test(voucher.code) && voucher.active)).toBe(true)
 })

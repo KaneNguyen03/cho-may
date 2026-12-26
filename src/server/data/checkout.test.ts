@@ -223,7 +223,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await rows(sql`select subtotal_vnd from checkouts`)).toEqual([{ subtotal_vnd: twoShops.subtotalVnd + 95_000 + 3_000 }])
   })
 
-  test('a sandbox places 40 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
+  test('a sandbox places 25 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
     const buyer = await withTwoShopsInTheCart()
     const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
     await add(neighbour, hat)
@@ -235,7 +235,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       select ${buyer.sandboxId}::uuid, ${buyer.userId}::uuid, gen_random_uuid(), 'cod', 1, 0, 0, 1 from generate_series(1, ${checkoutsPerSandbox - 2}::int)`)
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
-    expect(checkoutsPerSandbox).toBe(40)
+    expect(checkoutsPerSandbox).toBe(25)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })].map((answer) => answer.refused ?? 'ordered').toSorted()).toEqual(['empty', 'spent'])
@@ -447,6 +447,151 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await cancelOrder(buyer, { id: placed.id }, database.db)).toEqual({ cancelled: placed.id })
     expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd, entries: [['seed', walletVnd]] })
     expect(await stockOf(buyer.sandboxId, hat)).toEqual([before])
+  })
+
+  test('cancelling one order of a wallet checkout with a code puts its stock back and refunds what it cost, exactly once: the other order, the code and every sum stay as they were', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const before = await stockOf(buyer.sandboxId, cup, hat, chilli)
+    await order(buyer, { code: 'MAY10' })
+    const { orders: [fromTheFirstShop, other] } = await readOrders(buyer, {}, database.db)
+    expect([fromTheFirstShop.cancellable, fromTheFirstShop.totalVnd, other.totalVnd]).toEqual([true, 234_411, 66_589])
+    expect(await cancelOrder(buyer, { id: fromTheFirstShop.id }, database.db)).toEqual({ cancelled: fromTheFirstShop.id })
+    expect(await stockOf(buyer.sandboxId, cup, hat, chilli)).toEqual(before.map(({ slug, stock }) => ({ slug, stock: slug === chilli ? stock - 3 : stock })))
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd - 66_589, entries: [['refund', 234_411], ['payment', -301_000], ['seed', walletVnd]] })
+    const { order: cancelled } = await readOrder(buyer, { id: fromTheFirstShop.id }, database.db)
+    expect(cancelled).toMatchObject({ status: 'cancelled', paymentStatus: 'refunded', cancellable: false, code: 'MAY10', discountVnd: 24_589, totalVnd: 234_411 })
+    expect(cancelled?.events.map((event) => [event.fromStatus, event.toStatus, event.actorRole])).toEqual([[null, 'pending', 'buyer'], ['pending', 'cancelled', 'buyer']])
+    expect((await readOrder(buyer, { id: other.id }, database.db)).order).toMatchObject({ status: 'pending', paymentStatus: 'paid', cancellable: true, events: [{ toStatus: 'pending' }] })
+    expect(await readOrders(buyer, {}, database.db)).toMatchObject({ counts: { pending: 1, cancelled: 1 } })
+    expect((await readOrders(buyer, { status: 'cancelled' }, database.db)).orders.map((each) => each.id)).toEqual([fromTheFirstShop.id])
+    const written = await everyRow()
+    expect(await cancelOrder(buyer, { id: fromTheFirstShop.id }, database.db)).toEqual({ cancelled: fromTheFirstShop.id })
+    expect(await everyRow()).toEqual(written)
+    expect(await rows(sql`select used_count, (select count(*)::int from voucher_redemptions) as redeemed from vouchers where sandbox_id = ${buyer.sandboxId} and code = 'MAY10'`)).toEqual([{ used_count: 1, redeemed: 1 }])
+    expect(await sumsHold()).toEqual([{ wrong: '0' }])
+    await expect(database.db.execute(sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason, order_id) select sandbox_id, user_id, 1, 'refund', order_id from wallet_entries where reason = 'refund'`)).rejects.toMatchObject({ cause: { constraint: 'wallet_entries_one_refund_for_an_order' } })
+  })
+
+  test('cancelling an order that is paid on delivery puts its stock back and moves no money', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    const before = await stockOf(buyer.sandboxId, cup, hat, chilli)
+    await order(buyer, { payment: 'cod' })
+    const { orders } = await readOrders(buyer, {}, database.db)
+    for (const placed of orders) expect(await cancelOrder(buyer, { id: placed.id }, database.db)).toEqual({ cancelled: placed.id })
+    expect(await stockOf(buyer.sandboxId, cup, hat, chilli)).toEqual(before)
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd, entries: [['seed', walletVnd]] })
+    expect((await readOrders(buyer, {}, database.db)).orders.map((each) => [each.status, each.paymentStatus])).toEqual([['cancelled', 'unpaid'], ['cancelled', 'unpaid']])
+    expect(await sumsHold()).toEqual([{ wrong: '0' }])
+  })
+
+  test('two cancels of one order at the same moment, each held until both are in their transaction: the stock comes back once and the wallet is refunded once', async () => {
+    const buyer = await enter()
+    await add(buyer, hat, 2)
+    const [before] = await stockOf(buyer.sandboxId, hat)
+    await order(buyer)
+    const { orders: [placed] } = await readOrders(buyer, {}, database.db)
+    const cancel = () => cancelOrder(buyer, { id: placed.id }, database.db)
+    expect(await heldUntilAllWait([cancel, cancel], 'order_events')).toEqual([{ cancelled: placed.id }, { cancelled: placed.id }])
+    expect(await stockOf(buyer.sandboxId, hat)).toEqual([before])
+    expect(await ledgerOf(buyer)).toEqual({ balanceVnd: walletVnd, entries: [['refund', 190_000], ['payment', -190_000], ['seed', walletVnd]] })
+    expect(await rows(sql`select count(*)::int as moves from order_events where to_status = 'cancelled'`)).toEqual([{ moves: 1 }])
+  })
+
+  test.each([['confirmed', 'cancelled'], ['shipping', 'state'], ['delivered', 'state']] as const)('an order that is %s answers a cancel with "%s", and one that cannot be cancelled keeps its stock and its money', async (status, answer) => {
+    const buyer = await withTwoShopsInTheCart()
+    await order(buyer)
+    await database.db.execute(sql`update orders set status = ${status} where sandbox_id = ${buyer.sandboxId}`)
+    const { orders: [placed] } = await readOrders(buyer, {}, database.db)
+    expect(placed.cancellable).toBe(answer === 'cancelled')
+    const before = await everyRow()
+    expect(await cancelOrder(buyer, { id: placed.id }, database.db)).toEqual(answer === 'cancelled' ? { cancelled: placed.id } : { refused: 'state' })
+    if (answer === 'state') expect(await everyRow()).toEqual(before)
+    else expect((await readOrder(buyer, { id: placed.id }, database.db)).order?.events.at(-1)).toMatchObject({ fromStatus: 'confirmed', toStatus: 'cancelled' })
+  })
+
+  test('a cancel that meets a seller marking the order as shipped waits for the order\'s row and is then refused: nothing comes back', async () => {
+    const buyer = await withTwoShopsInTheCart()
+    await order(buyer)
+    const { orders: [placed] } = await readOrders(buyer, {}, database.db)
+    const before = await stockOf(buyer.sandboxId, cup, hat, chilli)
+    const seller = new Client({ connectionString: database.url })
+    await seller.connect()
+    try {
+      await seller.query('begin')
+      await seller.query("update orders set status = 'shipping' where id = $1", [placed.id])
+      const cancelling = cancelOrder(buyer, { id: placed.id }, database.db)
+      for (let asked = 0; asked < 400; asked++) {
+        const waiting = await seller.query("select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'")
+        if (waiting.rowCount === 1) break
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+      await seller.query('commit')
+      expect(await cancelling).toEqual({ refused: 'state' })
+    } finally {
+      await seller.end()
+    }
+    expect(await stockOf(buyer.sandboxId, cup, hat, chilli)).toEqual(before)
+    expect(await ledgerOf(buyer)).toMatchObject({ balanceVnd: walletVnd - twoShops.totalVnd })
+  })
+
+  test('an order is read and cancelled by its own buyer only: to another buyer of the sandbox, to the same user id in another sandbox, to an admin and to nobody it is missing or refused, and stays as it was', async () => {
+    const [mine, elsewhere, admin] = [await withTwoShopsInTheCart(), await withTwoShopsInTheCart(), await enter('admin')]
+    const [neighbour] = await moreBuyers(mine.sandboxId, 1)
+    await order(mine)
+    await order(elsewhere)
+    const { orders: [placed] } = await readOrders(mine, {}, database.db)
+    const { orders: [theirs] } = await readOrders(elsewhere, {}, database.db)
+    const before = await everyRow()
+    const asked = [[neighbour, 'missing'], [elsewhere, 'missing'], [{ ...mine, sandboxId: elsewhere.sandboxId }, 'missing'], [{ ...mine, sandboxId: templateId }, 'nobody'], [{ ...admin, sandboxId: mine.sandboxId }, 'role'], [undefined, 'nobody']] as const
+    for (const [actor, why] of asked) {
+      expect(await cancelOrder(actor, { id: placed.id }, database.db), why).toEqual({ refused: why })
+      expect(await readOrder(actor, { id: placed.id }, database.db), why).toEqual({ refused: why === 'nobody' && actor ? 'missing' : why })
+    }
+    expect(await cancelOrder(mine, { id: randomUUID() }, database.db)).toEqual({ refused: 'missing' })
+    expect(await cancelOrder(mine, { id: theirs.id }, database.db)).toEqual({ refused: 'missing' })
+    for (const id of [undefined, '', 'x', "1' or '1'='1", `${placed.id} `, [placed.id], { id: placed.id }, 7]) {
+      expect(await cancelOrder(mine, { id }, database.db), String(id)).toEqual({ refused: 'invalid' })
+      expect(await readOrder(mine, { id }, database.db), String(id)).toEqual({ refused: 'invalid' })
+    }
+    expect(await everyRow()).toEqual(before)
+    const asThem = JSON.stringify(await asAnotherSandbox(database.db, elsewhere.sandboxId, () => Promise.all([readOrder(elsewhere, { id: theirs.id }, database.db), readVouchers(elsewhere, database.db)])))
+    expect(asThem.split(strangersMark).length).toBeGreaterThan(8)
+    expect(asThem).toContain(`MAY10${strangersMark}`)
+    expect(JSON.stringify([await readOrder(mine, { id: placed.id }, database.db), await readVouchers(mine, database.db)])).not.toContain(strangersMark)
+  })
+
+  test('the order list shows ten orders to a page, newest first, and only the state asked for; a state or a page that is not one is refused', async () => {
+    const buyer = await enter()
+    for (let placed = 0; placed < 6; placed++) {
+      await add(buyer, hat)
+      await add(buyer, chilli)
+      await order(buyer, { payment: 'cod' })
+    }
+    const all = await readOrders(buyer, {}, database.db)
+    expect([all.orders.length, all.counts]).toEqual([10, { pending: 12 }])
+    const second = await readOrders(buyer, { page: 2 }, database.db)
+    expect(second.orders).toHaveLength(2)
+    expect(new Set([...all.orders, ...second.orders].map((each) => each.id)).size).toBe(12)
+    expect((await readOrders(buyer, { page: 3 }, database.db)).orders).toEqual([])
+    await cancelOrder(buyer, { id: second.orders[1].id }, database.db)
+    expect((await readOrders(buyer, { status: 'cancelled' }, database.db)).orders.map((each) => each.id)).toEqual([second.orders[1].id])
+    expect((await readOrders(buyer, { status: 'pending', page: 2 }, database.db)).orders).toHaveLength(1)
+    expect((await readOrders(buyer, { checkout: all.orders[0].checkoutId }, database.db)).orders).toHaveLength(2)
+    for (const asked of [{ status: 'paid' }, { status: ['pending'] }, { page: 0 }, { page: 1.5 }, { page: '2' }, { page: 1_001 }, { page: Number.NaN }, { status: "pending' or true --" }])
+      expect(await readOrders(buyer, asked, database.db), JSON.stringify(asked)).toEqual({ orders: [], counts: {}, refused: 'invalid' })
+  })
+
+  test('the 61st cancel of an hour in one sandbox is refused, and another sandbox still cancels', async () => {
+    const [buyer, elsewhere] = [await withTwoShopsInTheCart(), await withTwoShopsInTheCart()]
+    for (const each of [buyer, elsewhere]) await order(each)
+    const { orders: [placed] } = await readOrders(buyer, {}, database.db)
+    const { orders: [theirs] } = await readOrders(elsewhere, {}, database.db)
+    expect(await cancelOrder(buyer, { id: 'x' }, database.db)).toEqual({ refused: 'invalid' })
+    expect(await rows(sql`select key from rate_limits where key like 'cancel:%'`)).toEqual([])
+    await database.db.execute(sql`insert into rate_limits (key, window_start, count) values (${`cancel:${buyer.sandboxId}`}, to_timestamp(floor(extract(epoch from now()) / 3600) * 3600), ${limits.cancel.max})`)
+    expect(await cancelOrder(buyer, { id: placed.id }, database.db)).toEqual({ refused: 'limit' })
+    expect(await cancelOrder(elsewhere, { id: theirs.id }, database.db)).toEqual({ cancelled: theirs.id })
+    expect((await readOrder(buyer, { id: placed.id }, database.db)).order?.status).toBe('pending')
   })
 
   test.each([

@@ -164,6 +164,16 @@
       "orders": [{ "subtotalVnd": 50050, "discountVnd": 3503, "shippingVnd": 15000, "totalVnd": 61547 }, { "subtotalVnd": 50050, "discountVnd": 3504, "shippingVnd": 15000, "totalVnd": 61546 }] },
     { "name": "three equal shops listed out of id order", "why": "20.000 ÷ 3 is 6.666 each with 2 left: they go to shops a and b, listed second and third", "voucher": "GIAM20K", "shopIds": ["c", "a", "b"],
       "shops": [[{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }], [{ "priceVnd": 100000, "quantity": 1 }]],
-      "orders": [{ "subtotalVnd": 100000, "discountVnd": 6666, "shippingVnd": 0, "totalVnd": 93334 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }] }
+      "orders": [{ "subtotalVnd": 100000, "discountVnd": 6666, "shippingVnd": 0, "totalVnd": 93334 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }, { "subtotalVnd": 100000, "discountVnd": 6667, "shippingVnd": 0, "totalVnd": 93333 }] },
+
+    { "name": "the seeded cart of the data-layer tests under the capped 10 %", "why": "two hats at 95.000 and a mug on deal at 69.000 make 259.000; three chillies on deal at 19.000 make 57.000. 10 % of 316.000 is 31.600, stopped at 30.000: 24.588,61 and 5.411,39, and the one left goes to the first shop, whose remainder is larger", "voucher": "MAY10",
+      "shops": [[{ "priceVnd": 95000, "quantity": 2 }, { "priceVnd": 99000, "dealPriceVnd": 69000, "quantity": 1 }], [{ "priceVnd": 28000, "dealPriceVnd": 19000, "quantity": 3 }]],
+      "orders": [{ "subtotalVnd": 259000, "discountVnd": 24589, "shippingVnd": 0, "totalVnd": 234411 }, { "subtotalVnd": 57000, "discountVnd": 5411, "shippingVnd": 15000, "totalVnd": 66589 }] },
+    { "name": "the seeded cart of the end-to-end run under 10 %", "why": "two hats make 190.000 and one coffee filter 89.000. 10 % of 279.000 is 27.900, under the cap of 30.000, and splits 19.000 and 8.900 with nothing left over; the second shop still pays its fee", "voucher": "MAY10",
+      "shops": [[{ "priceVnd": 95000, "quantity": 2 }], [{ "priceVnd": 89000, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 190000, "discountVnd": 19000, "shippingVnd": 0, "totalVnd": 171000 }, { "subtotalVnd": 89000, "discountVnd": 8900, "shippingVnd": 15000, "totalVnd": 95100 }] },
+    { "name": "the same end-to-end cart under 7 % with no cap", "why": "7 % of 279.000 is 19.530, which splits 13.300 and 6.230 with nothing left over", "voucher": "TET7",
+      "shops": [[{ "priceVnd": 95000, "quantity": 2 }], [{ "priceVnd": 89000, "quantity": 1 }]],
+      "orders": [{ "subtotalVnd": 190000, "discountVnd": 13300, "shippingVnd": 0, "totalVnd": 176700 }, { "subtotalVnd": 89000, "discountVnd": 6230, "shippingVnd": 15000, "totalVnd": 97770 }] }
   ]
 }

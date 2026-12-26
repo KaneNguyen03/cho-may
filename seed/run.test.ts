@@ -26,7 +26,7 @@ describe.skipIf(noDatabase)('the template seed', () => {
 
   test('writes the template into a migrated database, and writing it again changes nothing', async () => {
     const counts = await writeTemplate(database.url)
-    expect(counts).toEqual({ sandboxes: 1, users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2 })
+    expect(counts).toEqual({ sandboxes: 1, users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5 })
     const written = await everyRow()
     expect(written.products).toHaveLength(48)
 
@@ -60,5 +60,24 @@ describe.skipIf(noDatabase)('the template seed', () => {
     const counts = await writeTemplate(database.url, templateOf(rest))
     expect(counts).toMatchObject({ shops: 6, categories: 8, products: 47, product_images: 47 })
     expect((await slugs()).map((row) => row.slug)).not.toContain(gone.slug)
+  })
+
+  test('hands the codes to a sandbox that was alive before they were seeded, and to none that has codes of its own or has ended', async () => {
+    const { db } = database
+    await writeTemplate(database.url)
+    const made = await db.execute<{ id: string }>(sql`insert into sandboxes (expires_at) values (now() + interval '1 hour'), (now() + interval '1 hour'), (now() - interval '1 second') returning id`)
+    const [before, own, ended] = made.rows.map((row) => row.id)
+    await db.execute(sql`insert into vouchers (sandbox_id, code, kind, value, starts_at, ends_at, usage_limit) values (${own}, 'RIENG', 'fixed', 1000, now(), now() + interval '1 day', 1)`)
+    await writeTemplate(database.url)
+    await writeTemplate(database.url)
+    const held = await db.execute(sql`select sandbox_id, array_agg(code order by code) as codes from vouchers where sandbox_id in (${before}, ${own}, ${ended}) group by 1`)
+    expect(held.rows).toEqual(expect.arrayContaining([{ sandbox_id: before, codes: ['GIAM20K', 'HETHAN', 'HETLUOT', 'MAY10', 'TET7'] }, { sandbox_id: own, codes: ['RIENG'] }]))
+    expect(held.rows).toHaveLength(2)
+    const same = await db.execute(sql`
+      select count(*)::int as same from vouchers theirs join vouchers seeded using (id)
+      where theirs.sandbox_id = ${before} and seeded.sandbox_id = ${template.sandboxes[0].id} and to_jsonb(theirs) - 'sandbox_id' = to_jsonb(seeded) - 'sandbox_id'`)
+    expect(same.rows).toEqual([{ same: 5 }])
+    const usable = await db.execute(sql`select code from vouchers where sandbox_id = ${before} and active and starts_at <= now() and now() < ends_at and used_count < usage_limit order by code`)
+    expect(usable.rows).toEqual([{ code: 'GIAM20K' }, { code: 'MAY10' }, { code: 'TET7' }])
   })
 })
