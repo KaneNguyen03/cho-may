@@ -87,12 +87,12 @@ export async function removeQueuedFiles(remove: (pathnames: string[]) => Promise
   const due = await db.select({ pathname: uploadRemovals.pathname }).from(uploadRemovals).orderBy(asc(uploadRemovals.queuedAt)).limit(200)
   const pathnames = due.map((each) => each.pathname)
   if (pathnames.length === 0) return 0
-  await remove(pathnames)
+  await remove(await unheldFiles(pathnames, db))
   await db.delete(uploadRemovals).where(inArray(uploadRemovals.pathname, pathnames))
   return pathnames.length
 }
 
-/** Of the files a store lists, the ones no row holds: nothing points at them, so nobody can be shown them. */
+/** Of the files named, the ones no row holds: nothing points at them, so nobody can be shown them. A file a row still holds is never handed to a remover. */
 export async function unheldFiles(pathnames: string[], db: Database = getDb()) {
   if (pathnames.length === 0) return []
   const held = await db.select({ pathname: uploads.pathname }).from(uploads).where(inArray(uploads.pathname, pathnames))

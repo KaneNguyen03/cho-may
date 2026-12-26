@@ -60,27 +60,24 @@ const blobStore: Store = {
 }
 
 function guarded(store: Store): Store {
-  const kindOf = (error: unknown) => (error instanceof Error ? (('code' in error && String(error.code)) || error.name) : 'unknown')
-  const named = async <Done>(doing: string, work: () => Promise<Done>) => {
+  const kindOf = (error: unknown) => (error instanceof Error ? (('code' in error && String(error.code)) || error.constructor.name) : 'unknown')
+  const named = async <Done>(doing: string, pathnames: string[], work: () => Promise<Done>) => {
+    if (!pathnames.every((each) => made.test(each))) throw new Error('the photo store keeps only names made by this site')
     try {
       return await work()
     } catch (error) {
       throw new Error(`the photo store could not ${doing}: ${kindOf(error)}`)
     }
   }
-  const only = (pathname: string) => {
-    if (!made.test(pathname)) throw new Error('the photo store keeps only names made by this site')
-    return pathname
-  }
   return {
-    put: (pathname, bytes) => named('store a file', () => store.put(only(pathname), bytes)),
-    read: (pathname) => named('read a file', () => store.read(only(pathname))),
+    put: (pathname, bytes) => named('store a file', [pathname], () => store.put(pathname, bytes)),
+    read: (pathname) => named('read a file', [pathname], () => store.read(pathname)),
     remove: (pathnames) =>
-      named('remove files', async () => {
+      named('remove files', [], async () => {
         const mine = pathnames.filter((each) => made.test(each))
         if (mine.length > 0) await store.remove(mine)
       }),
-    list: () => named('list its files', async () => (await store.list()).filter((each) => made.test(each.pathname))),
+    list: () => named('list its files', [], async () => (await store.list()).filter((each) => made.test(each.pathname))),
   }
 }
 
