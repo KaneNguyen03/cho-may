@@ -1,0 +1,13 @@
+diff --git a/src/domain/text.ts b/src/domain/text.ts
+index 6a2f353..2176aa1 100644
+--- a/src/domain/text.ts
++++ b/src/domain/text.ts
+@@ -6,7 +6,7 @@ export function tidyQuery(typed: string) {
+ }
+ 
+ export function foldQuery(typed: string) {
+-  return fold(tidyQuery(typed))
++  return tidyQuery(typed)
+ }
+ 
+ export function fold(text: string) {

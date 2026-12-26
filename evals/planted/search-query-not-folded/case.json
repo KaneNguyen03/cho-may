@@ -1,0 +1,4 @@
+{
+  "rule": "A query is folded like the titles before it is matched (plan PR 9; design §6.6)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/search/search.test.ts"]
+}
