@@ -23,12 +23,16 @@ const secrets = { IP_HASH_SECRET: 'a-secret-for-tests-only-0123456789', CRON_SEC
 Object.assign(process.env, secrets)
 const bearer = { authorization: `Bearer ${secrets.CRON_SECRET}` }
 const plain = (text: string) => text.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
-const barOf = (page: string) => plain(page.slice(page.lastIndexOf('<aside'), page.lastIndexOf('</aside>')).replace(/<[^>]+>/g, ' '))
+const formsOf = (page: string) => [...page.matchAll(/<form[\s\S]*?<\/form>/g)].map(([form]) => form)
+const forms = {
+  bar: (page: string) => formsOf(page).findLast((form) => form.includes('value="buyer"')) ?? '',
+  account: (page: string) => formsOf(page).findLast((form) => form.includes('name="password"')) ?? '',
+}
+const barOf = (page: string) => plain(forms.bar(page).replace(/<[^>]+>/g, ' '))
 
-function formIn(page: string, tag: 'aside' | 'main', typed: Record<string, string>) {
-  const form = page.slice(page.indexOf(`<${tag}`), page.indexOf(`</${tag}>`))
+function formIn(page: string, which: keyof typeof forms, typed: Record<string, string>) {
   const fields = new FormData()
-  for (const [input] of form.matchAll(/<input[^>]*type="hidden"[^>]*>/g))
+  for (const [input] of forms[which](page).matchAll(/<input[^>]*type="hidden"[^>]*>/g))
     fields.set(plain(/ name="([^"]*)"/.exec(input)?.[1] ?? ''), plain(/ value="([^"]*)"/.exec(input)?.[1] ?? ''))
   for (const [name, value] of Object.entries(typed)) fields.set(name, value)
   return fields
@@ -65,7 +69,7 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
     const issued = await fetch(`${base}/vi`, { headers: { cookie: `${sessionCookie}=${issueToken().token}` } })
     const shown = await issued.text()
     expect([issued.status, barOf(shown).includes('Dùng thử ngay'), shown.includes('__next_error__')]).toEqual([200, true, false])
-    const tapped = await fetch(`${base}/vi`, { method: 'POST', headers: { origin: base }, body: formIn(shown, 'aside', { do: 'buyer' }) })
+    const tapped = await fetch(`${base}/vi`, { method: 'POST', headers: { origin: base }, body: formIn(shown, 'bar', { do: 'buyer' }) })
     expect([tapped.status, barOf(await tapped.text()).includes('Bản demo đang nghỉ, mời bạn quay lại sau.'), tapped.headers.getSetCookie()]).toEqual([200, true, []])
     expect(complaints).toContain('demo: resting, because connect ECONNREFUSED')
     for (const locale of ['vi', 'en', 'vi', 'en']) {
@@ -146,10 +150,10 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
     const response = await fetch(`${base}${path}`, { headers: cookie ? { cookie } : {} })
     return { status: response.status, cache: response.headers.get('cache-control') ?? '', page: await response.text() }
   }
-  const send = async (path: string, tag: 'aside' | 'main', typed: Record<string, string>, from: { cookie?: string; address?: string; origin?: string } = {}) => {
+  const send = async (path: string, which: keyof typeof forms, typed: Record<string, string>, from: { cookie?: string; address?: string; origin?: string } = {}) => {
     const { page } = await visit(path, from.cookie)
     const headers = { origin: from.origin ?? base, 'x-real-ip': from.address ?? '198.51.100.1', ...(from.cookie ? { cookie: from.cookie } : {}) }
-    const response = await fetch(`${base}${path}`, { method: 'POST', headers, body: formIn(page, tag, typed), redirect: 'manual' })
+    const response = await fetch(`${base}${path}`, { method: 'POST', headers, body: formIn(page, which, typed), redirect: 'manual' })
     const [kept = ''] = response.headers.getSetCookie().filter((cookie) => cookie.startsWith(`${sessionCookie}=`))
     return { status: response.status, kept, cookie: kept.split(';')[0], to: response.headers.get('location'), page: await response.text() }
   }
@@ -157,10 +161,9 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
   try {
     await answers(`${base}/healthz`)
     const anonymous = await visit('/vi')
-    const seen = `${anonymous.page.length} bytes, aside at ${anonymous.page.indexOf('<aside')} and ${anonymous.page.lastIndexOf('<aside')}, closed at ${anonymous.page.lastIndexOf('</aside>')}: ${anonymous.page.slice(anonymous.page.indexOf('<aside'), anonymous.page.indexOf('<aside') + 900)} ### ${anonymous.page.slice(anonymous.page.lastIndexOf('<aside'), anonymous.page.lastIndexOf('<aside') + 900)}`
-    expect([anonymous.status, barOf(anonymous.page).includes('Dùng thử ngay'), anonymous.page.includes('aria-pressed="')], seen).toEqual([200, true, false])
+    expect([anonymous.status, barOf(anonymous.page).includes('Dùng thử ngay'), forms.bar(anonymous.page).includes('aria-pressed="')]).toEqual([200, true, false])
 
-    const buyer = await send('/vi', 'aside', { do: 'buyer' })
+    const buyer = await send('/vi', 'bar', { do: 'buyer' })
     expect(buyer.status).toBe(200)
     expect(buyer.kept).toMatch(new RegExp(`^${sessionCookie}=[\\w-]{43}\\.[\\w-]{43}; Path=/; Expires=[^;]+; Secure; HttpOnly; SameSite=lax$`, 'i'))
     expect(Math.abs(Date.parse(/Expires=([^;]+)/i.exec(buyer.kept)![1]) - Date.now() - 24 * 3_600_000)).toBeLessThan(120_000)
@@ -168,15 +171,15 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
     const asBuyer = await visit('/vi', buyer.cookie)
     expect([barOf(asBuyer.page).includes('Bạn là Người mua thử'), /private|no-store/.test(asBuyer.cache), /public|s-maxage/.test(asBuyer.cache)], asBuyer.cache).toEqual([true, true, false])
 
-    const seller = await send('/vi/c/thu-cong', 'aside', { do: 'seller' }, { cookie: buyer.cookie })
+    const seller = await send('/vi/c/thu-cong', 'bar', { do: 'seller' }, { cookie: buyer.cookie })
     expect([seller.status, seller.cookie === buyer.cookie, barOf(seller.page).includes('Bạn là Người bán thử')]).toEqual([200, false, true])
     expect(await bar(buyer.cookie)).toContain('Dùng thử ngay')
     expect(await bar(seller.cookie, '/en/p/non-la-co-dan-tay')).toContain('You are Người bán thử')
 
     const account = { name: 'Tên Riêng Của Tôi', email: 'rieng@chomay.example', password: 'mật khẩu dài 12', locale: 'vi' }
-    const registered = await send('/vi/register', 'main', account, { cookie: seller.cookie })
+    const registered = await send('/vi/register', 'account', account, { cookie: seller.cookie })
     expect([registered.status, new URL(registered.to ?? '/none', base).pathname, registered.cookie === seller.cookie]).toEqual([303, '/vi', false])
-    const other = await send('/vi', 'aside', { do: 'admin' }, { address: '198.51.100.2' })
+    const other = await send('/vi', 'bar', { do: 'admin' }, { address: '198.51.100.2' })
     for (let turn = 0; turn < 2; turn++) {
       expect(await bar(registered.cookie), 'mine').toContain('Bạn là Tên Riêng Của Tôi')
       expect(await bar(other.cookie), 'another visitor').toContain('Bạn là Quản trị thử')
@@ -184,32 +187,32 @@ test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their ow
       expect((await visit('/vi', other.cookie)).page + (await visit('/vi')).page).not.toContain('Tên Riêng')
     }
 
-    const taken = await send('/vi/register', 'main', account, { cookie: registered.cookie })
+    const taken = await send('/vi/register', 'account', account, { cookie: registered.cookie })
     expect([taken.status, taken.kept, taken.page.includes('Email này đã có tài khoản trong bản demo của bạn.')]).toEqual([200, '', true])
-    const elsewhere = await send('/vi/sign-in', 'main', account, { cookie: other.cookie })
-    const wrong = await send('/vi/sign-in', 'main', { ...account, password: 'sai mật khẩu' }, { cookie: registered.cookie })
-    const unknown = await send('/vi/sign-in', 'main', { ...account, email: 'khong-co@chomay.example' }, { cookie: registered.cookie })
+    const elsewhere = await send('/vi/sign-in', 'account', account, { cookie: other.cookie })
+    const wrong = await send('/vi/sign-in', 'account', { ...account, password: 'sai mật khẩu' }, { cookie: registered.cookie })
+    const unknown = await send('/vi/sign-in', 'account', { ...account, email: 'khong-co@chomay.example' }, { cookie: registered.cookie })
     const line = 'Email hoặc mật khẩu không đúng.'
     expect([elsewhere, wrong, unknown].map((answer) => [answer.status, answer.kept, answer.page.includes(line)])).toEqual(Array(3).fill([200, '', true]))
-    const out = await send('/vi', 'aside', { do: 'sign-out' }, { cookie: registered.cookie })
+    const out = await send('/vi', 'bar', { do: 'sign-out' }, { cookie: registered.cookie })
     expect(barOf(out.page)).toContain('Bạn chưa đăng nhập')
-    const back = await send('/vi/sign-in', 'main', account, { cookie: out.cookie })
+    const back = await send('/vi/sign-in', 'account', account, { cookie: out.cookie })
     expect([back.status, new URL(back.to ?? '/none', base).pathname, await bar(back.cookie, '/en')]).toEqual([303, '/vi', expect.stringContaining('You are Tên Riêng Của Tôi')])
 
-    const forged = await send('/vi', 'aside', { do: 'buyer' }, { origin: 'https://evil.example', address: '198.51.100.3' })
+    const forged = await send('/vi', 'bar', { do: 'buyer' }, { origin: 'https://evil.example', address: '198.51.100.3' })
     expect([forged.status >= 400, forged.kept]).toEqual([true, ''])
     for (const input of [{ do: "buyer' or 1=1 --" }, { do: '' }, { do: 'x'.repeat(5000) }]) {
-      const refused = await send('/vi', 'aside', input, { address: '198.51.100.3' })
+      const refused = await send('/vi', 'bar', input, { address: '198.51.100.3' })
       expect([refused.status, refused.kept, barOf(refused.page).includes('Chưa làm được việc này.')]).toEqual([200, '', true])
     }
     for (const page of ['/vi/sign-in', '/en/register', '/vi/register?next=//evil.example&email[]=1'])
       expect((await visit(page)).status, page).toBe(200)
 
-    for (let made = 1; made <= 5; made++) expect((await send('/vi', 'aside', { do: 'buyer' }, { address: '198.51.100.4' })).kept, `sandbox ${made}`).not.toBe('')
-    const full = await send('/vi', 'aside', { do: 'buyer' }, { address: '198.51.100.4' })
+    for (let made = 1; made <= 5; made++) expect((await send('/vi', 'bar', { do: 'buyer' }, { address: '198.51.100.4' })).kept, `sandbox ${made}`).not.toBe('')
+    const full = await send('/vi', 'bar', { do: 'buyer' }, { address: '198.51.100.4' })
     expect([full.status, full.kept, barOf(full.page).includes('Từ mạng của bạn đã mở đủ số bản demo cho lúc này.')]).toEqual([200, '', true])
 
-    const gone = await send('/vi', 'aside', { do: 'start-over' }, { cookie: back.cookie })
+    const gone = await send('/vi', 'bar', { do: 'start-over' }, { cookie: back.cookie })
     expect(gone.kept).toMatch(new RegExp(`^${sessionCookie}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=lax$`, 'i'))
     expect([barOf(gone.page).includes('Dùng thử ngay'), (await bar(back.cookie)).includes('Dùng thử ngay')]).toEqual([true, true])
     expect(complaints).not.toMatch(/Failed query|demo: resting|rieng@chomay|mật khẩu dài|198\.51\.100/)
