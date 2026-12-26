@@ -242,3 +242,14 @@ The coordinator has put these two to the owner. Neither is accepted by this entr
 |---|---|---|
 | O1 | Do you accept that anyone can use up the database's free hours for the month, once plan PR 11 is live? | Review, H1. One request every five minutes keeps the database awake: 744 hours a month against 400 free. Two requests do it. A POST of the demo bar's form with no cookie reaches the database whether it is let in or refused, because the limits are counted there. A page asked for with a token that is still alive reaches it too, which costs one tap a day. From about day 17 the database is suspended until the month turns: the demo rests, the catalogue keeps serving from cache, nothing is charged, and deploys stop, because the build migrates first. Nothing in the application stops it, and Vercel's rate-limit rule does not see one request in five minutes. The public `/api/ready` gave the same result for a plain GET until this pull request closed it (B17). |
 | O2 | Is five the right number of sandboxes one address may hold at once (B15)? | Review, M5. Behind one shared IPv4 address, an office or a phone carrier, the sixth visitor is refused for up to 24 hours. A visitor who loses the cookie (a private window, an answer lost on the way) holds a place until it expires. A higher number makes the demo easier to fill: at 5 it takes 80 addresses to hold all 400 places, at 10 it takes 40, at 20 it takes 20. |
+
+## Answered by the owner on 2026-12-26, before plan PR 11 merges
+
+Recorded by the builder of plan PR 11 from the coordinator's task, which passed the owner's words on (item 71, event e2556). It answers rows O1 and O2 of the section above, which stays as it was asked. Question and answer are as he read and gave them, in Vietnamese.
+
+| # | Asked | The owner's words | What it settles |
+|---|---|---|---|
+| O1 | "Anh chấp nhận rủi ro database bị giữ thức tới hết giờ miễn phí (demo nghỉ tới đầu tháng sau) chứ?" | "Chấp nhận, làm tiếp" | He accepts the risk the review names H1: anyone can keep the database awake until the month's free hours are used, and the demo then rests until the next month. Nothing in the application is changed for it. |
+| O2 | "Giới hạn sandbox cùng lúc cho mỗi địa chỉ mạng là bao nhiêu?" | "5 (như đang làm)" | Five sandboxes alive at once for one address stays, as built: B15 is confirmed. |
+
+The number in B24, 30 passwords an hour, was not put to him and stays the builder's call.
