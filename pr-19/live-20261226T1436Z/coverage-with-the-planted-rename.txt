@@ -1,0 +1,115 @@
+
+> test
+> vitest run --coverage --coverage.include='src/domain/**' --coverage.reporter=text --coverage.thresholds.lines=95 src/domain --no-file-parallelism
+
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/coverage-check
+      Coverage enabled with v8
+
+ ✓ src/domain/pricing.random.test.ts (2 tests) 1747ms
+   ✓ 10000 random carts from seed 20261226: the shares sum exactly, the đồng left over go to the largest remainders, and the order of the shops changes nothing 1740ms
+stdout | src/domain/pricing.test.ts > the report: every golden cart with its totals
+golden carts, one sum for each shop: subtotal − discount + shipping = total
+one thing under the threshold: 45.000 − 0 + 15.000 = 60.000
+two lines add up to free shipping: 105.000 − 0 + 0 = 105.000
+the free-shipping threshold exactly: 99.000 − 0 + 0 = 99.000
+one đồng under the threshold: 98.999 − 0 + 15.000 = 113.999
+one đồng over the threshold: 99.001 − 0 + 0 = 99.001
+ten of one product: 125.000 − 0 + 0 = 125.000
+ten of a cheap product, still under: 90.000 − 0 + 15.000 = 105.000
+a deal price replaces the price: 89.000 − 0 + 15.000 = 104.000
+a deal price reaching the threshold by quantity: 99.000 − 0 + 0 = 99.000
+a deal line beside a full-price line: 149.000 − 0 + 0 = 149.000
+an empty cart: no order
+two shops, each judged on its own: 120.000 − 0 + 0 = 120.000 | 40.000 − 0 + 15.000 = 55.000
+two shops over the threshold only together: 60.000 − 0 + 15.000 = 75.000 | 50.000 − 0 + 15.000 = 65.000
+ten per cent under its cap [MAY10]: 200.000 − 20.000 + 0 = 180.000
+ten per cent exactly at its cap [MAY10]: 300.000 − 30.000 + 0 = 270.000
+ten per cent stopped by its cap [MAY10]: 450.000 − 30.000 + 0 = 420.000
+the last đồng before the cap [MAY10]: 299.990 − 29.999 + 0 = 269.991
+the first đồng the cap takes back [MAY10]: 300.010 − 30.000 + 0 = 270.010
+the minimum spend exactly [MAY10]: 100.000 − 10.000 + 0 = 90.000
+one đồng under the minimum spend [MAY10, refused: below-minimum]: 99.999 − 0 + 0 = 99.999
+a percentage rounds down [MAY10]: 100.009 − 10.000 + 0 = 90.009
+a fixed amount at its minimum spend [GIAM20K]: 150.000 − 20.000 + 0 = 130.000
+one đồng under a fixed code's minimum [GIAM20K, refused: below-minimum]: 149.999 − 0 + 0 = 149.999
+the minimum spend counts deal prices [GIAM20K, refused: below-minimum]: 140.000 − 0 + 0 = 140.000
+a percentage on an order that still pays the fee [TET7]: 50.000 − 3.500 + 15.000 = 61.500
+seven per cent of an awkward amount [TET7]: 99.990 − 6.999 + 0 = 92.991
+a discount does not bring the fee back [TET7]: 99.000 − 6.930 + 0 = 92.070
+a percentage that rounds to nothing [TET7]: 14 − 0 + 15.000 = 15.014
+a code worth more than the cart [CHAO50K]: 30.000 − 30.000 + 15.000 = 15.000
+a code worth exactly the cart [CHAO50K]: 50.000 − 50.000 + 15.000 = 15.000
+ten of one product with a capped code [MAY10]: 350.000 − 30.000 + 0 = 320.000
+one code across two shops, in proportion [MAY10]: 200.000 − 20.000 + 0 = 180.000 | 100.000 − 10.000 + 0 = 90.000
+one code across two shops, one of which pays the fee [MAY10]: 150.000 − 15.000 + 0 = 135.000 | 50.000 − 5.000 + 15.000 = 60.000
+three equal shops and two đồng left over [GIAM20K]: 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.666 + 0 = 93.334
+the đồng left over go to the largest remainders, not to the first shops [CHAO50K]: 100.000 − 15.151 + 0 = 84.849 | 110.000 − 16.667 + 0 = 93.333 | 120.000 − 18.182 + 0 = 101.818
+a capped percentage across two shops with one đồng left [MAY10]: 250.000 − 21.429 + 0 = 228.571 | 100.001 − 8.571 + 0 = 91.430
+two equal shops and one đồng left over [TET7]: 50.050 − 3.504 + 15.000 = 61.546 | 50.050 − 3.503 + 15.000 = 61.547
+four shops and three đồng left over [CHAO50K]: 10.000 − 7.143 + 15.000 = 17.857 | 10.000 − 7.143 + 15.000 = 17.857 | 10.000 − 7.143 + 15.000 = 17.857 | 40.000 − 28.571 + 15.000 = 26.429
+a code worth more than a two-shop cart [CHAO50K]: 20.000 − 20.000 + 15.000 = 15.000 | 25.000 − 25.000 + 15.000 = 15.000
+deals, two shops and a fixed code at its minimum [GIAM20K]: 99.000 − 13.200 + 0 = 85.800 | 51.000 − 6.800 + 15.000 = 59.200
+a code that is switched off [TAMNGUNG, refused: inactive]: 200.000 − 0 + 0 = 200.000
+a code that has not started [SAPTOI, refused: not-started]: 200.000 − 0 + 0 = 200.000
+a code that has ended [HETHAN, refused: ended]: 200.000 − 0 + 0 = 200.000
+a code with no use left [HETLUOT, refused: used-up]: 200.000 − 0 + 0 = 200.000
+a code this buyer has used before [MAY10, refused: already-used]: 200.000 − 0 + 0 = 200.000
+equal remainders between unequal shops [TET7]: 75.150 − 5.261 + 15.000 = 84.889 | 25.050 − 1.753 + 15.000 = 38.297
+the same two shops listed the other way round [TET7]: 25.050 − 1.753 + 15.000 = 38.297 | 75.150 − 5.261 + 15.000 = 84.889
+equal remainders go by id, not by size [TET7]: 25.050 − 1.754 + 15.000 = 38.296 | 75.150 − 5.260 + 15.000 = 84.890
+two equal shops listed with the later id first [TET7]: 50.050 − 3.503 + 15.000 = 61.547 | 50.050 − 3.504 + 15.000 = 61.546
+three equal shops listed out of id order [GIAM20K]: 100.000 − 6.666 + 0 = 93.334 | 100.000 − 6.667 + 0 = 93.333 | 100.000 − 6.667 + 0 = 93.333
+
+ ✓ src/domain/pricing.test.ts (68 tests) 32ms
+ ✓ src/domain/text.test.ts (17 tests) 22ms
+ ✓ src/domain/voucher.test.ts (20 tests) 11ms
+ ✓ src/domain/money.test.ts (12 tests) 9ms
+ ✓ src/domain/time.test.ts (4 tests) 7ms
+Failed to parse file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/src/domain/states.test.ts.off. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Expected a semicolon or an implicit semicolon after a statement, but found none
+14: } from './states'
+15: 
+16: type Table = Record<string, string>
+        ^
+17: 
+18: const orderTable: Table = {
+    at error (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/rolldown/dist/shared/logs-YVgfvY5x.mjs:192:24)
+    at normalizeParseError (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/@vitest/coverage-v8/dist/provider.js:157:10)
+    at async file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/@vitest/coverage-v8/dist/provider.js:143:23
+    at async Promise.all (index 0)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/@vitest/coverage-v8/dist/provider.js:133:4)
+    at async V8CoverageProvider.generateCoverage (file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/@vitest/coverage-v8/dist/provider.js:79:29)
+    at async file:///home/ubuntu/orca/workspaces/cho-may/coverage-check/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13674:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 321
+}
+
+ Test Files  6 passed (6)
+      Tests  123 passed (123)
+   Start at  14:11:22
+   Duration  3.06s (tests 87%, worker 6%, import 5%, transform 2%)
+
+    Isolate  6 workers spawned · ~120ms startup each (spawn + environment, per file)
+             at least ~600ms faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+------------|---------|----------|---------|---------|-------------------
+File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------|---------|----------|---------|---------|-------------------
+All files   |   83.85 |     83.5 |   79.48 |   81.35 |                   
+ fold.mjs   |     100 |      100 |     100 |     100 |                   
+ money.ts   |     100 |      100 |     100 |     100 |                   
+ pricing.ts |     100 |      100 |     100 |     100 |                   
+ states.ts  |       0 |        0 |       0 |       0 | 1-74              
+ text.ts    |   96.15 |      100 |   71.42 |      95 | 9-13              
+ time.ts    |     100 |      100 |     100 |     100 |                   
+ voucher.ts |     100 |      100 |     100 |     100 |                   
+------------|---------|----------|---------|---------|-------------------
+ERROR: Coverage for lines (81.35%) does not meet global threshold (95%)
+exit 1

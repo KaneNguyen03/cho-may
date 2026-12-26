@@ -1,0 +1,41 @@
+Pull request #19, test(domain): enforce 95 % line coverage of src/domain in CI (plan PR 23)
+Builder's record, 2026-12-26 (UTC). Shared host; one process at a time at the lowest priority; nothing left running.
+In place of a live run on a built app: no page changes and the entry asks for no screen.
+
+1. npm ci, then npm install --save-dev --save-exact @vitest/coverage-v8@5.1.2, one chain.
+   8 packages added to the lockfile: @vitest/coverage-v8 and seven it needs. npm rewrote the layout of two
+   unrelated entries of package.json; that was undone and the one line added by hand.
+
+2. coverage-as-it-is.txt: npm test -- src/domain --no-file-parallelism, with the test script as
+     vitest run --coverage --coverage.include='src/domain/**' --coverage.reporter=text --coverage.thresholds.lines=95
+   7 files, 330 tests passed. Lines 98.3 % (116 of 118). Exit 0.
+   fold.mjs, money.ts, pricing.ts, states.ts, time.ts, voucher.ts: 100 %. text.ts: 95 % of lines, lines 9-13 not reached.
+   The folder's own tests alone. In an agent's session Vitest hides the files that are fully covered, so the run
+   was started without the session's agent variables, to print the table as CI prints it.
+   Run again after main moved (src/domain had not changed): the same 98.3 %, exit 0.
+
+3. coverage-with-the-planted-rename.txt: the same command after the planted patch, which renames
+   src/domain/states.test.ts to states.test.ts.off. 6 files, 123 tests passed; states.ts 0 %; lines 81.35 %.
+     ERROR: Coverage for lines (81.35%) does not meet global threshold (95%)
+   Exit 1. The patch was then taken off again.
+
+4. token-test-with-the-old-line.txt: npx --no-install vitest run 'src/app/[locale]/page.test.ts', with
+   .replace(/^./, '-') back in place. The new test issues tokens until one starts with "-" and holds the changed
+   one to being nobody's:
+     AssertionError: expected 'b8054661…' to be undefined
+   The token is still valid. 1 failed, 3 skipped (the three tests of the built app, which the host does not build).
+   Exit 1. The value shown is the hash of a token made for this test with the test's own made-up secret.
+
+5. token-test-with-the-repair.txt: the same file as committed. 1 passed, 3 skipped. Exit 0.
+
+6. planted-runner.txt: the repository's runner on the two new cases alone:
+     nobodys-token-left-as-issued: caught
+     domain-file-loses-its-tests: caught
+
+Not run on the host: npm test as a whole, lint, typecheck, build, guards, npm run planted, and the three tests of the
+built app in src/app/[locale]/page.test.ts. CI carries them.
+
+The agent guard refused two shell commands of this session. Both were searches that changed nothing, and their
+patterns over scripts/ took in the guard's own files: wc -l scripts/guards/*.mjs ..., and
+grep -rln ... scripts src --include=*.mjs. Neither was tried again in the shell; the single files were read with the
+editor's Read tool, as the refusal says.

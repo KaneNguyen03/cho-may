@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/coverage-check
+
+ ❯ src/app/[locale]/page.test.ts (4 tests | 1 failed | 3 skipped) 19ms
+   × a token with another first character is nobody's, also when the issued one starts with "-" 17ms
+   ↓ the built home page answers every request without the database
+   ↓ on the built app each visitor gets their own demo, by a cookie only the server can make, and no page of one is shown to another
+   ↓ on the built app a cart is one visitor's own: the first tap makes a buyer within the limits, no count or line reaches another visitor, and a forged or hostile request changes nothing
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/[locale]/page.test.ts > a token with another first character is nobody's, also when the issued one starts with "-"
+AssertionError: expected 'b8054661ab48a43b5f89ed4d6b05bfb15adc4…' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"b8054661ab48a43b5f89ed4d6b05bfb15adc4a043686eabf906643238635537a"
+
+ ❯ src/app/[locale]/page.test.ts:73:57
+     71|   while (!issued.startsWith('-')) issued = issueToken(inAnHour).token
+     72|   expect(issuedHash(issued)).toBeDefined()
+     73|   expect(issuedHash(withAnotherFirstCharacter(issued))).toBeUndefined()
+       |                                                         ^
+     74| })
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  14:30:23
+   Duration  1.12s (import 74%, transform 23%, tests 2%, worker 1%)
+
+exit 1
