@@ -25,6 +25,7 @@ const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown
 }
 const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and cart.test.ts from a second sandbox with a cart of its own'
 const bySeller = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and products.test.ts and shops.test.ts as a seller of a second sandbox with the same shop'
+const byUploader = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and src/server/media/upload.test.ts as a seller of a second sandbox'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
@@ -67,6 +68,12 @@ const notTriedBecause = {
   'shops.saveShop': bySeller,
   'shops.selling': 'it builds the condition a seller\'s statements carry and asks nothing itself',
   'shops.underANewSlug': 'it makes an address and hands it to the write it is given, which is one of the rows here',
+  'uploads.claimUpload': byUploader,
+  'uploads.pathnameOf': 'it asks the database nothing',
+  'uploads.readUpload': 'it takes the sandbox of a session and an id, and the template holds no photograph to compare with: the authorisation matrix tries it as every caller, and src/server/media/upload.test.ts from a second sandbox, as nobody and for a sandbox that has ended',
+  'uploads.removeQueuedFiles': 'it takes no sandbox: src/server/media/sweep.test.ts holds what it may remove, with two sandboxes side by side',
+  'uploads.settleUpload': byUploader,
+  'uploads.unheldFiles': 'it takes no sandbox and answers with names it was given',
   'users.enterAs': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.readVisitor': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.register': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
@@ -97,7 +104,7 @@ const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
 const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5 }
-const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0, voucher_redemptions: 0 }
+const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0, voucher_redemptions: 0, uploads: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
