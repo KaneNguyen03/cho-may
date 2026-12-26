@@ -1,12 +1,12 @@
 diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
-index 1e12608..459c40b 100644
+index 4d01a5b..6d04f53 100644
 --- a/src/server/data/checkout.ts
 +++ b/src/server/data/checkout.ts
-@@ -243,7 +243,6 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
+@@ -250,7 +250,6 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
      const ordered = inArray(cartItems.productId, lines.map((line) => line.productId))
      await tx.delete(cartItems).where(and(eq(cartItems.sandboxId, actor.sandboxId), eq(cartItems.userId, actor.userId), ordered))
      await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for no key update`)
--    if ((await tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))) > checkoutsPerSandbox) throw new Refusal('spent')
+-    if ((await placedHere()) > checkoutsPerSandbox) throw new Refusal('spent')
      return { checkout: { id: checkoutId, paymentMethod: payment, totalVnd: dueVnd } }
    })
  }

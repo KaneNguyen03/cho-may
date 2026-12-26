@@ -1,0 +1,4 @@
+{
+  "rule": "A checkout takes the sandbox's row for itself before it counts the sandbox's checkouts: without that lock two buyers of one sandbox can both count themselves in and pass the bound (plan PR 16; decisions B65; review of pull request #21, finding 5)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/checkout.test.ts", "-t", "takes the sandbox"]
+}
