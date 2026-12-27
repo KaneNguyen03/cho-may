@@ -1,7 +1,7 @@
 'use client'
 
 import { unstable_rethrow } from 'next/navigation'
-import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { startTransition, useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
@@ -25,14 +25,15 @@ type WriteProps = {
 /**
  * A form an admin types into: its fields, one button, and what was typed kept when it is refused. Set on the page, a field that was wrong says so under itself and takes the focus;
  * behind a button that opens it over the page, the form closes when it is sent and what was wrong is said beside that button, which stays.
- * What was done is said by the page's own line.
+ * What was done is said by the page's own line, in the same change of the page that clears the form and reads the list again, so the line never stands beside a refusal from before.
  */
 export function Write({ act, send, fields, submit, ask, moving, done, wrong, said }: WriteProps) {
   const say = useSay()
   const [state, post, pending] = useActionState(async (before: AdminState, form: FormData): Promise<AdminState> => {
     try {
       const answer = await act(before, form)
-      if (answer.done) say(done[answer.done] ?? '')
+      const made = answer.done
+      if (made) startTransition(() => say(done[made] ?? ''))
       return answer
     } catch (error) {
       unstable_rethrow(error)

@@ -300,6 +300,7 @@ test('the screens of the categories, the codes and the admin\'s orders, each at 
   await form.getByRole('textbox', { name: 'Mức giảm' }).fill('15')
   await form.getByRole('button', { name: 'Tạo mã' }).click()
   await expect(page.getByText('Đã tạo mã. Người mua dùng được ở bước thanh toán.')).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Mã giảm giá của bản demo' }).getByRole('row').filter({ hasText: 'TET2027' })).toBeVisible()
   await capture('admin-vouchers-made')
   await toAdmin(page, '/orders', 'Đơn hàng')
   await capture('admin-orders')

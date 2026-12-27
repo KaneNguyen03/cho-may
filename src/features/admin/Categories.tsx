@@ -20,7 +20,7 @@ async function TheCategories({ locale }: { locale: Locale }) {
   if (!('categories' in mine)) return <Alert tone="error">{refused.resting}</Alert>
   if (mine.refused) return null
   const said = { ...only(admin, ['moving', 'done']), said: { ...admin.said, missing: admin.said.gone, ...text.said } }
-  const named = (value?: string) => [{ name: 'name', label: text.name, hint: text.nameHint, maxLength: longestCategoryName, required: true, defaultValue: value }]
+  const named = (value?: string, hint = text.nameHint) => [{ name: 'name', label: text.name, hint, maxLength: longestCategoryName, required: true, defaultValue: value }]
   const rows = mine.categories.map((category, at) => {
     const name = locale === 'en' ? category.nameEn : category.nameVi
     const whose = <span className="sr-only">{fill(text.of, { name })}</span>
@@ -38,7 +38,7 @@ async function TheCategories({ locale }: { locale: Locale }) {
         <span key="products" className="text-sm">
           {fill(text.products, { count: category.products })}
         </span>,
-        <div key="act" className="grid grid-cols-2 gap-2">
+        <div key="act" className="grid grid-cols-3 gap-2 lg:grid-cols-4">
           {at > 0 && press('moveUp', text.up)}
           {at < mine.categories.length - 1 && press('moveDown', text.down)}
           <Write act={write} send={{ do: 'renameCategory', ...send }} fields={named(name)} submit={text.renameConfirm} ask={{ open: <>{text.rename} {whose}</>, title: text.renameTitle, close: admin.close }} wrong={{ name: text.nameWrong }} {...said} />
@@ -57,7 +57,7 @@ async function TheCategories({ locale }: { locale: Locale }) {
             <h2 id="new-category" className="font-serif text-2xl/display font-semibold">
               {text.addTitle}
             </h2>
-            <div className="mt-3">{mine.room > 0 ? <Write act={write} send={{ do: 'newCategory' }} fields={named()} submit={text.add} wrong={{ name: text.nameWrong }} {...said} /> : <p className="text-muted">{text.full}</p>}</div>
+            <div className="mt-3">{mine.room > 0 ? <Write act={write} send={{ do: 'newCategory' }} fields={named(undefined, `${text.nameHint} ${text.newHint}`)} submit={text.add} wrong={{ name: text.nameWrong }} {...said} /> : <p className="text-muted">{text.full}</p>}</div>
           </section>
           <div className="mt-8">
             <List label={text.label} columns={columns} rows={rows} />

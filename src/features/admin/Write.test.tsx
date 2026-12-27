@@ -48,8 +48,7 @@ test('a form on the page sends its fields with what it names; a field that was w
   act.mockResolvedValue({ done: 'newVoucher' })
   fireEvent.click(screen.getByRole('button', { name: 'Tạo mã' }))
   const line = await screen.findByText(words.admin.done.newVoucher)
-  expect(line.getAttribute('role')).toBe('status')
-  await vi.waitFor(() => expect(screen.queryAllByRole('alert')).toEqual([]))
+  expect([line.getAttribute('role'), screen.queryAllByRole('alert').map((alert) => alert.textContent)], 'the line that says it was made and the refusal from before are never shown together').toEqual(['status', []])
   await vi.waitFor(() => expect(document.activeElement).toBe(line))
 })
 
