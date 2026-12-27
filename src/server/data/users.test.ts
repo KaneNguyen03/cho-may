@@ -103,7 +103,7 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     const buyer = await enter()
     await database.db.execute(sql`update users set status = 'suspended' where sandbox_id = ${buyer.sandboxId} and is_demo and role = 'buyer'`)
     expect(await readVisitor(buyer.tokenHash, database.db)).toEqual({ sandboxId: buyer.sandboxId, expiresAt: buyer.expiresAt, secondsLeft: expect.any(Number) })
-    expect(await enterAs(buyer.tokenHash, 'buyer', address(), database.db)).toEqual({ refused: 'unavailable' })
+    expect(await enterAs(buyer.tokenHash, 'buyer', address(), database.db)).toEqual({ refused: 'suspended' })
     expect(await rows(sql`select token_hash from sessions`)).toEqual([{ token_hash: buyer.tokenHash }])
     expect((await who((await entered(enterAs(buyer.tokenHash, 'seller', address(), database.db))).tokenHash))?.role).toBe('seller')
   })

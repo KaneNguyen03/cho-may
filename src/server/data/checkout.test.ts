@@ -735,7 +735,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     await order(kept, { payment: 'cod' })
     const before = { kept: await everyRow(kept.sandboxId), template: await everyRow(templateId) }
     expect(new Set((await everyRow(gone.sandboxId)).map((row) => row.held))).toEqual(
-      new Set(['addresses', 'categories', 'checkouts', 'order_events', 'order_items', 'orders', 'product_images', 'products', 'sessions', 'shops', 'users', 'voucher_redemptions', 'vouchers', 'wallet_entries']),
+      new Set(['addresses', 'audit_log', 'categories', 'checkouts', 'order_events', 'order_items', 'orders', 'product_images', 'products', 'sessions', 'shops', 'users', 'voucher_redemptions', 'vouchers', 'wallet_entries']),
     )
     await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where id = ${gone.sandboxId}`)
     expect(await removeExpired(database.db)).toMatchObject({ sandboxes: 1 })

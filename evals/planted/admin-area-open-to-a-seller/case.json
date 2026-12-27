@@ -1,0 +1,12 @@
+{
+  "rule": "The admin area is an address that leads nowhere for anyone who is not an admin of their own sandbox (plan PR 20)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/features/admin/actions.test.ts",
+    "-t",
+    "the admin area is for"
+  ]
+}

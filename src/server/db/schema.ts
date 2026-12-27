@@ -27,6 +27,8 @@ export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'refund
 export const walletReason = pgEnum('wallet_reason', ['seed', 'payment', 'refund'])
 export const voucherKind = pgEnum('voucher_kind', ['percent', 'fixed'])
 export const reviewStatus = pgEnum('review_status', ['visible', 'hidden'])
+export const auditAction = pgEnum('audit_action', ['user_suspended', 'user_reactivated'])
+export const auditTarget = pgEnum('audit_target', ['user'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -517,5 +519,23 @@ export const reviews = pgTable(
     ofUser('reviews_author', table, table.authorId).onDelete('restrict'),
     check('reviews_rating_one_to_five', sql`${table.rating} between 1 and 5`),
     check('reviews_body_within_its_bound', sql`char_length(${table.body}) <= 500`),
+  ],
+)
+
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    ...inSandbox(),
+    actorId: uuid('actor_id').notNull(),
+    action: auditAction('action').notNull(),
+    targetType: auditTarget('target_type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    detail: text('detail'),
+    at: moment('at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    ofUser('audit_log_actor', table, table.actorId).onDelete('restrict'),
+    check('audit_log_detail_within_its_bound', sql`char_length(${table.detail}) <= 200`),
   ],
 )

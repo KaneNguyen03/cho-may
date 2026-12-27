@@ -49,7 +49,7 @@ function ShopCard({ locale, shop }: { locale: Locale; shop: { slug: string; name
   )
 }
 
-function Figures({ figures }: { figures: { label: string; held: number; href: string }[] }) {
+export function Figures({ figures }: { figures: { label: string; held: number; href: string }[] }) {
   return (
     <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
       {figures.map((figure) => (

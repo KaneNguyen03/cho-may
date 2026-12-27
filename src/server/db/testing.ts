@@ -51,6 +51,7 @@ export function rowsIn(answer: unknown): unknown[] {
 }
 
 export const strangersMark = ' xxkhac'
+const onlyEverAdded = 'audit_log'
 
 export function withoutTheMark(answer: unknown): unknown {
   return JSON.parse(JSON.stringify(answer ?? null).replaceAll(strangersMark, ''))
@@ -61,7 +62,7 @@ export async function asAnotherSandbox(db: NodePgDatabase<typeof schema>, strang
     select worded.table_name as held, worded.column_name as named
     from information_schema.columns worded
     join information_schema.columns scoped using (table_schema, table_name)
-    where worded.table_schema = 'public' and worded.data_type = 'text' and scoped.column_name = 'sandbox_id'`)
+    where worded.table_schema = 'public' and worded.data_type = 'text' and scoped.column_name = 'sandbox_id' and worded.table_name <> ${onlyEverAdded}`)
   for (const [held, columns] of Object.entries(Object.groupBy(texts.rows, (row) => row.held))) {
     const marked = (columns ?? []).map(({ named }) => sql`${sql.identifier(named)} = ${sql.identifier(named)} || ${strangersMark}`)
     await db.execute(sql`update ${sql.identifier(held)} set ${sql.join(marked, sql`, `)} where sandbox_id = ${stranger}`)

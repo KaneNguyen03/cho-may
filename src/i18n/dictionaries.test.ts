@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { adminActionsPerSandbox, checkoutsPerSandbox } from '../server/data/limits'
 import { fill } from './fill'
 import { locales } from './locales'
 
@@ -29,4 +30,9 @@ test.each([first, ...others])('every entry of $locale is a string with words in 
 test('fill puts each value in its place and leaves an unknown placeholder as it is', () => {
   expect(fill('Còn {count} suất', { count: 18 })).toBe('Còn 18 suất')
   expect(fill('{a} và {b}', { a: 'một' })).toBe('một và {b}')
+})
+
+test.each([first, ...others])('$locale tells a visitor the bounds of a sandbox as the limits hold them, not as a number typed twice', ({ entries: all }) => {
+  expect(all.get('checkout.said.spent')).toContain(` ${checkoutsPerSandbox} `)
+  expect(all.get('admin.said.spent')).toContain(` ${adminActionsPerSandbox} `)
 })

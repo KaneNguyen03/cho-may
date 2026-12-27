@@ -1,9 +1,9 @@
 diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
-index d762373..a707765 100644
+index 44872ad..3c6dfda 100644
 --- a/src/server/data/sandbox.ts
 +++ b/src/server/data/sandbox.ts
 @@ -25,7 +25,7 @@ export const stillOpen = (sandboxId: string) => sql`exists (
- export const writtenHere = (table: typeof checkouts | typeof reviews) => sql`${table.id} not in (select seeded.id from ${table} seeded where seeded.sandbox_id = ${templateId})`
+ export const writtenHere = (table: typeof checkouts | typeof reviews | typeof auditLog) => sql`${table.id} not in (select seeded.id from ${table} seeded where seeded.sandbox_id = ${templateId})`
  
  export async function removeExpired(db: Database = getDb()) {
 -  const expired = and(not(sandboxes.isTemplate), lte(sandboxes.expiresAt, sql`now()`))

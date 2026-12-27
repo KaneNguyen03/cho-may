@@ -1,0 +1,12 @@
+{
+  "rule": "A suspended account is signed out at once in every browser that held it, and no token of it comes back to life when it is reactivated (plan PR 20; design §6.4)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/users.admin.test.ts",
+    "-t",
+    "signed out at once"
+  ]
+}

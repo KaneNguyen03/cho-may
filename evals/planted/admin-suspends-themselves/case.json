@@ -1,0 +1,12 @@
+{
+  "rule": "An admin cannot suspend their own account, so a sandbox always keeps an admin who can act (plan PR 20)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/users.admin.test.ts",
+    "-t",
+    "a suspension of"
+  ]
+}

@@ -7,14 +7,15 @@ import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
 import { readCatalog, readHome } from './catalog'
 import { placeOrder } from './checkout'
-import { addressKey, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
+import { longestDetail } from './audit'
+import { addressKey, adminActionsPerSandbox, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
 import { cancelOrder, longestReason, moveOrder, readOrders } from './orders'
 import { createProduct } from './products'
 import { longestReview, readReviews, writeReview } from './reviews'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
 import { library, longest, openShop, saveShop } from './shops'
-import { enterAs, readVisitor } from './users'
+import { enterAs, readVisitor, suspendUser } from './users'
 
 type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 
@@ -32,9 +33,13 @@ const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix
 const bySeller = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and products.test.ts and shops.test.ts as a seller of a second sandbox with the same shop'
 const byUploader = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and src/server/media/upload.test.ts as a seller of a second sandbox'
 const bySellerOfOrders = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and orders.test.ts as the same seller of a second sandbox, whose orders have the same ids'
+const byAdmin = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and users.admin.test.ts as the admin of a second sandbox, whose accounts have the same ids'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
+  'audit.administering': 'it builds the condition an admin\'s statements carry and asks nothing itself',
+  'audit.readAudit': byAdmin,
+  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of suspendUser or reactivateUser, which the matrix tries',
   'cart.addToCart': byTheActor,
   'cart.readCart': byTheActor,
   'cart.removeFromCart': byTheActor,
@@ -91,11 +96,14 @@ const notTriedBecause = {
   'uploads.settleUpload': byUploader,
   'uploads.unheldFiles': 'it takes no sandbox and answers with names it was given',
   'users.enterAs': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.reactivateUser': byAdmin,
+  'users.readUsers': byAdmin,
   'users.readVisitor': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.register': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.signIn': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.signOut': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.startOver': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
+  'users.suspendUser': byAdmin,
   'vouchers.readVouchers': ofCheckout,
   'vouchers.voucherFor': 'it takes an actor, never a sandbox: checkout.test.ts asks through readCheckout for a code that only another sandbox has',
   'wallet.readWallet': ofCheckout,
@@ -119,7 +127,7 @@ const outsideTheDataLayer = {
 const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43 }
+const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43, audit_log: 4 }
 const seeded = { ...copied, sessions: 0, cart_items: 0, voucher_redemptions: 0, uploads: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
@@ -423,7 +431,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
           + (select count(*) from product_images where sandbox_id = s.id) + (select count(*) from addresses where sandbox_id = s.id)
           + (select count(*) from wallet_entries where sandbox_id = s.id) + (select count(*) from vouchers where sandbox_id = s.id)
           + (select count(*) from checkouts where sandbox_id = s.id) + (select count(*) from orders where sandbox_id = s.id) + (select count(*) from order_items where sandbox_id = s.id)
-          + (select count(*) from order_events where sandbox_id = s.id) + (select count(*) from reviews where sandbox_id = s.id) as rows
+          + (select count(*) from order_events where sandbox_id = s.id) + (select count(*) from reviews where sandbox_id = s.id) + (select count(*) from audit_log where sandbox_id = s.id) as rows
         from sandboxes s where not is_template limit 1`)
       await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
       const started = performance.now()
@@ -448,7 +456,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     }
   })
 
-  test('a sandbox whose seller fills the shop with the longest products the rules take, where every shop that may be opened is, and that places every checkout it may, each one a cart of every product on sale sent to the longest address and paid from the wallet, and cancels every order: 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
+  test('a sandbox whose seller fills the shop with the longest products the rules take, where every shop that may be opened is, and that places every checkout it may, each one a cart of every product on sale sent to the longest address and paid from the wallet, and cancels every order, and whose admin takes every action it may, each with the longest reason: 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
     vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
     const database = await migratedDatabase()
     const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
@@ -503,8 +511,19 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       const [{ kept, units }] = (await database.db.execute(sql`select coalesce(sum(o.total_vnd), 0)::int as kept, (select coalesce(sum(i.quantity), 0)::int from order_items i join orders d on d.sandbox_id = i.sandbox_id and d.id = i.order_id join checkouts paid on paid.sandbox_id = d.sandbox_id and paid.id = d.checkout_id where i.sandbox_id = ${buyer.sandboxId} and d.status = 'delivered' and paid.payment_method = 'wallet') as units from orders o join checkouts c on c.sandbox_id = o.sandbox_id and c.id = o.checkout_id where o.sandbox_id = ${buyer.sandboxId} and o.status = 'delivered' and c.payment_method = 'wallet'`)).rows
       const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - ${whole}::int as left from products where ${mine} and status = 'active'`)]
       const { rows: sold } = await one(sql`select (select count(*) from products where ${mine}) + (select count(*) from product_images where ${mine}) + (select count(*) from shops where ${mine}) - ${copied.products + copied.product_images + copied.shops}::int as rows`)
-      const measured = { checkouts: checkoutsPerSandbox, ratings: rated, rowsOfOrders: Number(held), rowsASellerAdds: Number(sold), bytesOfANewSandbox: fresh - empty, bytesASellerAdds: selling - fresh, bytesOfItsOrders: (await bytes()) - selling }
-      const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesASellerAdds + measured.bytesOfItsOrders) * sandboxesAlive) / 1024 / 1024)
+      const ordered = await bytes()
+      const admin = (await enterAs(entered.session?.tokenHash, 'admin', '198.51.100.1', database.db)).session
+      const acting = admin && (await readVisitor(admin.tokenHash, database.db))?.actor
+      const registered = await database.db.execute<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'khoa' || n || '@chomay.example', 'Người bị khóa ' || n, 'buyer' from generate_series(1, ${adminActionsPerSandbox + 1}::int) n returning id`)
+      const suspended: unknown[] = []
+      for (const { id } of registered.rows) {
+        if (suspended.length % limits.admin.max === 0) await database.db.execute(sql`delete from rate_limits`)
+        suspended.push(await suspendUser(acting, { user: id, reason: threeBytesEach(longestDetail) }, database.db))
+      }
+      expect(suspended.slice(0, adminActionsPerSandbox).every((answer) => (answer as { status?: string }).status === 'suspended'), 'every admin action a sandbox may take').toBe(true)
+      expect(suspended[adminActionsPerSandbox]).toEqual({ refused: 'spent' })
+      const measured = { checkouts: checkoutsPerSandbox, ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), rowsASellerAdds: Number(sold), bytesOfANewSandbox: fresh - empty, bytesASellerAdds: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfItsAuditLog: (await bytes()) - ordered }
+      const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesASellerAdds + measured.bytesOfItsOrders + measured.bytesOfItsAuditLog) * sandboxesAlive) / 1024 / 1024)
       console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, megabytesAt400 })}`)
       expect([wallet, stock, rated, units]).toEqual([2_000_000_000 - Number(kept), -Number(units), reviewsPerSandbox, 36])
       expect(megabytesAt400, 'a quarter of the 512 MB stays free').toBeLessThan(384)

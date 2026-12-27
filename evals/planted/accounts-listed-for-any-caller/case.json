@@ -1,0 +1,12 @@
+{
+  "rule": "The accounts of a sandbox are read by an active admin of that sandbox only: a suspended admin and an admin whose sandbox has ended read none (plan PR 20; design §6.4)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/users.admin.test.ts",
+    "-t",
+    "every caller who does not administer"
+  ]
+}

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { add, applyCode, asSeller, basket, cancelShown, choosePhotos, enter, expect, fillProduct, filter, hat, hydrated, hydratedInTheShownPage, openOrder, placed, placeOrder, productRow, settled, test, toCheckout, toOrders, toSeller } from './shop'
+import { add, applyCode, asAdmin, asSeller, basket, cancelShown, choosePhotos, enter, expect, fillProduct, filter, hat, hydrated, hydratedInTheShownPage, openOrder, placed, placeOrder, productRow, settled, suspendShown, test, toAdmin, toCheckout, toOrders, toSeller, userRow } from './shop'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -127,4 +127,19 @@ test('an axe scan of the seller\'s orders with a badge of every state, an order 
   await page.goto(`/vi/p/${hat.slug}`)
   await expect(page.getByRole('region', { name: 'Đánh giá' }).filter({ visible: true })).toContainText('5 đánh giá')
   expect(await serious(page), 'a product page with ratings').toEqual([])
+})
+
+test('an axe scan of the admin home, the accounts, the suspend dialog, a suspended account and the audit log finds nothing serious', async ({ page }) => {
+  await asAdmin(page)
+  expect(await serious(page), 'the admin home').toEqual([])
+  await toAdmin(page, '/users', 'Người dùng')
+  expect(await serious(page), 'the accounts').toEqual([])
+  const dialog = await suspendShown(page, 'Người mua thử')
+  expect(await serious(page), 'the suspend dialog').toEqual([])
+  await dialog.getByRole('textbox', { name: 'Lý do khóa' }).fill('Thử khóa')
+  await dialog.getByRole('button', { name: 'Khóa tài khoản', exact: true }).click()
+  await expect(userRow(page, 'Người mua thử').getByText('Đã khóa', { exact: true })).toBeVisible()
+  expect(await serious(page), 'a suspended account').toEqual([])
+  await toAdmin(page, '/audit', 'Nhật ký quản trị')
+  expect(await serious(page), 'the audit log').toEqual([])
 })

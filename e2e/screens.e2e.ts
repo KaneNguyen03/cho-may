@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { add, applyCode, asSeller, basket, camera, cancelShown, choosePhotos, cup, enter, expect, fillProduct, filter, hat, hydrated, hydratedInTheShownPage, openOrder, placed, placeOrder, productRow, settled, shown, stockLine, summary, test, toCheckout, toEdit, toOrders, toSeller } from './shop'
+import { add, applyCode, asAdmin, asSeller, basket, camera, cancelShown, choosePhotos, cup, enter, expect, fillProduct, filter, hat, hydrated, hydratedInTheShownPage, openOrder, placed, placeOrder, productRow, settled, shown, stockLine, summary, suspend, suspendShown, test, toAdmin, toCheckout, toEdit, toOrders, toSeller } from './shop'
 
 const folder = process.env.E2E_SHOTS
 
@@ -220,4 +220,23 @@ test('the screens of a rating, each at this size', async ({ page }, { project })
   await settled(page)
   await expect(page.getByRole('region', { name: 'Đánh giá' }).filter({ visible: true })).toContainText('5 đánh giá')
   await capture('product-with-reviews')
+})
+
+test('the screens of the admin area, each at this size', async ({ page }, { project }) => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+  const capture = captureWith(page, `${project.name}-${width}x${height}`)
+  await asAdmin(page)
+  await capture('admin-home')
+  await toAdmin(page, '/users', 'Người dùng')
+  await capture('admin-users')
+  const dialog = await suspendShown(page, 'Người mua thử')
+  await dialog.getByRole('textbox', { name: 'Lý do khóa' }).fill('Đặt nhiều đơn rồi hủy liên tục trong một buổi.')
+  await capture('admin-suspend-dialog', false)
+  await page.keyboard.press('Escape')
+  await suspend(page, 'Người mua thử', 'Đặt nhiều đơn rồi hủy liên tục trong một buổi.')
+  await capture('admin-users-suspended')
+  await toAdmin(page, '/audit', 'Nhật ký quản trị')
+  await capture('admin-audit')
+  await toAdmin(page)
+  await capture('admin-home-after')
 })

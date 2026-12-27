@@ -14,12 +14,12 @@ import { counted, myCart } from './mine'
 type BuyBoxProps = { slug: string; stock: number; locale: Locale }
 type OfferProps = { product: CatalogProduct; locale: Locale }
 
-function tools(locale: Locale, name?: string, count = 0, selling = false) {
+function tools(locale: Locale, name?: string, count = 0, area = 'sign-in') {
   const text = dictionary(locale).shell
   const cartSummary = count > 0 ? fill(count === 1 ? text.cartCountOne : text.cartCount, { count }) : text.cartEmpty
   return (
     <HeaderTools
-      hrefs={{ account: `/${locale}/${selling ? 'seller' : 'sign-in'}`, cart: `/${locale}/cart` }}
+      hrefs={{ account: `/${locale}/${area}`, cart: `/${locale}/cart` }}
       labels={{ account: name ?? text.account, cart: text.cart, cartSummary }}
       cartCount={count}
     />
@@ -29,8 +29,8 @@ function tools(locale: Locale, name?: string, count = 0, selling = false) {
 async function TheVisitorsTools({ locale }: { locale: Locale }) {
   const [visitor, { lines }] = await Promise.all([orResting(getVisitor), myCart()])
   const name = visitor && 'name' in visitor ? visitor.name : undefined
-  const selling = visitor && 'actor' in visitor && visitor.actor?.role === 'seller'
-  return tools(locale, name, lines.reduce((sum, line) => sum + counted(line), 0), selling)
+  const role = visitor && 'actor' in visitor ? visitor.actor?.role : undefined
+  return tools(locale, name, lines.reduce((sum, line) => sum + counted(line), 0), role === 'seller' ? 'seller' : role === 'admin' ? 'admin' : 'sign-in')
 }
 
 export function VisitorTools({ locale }: { locale: Locale }) {

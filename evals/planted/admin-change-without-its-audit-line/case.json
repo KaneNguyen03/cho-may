@@ -1,0 +1,12 @@
+{
+  "rule": "Every change an admin makes writes one line of the audit log in the same transaction, and the matrix fails on an admin's change that writes none (plan PR 20; design §3.3)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/authz.matrix.test.ts",
+    "-t",
+    "users.suspendUser as adminA"
+  ]
+}
