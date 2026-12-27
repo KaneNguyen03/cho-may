@@ -156,6 +156,9 @@ export async function asAdmin(page: Page, path = '', title?: string) {
   await toAdmin(page, path, title)
 }
 
+/** The line of an admin page that says what the last change did: it stands outside every row, so it is still there when the row has left the list, and it takes the focus. */
+export const saidByThePage = (page: Page) => page.locator('main p[role=status][tabindex="-1"]').filter({ visible: true })
+
 export const userRow = (page: Page, name: string) => page.getByRole('table', { name: 'Người dùng' }).getByRole('row').filter({ hasText: name })
 
 export async function suspendShown(page: Page, name: string) {
@@ -170,7 +173,7 @@ export async function suspend(page: Page, name: string, reason: string) {
   const dialog = await suspendShown(page, name)
   await dialog.getByRole('textbox', { name: 'Lý do khóa' }).fill(reason)
   await dialog.getByRole('button', { name: 'Khóa tài khoản', exact: true }).click()
-  await expect(userRow(page, name).getByRole('status')).toHaveText('Đã khóa tài khoản. Người này đã bị đăng xuất.')
+  await expect(saidByThePage(page)).toHaveText('Đã khóa tài khoản. Người này đã bị đăng xuất.')
 }
 
 /**
