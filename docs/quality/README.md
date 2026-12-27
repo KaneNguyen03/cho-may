@@ -227,6 +227,32 @@ Known limits.
 - A rating shows the name its author has now. Nothing lets an account change its name yet.
 - What a product page takes from the database with its ratings was not measured over the wire; `src/server/data/catalog.ts`, which every catalogue page reads, is unchanged.
 
+## The admin area, the accounts and the audit log
+
+From plan PR 20. The rules are in [design §3.3](../design.md#3-scope-by-role), [§6.4](../design.md#64-authentication-and-role-checks), [§7.3](../design.md#73-rate-limits) and decisions B111 to B120.
+
+- **Suspend and reactivate, against a real database** (`src/server/data/users.admin.test.ts`). Two sessions of the demo buyer are written beside the admin's: after the suspension both are nobody's at their next read, their rows hold no user, the cart is as it was, and a tap on the buyer's role is refused as "suspended"; after the reactivation the old tokens are still nobody's and the role is entered again. A registered account that is suspended gets the answer of a wrong password, and the test holds that the password function was called with no stored hash, as for an email nobody has; reactivated, it signs in.
+- **What is refused, with nothing written.** One's own account; an id that is no id; no reason, a reason of spaces and zero-width marks, a reason of 201 letters; an id nobody has; an account only another sandbox has; an account already in the state asked for. Every row of the accounts, the sessions and the log is compared before and after.
+- **Who may act.** A suspended admin, an admin whose sandbox has ended, an actor who names the template, a seller and nobody are answered "missing" by both changes and read no account and no line. The authorisation matrix calls `readUsers`, `suspendUser`, `reactivateUser` and `readAudit` as each of seven callers.
+- **The audit registry is the matrix itself.** For every cell it counts the lines of the log before and after: a function only admins may call that changed any row of its sandbox must have written exactly one line there, as the caller; every other cell must have written none. A new admin function that forgets its line fails its "allowed" cells.
+- **One transaction** (`src/server/data/audit.test.ts`): with the log made to refuse a line, the suspension is refused and the account stays active.
+- **Only ever added.** The database refuses to change a line of a sandbox, to remove one, to move one into the template and to move one out of it; `schema.test.ts` lists the trigger. Lines go when their sandbox is started over; the seed rewrites the template's.
+- **What a line holds**: the eight columns, compared whole, with a reason that was typed with mark-up and a right-to-left mark and is stored tidy; the session's token hash is in no line.
+- **Races.** Two admins who suspend each other at the same moment, each held inside its transaction until both wait: one is suspended, the other is answered "missing", one admin stays active, one line is written.
+- **Limits and bounds.** The thirty-first change of a minute is refused in that sandbox and allowed in another; the minute's counter is filled for this minute and the next, so the test cannot cross a boundary. A sandbox writes 100 lines in its life, its seeded history not counted: the hundredth is written, the next two changes are "spent" and change nothing. The worst-case sandbox of `sandbox.test.ts` now also takes every admin action it may, each with the longest reason, and is held under 384 MB for 400 alive.
+- **The lists.** The log newest first, twenty to a page, the seeded history last, a page past the last empty and a page that is no page refused. The accounts newest first with the shop a seller owns, found by name or email without accents, by state and by page; quotes, `%`, `_`, a backslash and 480 letters as the words find nothing or everything and reach no statement.
+- **The area's gate and its action** (`src/features/admin/actions.test.ts`): the area is for a session whose actor is an admin and for no other, and for nobody when the session cannot be read; the action hands on the actor of the session and cuts what was typed.
+- **End to end**, at both sizes (`e2e/admin.e2e.ts`). The admin suspends the demo buyer with a reason; a second browser signed in as that buyer, whose session the test writes itself (decision B118), is signed out at its next request and its tap on the role is refused in words; the log shows who, what, whom and why; reactivated, the buyer enters again and sees their orders. The area's three pages, in both languages and with parameters, asked as a registered buyer, a seller and nobody, as pages, as what a script fetches and as what is fetched ahead: status 200, the words of an unknown address, no word of the area, no header for a shared cache; the admin of another sandbox gets their own accounts and never the name of an account registered here, and a form changed by hand to that account's id is answered "not found". Made-up parameters are pages, never the error page. A press sent again from another origin is refused and suspends nobody; from the site itself it suspends. The axe scan covers the home, the accounts, the suspend dialog, a suspended account and the log.
+- **Planted:** `admin-change-without-its-audit-line`, `suspended-accounts-sessions-kept`, `admin-suspends-themselves`, `admin-area-open-to-a-seller`, `accounts-listed-for-any-caller`. `clean-up-removes-live-sandboxes` was made again for the lines as they are.
+
+Known limits.
+
+- The application gives a sandbox one session at a time, so the second browser of the tests is a state a visitor cannot reach today; it is held because a later change could make it reachable.
+- The area's pages are streamed and an unknown address is one static page: the two answers say the same and arrive differently.
+- Nothing in the database keeps an admin in a sandbox; the function does (decision B113).
+- A line shows the name its target has now. The log has no filter and no search.
+- A suspended seller's shop keeps selling until plan PR 21 lets an admin suspend a shop.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.
