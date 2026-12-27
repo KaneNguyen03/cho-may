@@ -136,15 +136,31 @@ test('a shop describes itself in the language of the address, and words it has o
 })
 
 test('each page is titled after what it shows, in the language of the address', async () => {
-  expect(await categoryRoute.generateMetadata(at('vi', 'thu-cong'))).toEqual({ title: 'Thủ công · Chợ Mây' })
-  expect(await categoryRoute.generateMetadata(at('en', 'thu-cong'))).toEqual({ title: 'Handicraft · Chợ Mây' })
+  expect(await categoryRoute.generateMetadata(at('vi', 'thu-cong'))).toMatchObject({ title: 'Thủ công · Chợ Mây', description: 'Thủ công trên Chợ Mây, từ những gian hàng nhỏ khắp ba miền.' })
+  expect(await categoryRoute.generateMetadata(at('en', 'thu-cong'))).toMatchObject({ title: 'Handicraft · Chợ Mây', description: 'Handicraft on Chợ Mây, from small shops in all three regions of Vietnam.' })
   expect(await shopRoute.generateMetadata(at('vi', 'may-tre-la'))).toMatchObject({ title: 'Mây Tre Lá · Chợ Mây' })
-  expect(await productRoute.generateMetadata(at('en', products[0].slug))).toEqual({
+  expect(await productRoute.generateMetadata(at('en', products[0].slug))).toMatchObject({
     title: `${products[0].titleEn} · Chợ Mây`,
     description: seededWords.products[products[0].slug].descriptionEn,
   })
   expect(await listed(ProductPage(at('vi', products[0].slug)))).toHaveLength(4)
   expect(await written(ProductPage(at('vi', products[0].slug)))).toMatch(/<input type="hidden" name="product" value="[a-z0-9-]+"\/>.*Thêm vào giỏ<\/button>/s)
+})
+
+test.each([
+  ['a category', categoryRoute, 'thu-cong', '/c/thu-cong'],
+  ['a shop', shopRoute, 'may-tre-la', '/shop/may-tre-la'],
+  ['a product', productRoute, products[0].slug, `/p/${products[0].slug}`],
+] as const)('%s of the template names its own address as the one to list, in each language, and an address the template does not have asks not to be listed', async (_, route, slug, path) => {
+  for (const locale of ['vi', 'en']) {
+    const said = await route.generateMetadata(at(locale, slug))
+    expect(said.alternates).toEqual({ canonical: `/${locale}${path}`, languages: { vi: `/vi${path}`, en: `/en${path}`, 'x-default': `/vi${path}` } })
+    expect(said.openGraph).toMatchObject({ url: `/${locale}${path}`, title: said.title })
+    expect(said.robots).toBeUndefined()
+  }
+  const unknown = await route.generateMetadata(at('vi', `${slug}-khong-co`))
+  expect(unknown).toEqual(missing)
+  expect(unknown.alternates).toBeUndefined()
 })
 
 const cup = products.find((each) => each.slug === 'coc-su-soc-vang-300-ml')!

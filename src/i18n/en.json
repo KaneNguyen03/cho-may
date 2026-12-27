@@ -1,6 +1,12 @@
 {
   "meta": {
-    "description": "Chợ Mây: an online market of small shops from all three regions of Vietnam."
+    "description": "Chợ Mây: an online market of small shops from all three regions of Vietnam.",
+    "home": {
+      "title": "Chợ Mây · An online market of small shops",
+      "description": "Chợ Mây is a demo marketplace: 48 handmade goods and regional specialities from 6 small shops across Vietnam. Try it as a buyer, a seller or an admin in one tap, with nothing to sign up for."
+    },
+    "category": "{name} on Chợ Mây, from small shops in all three regions of Vietnam.",
+    "credits": "The author, licence and source of every photograph on Chợ Mây."
   },
   "shell": {
     "skip": "Skip to main content",
@@ -25,6 +31,8 @@
     "shopProducts": "Your shop's products",
     "shopOrders": "Orders to ship",
     "fine": "© 2026 Chợ Mây. A demo, not a real shop.",
+    "builtBy": "Built by",
+    "source": "Source code on GitHub",
     "credits": "Photo credits and licences",
     "photos": "Photos from Wikimedia Commons, in the public domain (CC0), except",
     "photoBy": "the {subject} by",

@@ -5,6 +5,7 @@ import { products } from '../../../../seed/products.mjs'
 import { dictionary } from '../../../i18n/dictionaries'
 import { fill } from '../../../i18n/fill'
 import { isLocale } from '../../../i18n/locales'
+import { publicPage } from '../../../site'
 import { Photo } from '../../../ui/Photo'
 
 type Credit = { author: string; licence: string; source: string }
@@ -13,7 +14,7 @@ const link = 'underline underline-offset-2 hover:text-pine'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/credits'>): Promise<Metadata> {
   const { locale } = await params
-  return isLocale(locale) ? { title: `${dictionary(locale).credits.title} · Chợ Mây` } : {}
+  return isLocale(locale) ? publicPage(locale, '/credits', { title: `${dictionary(locale).credits.title} · Chợ Mây`, description: dictionary(locale).meta.credits }) : {}
 }
 
 function Line({ credit, by, original, name }: { credit: Credit; by: string; original: string; name: string }) {

@@ -134,6 +134,28 @@ test.each([
   expect(within(screen.getByRole('link', { name: cartSummary })).queryByText(/^\d+$/)?.textContent).toBe(badge)
 })
 
+test('the footer names who built the site, linked to their own site, and links to the source, each link a tap target; without a builder it says neither', () => {
+  const builtBy = { label: 'Xây dựng bởi', name: 'Người Làm', site: 'https://nguoi-lam.example', source: { href: 'https://kho.example/cho', label: 'Mã nguồn' } }
+  const { unmount } = render(
+    <Footer tagline="Chợ." columns={[]} builtBy={builtBy}>
+      ©
+    </Footer>,
+  )
+  const line = screen.getByText('Xây dựng bởi', { exact: false })
+  expect(plain(line)).toBe('Xây dựng bởi Người Làm · Mã nguồn')
+  expect(within(line).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href'), link.classList.contains('tap')])).toEqual([
+    ['Người Làm', 'https://nguoi-lam.example', true],
+    ['Mã nguồn', 'https://kho.example/cho', true],
+  ])
+  unmount()
+  render(
+    <Footer tagline="Chợ." columns={[]}>
+      ©
+    </Footer>,
+  )
+  expect(screen.queryByText('Xây dựng bởi', { exact: false })).toBeNull()
+})
+
 test('the footer names each column, and breadcrumbs link every step but the page itself', () => {
   render(
     <>

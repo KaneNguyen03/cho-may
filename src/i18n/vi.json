@@ -1,6 +1,12 @@
 {
   "meta": {
-    "description": "Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền."
+    "description": "Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền.",
+    "home": {
+      "title": "Chợ Mây · Chợ trực tuyến của những gian hàng nhỏ",
+      "description": "Chợ Mây là một bản demo sàn thương mại điện tử: 48 sản phẩm thủ công và đặc sản từ 6 gian hàng nhỏ khắp ba miền. Thử ngay vai người mua, người bán hoặc quản trị chỉ bằng một lần chạm, không cần đăng ký."
+    },
+    "category": "{name} trên Chợ Mây, từ những gian hàng nhỏ khắp ba miền.",
+    "credits": "Tác giả, giấy phép và nguồn của từng bức ảnh trên Chợ Mây."
   },
   "shell": {
     "skip": "Bỏ qua đến nội dung chính",
@@ -25,6 +31,8 @@
     "shopProducts": "Sản phẩm của gian hàng",
     "shopOrders": "Đơn hàng cần giao",
     "fine": "© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật.",
+    "builtBy": "Xây dựng bởi",
+    "source": "Mã nguồn trên GitHub",
     "credits": "Nguồn ảnh và giấy phép",
     "photos": "Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ",
     "photoBy": "{subject} của",

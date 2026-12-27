@@ -14,6 +14,7 @@ import { isLocale } from '../../../../i18n/locales'
 import { templateCatalog, templateCatalogWith, templateReviewsWith, templateWordsWith, type Catalog, type Words } from '../../../../server/data'
 import type { CartLine } from '../../../../server/data/cart'
 import type { ReviewPage } from '../../../../server/data/reviews'
+import { publicPage } from '../../../../site'
 
 type Props = PageProps<'/[locale]/p/[slug]'>
 
@@ -40,10 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!locale) return {}
   const product = productIn(catalog, slug)
   if (!product || !words) return notFoundMetadata(locale)
-  return {
+  return publicPage(locale, `/p/${product.slug}`, {
     title: `${titleOf(product, locale)} · Chợ Mây`,
     description: (locale === 'en' && words.descriptionEn) || words.description,
-  }
+  })
 }
 
 async function WithItsRatings({ product, asked, own, children }: { product: string; asked: unknown; own: boolean; children: (rated?: ReviewPage) => ReactNode }) {

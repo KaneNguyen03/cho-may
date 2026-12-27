@@ -5,6 +5,7 @@ import { DemoPanel } from '../../features/demo/DemoPanel'
 import { PhotoCredits } from '../../features/home/PhotoCredits'
 import { dictionary } from '../../i18n/dictionaries'
 import { isLocale, locales } from '../../i18n/locales'
+import { builder, repositoryAddress, siteAddress } from '../../site'
 import { fonts } from '../../ui/fonts'
 import { Footer } from '../../ui/Footer'
 import { Header } from '../../ui/Header'
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
   const { locale } = await params
-  return isLocale(locale) ? { title: 'Chợ Mây', description: dictionary(locale).meta.description } : {}
+  return isLocale(locale) ? { metadataBase: new URL(siteAddress), title: 'Chợ Mây', description: dictionary(locale).meta.description } : {}
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <Footer
           tagline={text.tagline}
           credits={{ href: at('/credits'), label: text.credits }}
+          builtBy={{ label: text.builtBy, name: builder.name, site: builder.site, source: { href: repositoryAddress, label: text.source } }}
           columns={[
             {
               title: text.buyers,

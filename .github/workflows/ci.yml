@@ -139,3 +139,13 @@ jobs:
       - run: npm run db:seed
       - run: npm run build
       - run: npm run e2e
+        env:
+          CAPTURES: ${{ runner.temp }}/screens
+      # https://github.com/actions/upload-artifact/releases/tag/v7.0.2 is the commit below
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
+          retention-days: 3
