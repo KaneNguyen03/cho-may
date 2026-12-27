@@ -1,38 +1,9 @@
-import { createHash, createHmac, randomBytes } from 'node:crypto'
-import type { Browser, Page } from '@playwright/test'
-import { Client } from 'pg'
-import { madeUpSecrets } from '../playwright.config'
-import { anAddress, asAdmin, enter, expect, hydratedInTheShownPage, settled, suspend, suspendShown, test, toAdmin, toOrders, userRow } from './shop'
+import type { Page } from '@playwright/test'
+import { anAddress, asAdmin, enter, expect, hydratedInTheShownPage, secondBrowser, settled, suspend, suspendShown, test, toAdmin, toOrders, userRow } from './shop'
 
-const cookie = '__Host-cm_session'
 const shared = /public|s-maxage/
 const bar = (page: Page) => page.getByRole('complementary', { name: 'Bản demo' })
 const noError = async (page: Page) => expect(await page.locator('#__next_error__').count()).toBe(0)
-
-/**
- * A second browser in the sandbox of the first, signed in as one of its demo accounts. The site gives a sandbox one session at a time, so the test writes this one itself,
- * with a token sealed as src/server/auth/session.ts seals one, to see what a browser that is still signed in meets when its account is suspended.
- */
-async function secondBrowser(page: Page, browser: Browser, baseURL: string, role: 'buyer' | 'seller') {
-  const mine = (await page.context().cookies()).find((each) => each.name === cookie)?.value ?? ''
-  const sealed = `${randomBytes(32).toString('base64url')}.${Math.ceil(Date.now() / 1000) + 3_600}`
-  const token = `${sealed}.${createHmac('sha256', madeUpSecrets.IP_HASH_SECRET).update(`session:${sealed}`).digest('base64url')}`
-  const hashed = (value: string) => createHash('sha256').update(value).digest('hex')
-  const database = new Client({ connectionString: process.env.DATABASE_URL })
-  await database.connect()
-  try {
-    const made = await database.query(
-      'insert into sessions (token_hash, sandbox_id, user_id, expires_at) select $1, s.sandbox_id, u.id, s.expires_at from sessions s join users u on u.sandbox_id = s.sandbox_id and u.is_demo and u.role::text = $3 where s.token_hash = $2',
-      [hashed(token), hashed(mine), role],
-    )
-    expect(made.rowCount, 'a session beside the first, in the same sandbox').toBe(1)
-  } finally {
-    await database.end()
-  }
-  const context = await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-real-ip': anAddress() } })
-  await context.addCookies([{ name: cookie, value: token, url: baseURL, httpOnly: true, secure: true, sameSite: 'Lax' }])
-  return context.newPage()
-}
 
 test('an admin suspends the demo buyer: the buyer\'s own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again', async ({ page, browser, baseURL }) => {
   await asAdmin(page, '/users', 'Người dùng')

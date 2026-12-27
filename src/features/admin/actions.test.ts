@@ -1,6 +1,6 @@
 import { refresh } from 'next/cache'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { reactivateUser, suspendUser } from '../../server/data/users'
+import { reactivateUser, suspendUser, type UserAnswer } from '../../server/data/users'
 import { changeUser } from './actions'
 import { administers } from './mine'
 
@@ -57,7 +57,7 @@ test('a change hands on the actor of the session, the account and, for a suspens
   expect(refresh).toHaveBeenCalledTimes(3)
 })
 
-test.each([
+const refusals: [UserAnswer, string, number][] = [
   [{ refused: 'missing' }, 'missing', 1],
   [{ refused: 'self' }, 'self', 1],
   [{ refused: 'state' }, 'state', 1],
@@ -65,7 +65,9 @@ test.each([
   [{ refused: 'spent' }, 'spent', 1],
   [{ refused: 'invalid', fields: ['reason'] }, 'reason', 0],
   [{ refused: 'invalid', fields: ['user'] }, 'missing', 0],
-] as const)('an answer of %j is said as %j, with what was typed kept for the form', async (answer, said, read) => {
+]
+
+test.each(refusals)('an answer of %j is said as %j, with what was typed kept for the form', async (answer, said, read) => {
   vi.mocked(suspendUser).mockResolvedValue(answer)
   expect(await changeUser({}, sent({ do: 'suspend', user: 'u', reason: 'why' }))).toEqual({ refused: said, typed: { reason: 'why' } })
   expect(refresh).toHaveBeenCalledTimes(read)

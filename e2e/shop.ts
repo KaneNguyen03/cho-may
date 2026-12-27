@@ -1,5 +1,7 @@
-import { randomInt } from 'node:crypto'
-import { expect, test as base, type Page } from '@playwright/test'
+import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto'
+import { expect, test as base, type Browser, type Page } from '@playwright/test'
+import { Client } from 'pg'
+import { madeUpSecrets } from '../playwright.config'
 
 export const anAddress = () => `2001:db8:${randomInt(1, 0xffff).toString(16)}::1`
 
@@ -169,4 +171,29 @@ export async function suspend(page: Page, name: string, reason: string) {
   await dialog.getByRole('textbox', { name: 'Lý do khóa' }).fill(reason)
   await dialog.getByRole('button', { name: 'Khóa tài khoản', exact: true }).click()
   await expect(userRow(page, name).getByRole('status')).toHaveText('Đã khóa tài khoản. Người này đã bị đăng xuất.')
+}
+
+/**
+ * A second browser in the sandbox of the first, signed in as one of its demo accounts. The site gives a sandbox one session at a time, so the test writes this one itself,
+ * with a token sealed as src/server/auth/session.ts seals one, to see what a browser that is still signed in meets when its account is suspended.
+ */
+export async function secondBrowser(page: Page, browser: Browser, baseURL: string, role: 'buyer' | 'seller') {
+  const mine = (await page.context().cookies()).find((each) => each.name === '__Host-cm_session')?.value ?? ''
+  const sealed = `${randomBytes(32).toString('base64url')}.${Math.ceil(Date.now() / 1000) + 3_600}`
+  const token = `${sealed}.${createHmac('sha256', madeUpSecrets.IP_HASH_SECRET).update(`session:${sealed}`).digest('base64url')}`
+  const hashed = (value: string) => createHash('sha256').update(value).digest('hex')
+  const database = new Client({ connectionString: process.env.DATABASE_URL })
+  await database.connect()
+  try {
+    const made = await database.query(
+      'insert into sessions (token_hash, sandbox_id, user_id, expires_at) select $1, s.sandbox_id, u.id, s.expires_at from sessions s join users u on u.sandbox_id = s.sandbox_id and u.is_demo and u.role::text = $3 where s.token_hash = $2',
+      [hashed(token), hashed(mine), role],
+    )
+    expect(made.rowCount, 'a session beside the first, in the same sandbox').toBe(1)
+  } finally {
+    await database.end()
+  }
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-real-ip': anAddress() } })
+  await context.addCookies([{ name: '__Host-cm_session', value: token, url: baseURL, httpOnly: true, secure: true, sameSite: 'Lax' }])
+  return context.newPage()
 }
