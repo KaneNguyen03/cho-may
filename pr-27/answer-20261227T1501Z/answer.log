@@ -1,0 +1,63 @@
+Plan PR 21, part 1 of 2 (pull request #27). Host log of the builder's answer to the review at 65ee123
+(https://github.com/KaneNguyen03/cho-may/pull/27#issuecomment-8120984770), 2026-12-27. Final head 8d4a7bd.
+
+Every finding was checked before anything was changed. Everything on the host ran alone at nice 19 and ionice class 3.
+
+== Medium 1: the worst-case sandbox ==
+
+The test with every shop filled (6 x 20 products, 6 photograph rows), at the bounds the review read (12 shops, 20 checkouts):
+  host              bytesAtItsBound 1662976   alive 665 MB   with the ended 865 MB   87 %
+  GitHub Actions    bytesAtItsBound 1671168   alive 668 MB   with the ended 869 MB   87 %   (9db1e9d; integration failed on purpose)
+Megabytes are of a million bytes from here on.
+
+8 shops and 15 checkouts, the measure as it was (reclaiming off, the database pruning in place as it works):
+  host, two runs    1187840 and 1179648 bytes                 618 and 613 MB
+  GitHub Actions    1286144 bytes                             669 MB                        (490b13e)
+The same code, 9 % apart: the orders part read 631 to 639 kB on the host and 737 kB in GitHub Actions.
+
+With a snapshot held open for the whole run (begin isolation level repeatable read; select 1), nothing is reclaimed:
+  8 shops, 15 checkouts, 30 ratings    1769472 bytes    920 MB    92 %
+  8 shops, 12 checkouts, 30 ratings    1630208 bytes    848 MB    85 %
+  8 shops, 12 checkouts, 20 ratings    1597440 bytes    831 MB
+  8 shops, 12 checkouts, 15 ratings    1572864 bytes    818 MB
+  8 shops, 15 checkouts, 15 ratings    1728512 bytes    899 MB
+Final bounds (8 shops, 12 checkouts, 30 ratings), repeated:
+  host, three runs  1630208, 1638400, 1630208 bytes           848, 852, 848 MB
+  GitHub Actions    1630208 bytes                             848 MB                        (37a2832)
+The same sandbox without the held snapshot, one host run: 1097728 bytes, alive 439 MB, with the ended 571 MB, 57 %.
+The test fails at 900 MB.
+
+Neon's plans page, https://neon.com/docs/introduction/plans, read 2026-12-27: "Free plan users get 1 GB of Postgres storage per project";
+"The 1 GB limit is enforced on each branch"; "operations that need more space, such as inserts, updates, and index builds, fail until you
+free space or upgrade"; "Deletes, TRUNCATE, and dropping tables still work"; "None of these limits delete your data";
+"Free: No charge, up to 6 hours, limited to 1 GB of change history per project". The page does not define its GB.
+
+== Lows seen failing first ==
+
+Low 2, hideReview against writeReview of the same product, both held at a gate (moderation.test.ts):
+  before   { "failed": "error: deadlock detected" }
+  after    1 passed
+Low 3, two adds with the cart at seven lines, both held at a gate (cart.test.ts):
+  before   expected [ '{"quantity":1}', '{"quantity":1}' ] to deeply equal [ '{"quantity":1}', '{"refused":"lines"}' ]
+  after    passed; the three older tests that change a row "just before the write" now make their change before the add's transaction
+
+== Test files run on the host after the changes ==
+
+  tsc --noEmit                                              clean
+  src/server/data/moderation.test.ts                        33 passed
+  authz.matrix.test.ts and sandbox.test.ts, the new rows    11 passed
+  limits.test.ts, src/i18n, shops.test.ts, admin actions    85 passed
+  src/server/data/checkout.test.ts                          101 passed
+  src/server/data/cart.test.ts                              34 passed
+  limits, i18n, checkout, orders after the bound of 12      190 passed
+
+== Capture run ==
+
+See pr-27/live-20261227T1421Z: db:reset, build, 28 captures, nine read by eye, no defect seen.
+
+== GitHub Actions ==
+
+  9db1e9d   integration and planted-defects failed on purpose (the Medium, recorded)
+  490b13e   all 20 passed (2453 tests; 120 planted cases)
+  37a2832   all 20 passed; the exact measure printed 848 MB
+  8d4a7bd   the final head: see the pull request's description for the result and the five e2e passes
