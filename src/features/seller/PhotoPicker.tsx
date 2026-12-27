@@ -29,7 +29,7 @@ type PhotoPickerProps = {
 }
 
 const counted = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]))
-const said: Record<string, string> = { type: 'type', large: 'large', dimensions: 'large', full: 'full', limit: 'limit', nobody: 'nobody', role: 'nobody', missing: 'nobody', unavailable: 'unavailable', origin: 'unavailable', off: 'unavailable' }
+const said: Record<string, string> = { type: 'type', large: 'large', dimensions: 'large', full: 'full', limit: 'limit', busy: 'busy', nobody: 'nobody', role: 'nobody', missing: 'nobody', unavailable: 'unavailable', origin: 'unavailable', off: 'unavailable' }
 
 /**
  * Chooses photographs from the licensed library and, where a seller may upload, from the photographs they uploaded, and from nowhere else:

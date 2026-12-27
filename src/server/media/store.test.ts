@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { del, get, list, put } from '@vercel/blob'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { accepting, theStore } from './store'
+import { accepting, deadlines, theStore } from './store'
 
 vi.mock('@vercel/blob', () => ({ put: vi.fn(), get: vi.fn(), del: vi.fn(), list: vi.fn() }))
 
@@ -78,15 +78,17 @@ test('the Blob store is asked as a private store, by name, with a fixed type, an
   await store?.remove([name, 'not-ours'])
   await store?.remove(['not-ours'])
   expect(await store?.list()).toEqual([{ pathname: name, storedAt: uploadedAt }])
-  expect(vi.mocked(put).mock.calls).toEqual([[name, Buffer.from(picture), { access: 'private', contentType: 'image/webp' }]])
-  expect(vi.mocked(get).mock.calls).toEqual([[name, { access: 'private' }], [name, { access: 'private' }]])
-  expect(vi.mocked(del).mock.calls).toEqual([[[name]]])
+  const inTime = { abortSignal: expect.any(AbortSignal) }
+  expect(vi.mocked(put).mock.calls).toEqual([[name, Buffer.from(picture), { access: 'private', contentType: 'image/webp', ...inTime }]])
+  expect(vi.mocked(get).mock.calls).toEqual([[name, { access: 'private', ...inTime }], [name, { access: 'private', ...inTime }]])
+  expect(vi.mocked(del).mock.calls).toEqual([[[name], inTime]])
 })
 
 test('a listing of the Blob store stops after three pages, so one clean-up costs at most three operations', async () => {
   vi.mocked(list).mockResolvedValue({ blobs: [], hasMore: true, cursor: 'next' } as never)
   await theStore({ BLOB_STORE_ID: 'store_made_up' })?.list()
-  expect(vi.mocked(list).mock.calls).toEqual([[{ limit: 1_000 }], [{ limit: 1_000, cursor: 'next' }], [{ limit: 1_000, cursor: 'next' }]])
+  const inTime = { abortSignal: expect.any(AbortSignal) }
+  expect(vi.mocked(list).mock.calls).toEqual([[{ limit: 1_000, ...inTime }], [{ limit: 1_000, cursor: 'next', ...inTime }], [{ limit: 1_000, cursor: 'next', ...inTime }]])
 })
 
 test('a failure of the store is told by its kind alone, never by a message that could carry the address of the store', async () => {
@@ -104,4 +106,55 @@ test('a listing skips a file older than its folder remembers nothing of: a folde
   await store?.put(name, picture)
   utimesSync(join(folder, name), new Date(0), new Date(86_400_000))
   expect(await store?.list()).toEqual([{ pathname: name, storedAt: new Date(86_400_000) }])
+})
+
+test('every call to the Blob store carries a deadline: a store that never answers is given up at it, told by its kind alone, and retried no further', async () => {
+  const untilGivenUp = (signal?: AbortSignal) => new Promise<never>((_, reject) => (signal ? signal.addEventListener('abort', () => reject(signal.reason)) : reject(new Error('the call carried no deadline'))))
+  vi.mocked(put).mockImplementation((_, __, options) => untilGivenUp(options.abortSignal))
+  vi.mocked(get).mockImplementation((_, options) => untilGivenUp(options.abortSignal))
+  vi.mocked(del).mockImplementation((_, options) => untilGivenUp(options?.abortSignal))
+  vi.mocked(list).mockImplementation((options) => untilGivenUp(options?.abortSignal))
+  const before = { ...deadlines }
+  Object.assign(deadlines, { put: 40, read: 40, remove: 40, list: 40 })
+  const store = theStore({ BLOB_STORE_ID: 'store_made_up' })
+  const began = Date.now()
+  await expect(store?.put(aName(), picture)).rejects.toThrow(/^the photo store could not store a file: TimeoutError$/)
+  await expect(store?.read(aName())).rejects.toThrow(/^the photo store could not read a file: TimeoutError$/)
+  await expect(store?.remove([aName()])).rejects.toThrow(/^the photo store could not remove files: TimeoutError$/)
+  await expect(store?.list()).rejects.toThrow(/^the photo store could not list its files: TimeoutError$/)
+  expect(Date.now() - began).toBeLessThan(2_000)
+  Object.assign(deadlines, before)
+  expect(before, 'each deadline is well under the 30 and 10 seconds the two functions may run').toEqual({ put: 8_000, read: 5_000, remove: 8_000, list: 8_000 })
+})
+
+test('the SDK is told to try a failed call again twice, not ten times, unless the owner has set another number', () => {
+  vi.stubEnv('VERCEL_BLOB_RETRIES', undefined)
+  theStore({ BLOB_STORE_ID: 'store_made_up' })
+  expect(process.env.VERCEL_BLOB_RETRIES).toBe('2')
+  vi.stubEnv('VERCEL_BLOB_RETRIES', '0')
+  theStore({ BLOB_STORE_ID: 'store_made_up' })
+  expect(process.env.VERCEL_BLOB_RETRIES).toBe('0')
+  vi.unstubAllEnvs()
+})
+
+test('a removal of many names goes to the store two hundred at a time', async () => {
+  vi.mocked(del).mockResolvedValue(undefined)
+  await theStore({ BLOB_STORE_ID: 'store_made_up' })?.remove(Array.from({ length: 450 }, aName))
+  expect(vi.mocked(del).mock.calls.map(([names]) => names.length)).toEqual([200, 200, 50])
+})
+
+test.each([
+  [new (class BlobError extends Error {})('Vercel Blob: Failed to fetch blob: 403 Forbidden'), 'BlobError 403'],
+  [new (class BlobError extends Error {})('Vercel Blob: No blob credentials found. Pass a `token` option, set `BLOB_READ_WRITE_TOKEN`, or use `oidcToken`'), 'BlobError, no credentials'],
+  [new (class BlobError extends Error {})('Vercel Blob: Failed to fetch blob: 401 Unauthorized at https://made-up-store-id.private.blob.example/x'), 'BlobError 401'],
+  [new (class BlobStoreSuspendedError extends Error {})('Vercel Blob: This store has been suspended.'), 'BlobStoreSuspendedError'],
+])('a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: %s', async (thrown, kind) => {
+  vi.mocked(get).mockRejectedValue(thrown)
+  await expect(theStore({ BLOB_STORE_ID: 'store_made_up' })?.read(aName())).rejects.toThrow(new RegExp(`^the photo store could not read a file: ${kind}$`))
+})
+
+test.each(['off', 'OFF', 'Off', ' off ', 'off\n'])('UPLOADS=%j turns uploads off, and anything else leaves them to the store', (value) => {
+  expect(accepting({ UPLOAD_DIR: 'a-folder', UPLOADS: value })).toBe(false)
+  expect(accepting({ BLOB_STORE_ID: 'store_made_up', UPLOADS: value })).toBe(false)
+  expect([accepting({ UPLOAD_DIR: 'a-folder', UPLOADS: 'on' }), accepting({ UPLOAD_DIR: 'a-folder', UPLOADS: '' }), accepting({ UPLOAD_DIR: 'a-folder', UPLOADS: 'offline' })]).toEqual([true, true, true])
 })

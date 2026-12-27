@@ -5,13 +5,13 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { build, cases, named } from '../../../../evals/golden/uploads/make.mjs'
 import { getActor } from '../../../server/auth/actor'
-import { claimUpload, settleUpload } from '../../../server/data/uploads'
+import { attemptUpload, claimUpload, settleUpload } from '../../../server/data/uploads'
 import { bounds } from '../../../server/media/image'
 import { POST } from './route'
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
 vi.mock('../../../server/auth/actor', () => ({ getActor: vi.fn() }))
-vi.mock('../../../server/data/uploads', () => ({ claimUpload: vi.fn(), settleUpload: vi.fn(), removeQueuedFiles: vi.fn(), unheldFiles: vi.fn() }))
+vi.mock('../../../server/data/uploads', () => ({ attemptUpload: vi.fn(), claimUpload: vi.fn(), settleUpload: vi.fn(), removeQueuedFiles: vi.fn(), unheldFiles: vi.fn() }))
 
 type Case = { name: string; claims: { name: string; type: string }; made: unknown; expect: string | { width: number; height: number }; refusedWhile?: string }
 const golden: Case[] = cases
@@ -34,6 +34,7 @@ beforeEach(() => {
   pulled = 0
   vi.stubEnv('UPLOAD_DIR', folder)
   vi.mocked(getActor).mockReset().mockResolvedValue(seller)
+  vi.mocked(attemptUpload).mockReset().mockImplementation(async (actor) => (!actor ? { refused: 'nobody' } : actor.role === 'seller' ? {} : { refused: 'role' }))
   vi.mocked(claimUpload).mockReset().mockImplementation(async (actor) => {
     const upload = randomUUID()
     return { upload, pathname: `${actor?.sandboxId}/${upload}.webp` }
@@ -73,6 +74,15 @@ test.each([[undefined, 401, 'nobody'], [{ ...seller, role: 'buyer' as const }, 4
   const response = await POST(unread(10))
   expect([response.status, await response.json(), pulled]).toEqual([status, { refused }, 0])
   expect(claimUpload).not.toHaveBeenCalled()
+})
+
+test('a sandbox past its tries of the hour is answered 429 before a byte of the body is read, and every try of a seller is counted before the body', async () => {
+  vi.mocked(attemptUpload).mockResolvedValueOnce({ refused: 'busy' })
+  const refused = await POST(unread(10))
+  expect([refused.status, await refused.json(), pulled]).toEqual([429, { refused: 'busy' }, 0])
+  expect(claimUpload).not.toHaveBeenCalled()
+  await sent(new Uint8Array([1]))
+  expect(vi.mocked(attemptUpload).mock.calls).toEqual([[seller], [seller]])
 })
 
 test('a body that declares more than the bound is refused unread, and one that hides its length is read no further than the bound', async () => {

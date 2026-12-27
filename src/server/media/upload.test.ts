@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { cases, named } from '../../../evals/golden/uploads/make.mjs'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { limits, uploadsPerSandbox, withinLimit } from '../data/limits'
-import { claimUpload, pathnameOf, readUpload, settleUpload } from '../data/uploads'
+import { attemptUpload, claimUpload, pathnameOf, readUpload, settleUpload } from '../data/uploads'
 import { enterAs, readVisitor, type Actor } from '../data/users'
 import { migratedDatabase, noDatabase } from '../db/testing'
 import { kindOf } from './image'
@@ -86,7 +86,7 @@ describe.skipIf(noDatabase)('a photograph a seller sends, in a database that hol
     const seller = await enter()
     expect(await receive(seller, await named(name), store)).toEqual({ refused: refusal })
     expect([await uploadsOf(seller.sandboxId), await stored()]).toEqual([[], []])
-    expect(await dayCount(), 'only a file that reached the decoder is counted in the day').toBe(each.refusedWhile === 'decoding' ? 1 : 0)
+    expect(await dayCount(), 'a file that is not stored is not counted in the day').toBe(0)
   })
 
   test('with uploads off, or with no store, nothing is looked at and nothing is asked of the database', async () => {
@@ -139,9 +139,36 @@ describe.skipIf(noDatabase)('a photograph a seller sends, in a database that hol
     const failing = { ...store, put: () => Promise.reject(new Error('the photo store could not store a file: ENOSPC')) }
     expect(await receive(seller, photo, failing)).toEqual({ refused: 'unavailable' })
     expect(log.mock.calls).toEqual([['upload: the photo store could not store a file: ENOSPC']])
-    expect(await uploadsOf(seller.sandboxId)).toEqual([])
+    expect([await uploadsOf(seller.sandboxId), await dayCount()], 'the place and the count of the day are both given back').toEqual([[], 0])
     expect(await receive(seller, photo, store)).toHaveProperty('upload')
     expect((await uploadsOf(seller.sandboxId)).map((row) => row.place)).toEqual([1])
+  })
+
+  test('one sandbox cannot spend everyone\'s day: thirty files damaged inside, each refused in the decoder, leave the day\'s count at zero and every place free', async () => {
+    const [seller, other] = [await enter(), await enter()]
+    const damaged = await named('png-with-damaged-data')
+    for (let sent = 0; sent < 30; sent++) expect(await receive(seller, damaged, store)).toEqual({ refused: 'broken' })
+    expect([await uploadsOf(seller.sandboxId), await stored(), await dayCount()]).toEqual([[], [], 0])
+    expect(await receive(other, photo, store)).toHaveProperty('upload')
+  })
+
+  test('a sandbox tries thirty times an hour, counted before a byte is read, and another sandbox is not held up; a buyer and nobody are not counted', async () => {
+    const [seller, other, buyer] = [await enter(), await enter(), await enter('buyer')]
+    const tries = async () => (await rows<{ count: number }>(sql`select count from rate_limits where key = ${`uploadAttempt:${seller.sandboxId}`}`))[0]?.count ?? 0
+    for (let tried = 0; tried < limits.uploadAttempt.max; tried++) expect(await attemptUpload(seller, database.db)).toEqual({})
+    expect([await attemptUpload(seller, database.db), await attemptUpload(seller, database.db)]).toEqual([{ refused: 'busy' }, { refused: 'busy' }])
+    expect([await attemptUpload(other, database.db), await attemptUpload(buyer, database.db), await attemptUpload(undefined, database.db)]).toEqual([{}, { refused: 'role' }, { refused: 'nobody' }])
+    expect([await tries(), (await rows(sql`select 1 from rate_limits where key like 'uploadAttempt:%'`)).length]).toEqual([limits.uploadAttempt.max + 2, 2])
+  })
+
+  test('a claim left unfinished by a function that died is given up when its sandbox claims again two minutes later: its place, its count of the day, and its name queued for removal', async () => {
+    const seller = await enter()
+    const [died, inFlight] = [await claimUpload(seller, database.db), await claimUpload(seller, database.db)]
+    await database.db.execute(sql`update uploads set created_at = now() - interval '3 minutes' where id = ${died.upload}`)
+    const next = await claimUpload(seller, database.db)
+    expect((await uploadsOf(seller.sandboxId)).map((row) => [row.id, row.place])).toEqual([[next.upload, 1], [inFlight.upload, 2]])
+    expect(await dayCount()).toBe(2)
+    expect(await rows(sql`select pathname from upload_removals`)).toEqual([{ pathname: died.pathname }])
   })
 
   test('a claim is ended by its own seller only, once, and a stored photograph is never changed', async () => {

@@ -90,6 +90,7 @@ test.each([
   ['a-reason-nobody-wrote', 'Tệp này không dùng làm ảnh sản phẩm được. Hãy chọn một ảnh chụp khác.'],
   ['limit', 'Hôm nay chợ đã nhận đủ ảnh tải lên. Mời bạn chọn ảnh từ thư viện, hoặc thử lại vào ngày mai.'],
   ['role', 'Hãy chọn vai Người bán ở thanh phía trên, tải lại trang rồi thử lại.'],
+  ['busy', 'Bạn đã thử tải ảnh quá nhiều lần. Mời bạn chọn ảnh từ thư viện, hoặc thử lại sau một giờ.'],
   ['off', 'Chưa tải được ảnh lên. Mời bạn thử lại.'],
   [undefined, 'Chưa tải được ảnh lên. Mời bạn thử lại.'],
 ])('an upload refused as %j says why in plain words, as an alert, chooses nothing, and the button is ready again', async (refused, said) => {
