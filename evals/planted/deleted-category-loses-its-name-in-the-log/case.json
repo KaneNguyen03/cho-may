@@ -1,0 +1,12 @@
+{
+  "rule": "The line of the audit log of a deleted category keeps its name, because nothing else does (decision B134)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/categories.test.ts",
+    "-t",
+    "is deleted only when no product points at it"
+  ]
+}

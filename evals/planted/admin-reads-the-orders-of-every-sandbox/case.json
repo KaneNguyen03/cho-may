@@ -1,0 +1,12 @@
+{
+  "rule": "An admin reads the orders of their own sandbox only: every statement carries the sandbox of the actor (design §7.1; decision B136)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/orders.test.ts",
+    "-t",
+    "an admin reads every order of their own sandbox"
+  ]
+}

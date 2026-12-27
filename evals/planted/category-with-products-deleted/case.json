@@ -1,0 +1,12 @@
+{
+  "rule": "A category that a product points at is not deleted, whatever the state of that product (plan PR 21, part two; decision B134)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/categories.test.ts",
+    "-t",
+    "is deleted only when no product points at it"
+  ]
+}

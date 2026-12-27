@@ -1,0 +1,12 @@
+diff --git a/src/server/data/vouchers.ts b/src/server/data/vouchers.ts
+index f2cffea..2225900 100644
+--- a/src/server/data/vouchers.ts
++++ b/src/server/data/vouchers.ts
+@@ -105,7 +105,6 @@ export async function changeVoucher(actor: Actor | undefined, typed: unknown, db
+   const mine = eq(vouchers.sandboxId, actor.sandboxId)
+   return unlessRefused<VoucherAnswer, VoucherRefusal>(db, async (tx) => {
+     if (made) {
+-      await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for no key update`)
+       if ((await tx.$count(vouchers, and(mine, administering(actor)))) >= vouchersPerSandbox) throw new Refusal('full')
+       const [kept] = await tx.insert(vouchers).values({ sandboxId: actor.sandboxId, code: wanted.code, ...made }).onConflictDoNothing({ target: [vouchers.sandboxId, vouchers.code] }).returning({ id: vouchers.id })
+       if (!kept) throw new Refusal('taken')

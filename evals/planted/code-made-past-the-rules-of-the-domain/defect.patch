@@ -1,0 +1,12 @@
+diff --git a/src/server/data/vouchers.ts b/src/server/data/vouchers.ts
+index f2cffea..efd80ca 100644
+--- a/src/server/data/vouchers.ts
++++ b/src/server/data/vouchers.ts
+@@ -100,7 +100,6 @@ export async function changeVoucher(actor: Actor | undefined, typed: unknown, db
+   const wanted = asked.data
+   const made = wanted.do === 'create' && { kind: wanted.kind, value: wanted.value, maxDiscountVnd: wanted.maxDiscountVnd ?? null, minSpendVnd: wanted.minSpendVnd, usageLimit: wanted.usageLimit, startsAt: startOfTheDayInVietnam(wanted.starts), endsAt: startOfTheDayInVietnam(wanted.ends, 1) }
+   const fault = made && faultOf(made)
+-  if (fault) return { refused: 'invalid', fields: [fault === 'dates' ? 'ends' : fault] }
+   if (!(await withinLimit(db, 'admin', actor.sandboxId))) return { refused: 'limit' }
+   const mine = eq(vouchers.sandboxId, actor.sandboxId)
+   return unlessRefused<VoucherAnswer, VoucherRefusal>(db, async (tx) => {

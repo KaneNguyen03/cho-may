@@ -1,0 +1,12 @@
+{
+  "rule": "A new code is held to the rules of src/domain before anything is written: a code the pricing rules cannot price is never made (design §5.3; decision B135)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/vouchers.test.ts",
+    "-t",
+    "is refused by its field"
+  ]
+}

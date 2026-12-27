@@ -1,0 +1,12 @@
+{
+  "rule": "A code that was switched off is refused at checkout (plan PR 21, part two; design §5.3; decision B135)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/vouchers.test.ts",
+    "-t",
+    "switched off is refused at the next checkout"
+  ]
+}
