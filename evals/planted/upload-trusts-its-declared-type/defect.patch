@@ -1,0 +1,29 @@
+diff --git a/src/app/api/upload/route.ts b/src/app/api/upload/route.ts
+index 35be0f8..b98ffc3 100644
+--- a/src/app/api/upload/route.ts
++++ b/src/app/api/upload/route.ts
+@@ -50,7 +50,7 @@ export async function POST(request: Request) {
+     if (actor?.role !== 'seller') return refusal(actor ? 'role' : 'nobody')
+     const bytes = await bytesOf(request, bounds.bytes)
+     if (!bytes) return refusal('large')
+-    const { upload, refused } = await receive(actor, bytes)
++    const { upload, refused } = await receive(actor, bytes, undefined, request.headers.get('content-type') ?? '')
+     return upload ? Response.json({ upload, ...photo(upload) }, { status: 201, headers: { 'Cache-Control': 'no-store' } }) : refusal(refused ?? 'unavailable')
+   } catch (error) {
+     const cause = error instanceof Error ? (error.cause ?? error) : error
+diff --git a/src/server/media/upload.ts b/src/server/media/upload.ts
+index e385c30..9ca8cb0 100644
+--- a/src/server/media/upload.ts
++++ b/src/server/media/upload.ts
+@@ -13,9 +13,9 @@ const anHour = 3_600_000
+  * so decoding is bounded by the same quotas; and only the picture written again by this server reaches the store, under a name made here.
+  * A claim whose file was not stored is given back.
+  */
+-export async function receive(actor: Actor | undefined, bytes: Buffer, store: Store | undefined = theStore()): Promise<UploadAnswer> {
++export async function receive(actor: Actor | undefined, bytes: Buffer, store: Store | undefined = theStore(), declared = ''): Promise<UploadAnswer> {
+   if (!store || !accepting()) return { refused: 'off' }
+-  const unfit = await examine(bytes)
++  const unfit = /^image\/(jpeg|png|webp)$/.test(declared) ? undefined : await examine(bytes)
+   if (unfit) return { refused: unfit }
+   const { upload, pathname, refused } = await claimUpload(actor)
+   if (!upload || !pathname) return { refused }

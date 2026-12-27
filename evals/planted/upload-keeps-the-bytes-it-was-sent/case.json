@@ -1,0 +1,12 @@
+{
+  "rule": "Only the picture this server wrote again is stored: the bytes a stranger sent, and the EXIF in them, never are (plan PR 18; design §6.5)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/media/upload.test.ts",
+    "-t",
+    "is stored once, written again as WebP"
+  ]
+}

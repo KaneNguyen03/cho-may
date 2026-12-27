@@ -1,12 +1,12 @@
 diff --git a/src/app/api/cron/cleanup/route.ts b/src/app/api/cron/cleanup/route.ts
-index 356986d..93e343b 100644
+index eafa358..83788ba 100644
 --- a/src/app/api/cron/cleanup/route.ts
 +++ b/src/app/api/cron/cleanup/route.ts
-@@ -4,7 +4,6 @@ import { removeExpired } from '../../../../server/data/sandbox'
+@@ -5,7 +5,6 @@ import { sweep } from '../../../../server/media/upload'
  
  export async function GET(request: Request) {
    await connection()
 -  if (!sentWithTheSecret(request)) return new Response(null, { status: 401 })
    try {
-     return Response.json(await removeExpired())
-   } catch (error) {
+     const removed = await removeExpired()
+     return Response.json({ ...removed, ...(await sweep({ orphans: true })) })

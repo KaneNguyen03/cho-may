@@ -1,0 +1,13 @@
+diff --git a/src/server/data/uploads.ts b/src/server/data/uploads.ts
+index 84bb735..a298ca2 100644
+--- a/src/server/data/uploads.ts
++++ b/src/server/data/uploads.ts
+@@ -38,7 +38,7 @@ export async function claimUpload(actor: Actor | undefined, db: Database = getDb
+     const free = await tx.execute<{ place: number }>(sql`
+       select place from generate_series(1, ${uploadsPerSandbox}::int) place
+       where place not in (select ${uploads.place} from ${uploads} where ${uploads.sandboxId} = ${actor.sandboxId}) order by place limit 1`)
+-    if (!free.rows[0]) throw new Refusal('full')
++    if (!free.rows[0]) free.rows.push({ place: 6 })
+     if (!(await withinLimit(tx, 'uploadOverall', 'everyone'))) throw new Refusal('limit')
+     const upload = randomUUID()
+     const pathname = pathnameOf(actor.sandboxId, upload)

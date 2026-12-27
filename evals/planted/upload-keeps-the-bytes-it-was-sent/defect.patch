@@ -1,0 +1,13 @@
+diff --git a/src/server/media/upload.ts b/src/server/media/upload.ts
+index e385c30..751afe2 100644
+--- a/src/server/media/upload.ts
++++ b/src/server/media/upload.ts
+@@ -25,7 +25,7 @@ export async function receive(actor: Actor | undefined, bytes: Buffer, store: St
+     return { refused: photo.refused }
+   }
+   try {
+-    await store.put(pathname, photo.bytes)
++    await store.put(pathname, bytes)
+   } catch (error) {
+     console.error(`upload: ${error instanceof Error ? error.message : error}`)
+     await settleUpload(actor, { upload })
