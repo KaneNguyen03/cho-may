@@ -398,7 +398,8 @@
       "limit": "Phiên chợ này đã gửi quá nhiều đánh giá trong giờ này. Mời bạn thử lại sau.",
       "unsure": "Chưa nhận được trả lời, nên chưa biết đánh giá đã được lưu hay chưa. Hãy tải lại trang để xem."
     },
-    "paidOnDelivery": "Đã trả {amount} bằng tiền mặt khi nhận hàng."
+    "paidOnDelivery": "Đã trả {amount} bằng tiền mặt khi nhận hàng.",
+    "rateDone": "Đã lưu đánh giá của bạn cho {name}."
   },
   "seller": {
     "title": "Khu người bán",

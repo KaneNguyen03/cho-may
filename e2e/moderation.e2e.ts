@@ -71,7 +71,7 @@ test('the loop in one sandbox: the seller lists a product, the admin approves it
   await hydratedInTheShownPage(page, 'form')
   for (const [button, said] of [['Xác nhận đơn', 'Đã xác nhận đơn.'], ['Đánh dấu đã gửi hàng', 'Đã đánh dấu đơn đang giao.'], ['Đánh dấu đã giao', 'Đã đánh dấu đơn đã giao.']]) {
     await whatNext(page).getByRole('button', { name: button }).click()
-    await expect(whatNext(page).getByRole('status').filter({ hasText: said })).toBeVisible()
+    await expect(whatNext(page).getByRole('status')).toHaveText(said)
   }
 
   await as(page, 'Người mua')

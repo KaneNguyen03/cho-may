@@ -398,7 +398,8 @@
       "limit": "This demo has sent too many ratings this hour. Please try again later.",
       "unsure": "No answer came back, so it is not known whether the rating was kept. Reload the page to see."
     },
-    "paidOnDelivery": "Paid {amount} in cash on delivery."
+    "paidOnDelivery": "Paid {amount} in cash on delivery.",
+    "rateDone": "Your rating of {name} is kept."
   },
   "seller": {
     "title": "Seller area",
