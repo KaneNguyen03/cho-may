@@ -1,0 +1,12 @@
+capture run of plan PR 21, part two, answer to the review, on the build host, 2026-12-27T19:16:47Z
+tree: 562a5e5, nothing uncommitted (0 changed files)
+ 19:16:48 up 31 days,  9:37,  3 users,  load average: 9.89, 12.07, 14.11
+  reviews: 43
+  audit_log: 4
+build exit 0 at 19:34:09, load 9.52
+phone captures start 19:34:19, load 9.60
+phone exit 0 at 19:35:04, load 12.43
+desktop captures start 19:36:35, load 11.37
+desktop exit 0 at 19:37:01, load 11.19
+read by eye: eight of the ten phone captures (all but admin-categories and admin-voucher-form, which are the same pages before a press) and two of the ten desktop ones (admin-voucher-form-refused, admin-categories-added).
+note: the desktop pass was started at a 1-minute load of 11.4, over the 10 the task set; the phone pass and the build were started under it.
