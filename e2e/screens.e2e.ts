@@ -163,7 +163,7 @@ test('the screens of the upload control, each at this size', async ({ page }, { 
   await capture('upload-in-the-product-list')
 })
 
-test('the screens of the seller\'s orders and of ratings, each at this size', async ({ page }, { project }) => {
+test('the screens of the seller\'s orders, each at this size', async ({ page }, { project }) => {
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
   const capture = captureWith(page, `${project.name}-${width}x${height}`)
   await asSeller(page, '/orders', 'Đơn hàng của gian hàng')
@@ -193,7 +193,11 @@ test('the screens of the seller\'s orders and of ratings, each at this size', as
   await capture('seller-order-delivered')
   await toSeller(page)
   await capture('seller-home-with-orders')
+})
 
+test('the screens of a rating, each at this size', async ({ page }, { project }) => {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 }
+  const capture = captureWith(page, `${project.name}-${width}x${height}`)
   await page.goto('/vi/credits')
   await enter(page, 'Người mua')
   await toOrders(page)
