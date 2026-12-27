@@ -186,7 +186,7 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     expect(await showOrHide(sellerB, { product: cup, shown: false }, database.db)).toEqual({ refused: 'missing' })
     expect(await deleteProduct(sellerB, { product: cup }, database.db)).toEqual({ refused: 'missing' })
     expect((await readProducts(sellerB, {}, database.db)).products.map((product) => product.slug)).not.toContain(cup)
-    expect((await readProducts(sellerB, {}, database.db)).products).toHaveLength(7)
+    expect((await readProducts(sellerB, {}, database.db)).products).toHaveLength(8)
     expect(await everyRowOf(sellerA.sandboxId)).toEqual(before)
     expect((await create(sellerB)).status).toBe('pending')
     expect((await readProducts(sellerA, {}, database.db)).counts).toEqual({ active: 12 })

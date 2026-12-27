@@ -136,7 +136,7 @@ const outsideTheDataLayer = {
 const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43, audit_log: 4 }
+const copied = { users: 8, shops: 6, categories: 8, products: 51, product_images: 51, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43, audit_log: 4 }
 const seeded = { ...copied, sessions: 0, cart_items: 0, voucher_redemptions: 0, uploads: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
@@ -262,7 +262,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await readCatalog(database.db, templateId)).toEqual(before.template)
     expect(await searchProducts(database.db, theirs.id, 'cua rieng toi')).toEqual([])
     expect(await searchProducts(database.db, templateId, 'cua rieng toi')).toEqual([])
-    expect(await searchProducts(database.db, mine.id, 'cua rieng toi')).toHaveLength(seeded.products)
+    expect(await searchProducts(database.db, mine.id, 'cua rieng toi')).toHaveLength(before.template.products.length)
   })
 
   test('a row that points into another sandbox is refused', async () => {

@@ -12,10 +12,10 @@ import { template, templateId, templateOf, walletVnd } from './template.mjs'
 
 const ids = (rows: { id: string }[]) => new Set(rows.map((row) => row.id))
 
-test('holds 8 categories, 6 shops, 48 products and one sandbox, the template', () => {
+test('holds 8 categories, 6 shops, 48 products on sale, three more that wait for an admin, and one sandbox, the template', () => {
   expect(template.categories).toHaveLength(8)
   expect(template.shops).toHaveLength(6)
-  expect(template.products).toHaveLength(48)
+  expect(Object.fromEntries(Map.groupBy(template.products, (product) => product.status).entries().map(([status, held]) => [status, held.length]))).toEqual({ active: 48, pending: 3 })
   expect(template.sandboxes).toEqual([expect.objectContaining({ id: templateId, is_template: true, expires_at: null })])
 })
 
@@ -49,13 +49,14 @@ test('puts every product in a shop and a category of the template, and uses ever
   expect(new Set(template.products.map((product) => product.category_id))).toEqual(categories)
 })
 
-test('gives every product a photograph of its own, cut to both sizes and credited', () => {
+test('gives every product on sale a photograph of its own, cut to both sizes and credited, and every product that waits one of those', () => {
   expect(new Set(template.product_images.map((image) => image.product_id))).toEqual(ids(template.products))
   for (const image of template.product_images)
     for (const side of [400, 800])
       expect(existsSync(new URL(`../public/catalog/${image.path}-${side}.webp`, import.meta.url)), image.path).toBe(true)
+  const onSale = ids(template.products.filter((product) => product.status === 'active'))
+  expect(template.product_images.filter((image) => onSale.has(image.product_id)).map((image) => image.path).sort()).toEqual(photos.map((credit) => credit.photo).sort())
   expect(new Set(template.product_images.map((image) => image.path)).size).toBe(48)
-  expect(template.product_images.map((image) => image.path).sort()).toEqual(photos.map((credit) => credit.photo).sort())
 })
 
 test('puts every shop and every category on at least four products', () => {

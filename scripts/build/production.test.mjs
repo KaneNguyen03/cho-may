@@ -65,7 +65,7 @@ describe.skipIf(noDatabase)('the production build against a database', () => {
     const { lines, log } = recorder()
     await prepare(env, { log })
     await prepare(env, { log })
-    const written = 'template written: sandboxes 1, users 8, shops 6, categories 8, products 48, product_images 48, addresses 2, wallet_entries 2, vouchers 5, checkouts 29, orders 29, order_items 49, order_events 105, reviews 43, audit_log 4'
+    const written = 'template written: sandboxes 1, users 8, shops 6, categories 8, products 51, product_images 51, addresses 2, wallet_entries 2, vouchers 5, checkouts 29, orders 29, order_items 49, order_events 105, reviews 43, audit_log 4'
     expect(lines).toEqual(['migrations applied', written, 'migrations applied', written])
   })
 })
