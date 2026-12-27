@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { and, asc, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
@@ -8,6 +9,7 @@ import { fold } from '../../domain/text'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { categories, orderItems, productImages, products, sandboxes, shops, uploads } from '../db/schema'
+import { administering, longestDetail, record } from './audit'
 import { mostInStock, photosPerProduct, productsPerShop, uploadsPerSandbox, withinLimit } from './limits'
 import { Refusal, unlessRefused } from './sandbox'
 import { fieldsOf, fromLibrary, library, line, longest, selling, underANewSlug } from './shops'
@@ -297,5 +299,119 @@ export async function deleteProduct(actor: Actor | undefined, typed: unknown, db
     if (before.status !== 'hidden' && !canProductTransition(before.status, 'hidden', 'seller')) throw new Refusal('ordered')
     await tx.update(products).set({ status: 'hidden' }).where(theProduct(actor, before.id))
     return { product, status: 'hidden', hidden: true }
+  })
+}
+
+export const queueToAPage = 10
+export type ModerationRefusal = 'invalid' | 'missing' | 'limit' | 'state' | 'changed' | 'spent'
+export type ModerationAnswer = { product?: string; status?: ProductStatus; refused?: ModerationRefusal; fields?: string[] }
+
+const queued = z.object({ status: z.enum(productStatuses).optional(), page: z.number().int().min(1).max(1_000).optional() })
+const seen = z.string().max(64)
+const verdict = z.discriminatedUnion('to', [
+  z.object({ product: slug, seen, to: z.literal('active') }),
+  z.object({ product: slug, seen, to: z.literal('rejected'), reason: line(longestDetail) }),
+])
+
+type Reviewed = { title: string; description: string; category: string; priceVnd: number; dealPriceVnd: number | null; photos: string[] }
+
+/**
+ * The mark of a product as a review page showed it: what an admin judges, which is its words, its category, its prices and its photographs. A form hands it back, and it is only ever compared,
+ * so a verdict is given on what was read and never on what a seller wrote in the meantime. Stock is no part of it: orders move it all day.
+ */
+export const reviewedAs = ({ title, description, category, priceVnd, dealPriceVnd, photos }: Reviewed) =>
+  createHash('sha256').update(JSON.stringify([title, description, category, priceVnd, dealPriceVnd, photos])).digest('base64url')
+
+const inReview = (db: Database, actor: Actor, product: string) =>
+  db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      title: products.title,
+      description: products.description,
+      status: products.status,
+      rejectionReason: products.rejectionReason,
+      priceVnd: products.priceVnd,
+      dealPriceVnd: products.dealPriceVnd,
+      stock: products.stock,
+      category: categories.slug,
+      categoryVi: categories.nameVi,
+      categoryEn: categories.nameEn,
+      shop: shops.slug,
+      shopName: shops.name,
+      shopStatus: shops.status,
+    })
+    .from(products)
+    .innerJoin(shops, ofItsShop)
+    .innerJoin(categories, and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId)))
+    .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.slug, product), administering(actor)))
+
+const photosOf = (db: Database, sandboxId: string, id: string) =>
+  db.select({ photo: productImages.path, alt: productImages.alt }).from(productImages).where(and(eq(productImages.sandboxId, sandboxId), eq(productImages.productId, id))).orderBy(asc(productImages.position))
+
+/**
+ * A page of the products of the actor's own sandbox in one state, ten to a page, and how many it holds in each state: those that wait for a verdict by default, the longest wait first; any other state newest first.
+ * A page past the last is the last. Anyone who is not an admin of that sandbox is answered "missing".
+ */
+export async function readQueue(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
+  const wanted = queued.safeParse(typed)
+  if (actor?.role !== 'admin' || !wanted.success) return { products: [], counts: {} as Partial<Record<ProductStatus, number>>, status: 'pending' as ProductStatus, page: 1, pages: 1, refused: 'missing' as const }
+  const { status = 'pending', page = 1 } = wanted.data
+  const mine = and(eq(products.sandboxId, actor.sandboxId), administering(actor))
+  const held = await db.select({ status: products.status, held: count() }).from(products).where(mine).groupBy(products.status)
+  const counts: Partial<Record<ProductStatus, number>> = Object.fromEntries(held.map((each) => [each.status, each.held]))
+  const pages = Math.max(1, Math.ceil((counts[status] ?? 0) / queueToAPage))
+  const at = Math.min(page, pages)
+  const shown = await db
+    .select({ slug: products.slug, title: products.title, status: products.status, rejectionReason: products.rejectionReason, priceVnd: products.priceVnd, dealPriceVnd: products.dealPriceVnd, shopName: shops.name, photo: productImages.path, alt: productImages.alt })
+    .from(products)
+    .innerJoin(shops, ofItsShop)
+    .leftJoin(productImages, and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id), eq(productImages.position, 0)))
+    .where(and(mine, eq(products.status, status)))
+    .orderBy(status === 'pending' ? asc(products.createdAt) : desc(products.createdAt), asc(products.id))
+    .limit(queueToAPage)
+    .offset((at - 1) * queueToAPage)
+  return { products: shown, counts, status, page: at, pages }
+}
+
+/**
+ * One product of the actor's own sandbox as an admin judges it: its words, prices, category, shop and every photograph, the verdicts src/domain allows from where it stands, and the mark of what is shown.
+ * A product of another sandbox, one that does not exist and one asked for by anyone who is not an admin of that sandbox are all missing.
+ */
+export async function readForReview(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
+  const wanted = named.safeParse(typed)
+  if (actor?.role !== 'admin' || !wanted.success) return { refused: 'missing' as const }
+  const [found] = await inReview(db, actor, wanted.data.product)
+  if (!found) return { refused: 'missing' as const }
+  const { id, ...product } = found
+  const photos = await photosOf(db, actor.sandboxId, id)
+  const moves = (['active', 'rejected'] as const).filter((to) => canProductTransition(product.status, to, 'admin'))
+  return { product: { ...product, photos, moves, seen: reviewedAs({ ...product, photos: photos.map((each) => each.photo) }) } }
+}
+
+/**
+ * The one way an admin moves a product of their own sandbox: approve one that waits, reject it with a reason, or take one that is on sale down with a reason. Whether a move may be made from where the product stands
+ * is src/domain's to say, and nothing else decides it. One transaction: the sandbox, shared, then the product's row, as its seller's own change and a checkout lock it, so of a verdict and a seller's edit one waits for the other;
+ * then the verdict is compared with the mark of the page it was given on, and a product that was changed since is refused as "changed". The line of the audit log is written in the same transaction.
+ * A rejected product keeps the reason for its seller. To anyone who is not an admin of that sandbox every product is "missing".
+ */
+export async function moveProduct(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<ModerationAnswer> {
+  if (actor?.role !== 'admin') return { refused: 'missing' }
+  const asked = verdict.safeParse(typed)
+  if (!asked.success) return { refused: 'invalid', fields: fieldsOf(asked.error) }
+  if (!(await withinLimit(db, 'admin', actor.sandboxId))) return { refused: 'limit' }
+  const { product, to } = asked.data
+  const reason = asked.data.to === 'rejected' ? asked.data.reason : null
+  return unlessRefused<ModerationAnswer, ModerationRefusal>(db, async (tx) => {
+    await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+    const [found] = await inReview(tx, actor, product).for('no key update', { of: products })
+    if (!found) throw new Refusal('missing')
+    if (!canProductTransition(found.status, to, 'admin')) throw new Refusal('state')
+    const photos = await photosOf(tx, actor.sandboxId, found.id)
+    if (reviewedAs({ ...found, photos: photos.map((each) => each.photo) }) !== asked.data.seen) throw new Refusal('changed')
+    const action = to === 'active' ? 'product_approved' : found.status === 'active' ? 'product_taken_down' : 'product_rejected'
+    await record(tx, actor, { action, targetType: 'product', targetId: found.id, detail: reason })
+    await tx.update(products).set({ status: to, rejectionReason: reason }).where(theProduct(actor, found.id))
+    return { product, status: to }
   })
 }
