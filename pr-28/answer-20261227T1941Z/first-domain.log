@@ -1,0 +1,70 @@
+   × " 2027-01-01" is a day of the calendar from 2000 to 2099: false 0ms
+   × "hôm nay" is a day of the calendar from 2000 to 2099: false 5ms
+   × "" is a day of the calendar from 2000 to 2099: false 0ms
+   × 20270101 is a day of the calendar from 2000 to 2099: false 0ms
+   × null is a day of the calendar from 2000 to 2099: false 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/domain/voucher.test.ts > a new code with {"startsAt":"0000-01-01T00:00:00.000Z"} has the fault "dates"
+ FAIL  src/domain/voucher.test.ts > a new code with {"startsAt":"1999-12-30T23:59:59.000Z"} has the fault "dates"
+ FAIL  src/domain/voucher.test.ts > a new code with {"endsAt":"2100-01-02T00:00:01.000Z"} has the fault "dates"
+ FAIL  src/domain/voucher.test.ts > a new code with {"endsAt":"9999-12-31T00:00:00.000Z"} has the fault "dates"
+AssertionError: expected null to be 'dates' // Object.is equality
+
+- Expected:
+"dates"
+
++ Received:
+null
+
+ ❯ src/domain/voucher.test.ts:144:62
+    142|   [{ endsAt: new Date('9999-12-31T00:00:00Z') }, 'dates'],
+    143| ])('a new code with %j has the fault %j', (changed, fault) => {
+    144|   expect(faultOf({ ...tenPerCent, ...(changed as object) })).toBe(faul…
+       |                                                              ^
+    145| })
+    146|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/domain/voucher.test.ts > "2027-02-28" is a day of the calendar from 2000 to 2099: true
+ FAIL  src/domain/voucher.test.ts > "2028-02-29" is a day of the calendar from 2000 to 2099: true
+ FAIL  src/domain/voucher.test.ts > undefined is a day of the calendar from 2000 to 2099: true
+ FAIL  src/domain/voucher.test.ts > undefined is a day of the calendar from 2000 to 2099: true
+ FAIL  src/domain/voucher.test.ts > "2027-02-29" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-02-30" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-04-31" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-13-01" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-00-10" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-01-00" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "1999-12-31" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2100-01-01" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "0000-01-01" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "0001-01-01" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "9999-12-31" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-1-1" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "2027-01-01T00:00" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > " 2027-01-01" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "hôm nay" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > "" is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > 20270101 is a day of the calendar from 2000 to 2099: false
+ FAIL  src/domain/voucher.test.ts > null is a day of the calendar from 2000 to 2099: false
+TypeError: isADay is not a function
+ ❯ src/domain/voucher.test.ts:183:10
+    181|   [null, false],
+    182| ])('%j is a day of the calendar from 2000 to 2099: %j', (typed, real) …
+    183|   expect(isADay(typed)).toBe(real)
+       |          ^
+    184| })
+    185|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  26 failed | 39 passed (65)
+   Start at  18:36:18
+   Duration  8.84s (transform 68%, tests 15%, worker 10%, import 6%)
+
+exit 1

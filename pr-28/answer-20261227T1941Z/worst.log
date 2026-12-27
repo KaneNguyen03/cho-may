@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr21-moderation
+
+ ↓ src/server/data/sandbox.test.ts > every function of every file in the data layer is tried from another sandbox, or named with the reason it is not
+ ↓ src/server/data/sandbox.test.ts > src/server/auth, which lint keeps away from the database, holds only functions named here with what they do instead
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a copy has the counts, the ids and the rows of the template, with its times moved up to now, and lives 24 hours
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the reads answer for a new sandbox as they answer for the template
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readHome, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readCatalog, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readWords, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > search.searchProducts, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > search.searchWithinLimit, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > reviews.readReviews, called as an actor of another sandbox, gets the rows of that sandbox and of no other
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readHome cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readCatalog cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > catalog.readWords cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > search.searchProducts cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > search.searchWithinLimit cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > reviews.readReviews cannot reach a sandbox that has expired
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > what a visitor changes is seen in their sandbox only, never in another one or in the template
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a row that points into another sandbox is refused
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > clean-up removes the expired sandboxes with their rows and the counters of windows long over, and nothing else
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the template cannot be given an end, so clean-up can never take it
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making, changing, expiring and removing sandboxes leaves every row of the template as it was
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > making a sandbox removes the expired ones first
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > a sixth sandbox from one address within the hour is refused, and another address still gets one
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > five made and ended within the hour leave no sixth for that address, whose places are all free
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an address holds at most five places at once, however many hours pass, and gets one back when one of its sandboxes ends
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > an attempt that is refused spends none of the address's five and none of the hour's 120
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > sandbox 121 of the hour is refused whoever asks, and an address over its own limit does not use up the hour
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the demo is full at 400 alive, two visitors racing for the last place get one, and a place comes back when one expires, so the table never holds more sandboxes than may be alive
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > the address is stored nowhere, only its keyed hash
+ ↓ src/server/data/sandbox.test.ts > sandboxes, in a database that holds the template > no sandbox is made without IP_HASH_SECRET, and none without a template
+sandbox at its bound: {"checkouts":12,"linesInACart":8,"ratings":30,"adminActions":60,"rowsOfOrders":634,"bytesOfANewSandbox":204800,"bytesItsShopsAdd":245760,"bytesOfItsOrders":1171456,"bytesOfItsRejections":262144,"bytesAtItsBound":1884160,"productsOfItsShops":99,"sandboxes":400,"megabytes":754,"ofTheFreeGigabyte":"75 %"}
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 31 skipped (32)
+   Start at  18:41:17
+   Duration  128.75s (tests 69%, import 25%, transform 6%)
+

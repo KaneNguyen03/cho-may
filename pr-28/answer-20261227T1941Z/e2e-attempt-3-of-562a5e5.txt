@@ -1,0 +1,23 @@
+1203:  1) [desktop] › e2e/moderation.e2e.ts:36:1 › the loop in one sandbox: the seller lists a product, the admin approves it and makes a code, the buyer buys it with that code, the seller ships it, the buyer rates it; then the admin hi
+1204-
+1205-    TimeoutError: page.goto: Timeout 30000ms exceeded.
+1206-    Call log:
+1207-      - navigating to "http://127.0.0.1:3187/vi/credits", waiting until "load"
+1208-
+1209-
+1210-       6 |
+1211-       7 | async function as(page: Page, role: 'Người mua' | 'Người bán' | 'Quản trị') {
+1212-    >  8 |   await page.goto('/vi/credits')
+1213-         |              ^
+1214-       9 |   await hydrated(page, 'aside form')
+1215-      10 |   const pressed = await page.getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: role, exact: true }).getAttribute('aria-pressed')
+1216-      11 |   if (pressed !== 'true') await enter(page, role)
+1217-        at as (/home/runner/work/cho-may/cho-may/e2e/moderation.e2e.ts:8:14)
+1218-        at /home/runner/work/cho-may/cho-may/e2e/moderation.e2e.ts:65:9
+1219-
+1220-    Error Context: node_modules/.cache/e2e/moderation.e2e.ts-the-loop-4e0e5--and-takes-the-product-down-desktop/error-context.md
+1221-
+1222-  1 failed
+1223-    [desktop] › e2e/moderation.e2e.ts:36:1 › the loop in one sandbox: the seller lists a product, the admin approves it and makes a code, the buyer buys it with that code, the seller ships it, the buyer rates it; then the admin hid
+1224-  18 skipped
+1225-  89 passed (4.3m)

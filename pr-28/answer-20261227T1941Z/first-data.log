@@ -1,0 +1,70 @@
++   "code": "TET2027",
+  }
+
+ ❯ src/server/data/vouchers.test.ts:105:64
+    103|     const { sandboxId, admin } = await market()
+    104|     const before = await everyRowOf(sandboxId)
+    105|     expect(await change(admin, { ...tenPerCent, ...changed })).toEqual…
+       |                                                                ^
+    106|     expect(await everyRowOf(sandboxId)).toEqual(before)
+    107|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/server/data/vouchers.test.ts > an admin and the codes of their sandbox, in a database that holds the template > a new code with {"starts":"0000-01-01"} is refused by its field "starts", and nothing is written
+Error: Failed query: insert into "vouchers" ("sandbox_id", "id", "code", "kind", "value", "max_discount_vnd", "min_spend_vnd", "starts_at", "ends_at", "usage_limit", "used_count", "active") values ($1, default, $2, $3, $4, $5, $6, $7, $8, $9, default, default) on conflict ("sandbox_id","code") do nothing returning "id"
+params: 62188e9f-5cf6-4515-a1e3-45f1b099cdc4,TET2027,percent,10,15000,100000,-000001-12-31T17:00:00.000Z,2026-12-28T17:00:00.000Z,2
+ ❯ NodePgPreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:11
+ ❯ node_modules/src/node-postgres/session.ts:154:19
+ ❯ src/server/data/vouchers.ts:110:22
+
+ ❯ NodePgSession.transaction node_modules/src/node-postgres/session.ts:259:19
+ ❯ unlessRefused src/server/data/sandbox.ts:74:12
+ ❯ src/server/data/vouchers.test.ts:105:12
+
+Caused by: error: invalid input syntax for type timestamp with time zone: "-000001-12-31T17:00:00.000Z"
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ node_modules/drizzle-orm/node-postgres/session.js:124:18
+ ❯ NodePgPreparedQuery.queryWithCache node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ node_modules/drizzle-orm/node-postgres/session.js:117:22
+ ❯ src/server/data/vouchers.ts:110:22
+ ❯ NodePgSession.transaction node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ unlessRefused src/server/data/sandbox.ts:74:12
+ ❯ src/server/data/vouchers.test.ts:105:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 188, severity: 'ERROR', code: '22007', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'unnamed portal parameter $7 = '...'', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'datetime.c', routine: 'DateTimeParseError' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/server/data/vouchers.test.ts > an admin and the codes of their sandbox, in a database that holds the template > a new code with {"starts":"0001-01-01"} is refused by its field "starts", and nothing is written
+Error: Failed query: insert into "vouchers" ("sandbox_id", "id", "code", "kind", "value", "max_discount_vnd", "min_spend_vnd", "starts_at", "ends_at", "usage_limit", "used_count", "active") values ($1, default, $2, $3, $4, $5, $6, $7, $8, $9, default, default) on conflict ("sandbox_id","code") do nothing returning "id"
+params: 214f3c20-57ad-4b8d-8d2d-311b38948330,TET2027,percent,10,15000,100000,0000-12-31T17:00:00.000Z,2026-12-28T17:00:00.000Z,2
+ ❯ NodePgPreparedQuery.queryWithCache node_modules/src/pg-core/session.ts:73:11
+ ❯ node_modules/src/node-postgres/session.ts:154:19
+ ❯ src/server/data/vouchers.ts:110:22
+
+ ❯ NodePgSession.transaction node_modules/src/node-postgres/session.ts:259:19
+ ❯ unlessRefused src/server/data/sandbox.ts:74:12
+ ❯ src/server/data/vouchers.test.ts:105:12
+
+Caused by: error: date/time field value out of range: "0000-12-31T17:00:00.000Z"
+ ❯ node_modules/pg/lib/client.js:694:17
+ ❯ node_modules/drizzle-orm/node-postgres/session.js:124:18
+ ❯ NodePgPreparedQuery.queryWithCache node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ node_modules/drizzle-orm/node-postgres/session.js:117:22
+ ❯ src/server/data/vouchers.ts:110:22
+ ❯ NodePgSession.transaction node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ unlessRefused src/server/data/sandbox.ts:74:12
+ ❯ src/server/data/vouchers.test.ts:105:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 165, severity: 'ERROR', code: '22008', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: 'unnamed portal parameter $7 = '...'', schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'datetime.c', routine: 'DateTimeParseError' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 17 passed | 5 skipped (29)
+   Start at  18:36:48
+   Duration  161.88s (tests 51%, import 40%, transform 9%)
+
+exit 1

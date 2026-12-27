@@ -1,0 +1,24 @@
+Host log of the answer to the review of pull request #28 (plan PR 21, part two), build host, 2026-12-27, 18:32 to about 20:00 UTC.
+Host rules: single test files at the lowest priority; no full suite, no planted replay, no guard but the secrets guard. Load 9 to 21 throughout.
+
+== Seen failing first, before the fix (first-domain.log, first-data.log) ==
+src/domain/voucher.test.ts: 26 new tests failed: faultOf took a first instant in the year 0 and in 1999 and a last one in 2100 and 9999; isADay did not exist.
+src/server/data/vouchers.test.ts -t 'is refused by its field': 7 failed, 17 passed. A code whose first day was 2027-02-30 and one whose last day was 2027-04-31 were made ({ code: 'TET2027' }); a first day of 0000-01-01 ended in a Postgres error 22007, one of 0001-01-01 and a last day of 9999-12-31 in 22008.
+
+== After the fix, last run of each file ==
+src/domain/voucher.test.ts 65 passed; src/server/data/vouchers.test.ts 29 passed; src/server/data/limits.test.ts 34 passed; src/i18n/dictionaries.test.ts 7 passed;
+src/server/data/sandbox.test.ts 32 passed; src/server/data/checkout.test.ts 101 passed; src/features/admin/Write.test.tsx 2 passed (with --testTimeout=120000: it does not finish in 5 s under this load), with the stricter assertion that the line of the page and the refusal before are never shown together.
+eslint over the changed folders: exit 0. tsc --noEmit: exit 0 before the last commit; started again after it.
+Every one of the 131 planted patches applies. node scripts/guards/secrets.mjs passed before each of the four pushes.
+
+== The storage worst case at 12 checkouts and 60 admin actions, 400 sandboxes (worst.log) ==
+Build host: bytesAtItsBound 1884160, 754 MB, 75 %. GitHub Actions at 4da803a: 1892352, 757 MB, 76 % (one page of 8 kB more).
+The reading that the table never holds more than 400 sandboxes was checked in src/server/data/sandbox.ts (createSandbox: the template's row for update, removeExpired, then the count and the insert, in one transaction; a Refusal rolls it back) and by searching for any other insert of a sandbox (none in src, seed or scripts but the seed of the template).
+
+== The capture run ==
+See qa-logs, pr-28/live-20261227T1939Z (live.log, build.log, 20 captures). Window at 19:16 UTC: load 9.9, 4 GB available. db:reset, build (exit 0 at 19:34, load 9.5), phone pass 1 passed (41 s), desktop pass 1 passed (24 s).
+The desktop pass was started at a load of 11.4, over the 10 the task set: my slip.
+
+== GitHub Actions ==
+The guards run of 562a5e5 was cancelled after ten minutes: its jobs plan-scope and migrations hung on a git fetch on the runner (orphan git-remote-https processes in the job's log). Re-run once (gh run rerun --failed).
+e2e at 562a5e5: attempts 1 and 2 passed, attempt 3 failed 1 test of 90 (e2e-attempt-3-of-562a5e5.txt): the loop test at the desktop size, page.goto('/vi/credits') not loaded after 30 s, right after the admin made a code; the test took 38.5 s where it takes 12 to 13. Every other test of that attempt passed while it waited. The cause was not found: the kept logs hold no trace, and the read of the visitor on that page takes no lock. The same failure is in no kept log of pull requests #20 to #28 before it.
