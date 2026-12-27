@@ -22,3 +22,9 @@ ALTER TABLE "reviews" ADD CONSTRAINT "reviews_author" FOREIGN KEY ("sandbox_id",
 ALTER TABLE "orders" ADD CONSTRAINT "orders_cancel_reason_within_its_bound" CHECK (char_length("orders"."cancel_reason") <= 200);--> statement-breakpoint
 UPDATE "products" SET "rating_sum" = 0, "rating_count" = 0, "sold_count" = 0
 WHERE "rating_sum" <> 0 OR "rating_count" <> 0 OR "sold_count" <> 0;
+--> statement-breakpoint
+CREATE OR REPLACE FUNCTION "what_was_ordered_stays"() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "sandboxes" s WHERE s."id" = NEW."sandbox_id" AND s."is_template") THEN RETURN NULL; END IF;
+  RAISE EXCEPTION 'what was ordered never changes' USING ERRCODE = 'check_violation', CONSTRAINT = TG_NAME;
+END $$;

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { sql } from 'drizzle-orm'
+import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, walletVnd } from '../../../seed/template.mjs'
@@ -7,7 +8,7 @@ import { orderStatuses, type OrderStatus } from '../../domain/states'
 import { figuresThatDisagree, heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
 import { addToCart } from './cart'
 import { placeOrder } from './checkout'
-import { limits, mostInStock } from './limits'
+import { checkoutsPerSandbox, limits, mostInStock } from './limits'
 import { cancelOrder, longestReason, moveOrder, ordersToAPage, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
 import { createSandbox } from './sandbox'
 import type { Actor } from './users'
@@ -30,7 +31,7 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
   const held = async (sandboxId: string, slug: string) => (await rows<{ stock: number; sold_count: number }>(sql`select stock, sold_count from products where sandbox_id = ${sandboxId} and slug = ${slug}`))[0]
   const wallet = async ({ sandboxId, userId }: Actor) =>
     (await rows<{ wallet_vnd: number; entries: number[] }>(sql`select wallet_vnd, array(select amount_vnd from wallet_entries e where e.sandbox_id = u.sandbox_id and e.user_id = u.id order by created_at, amount_vnd) as entries from users u where sandbox_id = ${sandboxId} and id = ${userId}`))[0]
-  const events = (sandboxId: string, id: string) => rows(sql`select from_status, to_status, actor_role from order_events where sandbox_id = ${sandboxId} and order_id = ${id} order by at, id`)
+  const events = (sandboxId: string, id: string) => rows<{ from_status: OrderStatus | null; to_status: OrderStatus; actor_role: string }>(sql`select from_status, to_status, actor_role from order_events where sandbox_id = ${sandboxId} and order_id = ${id} order by at, id`)
   const everyRow = (sandboxId: string) =>
     rows(sql`
       select 'orders' as held, to_jsonb(o)::text as kept from orders o where sandbox_id = ${sandboxId} union all select 'events', to_jsonb(e)::text from order_events e where sandbox_id = ${sandboxId}
@@ -145,11 +146,11 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
       expect([await held(sandboxId, hat), await wallet(buyer)]).toMatchObject([{ stock: stock + 2 }, { wallet_vnd: paid.wallet_vnd + 190_000, entries: [...paid.entries, 190_000] }])
       expect(moved.filter((event) => event.to_status === 'cancelled')).toHaveLength(1)
     } else expect([after.status, await held(sandboxId, hat), await wallet(buyer)]).toMatchObject([to, { stock }, paid])
-    const made = [sold, cancelled].filter((answer) => !('refused' in answer))
     expect([sold, cancelled].filter((answer) => 'failed' in answer)).toEqual([])
-    if (to === 'shipping') expect([made, moved]).toMatchObject([[after.status === 'shipping' ? { moved: 'shipping' } : { cancelled: id }], [{ to_status: after.status }]])
-    if (to === 'cancelled') expect([after.status, moved, [sold, cancelled]]).toMatchObject(['cancelled', [{ to_status: 'cancelled' }], expect.arrayContaining([{ cancelled: id }])])
-    if (to === 'confirmed') expect(after.status === 'cancelled' ? [sold, cancelled] : [cancelled, sold]).toMatchObject(after.status === 'cancelled' && moved.length === 1 ? [{ refused: 'state' }, { cancelled: id }] : [{ cancelled: id }, { moved: 'confirmed' }])
+    const made = moved.map((event) => event.to_status)
+    if (to === 'shipping') expect([sold, cancelled, made]).toEqual(after.status === 'shipping' ? [{ moved: 'shipping' }, { refused: 'state' }, ['shipping']] : [{ refused: 'state' }, { cancelled: id }, ['cancelled']])
+    if (to === 'cancelled') expect([after.status, made, cancelled, [{ moved: 'cancelled' }, { refused: 'state' }]]).toEqual(['cancelled', ['cancelled'], { cancelled: id }, expect.arrayContaining([sold])])
+    if (to === 'confirmed') expect([after.status, cancelled, sold, made]).toEqual(['cancelled', { cancelled: id }, ...(made.length === 2 ? [{ moved: 'confirmed' }, ['confirmed', 'cancelled']] : [{ refused: 'state' }, ['cancelled']])])
   })
 
   test('two moves of one order at the same moment, each held until both are in their transaction: one is made and the other is told the order had already moved', async () => {
@@ -163,6 +164,24 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
     const twice = await heldUntilAllWait(database.url, [() => move(seller, id, 'delivered'), () => move(seller, id, 'delivered')], 'order_events')
     expect(twice.filter((answer) => 'moved' in answer)).toEqual([{ moved: 'delivered' }])
     expect((await held(sandboxId, hat)).sold_count).toBe(sold + 2)
+  })
+
+  test('a move that meets a cancel which is not yet committed waits for the order\'s row, then reads the order as it stands and is refused: a cancelled order is never moved on', async () => {
+    const { sandboxId, buyer, seller } = await market()
+    const { id } = await ordered(buyer)
+    const cancelling = new Client({ connectionString: database.url })
+    await cancelling.connect()
+    try {
+      await cancelling.query('begin')
+      await cancelling.query("update orders set status = 'cancelled' where sandbox_id = $1 and id = $2", [sandboxId, id])
+      const moving = move(seller, id, 'confirmed')
+      for (let asked = 0; asked < 400 && (await rows(sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`)).length === 0; asked++) await new Promise((resolve) => setTimeout(resolve, 25))
+      await cancelling.query('commit')
+      expect(await moving).toEqual({ refused: 'state' })
+    } finally {
+      await cancelling.end()
+    }
+    expect([await kept(sandboxId, id), await events(sandboxId, id)]).toMatchObject([{ status: 'cancelled' }, [{ to_status: 'pending' }]])
   })
 
   test('an order is moved by the seller of its own shop only: to another seller, to its buyer, to an admin, to the same seller in another sandbox and to a seller who was suspended it is missing, to nobody refused, and it stays as it was', async () => {
@@ -224,6 +243,17 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
     for (const typed of [{ status: 'sold' }, { page: 0 }, { page: 1.5 }, { page: 1_001 }, { status: ["pending' --"] }]) expect(await readShopOrders(seller, typed, database.db), JSON.stringify(typed)).toMatchObject({ orders: [], refused: 'invalid' })
     expect([await readShopOrders(buyer, {}, database.db), await readShopOrders(undefined, {}, database.db)]).toMatchObject([{ orders: [], refused: 'role' }, { orders: [], refused: 'nobody' }])
     expect([await readShopOrder(seller, { id: 'khong-co' }, database.db), await readShopOrder(seller, { id: randomUUID() }, database.db)]).toEqual([{ refused: 'invalid' }, { refused: 'missing' }])
+  })
+
+  test('the history a sandbox starts with takes none of the checkouts it may place: it places every one of them, and the next is refused as spent', async () => {
+    const { sandboxId, buyer } = await market()
+    expect(template.checkouts.length).toBeGreaterThan(checkoutsPerSandbox)
+    await database.db.execute(sql`
+      insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd)
+      select ${sandboxId}::uuid, ${buyer.userId}::uuid, gen_random_uuid(), 'cod', 1, 0, 0, 1 from generate_series(1, ${checkoutsPerSandbox - 1}::int)`)
+    expect((await ordered(buyer)).status).toBe('pending')
+    expect(await addToCart(buyer, { product: hat, quantity: 1 }, database.db)).toEqual({ quantity: 1 })
+    expect(await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address: home }, database.db)).toEqual({ refused: 'spent' })
   })
 
   test('the thirty-first seller change of a minute in one sandbox is refused, a move among them, and another sandbox still moves its orders', async () => {

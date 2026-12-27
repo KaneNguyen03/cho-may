@@ -4,7 +4,7 @@ import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId, walletVnd } from '../../../seed/template.mjs'
-import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark } from '../db/testing'
+import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark, templateWithoutHistory } from '../db/testing'
 import { readAddress } from './address'
 import { addToCart } from './cart'
 import { placeOrder, readCheckout, seenAs } from './checkout'
@@ -127,7 +127,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
 
   beforeAll(async () => {
     database = await migratedDatabase()
-    await writeTemplate(database.url)
+    await writeTemplate(database.url, templateWithoutHistory)
   }, 60_000)
   afterAll(() => database?.close())
   beforeEach(async () => {
@@ -149,11 +149,11 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(orders.map(({ shop, status, paymentStatus, subtotalVnd, discountVnd, shippingVnd, totalVnd }) => ({ shop, status, paymentStatus, subtotalVnd, discountVnd, shippingVnd, totalVnd }))).toEqual(
       shown.shops.map(({ shop, subtotalVnd, discountVnd, shippingVnd, totalVnd }) => ({ shop, status: 'pending', paymentStatus: 'paid', subtotalVnd, discountVnd, shippingVnd, totalVnd })),
     )
-    expect(orders.map((placed) => placed.items)).toEqual(shown.shops.map((shop) => shop.lines.toSorted((a, b) => a.title.localeCompare(b.title, 'vi'))))
+    expect(orders.map((placed) => placed.items.map(({ id, ...item }) => [typeof id, item]))).toEqual(shown.shops.map((shop) => shop.lines.toSorted((a, b) => a.title.localeCompare(b.title, 'vi')).map((line) => ['string', line])))
     expect(orders[0]).toMatchObject({ recipient: home.recipient, phone: home.phone, addressLine: home.line, province: home.province, paymentMethod: 'wallet' })
     expect(orders[0].items).toEqual([
-      { slug: cup, title: 'Cốc sứ sọc vàng 300 ml', titleEn: expect.any(String), unitPriceVnd: 69_000, quantity: 1, lineTotalVnd: 69_000, photo: expect.any(String), alt: expect.any(String) },
-      { slug: hat, title: 'Nón lá cọ đan tay', titleEn: expect.any(String), unitPriceVnd: 95_000, quantity: 2, lineTotalVnd: 190_000, photo: 'non-la', alt: expect.any(String) },
+      { id: expect.any(String), slug: cup, title: 'Cốc sứ sọc vàng 300 ml', titleEn: expect.any(String), unitPriceVnd: 69_000, quantity: 1, lineTotalVnd: 69_000, photo: expect.any(String), alt: expect.any(String) },
+      { id: expect.any(String), slug: hat, title: 'Nón lá cọ đan tay', titleEn: expect.any(String), unitPriceVnd: 95_000, quantity: 2, lineTotalVnd: 190_000, photo: 'non-la', alt: expect.any(String) },
     ])
     expect(await stockOf(buyer.sandboxId, cup, hat, chilli)).toEqual(before.map(({ slug, stock }) => ({ slug, stock: stock - { [cup]: 1, [hat]: 2, [chilli]: 3 }[slug]! })))
     expect(await readWallet(buyer, database.db)).toEqual({
@@ -252,7 +252,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await rows(sql`select subtotal_vnd from checkouts`)).toEqual([{ subtotal_vnd: twoShops.subtotalVnd + 95_000 + 3_000 }])
   })
 
-  test('a sandbox places 20 checkouts in its life and no more: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
+  test('a sandbox places 10 checkouts in its life and no more, the ones of the history it started with not among them: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
     const buyer = await withTwoShopsInTheCart()
     const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
     await add(neighbour, hat)
@@ -262,7 +262,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     await placedBefore(buyer, checkoutsPerSandbox - 2)
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
-    expect(checkoutsPerSandbox).toBe(20)
+    expect(checkoutsPerSandbox).toBe(10)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })], 'counted before the cart is read or anything is written').toEqual([{ refused: 'spent' }, { refused: 'spent' }])

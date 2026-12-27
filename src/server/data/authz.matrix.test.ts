@@ -3,14 +3,15 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { sql, type SQL } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
-import { templateId } from '../../../seed/template.mjs'
+import { template, templateId } from '../../../seed/template.mjs'
 import { hashPassword } from '../auth/passwords'
 import { issueToken } from '../auth/session'
 import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
 import { readAddress } from './address'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
-import { cancelOrder, readOrder, readOrders } from './orders'
+import { cancelOrder, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
+import { writeReview } from './reviews'
 import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
 import { openShop, readShop, saveShop } from './shops'
@@ -48,7 +49,13 @@ const basket = { title: 'Giỏ cói đi chợ', description: 'Giỏ cói đan ta
 const changed = (answer: { product?: string; shop?: string; refused?: unknown }) => Boolean(answer.product ?? answer.shop) && !answer.refused
 const photoOfSellerA = async (db: Database, state: SQL) => ({ upload: (await db.execute<{ id: string }>(sql`select id from uploads where ${state} order by place limit 1`)).rows[0]?.id ?? randomUUID() })
 const taken = (answer: { upload?: string; refused?: unknown }) => Boolean(answer.upload) && !answer.refused
+const waitingInTheShopOfSellerA = { id: template.orders.find((order) => order.shop_id === template.shops[0].id && order.status === 'pending')?.id }
+const leftForBuyerAToRate = template.order_items.find((item) => !template.reviews.some((review) => review.order_item_id === item.id) && template.orders.some((order) => order.id === item.order_id && order.status === 'delivered'))?.id
 const matrix: Record<string, Row> = {
+  'orders.readShopOrders': { allowed: sellers, call: async (as, db) => readShopOrders(await actorOf(as, db), {}, db), done: (sold: { orders: unknown[] }) => sold.orders.length > 0 },
+  'orders.readShopOrder': { allowed: ['sellerA'], call: async (as, db) => readShopOrder(await actorOf(as, db), waitingInTheShopOfSellerA, db), done: (found: { order?: unknown }) => Boolean(found.order) },
+  'orders.moveOrder': { allowed: ['sellerA'], call: async (as, db) => moveOrder(await actorOf(as, db), { ...waitingInTheShopOfSellerA, to: 'confirmed' }, db), done: (answer: { moved?: string }) => Boolean(answer.moved) },
+  'reviews.writeReview': { allowed: ['buyerA'], call: async (as, db) => writeReview(await actorOf(as, db), { item: leftForBuyerAToRate, rating: 5 }, db), done: (answer: { product?: string }) => Boolean(answer.product) },
   'uploads.attemptUpload': { allowed: sellers, call: async (as, db) => attemptUpload(await actorOf(as, db), db), done: (answer: { refused?: unknown }) => !answer.refused },
   'uploads.claimUpload': { allowed: sellers, call: async (as, db) => claimUpload(await actorOf(as, db), db), done: taken },
   'uploads.settleUpload': { allowed: ['sellerA'], call: async (as, db) => settleUpload(await actorOf(as, db), { ...(await photoOfSellerA(db, sql`bytes is null`)), stored: { bytes: 9, width: 3, height: 3 } }, db), done: taken },
@@ -90,20 +97,25 @@ const notInTheMatrixBecause = {
   'checkout.lockedBuyer': 'it locks the rows of the actor it is given inside the transaction of placeOrder or cancelOrder, which are rows here',
   'checkout.seenAs': asksNothing,
   'index.databaseAnswers': 'it asks for no row, and its route answers only to CRON_SECRET',
+  'index.ownReviews': 'it is a public read of the sandbox it is given, through reviews.readReviews; a page hands it the sandbox of the session',
   'index.ownCatalog': 'it is a public read of the sandbox it is given, through catalog.readCatalog; a page hands it the sandbox of the session',
   'index.ownHome': 'it is a public read of the sandbox it is given, through catalog.readHome; a page hands it the sandbox of the session',
   'index.templateCatalog': 'it reads the template only and takes no caller',
   'index.templateCatalogWith': 'it reads the template only and takes no caller',
   'index.templateHome': 'it reads the template only and takes no caller',
+  'index.templateReviews': 'it reads the template only and takes no caller',
+  'index.templateReviewsWith': 'it reads the template only and takes no caller',
   'limits.addressKey': asksNothing,
   'limits.giveBack': 'it counts in rate_limits, which belongs to no sandbox, and only uploads.claimUpload and uploads.settleUpload, which are rows here, call it',
   'limits.secretKey': asksNothing,
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox, and no page or action calls it',
+  'reviews.readReviews': publicRead,
   'sandbox.Refusal': asksNothing,
   'sandbox.createSandbox': 'it takes no caller and writes under an id it has just made; a visitor reaches it only through users.enterAs and users.register',
   'sandbox.removeExpired': 'it takes no caller; only the clean-up route, behind CRON_SECRET, and createSandbox call it',
   'sandbox.stillOpen': asksNothing,
   'sandbox.unlessRefused': asksNothing,
+  'sandbox.writtenHere': asksNothing,
   'search.searchProducts': publicRead,
   'search.searchWithinLimit': publicRead,
   'shops.fieldsOf': asksNothing,

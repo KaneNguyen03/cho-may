@@ -97,7 +97,13 @@
     "soldOut": "Sold out",
     "description": "Description",
     "visitShop": "Visit the shop",
-    "related": "More in this category"
+    "related": "More in this category",
+    "reviews": "Ratings",
+    "rated": "{count} ratings",
+    "ratedOne": "{count} rating",
+    "outOfFive": "out of 5",
+    "noReviews": "No ratings yet. A buyer can rate once their order has been delivered.",
+    "reviewPages": "Pages of ratings"
   },
   "notFound": {
     "title": "This page is not here",
@@ -233,7 +239,7 @@
       "unsure": "No answer came back, so it is not known whether the order went through. Press place order again: you will not be ordered twice.",
       "limit": "Your demo has placed too many orders this hour. Please try again later.",
       "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
-      "spent": "This demo has placed 20 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
+      "spent": "This demo has placed 10 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
       "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again."
     },
     "doneKicker": "Done",
@@ -366,6 +372,30 @@
       "missing": "This order is not here.",
       "limit": "You have cancelled too many times this hour. Please try again later.",
       "unsure": "No answer came back, so it is not known whether the order was cancelled. Reload the page to see the state of the order."
+    },
+    "reason": "The seller’s reason: {reason}",
+    "ratings": "Your ratings",
+    "ratingsNote": "This order was delivered. Each item can be rated once, and the rating shows on the product’s page.",
+    "rate": "Write a rating",
+    "rateNamed": "for {name}",
+    "rateTitle": "Rate this item",
+    "stars": "Stars",
+    "starsOf": "{count} stars",
+    "starsOne": "{count} star",
+    "words": "Your words (optional)",
+    "wordsHint": "Up to 500 characters. Shown as plain text, with no links or formatting.",
+    "send": "Send the rating",
+    "sending": "Sending the rating…",
+    "rated": "You gave {rating} out of 5 stars",
+    "rateSaid": {
+      "invalid": "Choose 1 to 5 stars, and keep your words to 500 characters.",
+      "missing": "This item was not found in your orders.",
+      "early": "This order has not been delivered yet, so it cannot be rated.",
+      "reviewed": "You have already rated this item.",
+      "own": "This is a product of your own shop, so you cannot rate it.",
+      "full": "This demo has written as many ratings as one demo may. Press “Start over” in the bar at the top for a new one.",
+      "limit": "This demo has sent too many ratings this hour. Please try again later.",
+      "unsure": "No answer came back, so it is not known whether the rating was kept. Reload the page to see."
     }
   },
   "seller": {
@@ -539,6 +569,71 @@
       "ordered": "The product has orders and is waiting for approval, so it cannot be deleted yet.",
       "unavailable": "That did not work. Please try again.",
       "unsure": "No answer came back, so it is not known whether the change was saved. Reload the page to see."
+    },
+    "orders": "Orders",
+    "ordersTitle": "Orders of the shop",
+    "orderTabs": "Filter orders by state",
+    "orderColumns": {
+      "order": "Order",
+      "status": "State",
+      "total": "Total",
+      "placed": "Placed",
+      "actions": "Actions"
+    },
+    "sentTo": "To: {recipient} · {province}",
+    "viewOrder": "View order",
+    "viewOrderOf": "of {recipient}, placed {at}",
+    "ordersEmptyTitle": "The shop has no orders yet",
+    "ordersEmptyNote": "When a buyer orders from your shop, the order shows here.",
+    "ordersNoneTitle": "No order is in this state",
+    "ordersNoneNote": "Choose “All” to see every order of the shop.",
+    "orderOf": "Order of {recipient}",
+    "orderMissingTitle": "This order was not found",
+    "orderMissingNote": "This order is not in your shop. The address may be mistyped, or the demo was started over.",
+    "backToOrders": "Back to the orders",
+    "whatNext": "What to do",
+    "collect": "Collect {amount} in cash on delivery.",
+    "collected": "{amount} was collected in cash on delivery.",
+    "paidByWallet": "The buyer paid {amount} from the demo wallet.",
+    "refundedToBuyer": "{amount} was refunded to the buyer’s demo wallet.",
+    "nothingToCollect": "The order was cancelled, so nothing is collected.",
+    "next": {
+      "confirmed": "Confirm the order",
+      "shipping": "Mark as shipped",
+      "delivered": "Mark as delivered"
+    },
+    "nextNote": {
+      "pending": "Confirm, so the buyer knows you have the order and are preparing it.",
+      "confirmed": "Press once the parcel is with the carrier. From then on the buyer can no longer cancel.",
+      "shipping": "Press once the buyer has the parcel. An order paid in cash then counts as paid.",
+      "delivered": "The order was delivered. The buyer can rate each item.",
+      "cancelled": "The order was cancelled. Its items are back in stock."
+    },
+    "cancelOrder": "Cancel this order",
+    "cancelOrderTitle": "Cancel the order of {recipient}?",
+    "cancelOrderNote": "The items go back into stock, and what the buyer paid from the demo wallet is refunded at once. The buyer will read your reason.",
+    "cancelReason": "Reason for cancelling",
+    "cancelReasonHint": "Up to 200 characters, shown to the buyer as plain text.",
+    "cancelConfirm": "Cancel the order",
+    "cancelKeep": "Keep the order",
+    "moving": "Updating the order…",
+    "moved": {
+      "confirmed": "The order is confirmed.",
+      "shipping": "The order is marked as shipped.",
+      "delivered": "The order is marked as delivered.",
+      "cancelled": "The order is cancelled. Its items are back in stock."
+    },
+    "orderRefused": {
+      "state": "This order has just changed state, so that can no longer be done. The page shows where it stands now.",
+      "missing": "This order was not found in your shop.",
+      "reason": "Write a reason for cancelling, up to 200 characters."
+    },
+    "reasonGiven": "Reason for cancelling: {reason}",
+    "orderFigures": "Orders by state",
+    "cancelledBy": {
+      "buyer": "The buyer cancelled this order.",
+      "seller": "The shop cancelled this order.",
+      "admin": "An admin cancelled this order."
     }
   }
 }

@@ -4,7 +4,7 @@ import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
-import { migratedDatabase, noDatabase } from '../db/testing'
+import { migratedDatabase, noDatabase, templateWithoutHistory } from '../db/testing'
 import { addToCart } from './cart'
 import { readCatalog } from './catalog'
 import { placeOrder } from './checkout'
@@ -80,7 +80,7 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
 
   beforeAll(async () => {
     database = await migratedDatabase()
-    await writeTemplate(database.url)
+    await writeTemplate(database.url, templateWithoutHistory)
   }, 60_000)
   afterAll(() => database?.close())
   beforeEach(async () => {

@@ -11,7 +11,7 @@ import { CurrentInView } from '../catalog/CurrentInView'
 import { kickerLine, page } from '../catalog/ListingView'
 import { mySellerHome } from './mine'
 
-type Part = 'overview' | 'profile' | 'products'
+type Part = 'overview' | 'profile' | 'products' | 'orders'
 type FrameProps = { locale: Locale; part: Part; title?: string; children: ReactNode }
 type Mine = Exclude<Awaited<ReturnType<typeof mySellerHome>>, { refused: 'resting' }>
 
@@ -33,7 +33,7 @@ export async function notSelling(locale: Locale, buyersToo = false): Promise<{ i
   return { instead: <EmptyState title={text.nobodyTitle} action={toOverview}>{text.buyerOnly}</EmptyState> }
 }
 
-/** The frame of the seller area: where the visitor is, the three parts, and the part itself, which is read for this request alone. */
+/** The frame of the seller area: where the visitor is, its parts, and the part itself, which is read for this request alone. */
 export function SellerFrame({ locale, part, title, children }: FrameProps) {
   const { seller: text, catalog } = dictionary(locale)
   const at = (path = '') => `/${locale}/seller${path}`
@@ -42,6 +42,7 @@ export function SellerFrame({ locale, part, title, children }: FrameProps) {
     { href: at(), label: text.overview, current: part === 'overview' },
     { href: at('/profile'), label: text.profile, current: part === 'profile' },
     { href: at('/products'), label: text.products, current: part === 'products' },
+    { href: at('/orders'), label: text.orders, current: part === 'orders' },
   ]
   return (
     <main id="main" className={page}>

@@ -37,18 +37,17 @@ const underWay = [
 const shared = (whole, parts) => Array.from({ length: parts }, (_, part) => Math.floor(whole / parts) + (part < whole % parts ? 1 : 0))
 
 function delivered(list, shops, buyers) {
-  const lines = []
-  for (const shop of shops) {
+  const lines = shops.flatMap((shop) => {
     const able = buyers.filter((buyer) => buyer.id !== shop.owner_id)
     const rated = list.filter((product) => product.shop === shop.slug && product.rating_count > 0).toSorted((a, b) => a.id - b.id)
-    rated.forEach((product, nth) => {
+    return rated.flatMap((product, nth) => {
       const count = product.rating_count + (product.slug === leftToRate ? 1 : 0)
       const [ratings, units] = [shared(product.rating_sum, product.rating_count), shared(product.sold_count, count)]
-      for (let line = 0; line < count; line++) lines.push({ shop, buyer: able[(nth + line) % able.length], product, quantity: units[line], rating: ratings[line], turn: line })
+      return units.map((quantity, turn) => ({ shop, buyer: able[(nth + turn) % able.length], product, quantity, rating: ratings[turn] ?? 0, turn }))
     })
-  }
+  })
   const orders = Map.groupBy(lines, (line) => `${line.shop.id} ${line.buyer.id}`)
-  return [...orders.values()].map((held, nth) => ({ number: held[0].shop.number * 10 + held[0].buyer.number, shop: held[0].shop, buyer: held[0].buyer, status: 'delivered', placed: 600 - 20 * nth, lines: held }))
+  return [...orders.values()].map((held, nth) => ({ number: held[0].shop.number * 10 + held[0].buyer.number, shop: held[0].shop, buyer: held[0].buyer, status: 'delivered', placed: 600 - 20 * nth, reason: undefined, lines: held }))
 }
 
 /**
@@ -70,30 +69,43 @@ export function historyOf({ list, shops, users, addresses, key, hoursBefore }) {
   const waiting = underWay.flatMap(({ buyer, product, quantity, ...order }) => {
     const [found, by] = [list.find((each) => each.slug === product), people.find((user) => user.email === buyer)]
     const shop = stalls.find((each) => each.slug === found?.shop)
-    return found && by && shop ? [{ ...order, shop, buyer: by, lines: [{ product: found, quantity }] }] : []
+    return found && by && shop ? [{ reason: undefined, ...order, shop, buyer: by, lines: [{ product: found, quantity, rating: 0, turn: 0 }] }] : []
   })
-  const history = { checkouts: [], orders: [], order_items: [], order_events: [], reviews: [] }
-  for (const order of [...delivered(list, stalls, buyers), ...waiting]) {
-    const [checkout, placed] = [key(9, order.number), key(10, order.number)]
-    const lines = order.lines.map((line) => ({ ...line, unit: line.product.deal_price_vnd ?? line.product.price_vnd }))
+  const placed = [...delivered(list, stalls, buyers), ...waiting].map((order) => {
+    const [checkout, row] = [key(9, order.number), key(10, order.number)]
+    const lines = order.lines.map((line) => ({ ...line, unit: line.product.deal_price_vnd ?? line.product.price_vnd, item: key(11, order.number * 100 + line.product.id), product_id: key(4, line.product.id).id }))
     const subtotal = lines.reduce((sum, line) => sum + line.unit * line.quantity, 0)
     const shipping = subtotal >= freeShippingFrom ? 0 : shippingVnd
     const sums = { subtotal_vnd: subtotal, discount_vnd: 0, shipping_vnd: shipping, total_vnd: subtotal + shipping }
     const created_at = hoursBefore(order.placed)
-    history.checkouts.push({ ...checkout, buyer_id: order.buyer.id, idempotency_key: key(14, order.number).id, payment_method: 'cod', voucher_id: null, ...sums, created_at })
-    history.orders.push({ ...placed, checkout_id: checkout.id, shop_id: order.shop.id, status: order.status, payment_status: order.status === 'delivered' ? 'paid' : 'unpaid', ...sums, ...sentTo(order.buyer), cancel_reason: order.reason ?? null, created_at })
     const reached = order.status === 'cancelled' ? ['pending', 'cancelled'] : path.slice(0, path.indexOf(order.status) + 1)
-    reached.forEach((status, step) => {
-      const by = step === 0 ? { actor_id: order.buyer.id, actor_role: 'buyer' } : { actor_id: order.shop.owner_id, actor_role: 'seller' }
-      history.order_events.push({ ...key(12, order.number * 10 + step), order_id: placed.id, from_status: reached[step - 1] ?? null, to_status: status, ...by, note: null, at: hoursBefore(order.placed - hoursToReach[step]) })
-    })
-    for (const line of lines) {
-      const item = key(11, order.number * 100 + line.product.id)
-      history.order_items.push({ ...item, order_id: placed.id, product_id: key(4, line.product.id).id, title: line.product.title, title_en: line.product.title_en, unit_price_vnd: line.unit, quantity: line.quantity, line_total_vnd: line.unit * line.quantity })
-      if (!line.rating) continue
-      const words = said[line.rating] ?? ['']
-      history.reviews.push({ ...key(13, order.number * 100 + line.product.id), order_item_id: item.id, product_id: key(4, line.product.id).id, author_id: order.buyer.id, rating: line.rating, body: words[(line.product.id + line.turn) % words.length], status: 'visible', created_at: hoursBefore(order.placed - hoursToRate) })
+    return {
+      checkout: { ...checkout, buyer_id: order.buyer.id, idempotency_key: key(14, order.number).id, payment_method: 'cod', voucher_id: null, ...sums, created_at },
+      order: { ...row, checkout_id: checkout.id, shop_id: order.shop.id, status: order.status, payment_status: order.status === 'delivered' ? 'paid' : 'unpaid', ...sums, ...sentTo(order.buyer), cancel_reason: order.reason ?? null, created_at },
+      events: reached.map((status, step) => ({
+        ...key(12, order.number * 10 + step),
+        order_id: row.id,
+        from_status: reached[step - 1] ?? null,
+        to_status: status,
+        actor_id: step === 0 ? order.buyer.id : order.shop.owner_id,
+        actor_role: step === 0 ? 'buyer' : 'seller',
+        note: null,
+        at: hoursBefore(order.placed - hoursToReach[step]),
+      })),
+      items: lines.map((line) => ({ ...line.item, order_id: row.id, product_id: line.product_id, title: line.product.title, title_en: line.product.title_en, unit_price_vnd: line.unit, quantity: line.quantity, line_total_vnd: line.unit * line.quantity })),
+      reviews: lines
+        .filter((line) => line.rating > 0)
+        .map((line) => {
+          const words = said[line.rating] ?? ['']
+          return { ...key(13, order.number * 100 + line.product.id), order_item_id: line.item.id, product_id: line.product_id, author_id: order.buyer.id, rating: line.rating, body: words[(line.product.id + line.turn) % words.length], status: 'visible', created_at: hoursBefore(order.placed - hoursToRate) }
+        }),
     }
+  })
+  return {
+    checkouts: placed.map((each) => each.checkout),
+    orders: placed.map((each) => each.order),
+    order_items: placed.flatMap((each) => each.items),
+    order_events: placed.flatMap((each) => each.events),
+    reviews: placed.flatMap((each) => each.reviews),
   }
-  return history
 }

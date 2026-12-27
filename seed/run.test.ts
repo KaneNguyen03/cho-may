@@ -26,7 +26,7 @@ describe.skipIf(noDatabase)('the template seed', () => {
 
   test('writes the template into a migrated database, and writing it again changes nothing', async () => {
     const counts = await writeTemplate(database.url)
-    expect(counts).toEqual({ sandboxes: 1, users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5 })
+    expect(counts).toEqual({ sandboxes: 1, users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43 })
     const written = await everyRow()
     expect(written.products).toHaveLength(48)
 

@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs'
 import { sql } from 'drizzle-orm'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Client } from 'pg'
+import { template } from '../../../seed/template.mjs'
 import { applyMigrations } from './migrate.mjs'
 import * as schema from './schema'
 
@@ -118,3 +119,6 @@ export function figuresThatDisagree(db: NodePgDatabase<typeof schema>) {
       where i.sandbox_id = p.sandbox_id and i.product_id = p.id and o.status = 'delivered') sold
     where p.rating_sum <> rated.sum or p.rating_count <> rated.held or p.sold_count <> sold.units`)
 }
+
+/** The template as it was before a new sandbox started with a history: no order and no rating. For the tests that count every order of a database. */
+export const templateWithoutHistory = { ...template, checkouts: [], orders: [], order_items: [], order_events: [], reviews: [] }

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { addressKey, checkoutsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
+import { addressKey, checkoutsPerSandbox, reviewsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
 import { searchWithinLimit } from './search'
 
 const secret = 'a-secret-for-tests-only-0123456789'
@@ -32,11 +32,12 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     media: { max: 60, seconds: 3_600 },
     mediaOverall: { max: 300, seconds: 86_400 },
   })
-  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
+  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, reviewsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
-    checkoutsPerSandbox: 20,
+    checkoutsPerSandbox: 10,
+    reviewsPerSandbox: 30,
     uploadsPerSandbox: 6,
     shopsPerSandbox: 12,
     productsPerShop: 20,
