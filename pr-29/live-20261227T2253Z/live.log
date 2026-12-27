@@ -1,0 +1,41 @@
+22:53:19Z START   159.0.8154.6 at 390x844 against the public address; recipient typed: Trần Thị Mây 94274
+22:53:21Z HEADERS nobody /vi -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:21Z HEADERS nobody /vi/p/non-la-co-dan-tay -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:22Z HEADERS nobody /vi/cart -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:22Z HEADERS nobody /vi/admin -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:23Z HEADERS nobody /robots.txt -> 404; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:25Z SAW     home: 8 categories, title "Chợ Mây"
+22:53:25Z OK      before a demo
+22:53:32Z SAW     the new product "Giỏ cói đi chợ" in the seller's list as "Chờ duyệt", slug gio-coi-di-cho-gzlfw
+22:53:32Z OK      vi seller lists a product
+22:53:36Z SAW     queue: 4 products waiting
+22:53:38Z SAW     "Đã duyệt. Sản phẩm đang được bán." and "Đã tạo mã."
+22:53:38Z OK      vi admin approves it and makes a code
+22:53:44Z SAW     search finds the new product; the code takes 27.000 off 180.000, total 153.000; "Đặt hàng thành công"
+22:53:44Z OK      vi buyer buys it with the code
+22:53:44Z HEADERS buyer /vi -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:44Z HEADERS buyer /vi/p/non-la-co-dan-tay -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:45Z HEADERS buyer /vi/c/thu-cong -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:45Z HEADERS buyer /vi/cart -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:45Z HEADERS buyer /vi/checkout -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:45Z HEADERS buyer /vi/orders -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:46Z HEADERS buyer <the confirmation> -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8; holds the recipient: true
+22:53:46Z STRANGER try 1: confirmation 200, x-vercel-cache HIT, holds the recipient: false, says not found: true; orders holds the recipient: false
+22:53:46Z STRANGER try 2: confirmation 200, x-vercel-cache HIT, holds the recipient: false, says not found: true; orders holds the recipient: false
+22:53:46Z OK      what a session and a stranger are sent
+22:53:50Z SAW     the order moved: confirmed, shipping, delivered
+22:53:50Z OK      vi seller confirms ships and delivers
+22:53:54Z SAW     the rating on the order and on the product page
+22:53:54Z OK      vi buyer rates what arrived
+22:53:56Z SAW     the rating first in the admin's list; the audit log shows 7 rows on its first page
+22:53:56Z HEADERS admin /vi/admin -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:56Z HEADERS admin /vi/admin/orders -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: HIT; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:57Z HEADERS admin /vi/seller -> 200; cache-control: public, max-age=0, must-revalidate; x-vercel-cache: PRERENDER; x-robots-tag: noindex; content-type: text/html; charset=utf-8
+22:53:57Z OK      vi admin reads the ratings and the log
+22:54:03Z SAW     en checkout total: Order total Items (2 products) ₫184,000 Delivery ₫30,000 Discount (MAY10) −₫18,400 Total ₫195,600 2 orders. Each shop packs and sends an order of its own. Place order Back to the cart
+22:54:05Z OK      en buyer checks out with MAY10 from the wallet
+22:54:08Z SAW     en seller: orders and products pages; "Giỏ cói đi chợ" listed: true
+22:54:08Z OK      en seller reads the orders of the shop
+22:54:10Z SAW     en admin: moderation and audit pages; time left in the bar: You are Quản trị thử Your demo is deleted in 23 h 59 min Buyer Seller Admin Sign out Start over
+22:54:10Z OK      en admin reads the queue and the log
+22:54:10Z END     every stage passed. The demo is left to end by itself; nothing was started over, and nothing was sent to /api/cron.

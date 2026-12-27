@@ -1,0 +1,19 @@
+Plan PR 22, pull request #29: what the builder ran on the build host, 2026-12-27 (UTC)
+
+The coordinator's call for this pull request: the host stood at load 10 to 20, so no suite, build, guards (but `secrets` before each push) or planted cases ran here. GitHub Actions carried every check.
+
+On the host, each at the lowest priority (nice 19, ionice idle):
+- npm ci, once: exit 0.
+- Single test files, one at a time: src/features/home/HomeView.test.tsx, src/ui/content.test.tsx, src/site.test.ts, src/app/[locale]/layout.test.tsx, src/app/[locale]/c/[slug]/page.test.tsx, next.config.test.ts, src/i18n/dictionaries.test.ts, eslint.config.test.ts, src/security.test.ts, src/features/actions.test.ts.
+- node scripts/guards/secrets.mjs before every push: "no leaks found" each time.
+
+Seen failing first, on the host:
+- HomeView.test.tsx before the tile: 1 failed, 7 passed ("a category without a photograph is in the row all the same ...": expected undefined to be 'CChưa có ảnh').
+- content.test.tsx before the tile: 4 failed, 15 passed (TypeError: Cannot read properties of undefined (reading 'src')).
+- src/features/actions.test.ts before the guards: 3 failed, 11 passed (account.signInWith, account.registerWith, demo.demo: TypeError: form.get is not a function).
+Seen failing first, in GitHub Actions:
+- the registry tests at 4c22b83, check `integration` of run 52171504634: users.enterAs and users.signOut "with every counter of the limits spent" answered 'allowed'. (checkout.placeOrder failed there too, by a fault of the test: its trigger did not reach a counter that already existed. Corrected in 5271ebc.)
+
+One browser run, the journey on the public site: see live.log beside this file. It started at 22:53:03Z when the 1-minute load was 9.76 with 3841 MB free, after 42 minutes of waiting, and ended at 22:54:11Z. No server was started on the host. No process of this work was left running.
+
+Asked of the outside: one GET of the owner's own site (200), two pages of Vercel's public documentation on domains, the GitHub API for the release tag of actions/upload-artifact, and the public site itself.
