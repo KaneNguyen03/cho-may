@@ -11,7 +11,7 @@ import { addToCart, readCart } from './cart'
 import { readCatalog } from './catalog'
 import { placeOrder } from './checkout'
 import { adminActionsPerSandbox, limits } from './limits'
-import { moveOrder, readShopOrders } from './orders'
+import { moveOrder, readOrder, readShopOrders } from './orders'
 import { createProduct, moveProduct, readForReview, readProducts, readQueue, saveProduct, showOrHide } from './products'
 import { hideReview, readRatings, readReviews, writeReview } from './reviews'
 import { createSandbox } from './sandbox'
@@ -271,6 +271,9 @@ describe.skipIf(noDatabase)('an admin and the products, shops and ratings of the
     expect((await figuresThatDisagree(database.db)).rows).toEqual([])
     expect(await readRatings(admin, { status: 'hidden' }, database.db)).toMatchObject({ counts: { hidden: 2, visible: template.reviews.length - 2 }, page: 1, pages: 1, reviews: [{ status: 'hidden', product: hat }, { status: 'hidden', product: hat }] })
     expect((await lines(admin))[0]).toEqual({ action: 'review_hidden', target: 'Nón lá cọ đan tay', detail: 'Cùng lúc' })
+    const ofItsAuthor = template.order_items.find((item) => item.id === first.order_item_id)
+    const itsOrder = await readOrder({ ...admin, userId: first.author_id, role: 'buyer' }, { id: ofItsAuthor?.order_id }, database.db)
+    expect(itsOrder.order?.items.find((item) => item.id === ofItsAuthor?.id)?.review, 'its author still reads it, and is told that it was hidden').toEqual({ rating: first.rating, body: first.body, hidden: true })
     expect((await readReviews(database.db, templateId, hat)).count).toBe(before.rating_count)
   })
 

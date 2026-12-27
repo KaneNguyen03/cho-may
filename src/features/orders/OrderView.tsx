@@ -109,6 +109,7 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
                         <div className="mt-1">
                           <Stars value={item.review.rating} label={fill(text.rated, { rating: item.review.rating })} />
                           {item.review.body && <p className="mt-1 wrap-anywhere">{item.review.body}</p>}
+                          {item.review.hidden && <p className="mt-1 text-sm text-muted">{text.ratingHidden}</p>}
                         </div>
                       ) : (
                         <RateItem act={rate} item={item.id} name={name} longestReview={longestReview} text={words} stars={stars} said={{ ...refused, ...text.rateSaid }} />

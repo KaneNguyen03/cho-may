@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
-import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark } from '../db/testing'
+import { asAnotherSandbox, heldUntilAllWait, migratedDatabase, noDatabase, strangersMark } from '../db/testing'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { cartLines, limits } from './limits'
 import { enterAs, readVisitor, type Actor } from './users'
@@ -56,6 +56,15 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     expect([await add(buyer, onSale[0]), await set(buyer, onSale[1], 2)]).toEqual([{ quantity: 2 }, { quantity: 2 }])
     expect(await remove(buyer, onSale[0])).toEqual({ quantity: 0 })
     expect([await add(buyer, onSale[cartLines]), await add(buyer, onSale[cartLines + 1])]).toEqual([{ quantity: 1 }, { refused: 'lines' }])
+    expect((await readCart(buyer, database.db)).lines).toHaveLength(cartLines)
+  })
+
+  test('two more products added at the same moment to a cart that is one short of its bound, each held until both wait: one is taken, the other is refused as "lines", and the cart holds no more than it may', async () => {
+    const buyer = await enter()
+    const onSale = (await rows<{ slug: string }>(sql`select slug from products where sandbox_id = ${buyer.sandboxId} and status = 'active' and stock >= 2 order by slug limit ${cartLines + 1}`)).map((each) => each.slug)
+    for (const slug of onSale.slice(0, cartLines - 1)) expect(await add(buyer, slug), slug).toEqual({ quantity: 1 })
+    const answers = await heldUntilAllWait<object>(database.url, onSale.slice(cartLines - 1).map((slug) => () => add(buyer, slug)), 'cart_items')
+    expect(answers.map((answer) => JSON.stringify(answer)).toSorted()).toEqual(['{"quantity":1}', '{"refused":"lines"}'])
     expect((await readCart(buyer, database.db)).lines).toHaveLength(cartLines)
   })
 
@@ -121,13 +130,18 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
   ] as const)('a product %s after the request was let in and just before the cart is written is refused by the write itself, to add and to set', async (_, changed, why) => {
     const justBeforeTheWrite = (actor: Actor) => {
       let statements = 0
-      const get = (db: typeof database.db, key: string | symbol) =>
-        key !== 'execute'
-          ? Reflect.get(db, key, db)
-          : async (query: Parameters<typeof db.execute>[0]) => {
-              if (++statements === 2) await db.execute(changed(actor))
-              return db.execute(query)
-            }
+      const get = (db: typeof database.db, key: string | symbol) => {
+        if (key === 'transaction')
+          return async (work: Parameters<typeof db.transaction>[0]) => {
+            await db.execute(changed(actor))
+            return db.transaction(work)
+          }
+        if (key !== 'execute') return Reflect.get(db, key, db)
+        return async (query: Parameters<typeof db.execute>[0]) => {
+          if (++statements === 2) await db.execute(changed(actor))
+          return db.execute(query)
+        }
+      }
       return new Proxy(database.db, { get })
     }
     const [adding, setting] = [await enter(), await enter()]

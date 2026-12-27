@@ -101,7 +101,7 @@ export async function readOrders(actor: Actor | undefined, typed: unknown = {}, 
   return { orders: await ordersOf(db, placedBy(actor), 'buyer', which, checkout ? undefined : page), counts }
 }
 
-/** One order of the actor's own, with its timeline and the rating the actor gave each line. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
+/** One order of the actor's own, with its timeline and the rating the actor gave each line, and whether an admin has hidden that rating since. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
 export async function readOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   const wanted = one.safeParse(typed)
   if (!wanted.success) return { refused: 'invalid' as const }
@@ -110,7 +110,7 @@ export async function readOrder(actor: Actor | undefined, typed: unknown, db: Da
   const [order] = await ordersOf(db, placedBy(actor), 'buyer', eq(orders.id, wanted.data.id))
   if (!order) return { refused: 'missing' as const }
   const given = await db
-    .select({ item: reviews.orderItemId, rating: reviews.rating, body: reviews.body })
+    .select({ item: reviews.orderItemId, rating: reviews.rating, body: reviews.body, hidden: sql<boolean>`${reviews.status} = 'hidden'` })
     .from(reviews)
     .where(and(eq(reviews.sandboxId, actor.sandboxId), inArray(reviews.orderItemId, order.items.map((item) => item.id))))
   const rated = new Map(given.map(({ item, ...review }) => [item, review]))

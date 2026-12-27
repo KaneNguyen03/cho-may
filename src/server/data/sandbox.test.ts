@@ -24,7 +24,8 @@ const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown
   'catalog.readCatalog': readCatalog,
   'catalog.readWords': async (db, sandboxId) => {
     await db.execute(sql`update products set slug = replace(slug, ${strangersMark}, '') where sandbox_id = ${sandboxId}`)
-    return readWords(db, sandboxId, 'products', 'non-la-co-dan-tay')
+    await db.execute(sql`update shops set slug = replace(slug, ${strangersMark}, '') where sandbox_id = ${sandboxId}`)
+    return { ofAProduct: await readWords(db, sandboxId, 'products', 'non-la-co-dan-tay'), ofAShop: await readWords(db, sandboxId, 'shops', 'may-tre-la') }
   },
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
@@ -98,6 +99,7 @@ const notTriedBecause = {
   'sandbox.writtenHere': 'it builds a condition that names the template\'s ids and asks nothing itself',
   'shops.fieldsOf': 'it asks the database nothing',
   'shops.line': 'it asks the database nothing',
+  'shops.countWaiting': byModerator,
   'shops.moveShop': byModerator,
   'shops.openShop': bySeller,
   'shops.readShop': bySeller,

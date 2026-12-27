@@ -6,7 +6,7 @@ import { shopStatuses } from '../../domain/states'
 import { auditToAPage, readAudit } from '../../server/data/audit'
 import { readForReview, readQueue } from '../../server/data/products'
 import { readRatings } from '../../server/data/reviews'
-import { readShops } from '../../server/data/shops'
+import { countWaiting, readShops } from '../../server/data/shops'
 import { readUsers } from '../../server/data/users'
 
 const numbered = z.coerce.number().int().min(1).max(1_000).catch(1)
@@ -51,6 +51,11 @@ export function myQueue(asked: { show?: unknown; page?: unknown } = {}) {
 export function myReview(asked: { slug?: unknown } = {}) {
   const product = named.parse(asked.slug)
   return orResting(async () => (product ? readForReview(await getActor(), { product }) : { refused: 'missing' as const }))
+}
+
+/** How many products and shops of the visitor's own sandbox wait for its admin: two counts for the overview, with no product and no shop read. */
+export function myWaiting() {
+  return orResting(async () => countWaiting(await getActor()))
 }
 
 /** The shops of the visitor's own sandbox, all or those in the state the address names; a state that is not one shows every shop. */

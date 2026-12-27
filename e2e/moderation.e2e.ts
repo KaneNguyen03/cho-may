@@ -114,6 +114,11 @@ test('the loop in one sandbox: the seller lists a product, the admin approves it
   await as(page, 'Người bán')
   await toSeller(page, '/products?status=rejected', 'Sản phẩm của gian hàng')
   await expect(productRow(page, basket.name)).toContainText('Lý do từ chối: Mô tả chưa đúng với hàng thật')
+
+  await as(page, 'Người mua')
+  await toOrders(page)
+  await page.getByRole('link', { name: /^Xem đơn Mây Tre Lá/ }).first().click()
+  await expect(page.getByRole('region', { name: 'Đánh giá của bạn' })).toContainText('Quản trị đã ẩn đánh giá này: nó không còn hiện ở trang sản phẩm và không còn được tính vào số sao.')
 })
 
 test('a shop suspended from a filtered list leaves it, and what was done is still said and holds the focus; its pages are gone, a cart that holds its product cannot be ordered, and all of it is back when the shop opens again', async ({ page }) => {
@@ -122,8 +127,8 @@ test('a shop suspended from a filtered list leaves it, and what was done is stil
   await toAdmin(page, '/shops?status=active', 'Gian hàng')
   const shops = page.getByRole('table', { name: 'Gian hàng' })
   await expect(shops.getByRole('row')).toHaveCount(7)
-  await withAReason(page, 'Tạm đóng gian hàng Vườn Cao Nguyên', 'Tạm đóng gian hàng này?', 'Lý do', 'Chờ bổ sung giấy tờ', 'Tạm đóng gian hàng')
-  await expect(saidByThePage(page)).toHaveText('Đã tạm đóng gian hàng. Sản phẩm của nó đã rời chợ.')
+  await withAReason(page, 'Tạm khóa gian hàng Vườn Cao Nguyên', 'Tạm khóa gian hàng này?', 'Lý do', 'Chờ bổ sung giấy tờ', 'Tạm khóa gian hàng')
+  await expect(saidByThePage(page)).toHaveText('Đã tạm khóa gian hàng. Sản phẩm của nó đã rời chợ.')
   await expect(saidByThePage(page)).toBeFocused()
   await expect(shops.getByRole('row')).toHaveCount(6)
   await expect(page.getByRole('link', { name: 'Tạm khóa (1)' })).toBeVisible()

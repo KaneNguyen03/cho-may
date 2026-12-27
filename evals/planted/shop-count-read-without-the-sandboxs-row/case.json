@@ -1,5 +1,5 @@
 {
-  "rule": "A sandbox holds at most twelve shops: they are counted with the sandbox's row held, so two buyers cannot both take the last place (plan PR 17; review of pull request #22, carried)",
+  "rule": "A sandbox holds a bounded number of shops: they are counted with the sandbox's row held, so two buyers cannot both take the last place (plan PR 17; review of pull request #22, carried)",
   "check": [
     "node",
     "--env-file=.env.example",
@@ -7,6 +7,6 @@
     "run",
     "src/server/data/shops.test.ts",
     "-t",
-    "a sandbox holds at most twelve shops"
+    "a sandbox holds at most as many shops"
   ]
 }

@@ -116,7 +116,7 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     expect(await rows(sql`select 1 from shops where sandbox_id = ${templateId} and slug = ${answer.shop}`)).toEqual([])
   })
 
-  test('a sandbox holds at most twelve shops: two buyers racing for the last place get one, and the thirteenth is refused', async () => {
+  test('a sandbox holds at most as many shops as the limits say: two buyers racing for the last place get one, and the next is refused', async () => {
     const seller = await enter()
     const asking = await buyers(seller.sandboxId, shopsPerSandbox - 6 + 2)
     for (const buyer of asking.slice(0, shopsPerSandbox - 6 - 1)) expect(await openShop(buyer, stall, database.db)).toHaveProperty('shop')

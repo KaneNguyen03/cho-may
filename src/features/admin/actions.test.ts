@@ -21,7 +21,7 @@ vi.mock('../../server/data/audit', () => ({ longestDetail: 200, auditToAPage: 20
 vi.mock('../../server/data/users', () => ({ suspendUser: vi.fn(), reactivateUser: vi.fn(), readUsers: vi.fn() }))
 vi.mock('../../server/data/products', () => ({ moveProduct: vi.fn(), readQueue: vi.fn(), readForReview: vi.fn() }))
 vi.mock('../../server/data/reviews', () => ({ hideReview: vi.fn(), readRatings: vi.fn() }))
-vi.mock('../../server/data/shops', () => ({ moveShop: vi.fn(), readShops: vi.fn() }))
+vi.mock('../../server/data/shops', () => ({ moveShop: vi.fn(), readShops: vi.fn(), countWaiting: vi.fn() }))
 
 const sent = (fields: Record<string, string | Blob>) => {
   const form = new FormData()

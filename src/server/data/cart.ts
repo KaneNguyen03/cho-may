@@ -58,7 +58,7 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
   const theLine = sql`${cartItems.sandboxId} = ${products.sandboxId} and ${cartItems.userId} = ${actor.userId} and ${cartItems.productId} = ${products.id}`
   const inStock = sql`(select ${products.stock} from ${products} where ${products.sandboxId} = excluded.sandbox_id and ${products.id} = excluded.product_id)`
   const together = how === 'add' ? sql`${cartItems.quantity} + excluded.quantity` : sql`excluded.quantity`
-  const kept = await db.execute<{ quantity: number }>(sql`
+  const write = sql`
     insert into ${cartItems} (sandbox_id, user_id, product_id, quantity)
     select ${products.sandboxId}, ${actor.userId}::uuid, ${products.id}, ${quantity}::int
     from ${products} join ${shops} on ${shops.sandboxId} = ${products.sandboxId} and ${shops.id} = ${products.shopId}
@@ -71,11 +71,23 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
     on conflict (sandbox_id, user_id, product_id) do update
       set quantity = ${together}
       where ${together} <= least(${mostOfOne}::int, ${inStock})
-    returning quantity`)
+    returning quantity`
+  const kept =
+    how === 'set'
+      ? await db.execute<{ quantity: number }>(write)
+      : await db.transaction(async (tx) => {
+          await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+          await tx.execute(sql`select 1 from ${users} where ${users.sandboxId} = ${actor.sandboxId} and ${users.id} = ${actor.userId} for no key update`)
+          return tx.execute<{ quantity: number }>(write)
+        })
   return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: await whyNot(actor, product, how, db) }
 }
 
-/** Puts more of one product into the actor's own cart: 1 to 10 of a product in all, never more than its stock, never the actor's own product, and never one more different product than a cart may hold. */
+/**
+ * Puts more of one product into the actor's own cart: 1 to 10 of a product in all, never more than its stock, never the actor's own product, and never one more different product than a cart may hold.
+ * An add can make a new line, so it takes the rows an order transaction starts from, the sandbox, shared, then the buyer's own row, before it counts the lines:
+ * two adds of one buyer sent at the same moment are counted one after the other, and an add waits for a checkout of that buyer that is on its way.
+ */
 export async function addToCart(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   return change(actor, typed, 'add', db)
 }

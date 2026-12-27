@@ -241,7 +241,7 @@
       "unsure": "No answer came back, so it is not known whether the order went through. Press place order again: you will not be ordered twice.",
       "limit": "Your demo has placed too many orders this hour. Please try again later.",
       "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
-      "spent": "This demo has placed 20 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
+      "spent": "This demo has placed 15 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
       "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again.",
       "lines": "The cart holds more than 8 different products, the most one order takes. Go back to the cart and remove some."
     },
@@ -401,7 +401,8 @@
       "unsure": "No answer came back, so it is not known whether the rating was kept. Reload the page to see."
     },
     "paidOnDelivery": "Paid {amount} in cash on delivery.",
-    "rateDone": "Your rating of {name} is kept."
+    "rateDone": "Your rating of {name} is kept.",
+    "ratingHidden": "An admin has hidden this rating: it no longer shows on the product page and no longer counts in its stars."
   },
   "seller": {
     "title": "Seller area",

@@ -241,7 +241,7 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 20 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 15 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.",
       "lines": "Giỏ đang có nhiều hơn 8 món khác nhau, mức nhiều nhất cho một lần đặt. Hãy quay lại giỏ hàng và bỏ bớt món."
     },
@@ -401,7 +401,8 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đánh giá đã được lưu hay chưa. Hãy tải lại trang để xem."
     },
     "paidOnDelivery": "Đã trả {amount} bằng tiền mặt khi nhận hàng.",
-    "rateDone": "Đã lưu đánh giá của bạn cho {name}."
+    "rateDone": "Đã lưu đánh giá của bạn cho {name}.",
+    "ratingHidden": "Quản trị đã ẩn đánh giá này: nó không còn hiện ở trang sản phẩm và không còn được tính vào số sao."
   },
   "seller": {
     "title": "Khu người bán",
@@ -703,7 +704,7 @@
       "takeDown": "Đã gỡ sản phẩm khỏi chợ. Người bán thấy lý do của bạn.",
       "openShop": "Gian hàng đã mở cửa.",
       "rejectShop": "Đã từ chối gian hàng. Chủ gian hàng gửi lại yêu cầu được.",
-      "suspendShop": "Đã tạm đóng gian hàng. Sản phẩm của nó đã rời chợ.",
+      "suspendShop": "Đã tạm khóa gian hàng. Sản phẩm của nó đã rời chợ.",
       "hideRating": "Đã ẩn đánh giá. Điểm của sản phẩm đã được tính lại."
     },
     "said": {
@@ -739,7 +740,7 @@
       "product_taken_down": "Gỡ sản phẩm",
       "shop_approved": "Duyệt gian hàng",
       "shop_rejected": "Từ chối gian hàng",
-      "shop_suspended": "Tạm đóng gian hàng",
+      "shop_suspended": "Tạm khóa gian hàng",
       "shop_reactivated": "Mở lại gian hàng",
       "review_hidden": "Ẩn đánh giá"
     },
@@ -808,7 +809,7 @@
     },
     "shops": {
       "title": "Gian hàng",
-      "lede": "Mọi gian hàng trong bản demo của bạn. Gian hàng mới chờ bạn duyệt. Tạm đóng một gian hàng thì sản phẩm của nó rời chợ ngay; đơn đã đặt được giữ nguyên, và người bán vẫn xử lý tiếp.",
+      "lede": "Mọi gian hàng trong bản demo của bạn. Gian hàng mới chờ bạn duyệt. Tạm khóa một gian hàng thì sản phẩm của nó rời chợ ngay; đơn đã đặt được giữ nguyên, và người bán vẫn xử lý tiếp.",
       "tabs": "Lọc gian hàng theo trạng thái",
       "columns": {
         "shop": "Gian hàng",
@@ -825,10 +826,10 @@
       "rejectTitle": "Từ chối gian hàng này?",
       "rejectNote": "{name} sẽ không mở cửa. Chủ gian hàng vẫn là người mua, và gửi lại yêu cầu được.",
       "rejectConfirm": "Từ chối gian hàng",
-      "suspend": "Tạm đóng",
-      "suspendTitle": "Tạm đóng gian hàng này?",
+      "suspend": "Tạm khóa",
+      "suspendTitle": "Tạm khóa gian hàng này?",
       "suspendNote": "Sản phẩm của {name} rời chợ và kết quả tìm kiếm ngay; không ai thêm vào giỏ hay đặt mua được nữa. Đơn đã đặt được giữ nguyên, và người bán vẫn xử lý tiếp.",
-      "suspendConfirm": "Tạm đóng gian hàng",
+      "suspendConfirm": "Tạm khóa gian hàng",
       "reason": "Lý do",
       "keep": "Thôi",
       "reopen": "Mở cửa lại",

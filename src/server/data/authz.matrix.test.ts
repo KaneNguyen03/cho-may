@@ -15,7 +15,7 @@ import { cancelOrder, countShopOrders, moveOrder, readOrder, readOrders, readSho
 import { hideReview, readRatings, writeReview } from './reviews'
 import { createProduct, deleteProduct, moveProduct, readForReview, readProduct, readProducts, readQueue, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
-import { moveShop, openShop, readShop, readShops, saveShop } from './shops'
+import { countWaiting, moveShop, openShop, readShop, readShops, saveShop } from './shops'
 import { attemptUpload, claimUpload, readUpload, settleUpload } from './uploads'
 import { enterAs, reactivateUser, readUsers, readVisitor, register, signIn, signOut, startOver, suspendUser } from './users'
 import { readVouchers } from './vouchers'
@@ -63,6 +63,7 @@ const matrix: Record<string, Row> = {
   'products.readQueue': { allowed: admins, call: async (as, db) => readQueue(await actorOf(as, db), { status: 'active' }, db), done: (found: { products: unknown[] }) => found.products.length > 0 },
   'products.readForReview': { allowed: admins, call: async (as, db) => readForReview(await actorOf(as, db), { product: ofSellerA }, db), done: (found: { product?: unknown }) => Boolean(found.product) },
   'products.moveProduct': { allowed: admins, call: async (as, db) => moveProduct(await actorOf(as, db), { product: ofSellerA, to: 'rejected', reason: 'Thử gỡ', seen: await asShownTo(as, db) }, db), done: moved('rejected') },
+  'shops.countWaiting': { allowed: admins, call: async (as, db) => countWaiting(await actorOf(as, db), db), done: (found: { products: number }) => found.products > 0 },
   'shops.readShops': { allowed: admins, call: async (as, db) => readShops(await actorOf(as, db), {}, db), done: (found: { shops: unknown[] }) => found.shops.length > 0 },
   'shops.moveShop': { allowed: admins, call: async (as, db) => moveShop(await actorOf(as, db), { shop: 'may-tre-la', to: 'suspended', reason: 'Thử đóng' }, db), done: moved('suspended') },
   'reviews.readRatings': { allowed: admins, call: async (as, db) => readRatings(await actorOf(as, db), {}, db), done: (found: { reviews: unknown[] }) => found.reviews.length > 0 },

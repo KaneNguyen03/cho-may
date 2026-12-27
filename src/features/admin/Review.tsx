@@ -48,7 +48,9 @@ async function TheProduct({ locale, address }: Asked) {
   return (
     <Said>
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <Gallery key={product.seen} label={text.photos} photos={photos} />
+        <div className="mx-auto w-full max-w-72 lg:max-w-none">
+          <Gallery key={product.seen} label={text.photos} photos={photos} />
+        </div>
         <div className="min-w-0">
           <StatusBadge status={productTone[product.status]}>{seller.status[product.status]}</StatusBadge>
           <h2 className="mt-2 font-serif text-3xl/display font-semibold wrap-anywhere">{product.title}</h2>
@@ -74,9 +76,10 @@ async function TheProduct({ locale, address }: Asked) {
               {text.verdict}
             </h3>
             <div className="mt-4 grid gap-6">
-              {product.moves.includes('active') && <Change act={change} send={{ do: 'approve', ...send }} label={text.approve} {...said} />}
+              {product.moves.includes('active') && <Change key="approve" act={change} send={{ do: 'approve', ...send }} label={text.approve} {...said} />}
               {product.moves.includes('rejected') && (
                 <Change
+                  key={down ? 'takeDown' : 'reject'}
                   act={change}
                   send={{ do: down ? 'takeDown' : 'reject', ...send }}
                   label={down ? text.takeDown : text.reject}

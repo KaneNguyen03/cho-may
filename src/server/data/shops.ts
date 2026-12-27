@@ -164,6 +164,16 @@ export async function readShops(actor: Actor | undefined, typed: unknown = {}, d
   return { shops: all.filter((each) => !wanted.data.status || each.status === wanted.data.status), counts, held: all.length }
 }
 
+/** How many products and how many shops of the actor's own sandbox wait for an admin: the two figures of the admin's overview, and no row. Anyone who is not an admin of that sandbox is answered "missing". */
+export async function countWaiting(actor: Actor | undefined, db: Database = getDb()) {
+  if (actor?.role !== 'admin') return { products: 0, shops: 0, refused: 'missing' as const }
+  const waiting = await db.execute<{ products: number; shops: number }>(sql`
+    select (select count(*)::int from ${products} where ${products.sandboxId} = ${actor.sandboxId} and ${products.status} = 'pending') as products,
+      (select count(*)::int from ${shops} where ${shops.sandboxId} = ${actor.sandboxId} and ${shops.status} = 'pending') as shops
+    where ${administering(actor)}`)
+  return waiting.rows[0] ?? { products: 0, shops: 0, refused: 'missing' as const }
+}
+
 /**
  * The one way an admin moves a shop of their own sandbox: approve one that waits, which makes its owner a seller; reject it with a reason; suspend one that is open, with a reason; or open a suspended one again.
  * Whether a move may be made from where the shop stands is src/domain's to say, and nothing else decides it. One transaction, with rows locked in the order every transaction takes them:

@@ -36,10 +36,8 @@ async function TheQueue({ locale, address }: Asked) {
     const asked = new URLSearchParams({ ...(list !== 'pending' && { show: list }), ...(at > 1 && { page: String(at) }) })
     return `/${locale}/admin/moderation${asked.size > 0 ? `?${asked}` : ''}`
   }
-  const tabs = [
-    ...states.map((state) => ({ href: to(state), label: fill(admin.tab, { label: seller.status[state], count: mine.counts[state] ?? 0 }), current: mine.show === state })),
-    { href: to('ratings'), label: text.ratings, current: mine.show === 'ratings' },
-  ]
+  const ofAState = states.filter((state) => state === 'pending' || mine.counts[state] || state === mine.show).map((state) => ({ href: to(state), label: fill(admin.tab, { label: seller.status[state], count: mine.counts[state] ?? 0 }), current: mine.show === state }))
+  const tabs = [ofAState[0], { href: to('ratings'), label: text.ratings, current: mine.show === 'ratings' }, ...ofAState.slice(1)]
   const said = { ...only(admin, ['moving', 'done']), said: { ...admin.said, missing: admin.said.gone, state: admin.said.moved } }
   const products = mine.products.map((product) => {
     const picture = photo(product.photo ?? '')

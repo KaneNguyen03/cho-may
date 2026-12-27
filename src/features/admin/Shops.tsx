@@ -57,7 +57,7 @@ async function TheShops({ locale, address }: Asked) {
             <p className="mt-0.5 text-sm text-muted wrap-anywhere">
               {fill(text.owner, { name: shop.owner })} · {shop.province}
             </p>
-            <p className="mt-1 text-sm wrap-anywhere">{shop.description}</p>
+            <p className="mt-1 line-clamp-2 text-sm wrap-anywhere">{shop.description}</p>
           </div>
         </div>,
         <StatusBadge key="status" status={shopTone[shop.status]}>

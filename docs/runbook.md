@@ -236,7 +236,7 @@ From this merge the admin of a demo approves, rejects and takes down products, a
 - Without any demo (a new private tab, no tap): `/vi/admin/moderation`, `/vi/admin/moderation/product?slug=non-la-co-dan-tay` and `/vi/admin/shops` show "Không tìm thấy trang này". The same after a tap on "Người mua" or "Người bán".
 - Tap "Quản trị", then your name in the header: "Việc chờ bạn" shows three products that wait. Open "Kiểm duyệt", then the first product: its photograph, words and price, with "Duyệt cho bán" and a field for a reason to reject it. Approve it: the line at the top says so, and the product is in its category for the buyer.
 - Tap "Người bán", add a product; tap "Quản trị": it waits in the queue. Reject it with a reason; as the seller, "Sản phẩm" shows the reason.
-- In "Gian hàng", press "Tạm đóng" beside a shop and give a reason: its page and its products are gone for the buyer at once, and "Mở cửa lại" brings them back.
+- In "Gian hàng", press "Tạm khóa" beside a shop and give a reason: its page and its products are gone for the buyer at once, and "Mở cửa lại" brings them back.
 - In "Kiểm duyệt", "Đánh giá": hide one with a reason; the product's page shows one rating fewer and its stars are worked out again.
 - **Demos that were open before the deploy** have no product that waits until their seller adds one; the queue says so (decision B126). They end within 24 hours.
 - **What one demo can hold now** (decision B124): 20 checkouts in its life, where it was 6, and 8 different products in a cart. A demo open at the deploy that was told it is spent at six can order again. The worst case is 1,2 MB a demo: 593 MB for 400 alive with 120 ended, against the free gigabyte. Look at the database's storage figure the day after, as every month.
