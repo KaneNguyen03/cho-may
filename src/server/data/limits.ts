@@ -14,6 +14,7 @@ export const limits = {
   sandboxOverall: { max: 120, seconds: 3_600 },
   signIn: { max: 10, seconds: 900 },
   register: { max: 5, seconds: 3_600 },
+  session: { max: 30, seconds: 60 },
   passwordWork: { max: 30, seconds: 3_600 },
   search: { max: 60, seconds: 60 },
   cart: { max: 120, seconds: 60 },

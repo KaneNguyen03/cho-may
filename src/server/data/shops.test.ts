@@ -129,6 +129,7 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
   test('opening and saving shops are counted with every other seller change of the sandbox: thirty a minute', async () => {
     const seller = await enter()
     const [buyer] = await buyers(seller.sandboxId, 1)
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 40 then 60.25 - extract(second from now()) else 0 end)`)
     for (let made = 1; made <= limits.seller.max; made++) expect(await saveShop(seller, { ...stall, name: `Tên ${made}` }, database.db), String(made)).toEqual({ shop: 'may-tre-la' })
     expect([await saveShop(seller, stall, database.db), await openShop(buyer, stall, database.db)]).toEqual([{ refused: 'limit' }, { refused: 'limit' }])
     expect((await readShop(seller, database.db)).shop?.name).toBe(`Tên ${limits.seller.max}`)

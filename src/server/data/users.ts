@@ -100,9 +100,10 @@ async function newSandbox(db: Database, address: string) {
 export async function enterAs(tokenHash: string | undefined, asked: unknown, address: string, db: Database = getDb()): Promise<Answer> {
   const wanted = roles.safeParse(asked)
   if (!wanted.success) return { refused: 'invalid' }
+  const mine = await sandboxOf(db, tokenHash)
+  if (mine && !(await withinLimit(db, 'session', mine))) return { refused: 'limit' }
   return unlessRefused<Answer, Refused>(db, async (tx) => {
     const demoUser = sql`${users.isDemo} and ${users.role} = ${wanted.data}`
-    const mine = await sandboxOf(tx, tokenHash)
     const answer = await swapSession(tx, mine && tokenHash, mine ?? (await newSandbox(tx, address)), demoUser, 'unavailable')
     const locked = and(eq(users.sandboxId, mine ?? ''), eq(users.isDemo, true), eq(users.role, wanted.data), eq(users.status, 'suspended'))
     if (answer.refused === 'unavailable' && mine && (await tx.$count(users, locked)) > 0) throw new Refusal('suspended')
@@ -113,7 +114,8 @@ export async function enterAs(tokenHash: string | undefined, asked: unknown, add
 
 export async function signOut(tokenHash: string | undefined, db: Database = getDb()): Promise<Answer> {
   const sandboxId = await sandboxOf(db, tokenHash)
-  return sandboxId ? swapSession(db, tokenHash, sandboxId, null, 'unavailable') : {}
+  if (!sandboxId) return {}
+  return (await withinLimit(db, 'session', sandboxId)) ? swapSession(db, tokenHash, sandboxId, null, 'unavailable') : { refused: 'limit' }
 }
 
 export async function startOver(tokenHash: string | undefined, db: Database = getDb()) {

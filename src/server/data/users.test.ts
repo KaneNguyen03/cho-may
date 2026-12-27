@@ -211,6 +211,26 @@ describe.skipIf(noDatabase)('sessions and accounts, in a database that holds the
     expect((await who((await entered(enterAs(other.tokenHash, 'seller', address(), database.db))).tokenHash))?.role).toBe('seller')
   })
 
+  test('the thirty-first role tap or sign-out of a minute in one sandbox is refused and leaves its session as it was, and another sandbox still changes roles', async () => {
+    const [mine, elsewhere] = [await enter(), await enter()]
+    for (let tapped = 1; tapped <= 3; tapped++) expect(await enterAs(undefined, 'buyer', address(), database.db), 'a first tap makes a sandbox and is counted there').toHaveProperty('session')
+    expect(await rows(sql`select 1 from rate_limits where key like 'session:%'`)).toEqual([])
+    const asSeller = await entered(enterAs(mine.tokenHash, 'seller', address(), database.db))
+    expect(await rows(sql`select count from rate_limits where key = ${`session:${mine.sandboxId}`}`)).toEqual([{ count: 1 }])
+    await database.db.execute(sql`
+      insert into rate_limits (key, window_start, count)
+      select ${`session:${mine.sandboxId}`}, to_timestamp((floor(extract(epoch from now()) / 60) + n) * 60), ${limits.session.max}::int from generate_series(0, 1) n
+      on conflict (key, window_start) do update set count = excluded.count`)
+    const before = await rows(sql`select to_jsonb(s) as row from sessions s order by token_hash`)
+    expect(await enterAs(asSeller.tokenHash, 'admin', address(), database.db)).toEqual({ refused: 'limit' })
+    expect(await signOut(asSeller.tokenHash, database.db)).toEqual({ refused: 'limit' })
+    expect(await rows(sql`select to_jsonb(s) as row from sessions s order by token_hash`)).toEqual(before)
+    expect((await who(asSeller.tokenHash))?.role).toBe('seller')
+    const asAdminElsewhere = await entered(enterAs(elsewhere.tokenHash, 'admin', address(), database.db))
+    expect((await who(asAdminElsewhere.tokenHash))?.role).toBe('admin')
+    expect(await entered(signOut(asAdminElsewhere.tokenHash, database.db))).toHaveProperty('sandboxId', elsewhere.sandboxId)
+  })
+
   test('signing out keeps the sandbox under a new token with nobody signed in, and the visitor can sign in again', async () => {
     const mine = await entered(register(undefined, second, address(), database.db))
     const out = await entered(signOut(mine.tokenHash, database.db))
