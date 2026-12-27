@@ -1,0 +1,12 @@
+{
+  "rule": "Whatever an admin changes writes one line of the audit log in the same transaction: an admin's cancel of an order too (design §3.3; decisions B115 and B136)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/authz.matrix.test.ts",
+    "-t",
+    "orders.moveOrder as adminA"
+  ]
+}

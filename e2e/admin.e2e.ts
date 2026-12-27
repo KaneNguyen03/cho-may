@@ -64,7 +64,7 @@ test('the admin area is an address that leads nowhere for nobody, a buyer and a 
     return Promise.all(answers.map(async (answer) => ({ status: answer.status(), cache: answer.headers()['cache-control'] ?? '', text: await answer.text() })))
   }
   const ofTheArea = /Khu quản trị|Admin area|quantri@chomay\.example|Nhật ký quản trị|Audit log|Kiểm duyệt|Moderation|Duyệt sản phẩm|Review a product/
-  for (const path of ['/vi/admin', '/vi/admin/users', '/vi/admin/audit', '/en/admin', '/en/admin/users?q=mua&status=suspended&page=2', '/vi/admin/audit?page=2', '/vi/admin/moderation', '/en/admin/moderation?show=ratings&page=2', '/vi/admin/moderation/product?slug=coc-su-soc-vang-300-ml', '/vi/admin/shops', '/en/admin/shops?status=active']) {
+  for (const path of ['/vi/admin', '/vi/admin/users', '/vi/admin/audit', '/en/admin', '/en/admin/users?q=mua&status=suspended&page=2', '/vi/admin/audit?page=2', '/vi/admin/moderation', '/en/admin/moderation?show=ratings&page=2', '/vi/admin/moderation/product?slug=coc-su-soc-vang-300-ml', '/vi/admin/shops', '/en/admin/shops?status=active', '/vi/admin/orders', '/en/admin/orders?status=pending&page=2', '/vi/admin/categories', '/en/admin/categories', '/vi/admin/vouchers', '/en/admin/vouchers']) {
     const [buyer, selling, anonymous, admin] = await asked(path)
     const nowhere = path.startsWith('/en') ? 'This page is not here' : 'Không tìm thấy trang này'
     expect([buyer, selling, anonymous].map(({ status, text }) => [status, text.includes(nowhere), ofTheArea.test(text)]), path).toEqual([[200, true, false], [200, true, false], [200, true, false]])
@@ -95,11 +95,11 @@ test('the admin area is an address that leads nowhere for nobody, a buyer and a 
 
 test('what an address or a form of the admin area carries is held to its shape: made-up parameters are pages, never errors; a form changed by hand is refused in words; a press from another origin is refused and suspends nobody', async ({ page, baseURL }) => {
   await asAdmin(page)
-  for (const query of ['/users?q=%27%20or%201%3D1%20--&status=deleted&page=-1', `/users?q=${'x'.repeat(9_000)}`, '/users?page=1e9&status=', '/users?q=a&q=b&status=active&status=suspended&page=2&page=3', '/users?q=%00%E2%80%AE%3Cscript%3E', '/audit?page=abc', '/audit?page=999999999999', '/audit?page=2&page=x', '?page=7', '/moderation?show=%27%20or%201%3D1&page=-1', '/moderation?show=ratings&page=1e9', '/moderation?show=active&show=x&page=999999', `/moderation/product?slug=${'x'.repeat(9_000)}`, '/moderation/product?slug=..%2F..%2Fetc%2Fpasswd', '/moderation/product?slug=a&slug=b', '/moderation/product', '/shops?status=deleted', '/shops?status=active&status=%00']) {
+  for (const query of ['/orders?status=%27%20or%201%3D1&page=-1', '/orders?page=1e9&status=', '/orders?status=pending&status=x&page=999999&page=2', `/orders?status=${'x'.repeat(9_000)}`, '/categories?category=..%2F..%2Fetc%2Fpasswd&do=delete', '/vouchers?code=%00%3Cscript%3E&page=abc', '/users?q=%27%20or%201%3D1%20--&status=deleted&page=-1', `/users?q=${'x'.repeat(9_000)}`, '/users?page=1e9&status=', '/users?q=a&q=b&status=active&status=suspended&page=2&page=3', '/users?q=%00%E2%80%AE%3Cscript%3E', '/audit?page=abc', '/audit?page=999999999999', '/audit?page=2&page=x', '?page=7', '/moderation?show=%27%20or%201%3D1&page=-1', '/moderation?show=ratings&page=1e9', '/moderation?show=active&show=x&page=999999', `/moderation/product?slug=${'x'.repeat(9_000)}`, '/moderation/product?slug=..%2F..%2Fetc%2Fpasswd', '/moderation/product?slug=a&slug=b', '/moderation/product', '/shops?status=deleted', '/shops?status=active&status=%00']) {
     const answer = await page.goto(`/vi/admin${query}`)
     expect(answer?.status(), query).toBe(200)
     await settled(page)
-    await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true }), query).toHaveText(/^(Khu quản trị|Người dùng|Nhật ký quản trị|Kiểm duyệt|Duyệt sản phẩm|Gian hàng)$/)
+    await expect(page.getByRole('heading', { level: 1 }).filter({ visible: true }), query).toHaveText(/^(Khu quản trị|Người dùng|Nhật ký quản trị|Kiểm duyệt|Duyệt sản phẩm|Gian hàng|Đơn hàng|Danh mục|Mã giảm giá)$/)
     await noError(page)
   }
   await toAdmin(page, '/users?q=nguoi+mua', 'Người dùng')

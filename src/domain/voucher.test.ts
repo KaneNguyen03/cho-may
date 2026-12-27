@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { mostVnd } from './money'
-import { discountOf, refusalOf, type Voucher } from './voucher'
+import golden from '../../evals/golden/pricing.json'
+import { discountOf, faultOf, firstDay, isADay, lastDay, mostUses, refusalOf, type Voucher } from './voucher'
 
 const starts = Date.parse('2026-12-01T00:00:00+07:00')
 const ends = Date.parse('2027-01-01T00:00:00+07:00')
@@ -114,4 +115,70 @@ test.each([
 test('a subtotal that is not money is refused', () => {
   expect(() => discountOf(tenPerCent, 200_000.5)).toThrow(RangeError)
   expect(() => discountOf(fixed(20_000), -1)).toThrow(RangeError)
+})
+
+test.each([
+  [{}, null],
+  [{ kind: 'fixed', value: 20_000, maxDiscountVnd: null }, null],
+  [{ value: 100, maxDiscountVnd: null, minSpendVnd: 0, usageLimit: 1 }, null],
+  [{ kind: 'bogof' }, 'kind'],
+  [{ value: 0 }, 'value'],
+  [{ value: 101 }, 'value'],
+  [{ value: 7.5 }, 'value'],
+  [{ value: '10' }, 'value'],
+  [{ kind: 'fixed', value: mostVnd + 1, maxDiscountVnd: null }, 'value'],
+  [{ maxDiscountVnd: 0 }, 'maxDiscountVnd'],
+  [{ kind: 'fixed', value: 20_000, maxDiscountVnd: 5_000 }, 'maxDiscountVnd'],
+  [{ minSpendVnd: -1 }, 'minSpendVnd'],
+  [{ minSpendVnd: Number.NaN }, 'minSpendVnd'],
+  [{ usageLimit: 0 }, 'usageLimit'],
+  [{ usageLimit: mostUses + 1 }, 'usageLimit'],
+  [{ endsAt: new Date(starts) }, 'dates'],
+  [{ startsAt: new Date(Number.NaN) }, 'dates'],
+  [{ endsAt: '2027-01-01' }, 'dates'],
+  [{ startsAt: new Date('0000-01-01T00:00:00Z') }, 'dates'],
+  [{ startsAt: new Date('1999-12-30T23:59:59Z') }, 'dates'],
+  [{ endsAt: new Date('2100-01-02T00:00:01Z') }, 'dates'],
+  [{ endsAt: new Date('9999-12-31T00:00:00Z') }, 'dates'],
+])('a new code with %j has the fault %j', (changed, fault) => {
+  expect(faultOf({ ...tenPerCent, ...(changed as object) })).toBe(fault)
+})
+
+test('every code of the golden set may be made, and a code that may be made never makes the pricing rules throw, takes off no more than the subtotal and no more than its cap', () => {
+  for (const [code, rule] of Object.entries(golden.vouchers)) expect(faultOf({ ...rule, kind: rule.kind as Voucher['kind'], startsAt: new Date(rule.startsAt), endsAt: new Date(rule.endsAt) }), code).toBeNull()
+  const made = [percent(1), percent(100), percent(33, 1), percent(50, mostVnd), fixed(1), fixed(mostVnd)]
+  for (const voucher of made) {
+    expect(faultOf(voucher)).toBeNull()
+    for (const subtotalVnd of [1, 99_999, 100_000, mostVnd]) {
+      const off = discountOf(voucher, subtotalVnd)
+      expect(off >= 0 && off <= subtotalVnd && off <= (voucher.maxDiscountVnd ?? mostVnd), `${voucher.kind} ${voucher.value} off ${subtotalVnd}`).toBe(true)
+    }
+  }
+})
+
+test.each([
+  ['2027-02-28', true],
+  ['2028-02-29', true],
+  [firstDay, true],
+  [lastDay, true],
+  ['2027-02-29', false],
+  ['2027-02-30', false],
+  ['2027-04-31', false],
+  ['2027-13-01', false],
+  ['2027-00-10', false],
+  ['2027-01-00', false],
+  ['1999-12-31', false],
+  ['2100-01-01', false],
+  ['0000-01-01', false],
+  ['0001-01-01', false],
+  ['9999-12-31', false],
+  ['2027-1-1', false],
+  ['2027-01-01T00:00', false],
+  [' 2027-01-01', false],
+  ['hôm nay', false],
+  ['', false],
+  [20270101, false],
+  [null, false],
+])('%j is a day of the calendar from 2000 to 2099: %j', (typed, real) => {
+  expect(isADay(typed)).toBe(real)
 })

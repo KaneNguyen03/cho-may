@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { adminActionsPerSandbox, cartLines, checkoutsPerSandbox } from '../server/data/limits'
+import { adminActionsPerSandbox, cartLines, categoriesPerSandbox, checkoutsPerSandbox, vouchersPerSandbox } from '../server/data/limits'
 import { fill } from './fill'
 import { locales } from './locales'
 
@@ -36,4 +36,6 @@ test.each([first, ...others])('$locale tells a visitor the bounds of a sandbox a
   expect(all.get('checkout.said.spent')).toContain(` ${checkoutsPerSandbox} `)
   expect(all.get('admin.said.spent')).toContain(` ${adminActionsPerSandbox} `)
   for (const told of ['refused.lines', 'checkout.said.lines']) expect(all.get(told), told).toContain(` ${cartLines} `)
+  for (const told of ['admin.categories.full', 'admin.categories.said.full']) expect(all.get(told), told).toContain(` ${categoriesPerSandbox} `)
+  for (const told of ['admin.vouchers.full', 'admin.vouchers.said.full']) expect(all.get(told), told).toContain(` ${vouchersPerSandbox} `)
 })

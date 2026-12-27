@@ -1,0 +1,12 @@
+diff --git a/src/domain/voucher.ts b/src/domain/voucher.ts
+index 57ca410..9490769 100644
+--- a/src/domain/voucher.ts
++++ b/src/domain/voucher.ts
+@@ -20,7 +20,6 @@ export type VoucherRefusal = 'inactive' | 'not-started' | 'ended' | 'used-up' |
+  * Each line refuses unless its rule holds, so a date or a count that cannot be compared refuses the code.
+  */
+ export function refusalOf(voucher: Voucher, use: { subtotalVnd: number; at: Date; usedByBuyer: boolean }): VoucherRefusal | null {
+-  if (voucher.active !== true) return 'inactive'
+   if (!(voucher.startsAt <= use.at)) return 'not-started'
+   if (!(use.at < voucher.endsAt)) return 'ended'
+   if (!(voucher.usedCount < voucher.usageLimit)) return 'used-up'

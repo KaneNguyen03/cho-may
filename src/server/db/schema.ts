@@ -38,8 +38,15 @@ export const auditAction = pgEnum('audit_action', [
   'shop_suspended',
   'shop_reactivated',
   'review_hidden',
+  'category_created',
+  'category_renamed',
+  'category_moved',
+  'category_deleted',
+  'voucher_created',
+  'voucher_disabled',
+  'order_cancelled',
 ])
-export const auditTarget = pgEnum('audit_target', ['user', 'product', 'shop', 'review'])
+export const auditTarget = pgEnum('audit_target', ['user', 'product', 'shop', 'review', 'category', 'voucher', 'order'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()

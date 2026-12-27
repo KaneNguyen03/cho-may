@@ -2,12 +2,15 @@ import { cache } from 'react'
 import { z } from 'zod'
 import { tidyQuery } from '../../domain/text'
 import { getActor, orResting } from '../../server/auth/actor'
-import { shopStatuses } from '../../domain/states'
+import { orderStatuses, shopStatuses } from '../../domain/states'
 import { auditToAPage, readAudit } from '../../server/data/audit'
+import { readCategories } from '../../server/data/categories'
+import { readAllOrders } from '../../server/data/orders'
 import { readForReview, readQueue } from '../../server/data/products'
 import { readRatings } from '../../server/data/reviews'
 import { countWaiting, readShops } from '../../server/data/shops'
 import { readUsers } from '../../server/data/users'
+import { readAllVouchers } from '../../server/data/vouchers'
 
 const numbered = z.coerce.number().int().min(1).max(1_000).catch(1)
 const state = z.enum(['active', 'suspended']).optional().catch(undefined)
@@ -15,6 +18,7 @@ const words = z.string().transform(tidyQuery).catch('')
 const shown = z.enum(['pending', 'active', 'rejected', 'hidden', 'ratings']).catch('pending')
 const named = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional().catch(undefined)
 const shopState = z.enum(shopStatuses).optional().catch(undefined)
+const orderState = z.enum(orderStatuses).optional().catch(undefined)
 
 /**
  * Whether the visitor is, by their session alone, an admin of their own sandbox. Asked once for each request and kept nowhere between requests.
@@ -74,4 +78,20 @@ export function myAudit(asked: { page?: unknown } = {}) {
     const shown = page > pages ? await readAudit(actor, { page: pages }) : first
     return { ...shown, page: Math.min(page, pages), pages }
   })
+}
+
+/** The categories of the visitor's own sandbox in the order the market shows them, and how many more it may hold. */
+export function myCategories() {
+  return orResting(async () => readCategories(await getActor()))
+}
+
+/** The codes of the visitor's own sandbox, and how many more it may hold. */
+export function myVouchers() {
+  return orResting(async () => readAllVouchers(await getActor()))
+}
+
+/** A page of every order of the visitor's own sandbox, all or those in the state the address names; a state that is not one shows every order, a page that is not one shows the first. */
+export function myOrders(asked: { status?: unknown; page?: unknown } = {}) {
+  const [status, page] = [orderState.parse(asked.status), numbered.parse(asked.page)]
+  return orResting(async () => ({ ...(await readAllOrders(await getActor(), { status, page })), status }))
 }

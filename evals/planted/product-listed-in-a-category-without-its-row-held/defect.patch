@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 5363ba3..a57882d 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -174,7 +174,7 @@ async function lockedProduct(tx: Database, actor: Actor, product: string, streng
+ }
+ 
+ async function categoryOf(tx: Database, actor: Actor, category: string) {
+-  const [found] = await tx.select({ id: categories.id }).from(categories).where(and(eq(categories.sandboxId, actor.sandboxId), eq(categories.slug, category))).for('key share')
++  const [found] = await tx.select({ id: categories.id }).from(categories).where(and(eq(categories.sandboxId, actor.sandboxId), eq(categories.slug, category)))
+   if (!found) throw new Refusal('category')
+   return found.id
+ }

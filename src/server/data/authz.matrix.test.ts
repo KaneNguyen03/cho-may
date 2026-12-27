@@ -10,15 +10,16 @@ import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
 import { readAddress } from './address'
 import { readAudit } from './audit'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
+import { changeCategory, readCategories } from './categories'
 import { placeOrder, readCheckout } from './checkout'
-import { cancelOrder, countShopOrders, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
+import { cancelOrder, countShopOrders, moveOrder, readAllOrders, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
 import { hideReview, readRatings, writeReview } from './reviews'
 import { createProduct, deleteProduct, moveProduct, readForReview, readProduct, readProducts, readQueue, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
 import { countWaiting, moveShop, openShop, readShop, readShops, saveShop } from './shops'
 import { attemptUpload, claimUpload, readUpload, settleUpload } from './uploads'
 import { enterAs, reactivateUser, readUsers, readVisitor, register, signIn, signOut, startOver, suspendUser } from './users'
-import { readVouchers } from './vouchers'
+import { changeVoucher, readAllVouchers, readVouchers } from './vouchers'
 import { readWallet } from './wallet'
 
 vi.mock('../auth/passwords', async (original) => {
@@ -72,7 +73,19 @@ const matrix: Record<string, Row> = {
   'orders.readShopOrders': { allowed: sellers, call: async (as, db) => readShopOrders(await actorOf(as, db), {}, db), done: (sold: { orders: unknown[] }) => sold.orders.length > 0 },
   'orders.countShopOrders': { allowed: sellers, call: async (as, db) => countShopOrders(await actorOf(as, db), db), done: (sold: { held: number }) => sold.held > 0 },
   'orders.readShopOrder': { allowed: ['sellerA'], call: async (as, db) => readShopOrder(await actorOf(as, db), waitingInTheShopOfSellerA, db), done: (found: { order?: unknown }) => Boolean(found.order) },
-  'orders.moveOrder': { allowed: ['sellerA'], call: async (as, db) => moveOrder(await actorOf(as, db), { ...waitingInTheShopOfSellerA, to: 'confirmed' }, db), done: (answer: { moved?: string }) => Boolean(answer.moved) },
+  'orders.moveOrder': {
+    allowed: ['sellerA', ...admins],
+    call: async (as, db) => {
+      const actor = await actorOf(as, db)
+      return moveOrder(actor, { ...waitingInTheShopOfSellerA, ...(actor?.role === 'admin' ? { to: 'cancelled', reason: 'Thử hủy' } : { to: 'confirmed' }) }, db)
+    },
+    done: (answer: { moved?: string }) => Boolean(answer.moved),
+  },
+  'orders.readAllOrders': { allowed: admins, call: async (as, db) => readAllOrders(await actorOf(as, db), {}, db), done: (found: { orders: unknown[] }) => found.orders.length > 0 },
+  'categories.readCategories': { allowed: admins, call: async (as, db) => readCategories(await actorOf(as, db), db), done: (found: { categories: unknown[] }) => found.categories.length > 0 },
+  'categories.changeCategory': { allowed: admins, call: async (as, db) => changeCategory(await actorOf(as, db), { do: 'rename', category: 'thu-cong', name: 'Thử đổi tên' }, db), done: (answer: { category?: string }) => Boolean(answer.category) },
+  'vouchers.readAllVouchers': { allowed: admins, call: async (as, db) => readAllVouchers(await actorOf(as, db), db), done: (found: { vouchers: unknown[] }) => found.vouchers.length > 0 },
+  'vouchers.changeVoucher': { allowed: admins, call: async (as, db) => changeVoucher(await actorOf(as, db), { do: 'disable', code: 'MAY10' }, db), done: (answer: { code?: string }) => Boolean(answer.code) },
   'reviews.writeReview': { allowed: ['buyerA'], call: async (as, db) => writeReview(await actorOf(as, db), { item: leftForBuyerAToRate, rating: 5 }, db), done: (answer: { product?: string }) => Boolean(answer.product) },
   'uploads.attemptUpload': { allowed: sellers, call: async (as, db) => attemptUpload(await actorOf(as, db), db), done: (answer: { refused?: unknown }) => !answer.refused },
   'uploads.claimUpload': { allowed: sellers, call: async (as, db) => claimUpload(await actorOf(as, db), db), done: taken },

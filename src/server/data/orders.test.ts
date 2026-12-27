@@ -8,8 +8,8 @@ import { orderStatuses, type OrderStatus } from '../../domain/states'
 import { figuresThatDisagree, heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
 import { addToCart } from './cart'
 import { placeOrder } from './checkout'
-import { checkoutsPerSandbox, limits, mostInStock } from './limits'
-import { cancelOrder, countShopOrders, longestReason, moveOrder, ordersToAPage, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
+import { adminActionsPerSandbox, checkoutsPerSandbox, limits, mostInStock } from './limits'
+import { cancelOrder, countShopOrders, longestReason, moveOrder, ordersToAPage, readAllOrders, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
 import { createSandbox } from './sandbox'
 import type { Actor } from './users'
 
@@ -184,13 +184,13 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
     expect([await kept(sandboxId, id), await events(sandboxId, id)]).toMatchObject([{ status: 'cancelled' }, [{ to_status: 'pending' }]])
   })
 
-  test('an order is moved by the seller of its own shop only: to another seller, to its buyer, to an admin, to the same seller in another sandbox and to a seller who was suspended it is missing, to nobody refused, and it stays as it was', async () => {
+  test('an order is moved by the seller of its own shop only: to another seller, to its buyer, to an admin who does anything but cancel it, to an admin of another sandbox, to the same seller in another sandbox and to a seller who was suspended it is missing, to nobody refused, and it stays as it was', async () => {
     const { sandboxId, buyer, seller, sellerB, admin } = await market()
     const elsewhere = await market()
     const { id } = await ordered(buyer)
     const before = await everyRow(sandboxId)
     for (const to of moves) {
-      expect([await move(sellerB, id, to), await move(buyer, id, to), await move(admin, id, to), await move(elsewhere.seller, id, to), await move(elsewhere.buyer, id, to)], to).toEqual(Array(5).fill({ refused: 'missing' }))
+      expect([await move(sellerB, id, to), await move(buyer, id, to), await move(to === 'cancelled' ? elsewhere.admin : admin, id, to), await move(elsewhere.seller, id, to), await move(elsewhere.buyer, id, to)], to).toEqual(Array(5).fill({ refused: 'missing' }))
       expect(await move(undefined, id, to), to).toEqual({ refused: 'nobody' })
     }
     expect([await readShopOrder(sellerB, { id }, database.db), await readShopOrder(buyer, { id }, database.db), await readShopOrder(elsewhere.seller, { id }, database.db), await readShopOrder(undefined, { id }, database.db)]).toEqual([{ refused: 'missing' }, { refused: 'missing' }, { refused: 'missing' }, { refused: 'nobody' }])
@@ -269,5 +269,90 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
     expect([await move(here.seller, mine.id, 'shipping'), await move(here.seller, mine.id, 'cancelled')]).toEqual([{ refused: 'limit' }, { refused: 'limit' }])
     expect(await move(there.seller, theirs.id, 'confirmed')).toEqual({ moved: 'confirmed' })
     expect(await kept(here.sandboxId, mine.id)).toMatchObject({ status: 'confirmed' })
+  })
+
+  const logged = (sandboxId: string) => rows<{ action: string; target_type: string; target_id: string; detail: string | null; actor_id: string }>(sql`select action, target_type, target_id, detail, actor_id from audit_log where sandbox_id = ${sandboxId} and id not in (select id from audit_log where sandbox_id = ${templateId}) order by at, id`)
+
+  test.each(orderStatuses.map((from) => [from, ['pending', 'confirmed', 'shipping'].includes(from) ? 'made' : 'refused as "state"'] as const))(
+    'an order that is %s, cancelled by an admin of its sandbox with a reason, is %s: made, its units are back in stock, the wallet is refunded once, the timeline says an admin did it and one line of the log names the order and the reason',
+    async (from, outcome) => {
+      const { sandboxId, buyer, admin } = await market()
+      const order = await ordered(buyer, 'wallet')
+      await standing(sandboxId, order.id, from)
+      const [before, stocked, paid] = [await everyRow(sandboxId), await held(sandboxId, hat), await wallet(buyer)]
+      const answer = await move(admin, order.id, 'cancelled')
+      if (outcome !== 'made') {
+        expect(answer).toEqual({ refused: 'state' })
+        expect([await everyRow(sandboxId), await logged(sandboxId)]).toEqual([before, []])
+        return
+      }
+      expect(answer).toEqual({ moved: 'cancelled' })
+      expect(await kept(sandboxId, order.id)).toEqual({ status: 'cancelled', payment_status: 'refunded', cancel_reason: reason })
+      expect(await held(sandboxId, hat)).toMatchObject({ stock: stocked.stock + 2 })
+      expect(await wallet(buyer)).toEqual({ wallet_vnd: paid.wallet_vnd + order.totalVnd, entries: [...paid.entries, order.totalVnd] })
+      expect((await events(sandboxId, order.id)).at(-1)).toEqual({ from_status: from, to_status: 'cancelled', actor_role: 'admin' })
+      expect(await logged(sandboxId)).toEqual([{ action: 'order_cancelled', target_type: 'order', target_id: order.id, detail: reason, actor_id: admin.userId }])
+      expect(await move(admin, order.id, 'cancelled')).toEqual({ refused: 'state' })
+      expect([(await wallet(buyer)).entries.length, (await logged(sandboxId)).length]).toEqual([paid.entries.length + 1, 1])
+      expect((await readOrder(buyer, { id: order.id }, database.db)).order).toMatchObject({ status: 'cancelled', cancelReason: reason })
+      expect((await figuresThatDisagree(database.db)).rows).toEqual([])
+    },
+  )
+
+  test('an admin and the buyer who cancel one order at the same moment, each held until both wait: the order is cancelled once, the units return once, the wallet is refunded once, and the log has a line only when the admin\'s was the one made', async () => {
+    const { sandboxId, buyer, admin } = await market()
+    const order = await ordered(buyer, 'wallet')
+    const [stocked, paid] = [await held(sandboxId, hat), await wallet(buyer)]
+    const answers = await heldUntilAllWait<object>(database.url, [() => move(admin, order.id, 'cancelled'), () => cancelOrder(buyer, { id: order.id }, database.db)], 'order_events')
+    expect([{ moved: 'cancelled' }, { refused: 'state' }]).toContainEqual(answers[0])
+    expect(answers[1]).toEqual({ cancelled: order.id })
+    expect(await held(sandboxId, hat)).toMatchObject({ stock: stocked.stock + 2 })
+    expect((await wallet(buyer)).entries).toEqual([...paid.entries, order.totalVnd])
+    expect(await logged(sandboxId)).toHaveLength('moved' in answers[0] ? 1 : 0)
+    expect((await events(sandboxId, order.id)).filter((event) => event.to_status === 'cancelled')).toHaveLength(1)
+  })
+
+  test('an admin reads every order of their own sandbox, whoever placed it and whichever shop it is from, ten to a page, the newest first, by state, each saying whether it may still be cancelled; a page past the last is the last, and what is no state is refused', async () => {
+    const { sandboxId, buyer, admin } = await market()
+    const elsewhere = await market()
+    const first = await ordered(buyer)
+    const second = await ordered(buyer, 'cod', tea)
+    await standing(sandboxId, second.id, 'delivered')
+    const held = template.orders.length + 2
+    const all = await readAllOrders(admin, {}, database.db)
+    expect(all).toMatchObject({ page: 1, pages: Math.ceil(held / ordersToAPage) })
+    expect(orderStatuses.reduce((sum, state) => sum + (all.counts[state] ?? 0), 0)).toBe(held)
+    expect(all.orders).toHaveLength(Math.min(held, ordersToAPage))
+    expect(all.orders.slice(0, 2).map((order) => [order.id, order.status, order.cancellable, order.moves, order.shop, order.recipient])).toEqual([
+      [second.id, 'delivered', false, [], second.shop, home.recipient],
+      [first.id, 'pending', true, ['cancelled'], first.shop, home.recipient],
+    ])
+    expect(new Set(all.orders.map((order) => order.shop)).size).toBeGreaterThan(1)
+    const delivered = await readAllOrders(admin, { status: 'delivered' }, database.db)
+    expect([delivered.orders.every((order) => order.status === 'delivered'), delivered.orders[0].id, delivered.counts]).toEqual([true, second.id, all.counts])
+    expect(await readAllOrders(admin, { page: 999 }, database.db)).toMatchObject({ page: all.pages, pages: all.pages })
+    expect((await readAllOrders(admin, { page: all.pages }, database.db)).orders).toHaveLength(held - (all.pages - 1) * ordersToAPage)
+    expect(await readAllOrders(admin, { status: 'returned' }, database.db)).toEqual({ orders: [], counts: {}, refused: 'missing', page: 1, pages: 1 })
+    expect((await readAllOrders(elsewhere.admin, {}, database.db)).orders.map((order) => order.id)).not.toContain(first.id)
+  })
+
+  test('to every caller who does not administer this sandbox now, its orders are none and the cancel is missing, to nobody refused, and no row changes; past the lines a sandbox writes in its life and past the thirty admin changes of a minute the cancel is refused too', async () => {
+    const { sandboxId, buyer, seller, sellerB, admin } = await market()
+    const elsewhere = await market()
+    const { id } = await ordered(buyer)
+    const [{ id: suspended }] = await rows<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role, status) values (${sandboxId}, 'bi-khoa@chomay.example', 'Quản trị bị khóa', 'admin', 'suspended') returning id`)
+    const before = await everyRow(sandboxId)
+    for (const caller of [sellerB, elsewhere.admin, { ...admin, userId: suspended }, { ...admin, sandboxId: templateId }, { ...buyer, role: 'admin' as const }]) {
+      expect(await move(caller, id, 'cancelled'), JSON.stringify(caller)).toEqual({ refused: 'missing' })
+      if (caller !== elsewhere.admin) expect((await readAllOrders(caller, {}, database.db)).orders, JSON.stringify(caller)).toEqual([])
+    }
+    for (const caller of [buyer, seller, undefined]) expect(await readAllOrders(caller, {}, database.db)).toEqual({ orders: [], counts: {}, refused: 'missing', page: 1, pages: 1 })
+    expect([await everyRow(sandboxId), await logged(sandboxId)]).toEqual([before, []])
+    await database.db.execute(sql`insert into audit_log (sandbox_id, actor_id, action, target_type, target_id) select ${sandboxId}::uuid, ${admin.userId}, 'user_suspended', 'user', ${admin.userId} from generate_series(1, ${adminActionsPerSandbox}::int)`)
+    expect(await move(admin, id, 'cancelled')).toEqual({ refused: 'spent' })
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 50 then 61 - extract(second from now()) else 0 end)`)
+    await database.db.execute(sql`insert into rate_limits (key, window_start, count) values (${`admin:${sandboxId}`}, date_trunc('minute', now()), ${limits.admin.max}) on conflict (key, window_start) do update set count = excluded.count`)
+    expect(await move(admin, id, 'cancelled')).toEqual({ refused: 'limit' })
+    expect(await everyRow(sandboxId)).toEqual(before)
   })
 })

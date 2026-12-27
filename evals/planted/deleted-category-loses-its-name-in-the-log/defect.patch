@@ -1,0 +1,13 @@
+diff --git a/src/server/data/categories.ts b/src/server/data/categories.ts
+index 276e448..9976353 100644
+--- a/src/server/data/categories.ts
++++ b/src/server/data/categories.ts
+@@ -77,7 +77,7 @@ export async function changeCategory(actor: Actor | undefined, typed: unknown, d
+     } else if (wanted.do === 'delete') {
+       await tx.select({ id: categories.id }).from(categories).where(theCategory).for('update')
+       if ((await tx.$count(products, and(eq(products.sandboxId, actor.sandboxId), eq(products.categoryId, found.id)))) > 0) throw new Refusal('products')
+-      await record(tx, actor, { action: 'category_deleted', targetType: 'category', targetId: found.id, detail: found.name })
++      await record(tx, actor, { action: 'category_deleted', targetType: 'category', targetId: found.id })
+       await tx.delete(categories).where(theCategory)
+     } else {
+       const beside = held[wanted.do === 'up' ? at - 1 : at + 1]

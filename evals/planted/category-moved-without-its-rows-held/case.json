@@ -1,0 +1,12 @@
+{
+  "rule": "Two admins who reorder the categories of one sandbox at the same moment act one after the other: every category is held before the order is read (decision B134)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/categories.test.ts",
+    "-t",
+    "moves one place up or down"
+  ]
+}

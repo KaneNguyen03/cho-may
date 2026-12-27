@@ -92,6 +92,13 @@
       "when": 1798361339020,
       "tag": "0012_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798374710021,
+      "tag": "0013_categories_vouchers_orders",
+      "breakpoints": true
     }
   ]
 }

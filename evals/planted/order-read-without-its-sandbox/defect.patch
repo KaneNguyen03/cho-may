@@ -1,8 +1,8 @@
 diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
-index ceb85ff..4f46321 100644
+index 06761f5..7be695a 100644
 --- a/src/server/data/orders.ts
 +++ b/src/server/data/orders.ts
-@@ -26,7 +26,7 @@ const none = <Why extends string>(refused: Why) => ({ orders: [], counts: {} as
+@@ -27,7 +27,7 @@ const none = <Why extends string>(refused: Why) => ({ orders: [], counts: {} as
  
  const ofItsCheckout = and(eq(checkouts.sandboxId, orders.sandboxId), eq(checkouts.id, orders.checkoutId))
  const ofItsShop = and(eq(shops.sandboxId, orders.sandboxId), eq(shops.id, orders.shopId))
@@ -10,4 +10,4 @@ index ceb85ff..4f46321 100644
 +const placedBy = (actor: Actor) => and(eq(checkouts.buyerId, actor.userId), shopping(actor))
  const soldBy = (actor: Actor) => and(eq(orders.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor))
  
- async function ordersOf(db: Database, whose: SQL | undefined, part: 'buyer' | 'seller', which: SQL | undefined, page?: number) {
+ async function ordersOf(db: Database, whose: SQL | undefined, part: 'buyer' | 'seller' | 'admin', which: SQL | undefined, page?: number) {

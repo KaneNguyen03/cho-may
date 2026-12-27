@@ -27,7 +27,7 @@ export type ShopAnswer = { shop?: string; refused?: ShopRefusal; fields?: string
 export const longest = { shopName: 40, shopDescription: 300, title: 80, description: 500 }
 export const library = seeded.map(({ photo, alt }) => ({ photo, alt }))
 const inLibrary = new Set(library.map((each) => each.photo))
-const seededSlugs = new Set([...template.shops, ...template.products].map((row) => row.slug))
+const seededSlugs = new Set([...template.shops, ...template.products, ...template.categories].map((row) => row.slug))
 const letters = 'abcdefghijklmnopqrstuvwxyz0123456789'
 
 /** One photograph of the licensed library, by its name there. Nothing a browser sends is stored as a picture unless the library lists it. */
