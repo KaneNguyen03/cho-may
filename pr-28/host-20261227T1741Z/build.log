@@ -1,0 +1,99 @@
+
+> build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 2.0s
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.5min
+  Running TypeScript ...
+  Finished TypeScript in 7.3min ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/223) ...
+  Generating static pages using 1 worker (51/223) 
+  Generating static pages using 1 worker (55/223) 
+  Generating static pages using 1 worker (73/223) 
+⨯ Error: Failed query: select "products"."description", "products"."description_en", "product_images"."path", "product_images"."alt", "shops"."description", "shops"."description_en" from "products" inner join "shops" on ("shops"."sandbox_id" = "products"."sandbox_id" and "shops"."id" = "products"."shop_id") left join "product_images" on ("product_images"."sandbox_id" = "products"."sandbox_id" and "product_images"."product_id" = "products"."id") where (("products"."sandbox_id" = $1 and exists (
+  select 1 from "sandboxes"
+  where "sandboxes"."id" = $2 and ("sandboxes"."is_template" or "sandboxes"."expires_at" > now())
+)) and "products"."slug" = $3 and "products"."status" = $4 and "shops"."status" = $5) order by "product_images"."position" asc
+params: 00000000-0000-4000-8000-000000000000,00000000-0000-4000-8000-000000000000,sen-da-ngua-van-chau-dat-nung,active,active
+    at async a.s.Promise.all.a.select.slug (src/server/data/catalog.ts:131:16)
+  129 |     return shop && { ...shop, photos: [] as { photo: string; alt: string }[], shop }
+  130 |   }
+> 131 |   const rows = await db
+      |                ^
+  132 |     .select({ description: products.description, descriptionEn: products.descriptionEn, photo: productImages.path, alt: productImages.alt, ofItsShop: shops.description, ofItsShopEn: shops.descriptionEn })
+  133 |     .from(products)
+  134 |     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))) {
+  query: 'select "products"."description", "products"."description_en", "product_images"."path", "product_images"."alt", "shops"."description", "shops"."description_en" from "products" inner join "shops" on ("shops"."sandbox_id" = "products"."sandbox_id" and "shops"."id" = "products"."shop_id") left join "product_images" on ("product_images"."sandbox_id" = "products"."sandbox_id" and "product_images"."product_id" = "products"."id") where (("products"."sandbox_id" = $1 and exists (\n' +
+    '  select 1 from "sandboxes"\n' +
+    '  where "sandboxes"."id" = $2 and ("sandboxes"."is_template" or "sandboxes"."expires_at" > now())\n' +
+    ')) and "products"."slug" = $3 and "products"."status" = $4 and "shops"."status" = $5) order by "product_images"."position" asc',
+  params: [
+    '00000000-0000-4000-8000-000000000000',
+    '00000000-0000-4000-8000-000000000000',
+    'sen-da-ngua-van-chau-dat-nung',
+    'active',
+    'active'
+  ],
+  digest: '1689260082',
+  [cause]: Error: Connection terminated due to connection timeout
+      at async a.s.Promise.all.a.select.slug (src/server/data/catalog.ts:131:16)
+    129 |     return shop && { ...shop, photos: [] as { photo: string; alt: string }[], shop }
+    130 |   }
+  > 131 |   const rows = await db
+        |                ^
+    132 |     .select({ description: products.description, descriptionEn: products.descriptionEn, photo: productImages.path, alt: productImages.alt, ofItsShop: shops.description, ofItsShopEn: shops.descriptionEn })
+    133 |     .from(products)
+    134 |     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))) {
+    [cause]: Error: Connection terminated unexpectedly
+        at ignore-listed frames
+  }
+}
+  Generating static pages using 1 worker (97/223) 
+Error occurred prerendering page "/vi/p/sen-da-ngua-van-chau-dat-nung". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Failed query: select "products"."description", "products"."description_en", "product_images"."path", "product_images"."alt", "shops"."description", "shops"."description_en" from "products" inner join "shops" on ("shops"."sandbox_id" = "products"."sandbox_id" and "shops"."id" = "products"."shop_id") left join "product_images" on ("product_images"."sandbox_id" = "products"."sandbox_id" and "product_images"."product_id" = "products"."id") where (("products"."sandbox_id" = $1 and exists (
+  select 1 from "sandboxes"
+  where "sandboxes"."id" = $2 and ("sandboxes"."is_template" or "sandboxes"."expires_at" > now())
+)) and "products"."slug" = $3 and "products"."status" = $4 and "shops"."status" = $5) order by "product_images"."position" asc
+params: 00000000-0000-4000-8000-000000000000,00000000-0000-4000-8000-000000000000,sen-da-ngua-van-chau-dat-nung,active,active
+    at async a.s.Promise.all.a.select.slug (src/server/data/catalog.ts:131:16)
+  129 |     return shop && { ...shop, photos: [] as { photo: string; alt: string }[], shop }
+  130 |   }
+> 131 |   const rows = await db
+      |                ^
+  132 |     .select({ description: products.description, descriptionEn: products.descriptionEn, photo: productImages.path, alt: productImages.alt, ofItsShop: shops.description, ofItsShopEn: shops.descriptionEn })
+  133 |     .from(products)
+  134 |     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))) {
+  query: 'select "products"."description", "products"."description_en", "product_images"."path", "product_images"."alt", "shops"."description", "shops"."description_en" from "products" inner join "shops" on ("shops"."sandbox_id" = "products"."sandbox_id" and "shops"."id" = "products"."shop_id") left join "product_images" on ("product_images"."sandbox_id" = "products"."sandbox_id" and "product_images"."product_id" = "products"."id") where (("products"."sandbox_id" = $1 and exists (\n' +
+    '  select 1 from "sandboxes"\n' +
+    '  where "sandboxes"."id" = $2 and ("sandboxes"."is_template" or "sandboxes"."expires_at" > now())\n' +
+    ')) and "products"."slug" = $3 and "products"."status" = $4 and "shops"."status" = $5) order by "product_images"."position" asc',
+  params: [
+    '00000000-0000-4000-8000-000000000000',
+    '00000000-0000-4000-8000-000000000000',
+    'sen-da-ngua-van-chau-dat-nung',
+    'active',
+    'active'
+  ],
+  digest: '1689260082',
+  [cause]: Error: Connection terminated due to connection timeout
+      at async a.s.Promise.all.a.select.slug (src/server/data/catalog.ts:131:16)
+    129 |     return shop && { ...shop, photos: [] as { photo: string; alt: string }[], shop }
+    130 |   }
+  > 131 |   const rows = await db
+        |                ^
+    132 |     .select({ description: products.description, descriptionEn: products.descriptionEn, photo: productImages.path, alt: productImages.alt, ofItsShop: shops.description, ofItsShopEn: shops.descriptionEn })
+    133 |     .from(products)
+    134 |     .innerJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId))) {
+    [cause]: Error: Connection terminated unexpectedly
+        at ignore-listed frames
+  }
+}
+Export encountered an error on /[locale]/p/[slug]/page: /vi/p/sen-da-ngua-van-chau-dat-nung, exiting the build.

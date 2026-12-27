@@ -1,0 +1,10 @@
+capture run of plan PR 21, part two, on the build host, 2026-12-27T16:51:22Z
+tree: cc94776 plus uncommitted documents and planted cases (no source file differs from that commit: 0 changed)
+ 16:51:22 up 31 days,  7:11,  3 users,  load average: 9.87, 10.34, 12.37
+  order_items: 49
+  order_events: 105
+  reviews: 43
+  audit_log: 4
+build exit 1
+build: compiled in 3.5 min, then stopped while writing the pages ahead (97 of 223): 'Connection terminated due to connection timeout' on the read of a product page's words; the load had risen from 7.9 to 19 during the build. No server was started and no capture taken. 2026-12-27T17:07:38Z
+ 17:07:38 up 31 days,  7:28,  3 users,  load average: 14.63, 15.11, 13.25

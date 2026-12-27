@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr21-moderation
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:21:24
+   Duration  32.54s (tests 47%, import 43%, transform 10%)
+

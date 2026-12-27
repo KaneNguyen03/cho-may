@@ -1,0 +1,22 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr21-moderation
+
+ ❯ src/features/admin/Write.test.tsx (2 tests | 1 failed) 8017ms
+   × a form on the page sends its fields with what it names; a field that was wrong says so under itself and takes the focus, what was typed stays, any other refusal is said above the form, and what was done by the line of the page 5955ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/admin/Write.test.tsx > a form on the page sends its fields with what it names; a field that was wrong says so under itself and takes the focus, what was typed stays, any other refusal is said above the form, and what was done by the line of the page
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/admin/Write.test.tsx:26:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  17:19:27
+   Duration  65.41s (environment 62%, tests 13%, transform 13%, import 13%)
+

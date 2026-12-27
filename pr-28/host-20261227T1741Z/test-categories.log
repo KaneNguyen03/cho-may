@@ -1,0 +1,60 @@
++     "target": "Chủ tiệm Giấy Mực",
++   },
++   {
++     "action": "user_suspended",
++     "detail": "Ảnh sản phẩm thiếu nguồn và giấy phép, chờ chủ tiệm bổ sung.",
++     "target": "Chủ tiệm Giấy Mực",
++   },
+  ]
+
+ ❯ src/server/data/categories.test.ts:74:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/server/data/categories.test.ts > an admin and the categories of their sandbox, in a database that holds the template > a category moves one place up or down by changing places with its neighbour, the first cannot go up nor the last down, and the places stay 0 to the last with none missing; two moves of one category at the same moment, each held until both wait, are both made, one after the other
+AssertionError: expected [ …(6) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -7,6 +7,26 @@
+    {
+      "action": "category_moved",
+      "detail": null,
+      "target": "Thời trang",
+    },
++   {
++     "action": "user_reactivated",
++     "detail": null,
++     "target": "Chủ vườn Sân Thượng",
++   },
++   {
++     "action": "user_suspended",
++     "detail": "Đăng trùng một sản phẩm nhiều lần trong một ngày.",
++     "target": "Chủ vườn Sân Thượng",
++   },
++   {
++     "action": "user_reactivated",
++     "detail": null,
++     "target": "Chủ tiệm Giấy Mực",
++   },
++   {
++     "action": "user_suspended",
++     "detail": "Ảnh sản phẩm thiếu nguồn và giấy phép, chờ chủ tiệm bổ sung.",
++     "target": "Chủ tiệm Giấy Mực",
++   },
+  ]
+
+ ❯ src/server/data/categories.test.ts:93:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  16:15:19
+   Duration  224.54s (tests 44%, import 37%, transform 18%, worker 1%)
+
+exit 1

@@ -1,0 +1,60 @@
+    Field {
+      "columnID": 17,
+      "dataTypeID": 23,
+      "dataTypeModifier": -1,
+      "dataTypeSize": 4,
+      "format": "text",
+      "name": "sold_count",
+      "tableID": 34597,
+    },
+    Field {
+      "columnID": 0,
+      "dataTypeID": 23,
+      "dataTypeModifier": -1,
+      "dataTypeSize": 4,
+      "format": "text",
+      "name": "sum",
+      "tableID": 0,
+    },
+    Field {
+      "columnID": 0,
+      "dataTypeID": 23,
+      "dataTypeModifier": -1,
+      "dataTypeSize": 4,
+      "format": "text",
+      "name": "held",
+      "tableID": 0,
+    },
+    Field {
+      "columnID": 0,
+      "dataTypeID": 23,
+      "dataTypeModifier": -1,
+      "dataTypeSize": 4,
+      "format": "text",
+      "name": "units",
+      "tableID": 0,
+    },
+  ],
+  "oid": null,
+  "rowAsArray": false,
+  "rowCount": 0,
+  "rows": [],
+}
+
+ ❯ src/server/data/orders.test.ts:298:54
+    296|       expect([(await wallet(buyer)).entries.length, (await logged(sand…
+    297|       expect((await readOrder(buyer, { id: order.id }, database.db)).o…
+    298|       expect(await figuresThatDisagree(database.db)).toEqual([])
+       |                                                      ^
+    299|     },
+    300|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 42 passed (45)
+   Start at  16:22:17
+   Duration  77.67s (tests 73%, import 20%, transform 7%)
+
+exit 1

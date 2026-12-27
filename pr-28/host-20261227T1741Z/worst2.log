@@ -1,0 +1,4 @@
+B-40-10 (exit 0): sandbox at its bound: {"checkouts":10,"linesInACart":8,"ratings":30,"adminActions":40,"rowsOfOrders":534,"bytesOfANewSandbox":204800,"bytesItsShopsAdd":237568,"bytesOfItsOrders":1007616,"bytesOfItsRejections":172032,"bytesAtItsBound":1622016,"productsOfItsShops":99,"sandboxes":520,"megabytes":{"alive":649,"withTheEndedNotYetRemoved":843},"ofTheFreeGigabyte":"84 %"}
+finished
+as-it-runs (exit 0): sandbox at its bound: {"checkouts":10,"linesInACart":8,"ratings":30,"adminActions":40,"rowsOfOrders":534,"bytesOfANewSandbox":204800,"bytesItsShopsAdd":245760,"bytesOfItsOrders":491520,"bytesOfItsRejections":147456,"bytesAtItsBound":1089536,"productsOfItsShops":99,"sandboxes":520,"megabytes":{"alive":436,"withTheEndedNotYetRemoved":567},"ofTheFreeGigabyte":"57 %"}
+finished
