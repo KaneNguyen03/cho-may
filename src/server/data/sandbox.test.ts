@@ -8,7 +8,7 @@ import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn
 import { readCatalog, readHome, readWords } from './catalog'
 import { placeOrder } from './checkout'
 import { longestDetail } from './audit'
-import { addressKey, adminActionsPerSandbox, cartLines, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
+import { addressKey, adminActionsPerSandbox, cartLines, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox, uploadsPerSandbox } from './limits'
 import { longestReason, moveOrder, readOrders } from './orders'
 import { createProduct, moveProduct, readForReview } from './products'
 import { longestReview, readReviews, writeReview } from './reviews'
@@ -507,14 +507,19 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       for (const { id } of asking) {
         const opened = await openShop(as(id, 'buyer'), aShop(), database.db)
         expect(await moveShop(admin, { shop: opened.shop, to: 'active' }, database.db)).toHaveProperty('status', 'active')
-        expect(await createProduct(as(id, 'seller'), aProduct(), database.db)).toHaveProperty('status', 'pending')
+        for (let held = 0; held < productsPerShop; held++) {
+          if (held % limits.seller.max === 0) await quiet()
+          expect(await createProduct(as(id, 'seller'), aProduct(), database.db)).toHaveProperty('status', 'pending')
+        }
       }
       await quiet()
-      for (const { slug } of await all<{ slug: string }>(sql`select slug from products where ${mine} and status = 'pending' and id not in (select id from products where sandbox_id = ${templateId})`)) {
+      await database.db.execute(sql`insert into uploads (sandbox_id, owner_id, place, pathname, bytes, width, height) select ${buyer.sandboxId}::uuid, ${seller.userId}, place, ${buyer.sandboxId} || '/' || gen_random_uuid() || '.webp', 500000, 1200, 1200 from generate_series(1, ${uploadsPerSandbox}::int) place`)
+      for (const { slug } of await all<{ slug: string }>(sql`select distinct on (shop_id) slug from products where ${mine} and status = 'pending' and id not in (select id from products where sandbox_id = ${templateId}) order by shop_id, id`)) {
         const seen = (await readForReview(admin, { product: slug }, database.db)).product?.seen
         expect(await moveProduct(admin, { product: slug, to: 'active', seen }, database.db)).toHaveProperty('status', 'active')
       }
       const selling = await bytes()
+      const [{ listed }] = await all<{ listed: number }>(sql`select count(*)::int as listed from products where ${mine}`)
       const [{ whole }] = await all<{ whole: number }>(sql`update products set stock = 9999 where ${mine} and status = 'active' returning (select count(*)::int * 9999 from products where ${mine} and status = 'active') as whole`)
       const sellers = new Map((await all<{ slug: string; owner_id: string }>(sql`select slug, owner_id from shops where ${mine}`)).map((shop) => [shop.slug, as(shop.owner_id, 'seller')]))
       const heaviestOfEachShop = sql`
@@ -561,12 +566,13 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       expect(suspended.slice(0, -1).every((answer) => (answer as { status?: string }).status === 'suspended'), 'every admin action a sandbox may take').toBe(true)
       expect(suspended.at(-1)).toEqual({ refused: 'spent' })
       const atItsBound = (await bytes()) - empty
-      const held520 = sandboxesAlive + limits.sandboxOverall.max
+      const aliveAndEnded = sandboxesAlive + limits.sandboxOverall.max
+      const megabytesFor = (sandboxes: number) => Math.round((atItsBound * sandboxes) / 1_000_000)
       const measured = { checkouts: checkoutsPerSandbox, linesInACart: Math.min(cartLines, shopsPerSandbox), ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), bytesOfANewSandbox: fresh - empty, bytesItsShopsAdd: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfTheRestOfItsAuditLog: atItsBound - (ordered - empty), bytesAtItsBound: atItsBound }
-      const megabytes = { alive: Math.round((atItsBound * sandboxesAlive) / 1024 / 1024), withTheEndedNotYetRemoved: Math.round((atItsBound * held520) / 1024 / 1024) }
-      console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, sandboxes: held520, megabytes })}`)
+      const megabytes = { alive: megabytesFor(sandboxesAlive), withTheEndedNotYetRemoved: megabytesFor(aliveAndEnded) }
+      console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, productsOfItsShops: Number(listed), sandboxes: aliveAndEnded, megabytes, ofTheFreeGigabyte: `${Math.round(megabytes.withTheEndedNotYetRemoved / 10)} %` })}`)
       expect([wallet, stock, rated]).toEqual([2_000_000_000 - Number(kept), -delivered, reviewsPerSandbox])
-      expect(megabytes.withTheEndedNotYetRemoved, 'a quarter of the free gigabyte stays free').toBeLessThan(768)
+      expect(megabytes.withTheEndedNotYetRemoved, 'megabytes of a million bytes, against the 1.000 of the free gigabyte: a quarter of it stays free').toBeLessThan(750)
     } finally {
       vi.unstubAllEnvs()
       await database.close()
