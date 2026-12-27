@@ -1,0 +1,96 @@
+Plan PR 18, feat(media): product photo upload. The builder's live run.
+
+Host: the shared build host, Node 26.13.1, Postgres 18 in Docker, 1-minute load under 2 throughout.
+Every heavy command went through scripts/wait-for-load.sh. The app is the built app (`next build`, then
+`next start` on 127.0.0.1), the data is `npm run db:reset`, the store is a local folder.
+The whole suite ran at 63d2b37. The two commits after it change browser tests only and no code:
+476105b adds the golden set against the built app (e2e-upload-with-the-golden-set.log), and the next
+makes the uploaded photograph the cover in one capture; each file ran again after its change.
+
+Automated checks on this host
+  npm run lint                         clean
+  npm run typecheck                    clean
+  npm test                             92 files passed, 9 skipped for want of a database; 1.502 tests
+  npm run test:db                      101 files passed; 2.080 tests, 3 skipped
+  npm run db:reset, then the build     passed; /api/upload and /api/media/[id] are listed as dynamic
+  BUILT_APP=1 vitest .../page.test.ts  passed
+  npm run guards                       no-comments, secrets, brand, doc-links, migrations, credits,
+                                       image-budget ok; pr-title, plan-scope and deps wait for CI
+  npm run e2e, whole suite             61 passed, 1 skipped on purpose (e2e-whole-suite.log)
+  planted cases                        8 of 83 here, all caught (planted.log); the other 75 in CI
+  npm audit --audit-level=high         passes; npm audit signatures verifies the tree
+
+The section's checks, one by one
+
+1. "Each hostile file in the golden set gets its expected refusal."
+   Seen four ways. The 23 files that must be refused, and the 7 that must be stored:
+   - the checks alone, src/server/media/image.test.ts: 34 tests passed. All 30 expected answers were
+     written before the code first ran against them, and all 30 matched on that first run.
+   - the route with the name and type each file claims, src/app/api/upload/route.test.ts: 49 passed;
+     the data layer and the store are untouched for every file refused before decoding.
+   - the whole path against a real database, src/server/media/upload.test.ts: 33 passed; no row, no
+     file, no count of the day, except for the one file that reaches the decoder.
+   - the built app, in a browser session as the demo seller, e2e/upload.e2e.ts, "every file of the
+     golden set that must be refused...": the script wrote the 30 files to a folder, each of the 23 was
+     posted under the name and type it claims, each got the status and the refusal the set gives, the
+     folder of the store held no new file, and the form still said "Còn 6 lượt tải".
+     e2e-upload-with-the-golden-set.log.
+
+2. "An accepted file is stored re-encoded with no metadata."
+   Built app, e2e/upload.e2e.ts, first test. The seller chose public/catalog/gio-may-800.webp in the
+   form; the browser drew it again and sent it; the line said "Đã tải ảnh lên và thêm vào sản phẩm.";
+   the photograph showed at 800 px. GET of its address: 200, image/webp, "private, no-cache", nosniff,
+   inline; filename="photo.webp", ETag the id. The bytes begin RIFF....WEBP, hold no EXIF chunk, and
+   are not the bytes of the file that was chosen. The one file under the sandbox's folder equals them.
+   In image.test.ts the file with a GPS position is stored with no EXIF, profile, XMP or second frame.
+
+3. "Another sandbox gets 'not found' for it."
+   Same test: a seller of a second sandbox, in a second browser context, and a request with no
+   cookie both got 404 for the address. A buyer of the same sandbox got 200 (second test).
+   After "Làm lại từ đầu" the address answered 404 and the sandbox's folder was empty.
+
+4. "The quotas."
+   Built app, third test: six posts answered 201, the seventh 429 {"refused":"full"}; the form then
+   said "Bản demo này đã dùng hết 6 lượt tải ảnh..." with its button locked, and the library listed six
+   photographs of the seller's own. Against a database (upload.test.ts): twelve sent at once leave
+   six; the fifty-first of the day is refused before decoding; sixty fetches an hour for a sandbox.
+
+5. "With the switch off the route is absent and the form shows only the library."
+   Built app, started four times on 127.0.0.1:3188 (switch.log):
+     no store set                      POST /api/upload 404, empty; GET /api/media/<uuid> 404
+     BLOB_READ_WRITE_TOKEN alone       the same: a token turns nothing on
+     UPLOAD_DIR set                    POST 401 {"refused":"nobody"}: the route is there
+     UPLOAD_DIR set and UPLOADS=off    POST 404, empty
+   The first line is the live site as it is after a merge and before the owner acts.
+   The form: src/features/seller/Editor.test.tsx, four settings that are off, each with no upload
+   button, no file field and the words of the library alone. Not seen in a browser with the switch
+   off: the browser suite runs with a store.
+
+6. "Planted defects: trust the file's declared type; skip the sandbox check when serving."
+   planted.log: upload-trusts-its-declared-type and photograph-served-without-its-sandbox are caught,
+   and so are four more of this pull request and two older ones made again.
+
+Also seen on the built app
+   - Requests to POST /api/upload from https://evil.example, from "null", from another port, with no
+     Origin, and with Sec-Fetch-Site: cross-site, each carrying the seller's own cookie: 403
+     {"refused":"origin"}. A web page declared image/jpeg: 415. A picture with an archive behind it:
+     422 "extra". One byte over 3 MiB: 413. Nobody: 401. A buyer: 403. A file name of ../../etc/passwd
+     in a header: stored under an id, and no such name anywhere in the folder.
+   - The clean-up route with the scheduler's secret answered
+     {"sandboxes":0,"counters":0,"files":12,"orphans":0} with a store, and files 0 without one.
+   - axe at both sizes: the product form with the control waiting, after a refusal and with a
+     photograph uploaded: nothing serious.
+
+Screens, in shots/: the upload control idle, refused, sending and done, the library with the uploaded
+photograph in it, and the product list with it as the cover, at 390 x 844 and 1440 x 900, taken by
+e2e/screens.e2e.ts (the capture test was changed last, so that the uploaded
+photograph is the cover in the list, and ran again alone). Look A shows the home page only, so there
+is no capture of it to set these beside. Opened by the builder: all twelve; of the phone's idle,
+done and library captures, the ones opened were from the run before that last change, which did not
+touch those screens.
+
+Not done in this run
+   - No Blob store was reached: the store here is a local folder, and @vercel/blob is called in
+     src/server/media/store.test.ts through a mock.
+   - The switch was not seen off in a browser, as said under 5.
+   - No real phone, no HEIC photograph, no camera.

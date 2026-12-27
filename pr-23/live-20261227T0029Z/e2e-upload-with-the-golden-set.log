@@ -1,0 +1,19 @@
+
+> e2e
+> playwright test e2e/upload.e2e.ts
+
+
+Running 8 tests using 1 worker
+
+  ✓  1 [phone] › e2e/upload.e2e.ts:12:1 › a seller adds their own photograph to a product; it is stored written again, served to their sandbox only, and leaves with the sandbox (4.2s)
+  ✓  2 [phone] › e2e/upload.e2e.ts:56:1 › the upload takes a photograph only from this site's own page and only from a seller: another origin, no origin, a buyer and nobody are refused, and a file is judged by its bytes whatever it is called (1.4s)
+  ✓  3 [phone] › e2e/upload.e2e.ts:80:1 › a sandbox takes six photographs: the seventh is refused in words, and the form says so before it is tried (2.3s)
+
+  ✓  4 [phone] › e2e/upload.e2e.ts:94:1 › every file of the golden set that must be refused is refused by the built app with the answer the set gives, whatever name and type it claims, and none of them is stored (2.2s)
+  ✓  5 [desktop] › e2e/upload.e2e.ts:12:1 › a seller adds their own photograph to a product; it is stored written again, served to their sandbox only, and leaves with the sandbox (4.5s)
+  ✓  6 [desktop] › e2e/upload.e2e.ts:56:1 › the upload takes a photograph only from this site's own page and only from a seller: another origin, no origin, a buyer and nobody are refused, and a file is judged by its bytes whatever it is called (1.8s)
+  -  7 [desktop] › e2e/upload.e2e.ts:80:1 › a sandbox takes six photographs: the seventh is refused in words, and the form says so before it is tried
+  -  8 [desktop] › e2e/upload.e2e.ts:94:1 › every file of the golden set that must be refused is refused by the built app with the answer the set gives, whatever name and type it claims, and none of them is stored
+
+  2 skipped
+  6 passed (19.2s)

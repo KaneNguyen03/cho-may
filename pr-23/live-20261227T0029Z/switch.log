@@ -1,0 +1,4 @@
+no store set (as on the live site before the owner acts): POST /api/upload -> 404 '' | GET /api/media/<uuid> -> 404 | clean-up -> {"sandboxes":0,"counters":0,"files":0,"orphans":0}
+BLOB_READ_WRITE_TOKEN alone: POST /api/upload -> 404 '' | GET /api/media/<uuid> -> 404 | clean-up -> {"sandboxes":0,"counters":0,"files":0,"orphans":0}
+UPLOAD_DIR set: POST /api/upload -> 401 '{"refused":"nobody"}' | GET /api/media/<uuid> -> 404 | clean-up -> {"sandboxes":0,"counters":0,"files":12,"orphans":0}
+UPLOAD_DIR set and UPLOADS=off: POST /api/upload -> 404 '' | GET /api/media/<uuid> -> 404 | clean-up -> {"sandboxes":0,"counters":0,"files":0,"orphans":0}
