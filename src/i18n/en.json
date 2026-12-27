@@ -396,7 +396,8 @@
       "full": "This demo has written as many ratings as one demo may. Press “Start over” in the bar at the top for a new one.",
       "limit": "This demo has sent too many ratings this hour. Please try again later.",
       "unsure": "No answer came back, so it is not known whether the rating was kept. Reload the page to see."
-    }
+    },
+    "paidOnDelivery": "Paid {amount} in cash on delivery."
   },
   "seller": {
     "title": "Seller area",

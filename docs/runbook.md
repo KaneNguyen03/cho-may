@@ -201,6 +201,7 @@ Nothing. The Hobby plan includes, each month, 1 GB stored, 2.000 advanced operat
 - **Reads**: a browser that already holds a photograph is answered without the store. At most 60 fetches an hour for one demo and 300 a day for everyone, so at most 9.000 a month, under the 10.000 even if none came from Vercel's cache.
 - **Size**: a photograph is stored as one WebP of at most 1.200 px and 500 kB, and removed with its demo within about two days. 300 fetches a day of the largest are 4,5 GB a month.
 - **The function**: an upload is at most 3 MiB, under the 4,5 MB a Vercel function accepts ([limits](https://vercel.com/docs/functions/limitations#request-body-size), read 2026-12-26); it may run 30 seconds, decodes for at most 5 and waits for the store at most 8. The site asks the store again twice after a failure, not the ten times the SDK would; `VERCEL_BLOB_RETRIES` changes that number if you ever need to.
+- **The decoder**: what bounds its work is the tries of each demo, 30 an hour, counted before a byte of the file is read (decision B98), not the fifty a day. One address holds five demos and may open five more within the hour, so one address can ask for 150 to 300 decodes an hour, each of a file of at most 3 MiB and 2.400 px a side, stopped after 5 seconds. What one decode costs in function time on Vercel has not been measured. Page views, which no limit counts, cost more (decision C9).
 - In the monthly look: **Observability**, then **Blob**, shows the store's usage.
 
 ## The daily clean-up

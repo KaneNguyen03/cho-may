@@ -6,6 +6,7 @@ import { accepting, theStore, type Store } from './store'
 export type UploadAnswer = { upload?: string; refused?: FileRefusal | UploadRefusal | 'off' | 'unavailable' }
 
 const anHour = 3_600_000
+const batchesASweep = 25
 
 /**
  * Takes the bytes a seller sent and keeps one photograph of them, or says why not. The order is the cost: with uploads off nothing is looked at;
@@ -39,12 +40,18 @@ export async function receive(actor: Actor | undefined, bytes: Buffer, store: St
 
 /**
  * Removes from the store the files whose rows are gone: a sandbox that ended or was started over, a claim that was given back.
+ * The queue is emptied a batch at a time until nothing is left, 25 batches at most in one sweep, so it cannot grow faster than a daily sweep empties it.
  * A file that could not be removed stays queued and is tried again by the next sweep. Asked for orphans too, it lists the store once
  * and removes every file older than an hour that no row holds.
  */
 export async function sweep({ orphans = false } = {}, store: Store | undefined = theStore()) {
   if (!store) return { files: 0, orphans: 0 }
-  const files = await removeQueuedFiles((pathnames) => store.remove(pathnames))
+  let files = 0
+  for (let batch = 0; batch < batchesASweep; batch++) {
+    const removed = await removeQueuedFiles((pathnames) => store.remove(pathnames))
+    if (removed === 0) break
+    files += removed
+  }
   if (!orphans) return { files, orphans: 0 }
   const old = (await store.list()).filter((each) => each.storedAt.getTime() < Date.now() - anHour)
   const unheld = await unheldFiles(old.map((each) => each.pathname))

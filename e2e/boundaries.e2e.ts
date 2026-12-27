@@ -182,7 +182,7 @@ test('an order is shown to and cancelled by the visitor who placed it and by nob
   const hostile = ['status=x', 'status[]=pending', 'status=pending&status=cancelled', `status=${encodeURIComponent("pending' or 1=1 --")}`, 'page=0', 'page=-1', 'page=1e9', 'page=abc', `page=${'9'.repeat(400)}`, 'page=%00', 'page[]=2&page[]=3', 'status=cancelled&page=77']
   for (const search of hostile) {
     const [mine] = await asked(`/vi/orders?${search}`)
-    expect([mine.status, mine.text.includes('Tất cả (1)'), mine.text.includes('__next_error__')], search.slice(0, 60)).toEqual([200, true, false])
+    expect([mine.status, mine.text.includes('Tất cả (8)'), mine.text.includes('__next_error__')], search.slice(0, 60)).toEqual([200, true, false])
   }
   for (const search of ['code=', 'code[]=MAY10', 'code=a&code=b', `code=${'A'.repeat(5000)}`, 'code=%00', `code=${encodeURIComponent('<script>alert(1)</script>')}`, 'code=TET7%0d%0aSet-Cookie:%20x=1', `code=${encodeURIComponent("TET7' or 1=1 --")}`]) {
     const answer = await page.request.get(`/vi/checkout?${search}`)

@@ -130,7 +130,7 @@ describe.skipIf(noDatabase)('the counters, in a database', { timeout: 60_000 }, 
   })
 
   test('a search in a sandbox is refused after sixty in a minute from one address, and the address is not stored', async () => {
-    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 45 then 61 - extract(second from now()) else 0 end)`)
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 40 then 60.25 - extract(second from now()) else 0 end)`)
     const first = Array.from({ length: limits.search.max }, () => searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7'))
     expect(new Set((await Promise.all(first)).map((slugs) => slugs?.join()))).toEqual(new Set(['non-la-co-dan-tay']))
     expect(await searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7')).toBeNull()

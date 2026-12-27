@@ -48,7 +48,7 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
   const [amount, left] = [dong(order.totalVnd), dong(balanceVnd ?? 0)]
   const steps = stepsOf(order, text.step, text.cancelledBy, when)
   const byWallet = order.paymentMethod === 'wallet'
-  const paid = order.paymentStatus === 'refunded' ? text.refunded : order.status === 'cancelled' ? text.nothingDue : byWallet ? text.paidWallet : text.dueCod
+  const paid = order.paymentStatus === 'refunded' ? text.refunded : order.status === 'cancelled' ? text.nothingDue : byWallet ? text.paidWallet : order.paymentStatus === 'paid' ? text.paidOnDelivery : text.dueCod
   const note = [fill(byWallet ? text.cancelWallet : text.cancelCod, { amount }), order.code ? fill(text.cancelCode, { code: order.code }) : ''].join(' ').trim()
   const { cancel: open, confirm, keep, close, cancelling } = text
   const rateWords = { rate: text.rate, title: text.rateTitle, stars: text.stars, words: text.words, wordsHint: text.wordsHint, send: text.send, sending: text.sending, close }

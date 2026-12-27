@@ -396,7 +396,8 @@
       "full": "Phiên chợ này đã viết đủ số đánh giá, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "limit": "Phiên chợ này đã gửi quá nhiều đánh giá trong giờ này. Mời bạn thử lại sau.",
       "unsure": "Chưa nhận được trả lời, nên chưa biết đánh giá đã được lưu hay chưa. Hãy tải lại trang để xem."
-    }
+    },
+    "paidOnDelivery": "Đã trả {amount} bằng tiền mặt khi nhận hàng."
   },
   "seller": {
     "title": "Khu người bán",
