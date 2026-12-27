@@ -27,8 +27,19 @@ export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'refund
 export const walletReason = pgEnum('wallet_reason', ['seed', 'payment', 'refund'])
 export const voucherKind = pgEnum('voucher_kind', ['percent', 'fixed'])
 export const reviewStatus = pgEnum('review_status', ['visible', 'hidden'])
-export const auditAction = pgEnum('audit_action', ['user_suspended', 'user_reactivated'])
-export const auditTarget = pgEnum('audit_target', ['user'])
+export const auditAction = pgEnum('audit_action', [
+  'user_suspended',
+  'user_reactivated',
+  'product_approved',
+  'product_rejected',
+  'product_taken_down',
+  'shop_approved',
+  'shop_rejected',
+  'shop_suspended',
+  'shop_reactivated',
+  'review_hidden',
+])
+export const auditTarget = pgEnum('audit_target', ['user', 'product', 'shop', 'review'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -188,6 +199,7 @@ export const products = pgTable(
     ),
     check('products_stock_not_negative', sql`${table.stock} >= 0`),
     check('products_stock_within_its_bound', sql`${table.stock} <= 9999`),
+    check('products_rejection_reason_within_its_bound', sql`char_length(${table.rejectionReason}) <= 200`),
   ],
 )
 

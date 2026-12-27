@@ -27,6 +27,7 @@ const productMoves: Move<ProductStatus>[] = [
   ['draft', 'pending', 'seller'],
   ['pending', 'active', 'admin'],
   ['pending', 'rejected', 'admin'],
+  ['active', 'rejected', 'admin'],
   ['active', 'hidden', 'seller'],
   ['hidden', 'active', 'seller'],
   ['active', 'pending', 'seller'],
@@ -54,7 +55,10 @@ const listedIn =
  */
 export const canTransition = listedIn(orderMoves)
 
-/** How a product moves: the seller is the one whose shop it is in. */
+/**
+ * How a product moves: the seller is the one whose shop it is in. An admin's take-down of a product on sale ends in rejected, with its reason,
+ * so the seller cannot show it again: it comes back only as an edit of what was reviewed, which an admin sees first.
+ */
 export const canProductTransition = listedIn(productMoves)
 
 /** How a shop moves: at an admin's hand, except that the buyer whose shop was rejected may apply again. A buyer becomes a seller only once an admin approves. */
