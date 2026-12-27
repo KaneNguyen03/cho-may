@@ -157,7 +157,8 @@
     "gone": "This item is no longer for sale.",
     "soldOut": "This item is sold out for now.",
     "most": "You can buy at most 10 of one item, and no more than are in stock.",
-    "suspended": "The demo account of this role is suspended in your demo. Pick the Admin role to reactivate it, or press “Start over”."
+    "suspended": "The demo account of this role is suspended in your demo. Pick the Admin role to reactivate it, or press “Start over”.",
+    "lines": "A cart holds at most 12 different products. Place this order first, or remove one product and then add this one."
   },
   "cart": {
     "title": "Cart",
@@ -241,7 +242,8 @@
       "limit": "Your demo has placed too many orders this hour. Please try again later.",
       "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
       "spent": "This demo has placed 6 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
-      "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again."
+      "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again.",
+      "lines": "The cart holds more than 12 different products, the most one order takes. Go back to the cart and remove some."
     },
     "doneKicker": "Done",
     "doneTitle": "Order placed",

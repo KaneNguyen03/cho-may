@@ -4,7 +4,7 @@ import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark } from '../db/testing'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
-import { limits } from './limits'
+import { cartLines, limits } from './limits'
 import { enterAs, readVisitor, type Actor } from './users'
 
 const tea = 'hong-tra-bao-loc-200-g'
@@ -45,6 +45,19 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
     await database.db.execute(sql`delete from cart_items`)
   })
   afterEach(() => void vi.unstubAllEnvs())
+
+  test('a cart holds at most as many different products as the limits say: one more is refused as "lines", more of a product it already holds is still taken, and a line removed makes room for another', async () => {
+    const buyer = await enter()
+    const onSale = (await rows<{ slug: string }>(sql`select slug from products where sandbox_id = ${buyer.sandboxId} and status = 'active' and stock >= 2 order by slug limit ${cartLines + 2}`)).map((each) => each.slug)
+    for (const slug of onSale.slice(0, cartLines)) expect(await add(buyer, slug), slug).toEqual({ quantity: 1 })
+    const before = await everyLine()
+    expect([await add(buyer, onSale[cartLines]), await set(buyer, onSale[cartLines], 1)]).toEqual([{ refused: 'lines' }, { refused: 'gone' }])
+    expect(await everyLine()).toEqual(before)
+    expect([await add(buyer, onSale[0]), await set(buyer, onSale[1], 2)]).toEqual([{ quantity: 2 }, { quantity: 2 }])
+    expect(await remove(buyer, onSale[0])).toEqual({ quantity: 0 })
+    expect([await add(buyer, onSale[cartLines]), await add(buyer, onSale[cartLines + 1])]).toEqual([{ quantity: 1 }, { refused: 'lines' }])
+    expect((await readCart(buyer, database.db)).lines).toHaveLength(cartLines)
+  })
 
   test('a product goes into the buyer\'s own cart, more of it adds up, and the cart reads back shop by shop with the price and stock of that sandbox', async () => {
     const buyer = await enter()

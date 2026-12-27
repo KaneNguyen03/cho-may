@@ -8,7 +8,7 @@ import { asAnotherSandbox, migratedDatabase, noDatabase, strangersMark, template
 import { readAddress } from './address'
 import { addToCart } from './cart'
 import { placeOrder, readCheckout, seenAs } from './checkout'
-import { checkoutsPerSandbox, limits } from './limits'
+import { cartLines, checkoutsPerSandbox, limits } from './limits'
 import { cancelOrder, readOrder, readOrders } from './orders'
 import { removeExpired } from './sandbox'
 import { enterAs, readVisitor, type Actor } from './users'
@@ -300,6 +300,16 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
       for (const other of [first, theirs, far].filter((each) => each !== own))
         expect((await readOrders(reader, { checkout: other.checkout?.id }, database.db)).orders).toEqual([])
     }
+  })
+
+  test('a cart that holds more different products than a cart may, however they got there, is refused whole, and nothing is written; with one fewer it is ordered', async () => {
+    const buyer = await enter('buyer')
+    await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where sandbox_id = ${buyer.sandboxId} and status = 'active' order by id limit ${cartLines + 1}`)
+    const before = await everyRow()
+    expect([await order(buyer, { payment: 'cod' }), await readCheckout(buyer, {}, database.db)]).toEqual([{ refused: 'lines' }, { shops: [], blocked: 'lines' }])
+    expect(await everyRow()).toEqual(before)
+    await database.db.execute(sql`delete from cart_items where sandbox_id = ${buyer.sandboxId} and product_id = (select min(product_id::text)::uuid from cart_items where sandbox_id = ${buyer.sandboxId})`)
+    expect(await order(buyer, { payment: 'cod' })).toHaveProperty('checkout')
   })
 
   test.each([
