@@ -1,0 +1,37 @@
+Plan PR 21, part 1 of 2 (pull request #27). Capture run of the builder on the build host, 2026-12-27, about 14:00 to 14:15 UTC,
+of the tree at bee6bbf (the pages are the same at 490b13e, which adds planted cases only).
+
+Conditions: the 1-minute load was 7,9 with 5,8 GB available when the run began (the first time in the day it was 8 or lower);
+7,4 at the start of the phone pass, 12,4 at its end; 7,7 at the start of the desktop pass, 9,4 at its end. Everything at nice 19.
+Before it I stopped my own background test batch (four of my own processes in this worktree, checked by their working folder).
+
+What ran:
+  npm run db:reset                                         migrations applied; template written with products: 51
+  env $(cat .env.example) npm run build                    exit 0
+  E2E_SHOTS=… npm run e2e -- e2e/screens.e2e.ts -g "moderation and of the shops|screens of the admin area" --project=phone --timeout=300000
+                                                           2 passed (2.6m)
+  the same with --project=desktop                          2 passed (55.7s)
+No server and no browser was left running; the local database container is stopped when the work ends.
+
+Captured, 14 screens at 390 x 844 and the same 14 at 1440 x 900, in shots/:
+  admin-moderation-queue          the queue of a new demo: three seeded products that wait
+  admin-product-under-review      a product with its photograph, words, price, "Duyệt cho bán" and the reason field, a reason typed
+  admin-product-rejected          the same page after the rejection: the line that says so, the reason kept, no verdict left
+  admin-moderation-ratings        the ratings, ten to a page, each with "Ẩn đánh giá"
+  admin-shops                     the six shops with their figures and "Tạm khóa"
+  admin-shop-suspend-dialog       the dialog that asks for the reason
+  admin-shops-suspended           the list after a suspension
+  admin-home-with-what-waits      the overview with "Việc chờ bạn"
+  admin-home, admin-users, admin-suspend-dialog, admin-users-suspended, admin-audit, admin-home-after
+                                  the screens of plan PR 20 again, at the head (review of #26, Low 5: the desktop list of accounts)
+
+Opened and read by eye, nine of the 28: the queue, the product under review, the shops, the ratings, the shop's suspend dialog
+and the overview on the phone; the queue and the product under review on the desktop. What they show:
+  - paper ground, hairlines, serif headings, pine for the one action and brick for the destructive one, the catalogue's own photographs: look A's tokens and src/ui only;
+  - on the moderation page the ratings are the second tab and are on the screen at 390; a strip scrolled from its start fades on the left;
+  - on the phone the photograph of a product under review is narrower than the screen, and "Duyệt cho bán" is one screen and a half down;
+  - a shop's words are cut to two lines; the badge and the figures stand side by side and cover nothing;
+  - the dialog is a sheet from the bottom on the phone, with the reason field, the brick button and "Thôi".
+No defect was seen in the nine. The other nineteen were taken by the same run and were not opened.
+
+Not captured: the English pages; the review page of a product on sale (the take-down field); a shop that waits for approval.
