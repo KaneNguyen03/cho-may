@@ -1,13 +1,15 @@
 import { expect, test } from 'vitest'
-import { productStatus, shopStatus, userRole } from '../server/db/schema'
+import { productStatus, reviewStatus, shopStatus, userRole } from '../server/db/schema'
 import {
   canProductTransition,
+  canReviewTransition,
   canShopTransition,
   canTransition,
   orderStatuses,
   paymentMethods,
   paymentStatus,
   productStatuses,
+  reviewStatuses,
   roles,
   shopStatuses,
   statusAfterEdit,
@@ -93,6 +95,10 @@ test('a product an admin took down is rejected: its seller cannot show it again,
   expect(canProductTransition('pending', 'active', 'admin')).toBe(true)
 })
 
+test.each(named(everyPair(reviewStatuses, { 'visible → hidden': 'admin' })))('rating: $from → $to by the $role is $verdict', ({ from, to, role, allowed }) => {
+  expect(canReviewTransition(from, to, role)).toBe(allowed)
+})
+
 test('a state or a role that is not in the table is refused, whatever it is called', () => {
   const unknown = (word: string) => word as never
   expect(canTransition('pending', unknown('refunded'), 'admin')).toBe(false)
@@ -110,6 +116,7 @@ test('the roles and the product and shop states are the database\'s own', () => 
   expect(roles).toEqual(userRole.enumValues)
   expect(productStatuses).toEqual(productStatus.enumValues)
   expect(shopStatuses).toEqual(shopStatus.enumValues)
+  expect(reviewStatuses).toEqual(reviewStatus.enumValues)
 })
 
 test('only a change of price or stock applies at once: any other change sends a product on sale or hidden back to pending', () => {

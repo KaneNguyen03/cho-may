@@ -1,16 +1,17 @@
 import { randomInt } from 'node:crypto'
-import { and, count, eq, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm'
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { products as seeded } from '../../../seed/products.mjs'
 import { template } from '../../../seed/template.mjs'
-import { canShopTransition, type ProductStatus, type ShopStatus } from '../../domain/states'
+import { canShopTransition, shopStatuses, type ProductStatus, type ShopStatus } from '../../domain/states'
 import { fold, tidyText } from '../../domain/text'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { provinces } from './address'
+import { administering, longestDetail, record } from './audit'
 import { shopping } from './cart'
 import { shopsPerSandbox, withinLimit } from './limits'
 import { Refusal, unlessRefused } from './sandbox'
@@ -123,4 +124,75 @@ export async function saveShop(actor: Actor | undefined, typed: unknown, db: Dat
   const descriptionEn = sql`case when ${shops.description} = ${description} then ${shops.descriptionEn} end`
   const [saved] = await db.update(shops).set({ name, description, descriptionEn, province, picture }).where(and(mine(actor), selling(actor))).returning({ shop: shops.slug })
   return saved ?? { refused: 'missing' }
+}
+
+export type ShopMoveRefusal = 'invalid' | 'missing' | 'limit' | 'state' | 'spent'
+export type ShopMoveAnswer = { shop?: string; status?: ShopStatus; refused?: ShopMoveRefusal; fields?: string[] }
+
+const address = z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+const inState = z.object({ status: z.enum(shopStatuses).optional() })
+const shopVerdict = z.discriminatedUnion('to', [
+  z.object({ shop: address, to: z.literal('active') }),
+  z.object({ shop: address, to: z.enum(['rejected', 'suspended']), reason: line(longestDetail) }),
+])
+
+/**
+ * Every shop of the actor's own sandbox, the newest first, with its owner, how many products it holds and how many of its orders are still on their way, and how many shops stand in each state.
+ * Given a state, only the shops in it. A sandbox holds a bounded number of shops, so all are read at once. Anyone who is not an admin of that sandbox is answered "missing".
+ */
+export async function readShops(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
+  const wanted = inState.safeParse(typed)
+  if (actor?.role !== 'admin' || !wanted.success) return { shops: [], counts: {} as Partial<Record<ShopStatus, number>>, held: 0, refused: 'missing' as const }
+  const all = await db
+    .select({
+      slug: shops.slug,
+      name: shops.name,
+      description: shops.description,
+      province: shops.province,
+      picture: shops.picture,
+      status: shops.status,
+      owner: users.displayName,
+      ownerEmail: users.email,
+      products: sql<number>`(select count(*)::int from ${products} held where held.sandbox_id = ${shops}.sandbox_id and held.shop_id = ${shops}.id)`,
+      openOrders: sql<number>`(select count(*)::int from orders placed where placed.sandbox_id = ${shops}.sandbox_id and placed.shop_id = ${shops}.id and placed.status in ('pending', 'confirmed', 'shipping'))`,
+    })
+    .from(shops)
+    .innerJoin(users, and(eq(users.sandboxId, shops.sandboxId), eq(users.id, shops.ownerId)))
+    .where(and(eq(shops.sandboxId, actor.sandboxId), administering(actor)))
+    .orderBy(desc(shops.createdAt), asc(shops.id))
+  const counts: Partial<Record<ShopStatus, number>> = Object.fromEntries(shopStatuses.map((status) => [status, all.filter((each) => each.status === status).length]).filter(([, held]) => held))
+  return { shops: all.filter((each) => !wanted.data.status || each.status === wanted.data.status), counts, held: all.length }
+}
+
+/**
+ * The one way an admin moves a shop of their own sandbox: approve one that waits, which makes its owner a seller; reject it with a reason; suspend one that is open, with a reason; or open a suspended one again.
+ * Whether a move may be made from where the shop stands is src/domain's to say, and nothing else decides it. One transaction, with rows locked in the order every transaction takes them:
+ * the sandbox, shared, the owner's row, the shop's row, then, in `record`, the sandbox's own row. The line of the audit log is written in the same transaction.
+ * A suspended shop is in no listing and no search, a line of its products can no longer be bought, and a checkout that holds one is refused, all at once: every read and the checkout ask for an open shop themselves.
+ * Its orders stay as they are. To anyone who is not an admin of that sandbox every shop is "missing".
+ */
+export async function moveShop(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<ShopMoveAnswer> {
+  if (actor?.role !== 'admin') return { refused: 'missing' }
+  const asked = shopVerdict.safeParse(typed)
+  if (!asked.success) return { refused: 'invalid', fields: fieldsOf(asked.error) }
+  if (!(await withinLimit(db, 'admin', actor.sandboxId))) return { refused: 'limit' }
+  const { shop, to } = asked.data
+  const reason = asked.data.to === 'active' ? null : asked.data.reason
+  const theShop = and(eq(shops.sandboxId, actor.sandboxId), eq(shops.slug, shop))
+  return unlessRefused<ShopMoveAnswer, ShopMoveRefusal>(db, async (tx) => {
+    await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+    const [named] = await tx.select({ ownerId: shops.ownerId }).from(shops).where(and(theShop, administering(actor)))
+    if (!named) throw new Refusal('missing')
+    const theOwner = and(eq(users.sandboxId, actor.sandboxId), eq(users.id, named.ownerId))
+    await tx.select({ id: users.id }).from(users).where(theOwner).for('no key update')
+    const [found] = await tx.select({ id: shops.id, status: shops.status }).from(shops).where(theShop).for('no key update')
+    if (!found) throw new Refusal('missing')
+    if (!canShopTransition(found.status, to, 'admin')) throw new Refusal('state')
+    const opened = found.status === 'pending' ? 'shop_approved' : 'shop_reactivated'
+    const action = to === 'active' ? opened : to === 'rejected' ? 'shop_rejected' : 'shop_suspended'
+    await record(tx, actor, { action, targetType: 'shop', targetId: found.id, detail: reason })
+    await tx.update(shops).set({ status: to }).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.id, found.id)))
+    if (action === 'shop_approved') await tx.update(users).set({ role: 'seller' }).where(and(theOwner, eq(users.role, 'buyer')))
+    return { shop, status: to }
+  })
 }
