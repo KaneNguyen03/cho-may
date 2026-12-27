@@ -1,15 +1,15 @@
 diff --git a/src/server/data/reviews.ts b/src/server/data/reviews.ts
-index ec6eafe..23745ca 100644
+index 1bf481a..436262d 100644
 --- a/src/server/data/reviews.ts
 +++ b/src/server/data/reviews.ts
 @@ -151,10 +151,6 @@ export async function hideReview(actor: Actor | undefined, typed: unknown, db: D
+     if (!found) throw new Refusal('missing')
      if (!canReviewTransition(found.status, 'hidden', 'admin')) throw new Refusal('state')
-     await record(tx, actor, { action: 'review_hidden', targetType: 'review', targetId: review, detail: reason })
      await tx.update(reviews).set({ status: 'hidden' }).where(theReview)
 -    await tx
 -      .update(products)
 -      .set({ ratingSum: sql`${products.ratingSum} - ${found.rating}::int`, ratingCount: sql`${products.ratingCount} - 1` })
 -      .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.id, found.productId)))
+     await record(tx, actor, { action: 'review_hidden', targetType: 'review', targetId: review, detail: reason })
      return { review, status: 'hidden' }
    })
- }

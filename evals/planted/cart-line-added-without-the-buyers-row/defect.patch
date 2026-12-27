@@ -1,0 +1,12 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index 2bcefed..3a0c6bb 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -77,7 +77,6 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
+       ? await db.execute<{ quantity: number }>(write)
+       : await db.transaction(async (tx) => {
+           await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+-          await tx.execute(sql`select 1 from ${users} where ${users.sandboxId} = ${actor.sandboxId} and ${users.id} = ${actor.userId} for no key update`)
+           return tx.execute<{ quantity: number }>(write)
+         })
+   return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: await whyNot(actor, product, how, db) }
