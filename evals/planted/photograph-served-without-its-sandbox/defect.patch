@@ -1,0 +1,13 @@
+diff --git a/src/server/data/uploads.ts b/src/server/data/uploads.ts
+index 84bb735..2cfce71 100644
+--- a/src/server/data/uploads.ts
++++ b/src/server/data/uploads.ts
+@@ -73,7 +73,7 @@ export async function readUpload(sandboxId: string | undefined, typed: unknown,
+   const [found] = await db
+     .select({ pathname: uploads.pathname })
+     .from(uploads)
+-    .where(and(eq(uploads.sandboxId, sandboxId), eq(uploads.id, wanted.data.upload), isNotNull(uploads.bytes), stillOpen(sandboxId)))
++    .where(and(eq(uploads.id, wanted.data.upload), isNotNull(uploads.bytes), stillOpen(sandboxId)))
+   if (!found || wanted.data.cached) return found
+   if (!(await withinLimit(db, 'media', sandboxId)) || !(await withinLimit(db, 'mediaOverall', 'everyone'))) return { refused: 'limit' }
+   return found

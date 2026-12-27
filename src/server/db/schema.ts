@@ -269,6 +269,32 @@ export const addresses = pgTable(
   ],
 )
 
+export const uploads = pgTable(
+  'uploads',
+  {
+    ...inSandbox(),
+    ownerId: uuid('owner_id').notNull(),
+    place: integer('place').notNull(),
+    pathname: text('pathname').notNull(),
+    bytes: integer('bytes'),
+    width: integer('width'),
+    height: integer('height'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('uploads_place').on(table.sandboxId, table.place),
+    ofUser('uploads_owner', table, table.ownerId).onDelete('cascade'),
+    check('uploads_at_most_six', sql`${table.place} between 1 and 6`),
+    check('uploads_measured_when_stored', sql`num_nulls(${table.bytes}, ${table.width}, ${table.height}) in (0, 3)`),
+  ],
+)
+
+export const uploadRemovals = pgTable('upload_removals', {
+  pathname: text('pathname').primaryKey(),
+  queuedAt: moment('queued_at').notNull().defaultNow(),
+})
+
 export const vouchers = pgTable(
   'vouchers',
   {

@@ -8,7 +8,7 @@ let controls: HTMLElement[]
 
 beforeAll(() => {
   page = render(<StyleguidePage />).container
-  controls = [...page.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden]), select, textarea')]
+  controls = [...page.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden], [hidden]), select, textarea')]
 })
 afterAll(cleanup)
 
@@ -63,7 +63,7 @@ test('the style guide has one main landmark, headings in order, an alt on every 
   expect(levels[0]).toBe(1)
   expect(levels.filter((level, index) => level === 1 || level > (levels[index - 1] ?? 0) + 1)).toEqual([1])
   expect([...page.querySelectorAll('img')].filter((photo) => !photo.hasAttribute('alt'))).toEqual([])
-  const unnamed = [...page.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type=hidden]), select, textarea')].filter(
+  const unnamed = [...page.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type=hidden], [hidden]), select, textarea')].filter(
     (input) => !input.labels?.length && !input.getAttribute('aria-label'),
   )
   expect(unnamed.map(describe)).toEqual([])

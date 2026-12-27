@@ -14,6 +14,7 @@ import { cancelOrder, readOrder, readOrders } from './orders'
 import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
 import { openShop, readShop, saveShop } from './shops'
+import { claimUpload, readUpload, settleUpload } from './uploads'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
 import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
@@ -45,7 +46,12 @@ const ofSellerA = 'coc-su-soc-vang-300-ml'
 const stall = { name: 'Sạp Mới', description: 'Một sạp nhỏ ở góc chợ.', province: 'Huế', picture: 'non-la' }
 const basket = { title: 'Giỏ cói đi chợ', description: 'Giỏ cói đan tay.', category: 'thu-cong', priceVnd: 180_000, stock: 5, photos: ['gio-may'] }
 const changed = (answer: { product?: string; shop?: string; refused?: unknown }) => Boolean(answer.product ?? answer.shop) && !answer.refused
+const photoOfSellerA = async (db: Database, state: SQL) => ({ upload: (await db.execute<{ id: string }>(sql`select id from uploads where ${state} order by place limit 1`)).rows[0]?.id ?? randomUUID() })
+const taken = (answer: { upload?: string; refused?: unknown }) => Boolean(answer.upload) && !answer.refused
 const matrix: Record<string, Row> = {
+  'uploads.claimUpload': { allowed: sellers, call: async (as, db) => claimUpload(await actorOf(as, db), db), done: taken },
+  'uploads.settleUpload': { allowed: ['sellerA'], call: async (as, db) => settleUpload(await actorOf(as, db), { ...(await photoOfSellerA(db, sql`bytes is null`)), stored: { bytes: 9, width: 3, height: 3 } }, db), done: taken },
+  'uploads.readUpload': { allowed: ofSandboxA, call: async (as, db) => readUpload(as && (await readVisitor(as, db))?.sandboxId, await photoOfSellerA(db, sql`bytes is not null`), db), done: (found: { pathname?: string } | undefined) => Boolean(found?.pathname) },
   'products.createProduct': { allowed: sellers, call: async (as, db) => createProduct(await actorOf(as, db), basket, db), done: changed },
   'products.readProducts': { allowed: sellers, call: async (as, db) => readProducts(await actorOf(as, db), {}, db), done: (mine: { products: unknown[] }) => mine.products.length > 0 },
   'products.readProduct': { allowed: ['sellerA'], call: async (as, db) => readProduct(await actorOf(as, db), { product: ofSellerA }, db), done: (found: { product?: unknown }) => Boolean(found.product) },
@@ -102,6 +108,9 @@ const notInTheMatrixBecause = {
   'shops.line': asksNothing,
   'shops.selling': asksNothing,
   'shops.underANewSlug': 'it makes an address and hands it to the write it is given, inside openShop or createProduct, which are rows here',
+  'uploads.pathnameOf': asksNothing,
+  'uploads.removeQueuedFiles': 'it takes no caller: the sweep calls it for the clean-up route, behind CRON_SECRET, and after a start-over, and it names only files the database queued when their rows went',
+  'uploads.unheldFiles': 'it takes no caller and answers with names it was given, never with a row',
   'vouchers.voucherFor': 'it reads one code in the sandbox of the actor it is given, for readCheckout and placeOrder, which are rows here',
 }
 const source = new URL('../../', import.meta.url)
@@ -132,6 +141,10 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
         select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
         where u.sandbox_id in (${a.id}, ${b.id}) on conflict do nothing`)
     await fillEveryCart()
+    await database.db.execute(sql`
+      insert into uploads (sandbox_id, owner_id, place, pathname, bytes, width, height)
+      select u.sandbox_id, u.id, place, 'tep-' || place, stored, stored, stored from users u, (values (1, 9), (2, null)) as photo (place, stored)
+      where u.sandbox_id = ${a.id} and u.is_demo and u.role = 'seller'`)
     const as = async (sandboxId: string, who: SQL) => {
       const { tokenHash } = issueToken(new Date(Date.now() + 3_600_000))
       await database.db.execute(sql`

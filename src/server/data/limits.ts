@@ -22,6 +22,8 @@ export const limits = {
   seller: { max: 30, seconds: 60 },
   review: { max: 20, seconds: 3_600 },
   uploadOverall: { max: 50, seconds: 86_400 },
+  media: { max: 60, seconds: 3_600 },
+  mediaOverall: { max: 300, seconds: 86_400 },
 } as const
 
 export const sandboxesAlive = 400

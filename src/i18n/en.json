@@ -489,6 +489,23 @@
     "remove": "Remove photograph {number}",
     "doneChoosing": "Done",
     "noPhoto": "No photograph chosen yet.",
+    "photosOrOwnHint": "Choose 1 to 4 photographs, from the library or ones you upload. The first one is the cover.",
+    "upload": "Upload your own photograph",
+    "uploadHint": "A JPEG, PNG or WebP picture. Only you see it, in your own demo. {left} uploads left.",
+    "uploadFull": "The product has its {most} photographs. Remove one to upload another.",
+    "uploadNone": "This demo has used its {most} uploads. You can still choose from the library.",
+    "uploading": "Uploading the photograph…",
+    "uploaded": "Photograph uploaded and added to the product.",
+    "ownPhoto": "A photograph you uploaded, number {number}",
+    "uploadRefused": {
+      "type": "This file could not be read. Choose a JPEG, PNG or WebP picture.",
+      "large": "This picture is too large. Choose a smaller one.",
+      "unfit": "This file cannot be used as a product photograph. Choose another picture.",
+      "full": "This demo has used its uploads. You can still choose from the library.",
+      "limit": "The market has taken all its uploads for today. Choose from the library, or try again tomorrow.",
+      "nobody": "Choose the Seller role in the bar above, reload the page and try again.",
+      "unavailable": "The photograph could not be uploaded. Please try again."
+    },
     "create": "Send for approval",
     "saveProduct": "Save the changes",
     "cancel": "Back to the list",
@@ -505,7 +522,8 @@
       "priceVnd": "The price is whole đồng, 1 ₫ or more.",
       "dealPriceVnd": "The deal price is whole đồng, 1 ₫ or more and under the price.",
       "stock": "The stock is a whole number from 0 to 9,999.",
-      "photos": "Choose 1 to 4 photographs from the library."
+      "photos": "Choose 1 to 4 photographs from the library.",
+      "photosOrOwn": "Choose 1 to 4 photographs, from the library or ones you uploaded."
     },
     "refused": {
       "invalid": "Please check the marked fields.",

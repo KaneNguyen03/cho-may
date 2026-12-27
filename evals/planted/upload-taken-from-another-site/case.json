@@ -1,0 +1,12 @@
+{
+  "rule": "The upload route takes a request only from this site's own page: the Origin a browser sets must be the host that was asked (plan PR 18; design §7.1)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/app/api/upload/route.test.ts",
+    "-t",
+    "is refused as from another site"
+  ]
+}

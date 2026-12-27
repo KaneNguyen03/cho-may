@@ -22,7 +22,7 @@ export type Row = {
   stock: string
   soldOut: boolean
   sold?: string
-  picture?: { src: string; srcSet: string; alt: string }
+  picture?: { src: string; srcSet?: string; alt: string }
   editHref: string
   move?: 'hide' | 'show'
   deleteNote: string

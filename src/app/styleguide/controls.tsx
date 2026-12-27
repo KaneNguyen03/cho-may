@@ -2,11 +2,13 @@ import { Button, ButtonLink } from '../../ui/Button'
 import { Checkbox, Radio } from '../../ui/Choice'
 import { Field, Select, TextArea } from '../../ui/Field'
 import { QuantityStepper } from '../../ui/QuantityStepper'
+import { Upload } from '../../ui/Upload'
 import { Section, Specimen } from './Specimen'
 
 const stepper = { quantity: 'Số lượng', decrease: 'Bớt một', increase: 'Thêm một' }
 const fields = 'grid gap-5 sm:grid-cols-2 lg:grid-cols-4'
 const stack = 'flex flex-col items-start gap-1'
+const upload = { label: 'Tải ảnh của bạn lên', sending: 'Đang tải ảnh lên…', accept: 'image/jpeg,image/png,image/webp', hint: 'Ảnh JPEG, PNG hoặc WebP. Chỉ bạn thấy ảnh này, trong bản demo của bạn. Còn 6 lượt tải.' }
 const provinces = ['Hà Nội', 'Đà Nẵng', 'TP. Hồ Chí Minh'].map((name) => <option key={name}>{name}</option>)
 
 export function Controls() {
@@ -89,6 +91,13 @@ export function Controls() {
           <Radio label="Thanh toán khi nhận hàng" name="pay" value="cod" defaultChecked />
           <Radio label="Ví demo" name="pay" value="wallet" />
           <Radio label="Chuyển khoản (chưa hỗ trợ)" name="pay" value="bank" disabled />
+        </Specimen>
+        <Specimen name="Tải ảnh lên: chờ, đang gửi, bị từ chối, đã xong, khóa" className={fields}>
+          <Upload {...upload} state={{ is: 'idle' }} />
+          <Upload {...upload} state={{ is: 'sending' }} />
+          <Upload {...upload} state={{ is: 'refused', said: 'Không đọc được tệp này. Hãy chọn ảnh JPEG, PNG hoặc WebP.' }} />
+          <Upload {...upload} state={{ is: 'done', said: 'Đã tải ảnh lên và thêm vào sản phẩm.' }} hint="Ảnh JPEG, PNG hoặc WebP. Chỉ bạn thấy ảnh này, trong bản demo của bạn. Còn 5 lượt tải." />
+          <Upload {...upload} state={{ is: 'idle' }} locked hint="Bản demo này đã dùng hết 6 lượt tải ảnh. Bạn vẫn chọn được ảnh từ thư viện." />
         </Specimen>
         <Specimen name="Số lượng: ở mức thấp nhất, ở giữa, chạm trần, khóa">
           <QuantityStepper labels={stepper} max={10} />

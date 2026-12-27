@@ -1,11 +1,13 @@
 import { dictionary } from '../../i18n/dictionaries'
 import type { Locale } from '../../i18n/locales'
 import { fill } from '../../i18n/fill'
-import { photosPerProduct, productsPerShop } from '../../server/data/limits'
+import { photosPerProduct, productsPerShop, uploadsPerSandbox } from '../../server/data/limits'
+import { accepting } from '../../server/media/store'
 import { Alert } from '../../ui/Alert'
 import { ButtonLink } from '../../ui/Button'
 import { EmptyState } from '../../ui/EmptyState'
 import { StatusBadge } from '../../ui/StatusBadge'
+import { photo } from '../home/photos'
 import { sendProduct } from './actions'
 import { notSelling, SellerFrame } from './Frame'
 import { only, pickerWords, productTone } from './Home'
@@ -34,8 +36,16 @@ async function TheForm({ locale, address }: Asked) {
         {fill(text.roomNone, { most: productsPerShop })}
       </EmptyState>
     )
+  const held = found.uploads.flatMap((id, at) => {
+    const file = photo(id)
+    return file ? [{ photo: id, alt: fill(text.ownPhoto, { number: at + 1 }), ...file }] : []
+  })
+  const own = accepting()
+    ? { held, left: found.uploadsLeft, most: uploadsPerSandbox, text: only(text, ['upload', 'uploadHint', 'uploadFull', 'uploadNone', 'uploading', 'uploaded', 'ownPhoto']), refused: text.uploadRefused }
+    : undefined
   const words = {
-    ...only(text, ['fieldTitle', 'fieldTitleHint', 'fieldDescription', 'fieldDescriptionHint', 'category', 'chooseCategory', 'price', 'priceHint', 'dealPrice', 'dealPriceHint', 'stock', 'stockHint', 'photos', 'photosHint', 'cancel', 'saving']),
+    ...only(text, ['fieldTitle', 'fieldTitleHint', 'fieldDescription', 'fieldDescriptionHint', 'category', 'chooseCategory', 'price', 'priceHint', 'dealPrice', 'dealPriceHint', 'stock', 'stockHint', 'photos', 'cancel', 'saving']),
+    photosHint: own ? text.photosOrOwnHint : text.photosHint,
     submit: product ? text.saveProduct : text.create,
   }
   return (
@@ -52,12 +62,13 @@ async function TheForm({ locale, address }: Asked) {
         locale={locale}
         product={product}
         categories={found.categories.map((category) => ({ slug: category.slug, name: locale === 'en' ? category.nameEn : category.nameVi }))}
-        library={pictures}
+        library={own ? pictures : [...held, ...pictures]}
+        own={own}
         most={photosPerProduct}
         listHref={list}
         text={words}
         picker={pickerWords(locale)}
-        wrong={text.wrong}
+        wrong={own ? { ...text.wrong, photos: text.wrong.photosOrOwn } : text.wrong}
         said={{ ...text.refused, resting: refused.resting }}
       />
     </>

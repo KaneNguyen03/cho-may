@@ -1,0 +1,13 @@
+diff --git a/src/app/api/upload/route.ts b/src/app/api/upload/route.ts
+index 35be0f8..514757e 100644
+--- a/src/app/api/upload/route.ts
++++ b/src/app/api/upload/route.ts
+@@ -22,7 +22,7 @@ function fromThisSite(request: Request) {
+   const origin = request.headers.get('origin') ?? ''
+   const asked = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+   const site = request.headers.get('sec-fetch-site') ?? 'same-origin'
+-  return URL.canParse(origin) && new URL(origin).host === asked && site === 'same-origin'
++  return !URL.canParse(origin) || (new URL(origin).host === asked && site === 'same-origin')
+ }
+ 
+ async function bytesOf(request: Request, most: number) {

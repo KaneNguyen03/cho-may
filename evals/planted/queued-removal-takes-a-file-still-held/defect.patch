@@ -1,0 +1,13 @@
+diff --git a/src/server/data/uploads.ts b/src/server/data/uploads.ts
+index 84bb735..ab9ed62 100644
+--- a/src/server/data/uploads.ts
++++ b/src/server/data/uploads.ts
+@@ -87,7 +87,7 @@ export async function removeQueuedFiles(remove: (pathnames: string[]) => Promise
+   const due = await db.select({ pathname: uploadRemovals.pathname }).from(uploadRemovals).orderBy(asc(uploadRemovals.queuedAt)).limit(200)
+   const pathnames = due.map((each) => each.pathname)
+   if (pathnames.length === 0) return 0
+-  await remove(await unheldFiles(pathnames, db))
++  await remove(pathnames)
+   await db.delete(uploadRemovals).where(inArray(uploadRemovals.pathname, pathnames))
+   return pathnames.length
+ }
