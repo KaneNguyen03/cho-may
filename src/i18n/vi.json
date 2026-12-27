@@ -241,7 +241,7 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 10 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 12 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.",
       "lines": "Giỏ đang có nhiều hơn 8 món khác nhau, mức nhiều nhất cho một lần đặt. Hãy quay lại giỏ hàng và bỏ bớt món."
     },
@@ -721,7 +721,7 @@
       "self": "Bạn không tự khóa được tài khoản của mình.",
       "state": "Tài khoản này đã ở trạng thái đó rồi.",
       "limit": "Bạn thao tác quá nhanh. Mời bạn chờ một phút rồi thử lại.",
-      "spent": "Phiên chợ này đã ghi đủ 40 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã ghi đủ 60 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
       "unsure": "Chưa rõ việc này đã xong chưa. Mời bạn tải lại trang để xem.",
       "changed": "Người bán vừa sửa sản phẩm này. Trang đã tải lại: mời bạn xem lại rồi quyết định.",
@@ -882,7 +882,7 @@
       "lede": "Các danh mục của chợ trong bản demo của bạn, theo đúng thứ tự người mua thấy. Chỉ xóa được danh mục không còn sản phẩm nào.",
       "addTitle": "Danh mục mới",
       "name": "Tên danh mục",
-      "nameHint": "Tối đa 40 ký tự. Tên hiện ở cả hai ngôn ngữ.",
+      "nameHint": "Tối đa 40 ký tự. Tên hiện ở cả hai ngôn ngữ. Danh mục mới chưa có ảnh nên không hiện ở hàng danh mục trên trang chủ; nó có trang riêng, mở từ tên của nó trong danh sách.",
       "nameWrong": "Hãy nhập tên, từ 1 đến 40 ký tự.",
       "add": "Thêm danh mục",
       "full": "Phiên chợ này đã có đủ 20 danh mục, mức nhiều nhất cho một phiên. Xóa một danh mục trống để thêm danh mục mới.",
@@ -900,7 +900,6 @@
       "renameTitle": "Đổi tên danh mục",
       "renameConfirm": "Lưu tên mới",
       "delete": "Xóa",
-      "held": "Còn sản phẩm nên chưa xóa được.",
       "said": {
         "products": "Danh mục này vẫn còn sản phẩm nên chưa xóa được. Trang đã tải lại.",
         "edge": "Danh mục này đã ở đầu hoặc cuối danh sách. Trang đã tải lại.",
@@ -935,8 +934,8 @@
         "maxDiscountVnd": "Mức giảm tối đa là số tiền từ 1 ₫ và chỉ dùng cho mã phần trăm.",
         "minSpendVnd": "Đơn tối thiểu là số tiền từ 0 ₫.",
         "usageLimit": "Số lượt dùng là số nguyên từ 1 đến 100.000.",
-        "starts": "Hãy chọn ngày bắt đầu.",
-        "ends": "Ngày cuối phải từ ngày bắt đầu trở đi."
+        "starts": "Hãy chọn ngày bắt đầu: một ngày có thật, từ năm 2000 đến năm 2099.",
+        "ends": "Ngày cuối phải là một ngày có thật, đến hết năm 2099, và không trước ngày bắt đầu."
       },
       "said": {
         "taken": "Bản demo này đã có mã tên đó. Hãy chọn tên khác.",

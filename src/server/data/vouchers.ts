@@ -3,7 +3,7 @@ import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { mostVnd } from '../../domain/money'
-import { faultOf, refusalOf } from '../../domain/voucher'
+import { faultOf, isADay, refusalOf } from '../../domain/voucher'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { sandboxes, voucherRedemptions, vouchers } from '../db/schema'
@@ -64,7 +64,7 @@ export async function readVouchers(actor: Actor | undefined, db: Database = getD
 export type VoucherRefusal = 'invalid' | 'missing' | 'limit' | 'full' | 'taken' | 'state' | 'spent'
 export type VoucherAnswer = { code?: string; refused?: VoucherRefusal; fields?: string[] }
 
-const aDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const aDay = z.string().max(40).refine(isADay)
 const startOfTheDayInVietnam = (day: string, daysLater = 0) => new Date(Date.parse(`${day}T00:00:00+07:00`) + daysLater * 86_400_000)
 const changes = z.discriminatedUnion('do', [
   z.object({ do: z.literal('create'), code: codeOf, kind: z.enum(['percent', 'fixed']), value: z.number(), maxDiscountVnd: z.number().nullish(), minSpendVnd: z.number(), usageLimit: z.number(), starts: aDay, ends: aDay }),
@@ -89,7 +89,7 @@ export async function readAllVouchers(actor: Actor | undefined, db: Database = g
 
 /**
  * The one way an admin changes the codes of their own sandbox: make one, or switch one off. A new code is held to the rules of src/domain: a percentage with an optional cap or a fixed amount,
- * a minimum spend, a number of uses, and a first and a last day, each a whole day in Vietnam. Its name is 3 to 20 letters and digits, stored in capitals, and no two codes of a sandbox share one.
+ * a minimum spend, a number of uses, and a first and a last day, each a day that exists, from 2000 to 2099, and a whole day in Vietnam. Its name is 3 to 20 letters and digits, stored in capitals, and no two codes of a sandbox share one.
  * A sandbox holds a bounded number of codes, counted with the sandbox's own row held. Switching a code off takes the row a checkout takes, so a checkout that holds the code is finished first
  * and the next one is refused. The line of the audit log is written in the same transaction. To anyone who is not an admin of that sandbox every code is "missing".
  */

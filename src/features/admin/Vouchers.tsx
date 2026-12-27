@@ -1,3 +1,4 @@
+import { firstDay, lastDay } from '../../domain/voucher'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
@@ -32,8 +33,8 @@ async function TheVouchers({ locale }: { locale: Locale }) {
     { name: 'maxDiscountVnd', label: text.cap, hint: text.capHint, maxLength: 13, inputMode: 'numeric' as const },
     { name: 'minSpendVnd', label: text.minSpend, hint: text.minSpendHint, maxLength: 13, required: true, inputMode: 'numeric' as const, defaultValue: '0' },
     { name: 'usageLimit', label: text.uses, hint: text.usesHint, maxLength: 7, required: true, inputMode: 'numeric' as const, defaultValue: '100' },
-    { name: 'starts', label: text.starts, type: 'date', required: true, defaultValue: mine.today },
-    { name: 'ends', label: text.ends, hint: text.endsHint, type: 'date', required: true, defaultValue: aMonthOn },
+    { name: 'starts', label: text.starts, type: 'date', min: firstDay, max: lastDay, required: true, defaultValue: mine.today },
+    { name: 'ends', label: text.ends, hint: text.endsHint, type: 'date', min: firstDay, max: lastDay, required: true, defaultValue: aMonthOn },
   ]
   const rows = mine.vouchers.map((voucher) => {
     const gives = voucher.kind === 'fixed' ? fill(text.givesFixed, { amount: dong(voucher.value) }) : fill(text.givesPercent, { value: voucher.value })
@@ -48,11 +49,11 @@ async function TheVouchers({ locale }: { locale: Locale }) {
           {gives}
           <span className="block text-sm text-muted">{within.filter(Boolean).join(' · ')}</span>
         </p>,
-        <span key="uses" className="text-sm">
-          {fill(text.used, { used: voucher.usedCount, limit: voucher.usageLimit })}
-        </span>,
         <span key="dates" className="text-sm">
           {fill(text.dates, { from: voucher.startsAt.toLocaleDateString(locale, inVietnam), to: new Date(voucher.endsAt.getTime() - 1).toLocaleDateString(locale, inVietnam) })}
+        </span>,
+        <span key="uses" className="text-sm">
+          {fill(text.used, { used: voucher.usedCount, limit: voucher.usageLimit })}
         </span>,
         <StatusBadge key="status" status={voucher.closed === null ? 'delivered' : voucher.closed === 'not-started' ? 'pending' : 'cancelled'}>
           {text.state[voucher.closed === null || voucher.closed === 'already-used' || voucher.closed === 'below-minimum' ? 'on' : voucher.closed]}
@@ -61,7 +62,7 @@ async function TheVouchers({ locale }: { locale: Locale }) {
       ],
     }
   })
-  const columns = [{ label: text.columns.code }, { label: text.columns.gives, wide: true }, { label: text.columns.uses }, { label: text.columns.dates }, { label: text.columns.status }, { label: text.columns.actions, end: true }]
+  const columns = [{ label: text.columns.code, wide: true }, { label: text.columns.gives, wide: true }, { label: text.columns.dates, wide: true }, { label: text.columns.uses }, { label: text.columns.status }, { label: text.columns.actions, wide: true, end: true }]
   return (
     <>
       <p className="max-w-[40em] text-lg">{text.lede}</p>

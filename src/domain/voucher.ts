@@ -43,11 +43,20 @@ export function discountOf(voucher: Voucher, subtotalVnd: number) {
 }
 
 export const mostUses = 100_000
+export const [firstDay, lastDay] = ['2000-01-01', '2099-12-31']
+const [soonest, latest] = [Date.UTC(1999, 11, 31), Date.UTC(2100, 0, 2)]
+
+/** Whether what was typed is a day of the calendar written year-month-day, from 2000 to 2099. A day that does not exist, such as 30 February, is none, whatever a clock would make of it. */
+export function isADay(typed: unknown): typed is string {
+  if (typeof typed !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(typed) || typed < firstDay || typed > lastDay) return false
+  const read = new Date(`${typed}T00:00:00Z`)
+  return !Number.isNaN(read.getTime()) && read.toISOString().slice(0, 10) === typed
+}
 export type VoucherFault = 'kind' | 'value' | 'maxDiscountVnd' | 'minSpendVnd' | 'usageLimit' | 'dates'
 
 /**
  * The first rule a new code breaks, named by the field that breaks it, or null when the code may be made. A percentage is a whole number from 1 to 100 and may carry a cap of at least 1 ₫;
- * a fixed amount is at least 1 ₫ and carries no cap; the minimum spend is an amount from 0; the code has from 1 to 100.000 uses; and it starts before it ends.
+ * a fixed amount is at least 1 ₫ and carries no cap; the minimum spend is an amount from 0; the code has from 1 to 100.000 uses; it starts before it ends; and both instants lie in the years 2000 to 2099, wherever on earth the day is counted.
  * These are the rules discountOf and refusalOf lean on, so a code that passes here never makes them throw.
  */
 export function faultOf(voucher: Pick<Voucher, 'kind' | 'value' | 'maxDiscountVnd' | 'minSpendVnd' | 'usageLimit' | 'startsAt' | 'endsAt'>): VoucherFault | null {
@@ -57,6 +66,7 @@ export function faultOf(voucher: Pick<Voucher, 'kind' | 'value' | 'maxDiscountVn
   if (voucher.maxDiscountVnd !== null && (voucher.kind !== 'percent' || !whole(voucher.maxDiscountVnd, 1, mostVnd))) return 'maxDiscountVnd'
   if (!whole(voucher.minSpendVnd, 0, mostVnd)) return 'minSpendVnd'
   if (!whole(voucher.usageLimit, 1, mostUses)) return 'usageLimit'
-  if (!(voucher.startsAt instanceof Date && voucher.endsAt instanceof Date && voucher.startsAt < voucher.endsAt)) return 'dates'
+  const inItsYears = (moment: unknown): moment is Date => moment instanceof Date && moment.getTime() >= soonest && moment.getTime() <= latest
+  if (!(inItsYears(voucher.startsAt) && inItsYears(voucher.endsAt) && voucher.startsAt < voucher.endsAt)) return 'dates'
   return null
 }

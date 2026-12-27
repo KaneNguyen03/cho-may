@@ -39,10 +39,10 @@ async function TheCategories({ locale }: { locale: Locale }) {
           {fill(text.products, { count: category.products })}
         </span>,
         <div key="act" className="grid grid-cols-2 gap-2">
-          {at > 0 ? press('moveUp', text.up) : <span />}
-          {at < mine.categories.length - 1 ? press('moveDown', text.down) : <span />}
+          {at > 0 && press('moveUp', text.up)}
+          {at < mine.categories.length - 1 && press('moveDown', text.down)}
           <Write act={write} send={{ do: 'renameCategory', ...send }} fields={named(name)} submit={text.renameConfirm} ask={{ open: <>{text.rename} {whose}</>, title: text.renameTitle, close: admin.close }} wrong={{ name: text.nameWrong }} {...said} />
-          {category.products === 0 ? press('deleteCategory', text.delete) : <p className="self-center text-sm text-muted">{text.held}</p>}
+          {category.products === 0 && press('deleteCategory', text.delete)}
         </div>,
       ],
     }

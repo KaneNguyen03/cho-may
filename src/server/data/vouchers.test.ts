@@ -92,7 +92,13 @@ describe.skipIf(noDatabase)('an admin and the codes of their sandbox, in a datab
     [{ starts: 'hôm nay' }, 'starts'],
     [{ ends: dayInVietnam(-1) }, 'ends'],
     [{ ends: '2027-02-31x' }, 'ends'],
-    [{ starts: '2027-13-45', ends: '2027-13-46' }, 'ends'],
+    [{ starts: '2027-13-45' }, 'starts'],
+    [{ starts: '2027-02-30', ends: '2027-03-31' }, 'starts'],
+    [{ ends: '2027-04-31' }, 'ends'],
+    [{ starts: '0000-01-01' }, 'starts'],
+    [{ starts: '0001-01-01' }, 'starts'],
+    [{ ends: '9999-12-31' }, 'ends'],
+    [{ ends: '2100-01-01' }, 'ends'],
   ])('a new code with %j is refused by its field %j, and nothing is written', async (changed, field) => {
     const { sandboxId, admin } = await market()
     const before = await everyRowOf(sandboxId)

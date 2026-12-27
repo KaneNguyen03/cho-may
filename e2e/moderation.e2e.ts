@@ -235,7 +235,7 @@ test('an admin adds a category, moves it up and renames it: it has a page of its
   await expect(table.getByRole('row').filter({ hasText: 'Quà Tết' })).toHaveCount(1)
   await expect(table.getByRole('row').filter({ hasText: 'Đồ Tết' })).toHaveCount(0)
   const seeded = table.getByRole('row').filter({ hasText: 'Thủ công' })
-  await expect(seeded).toContainText('Còn sản phẩm nên chưa xóa được.')
+  await expect(seeded).toContainText(/\d+ sản phẩm/)
   await expect(seeded.getByRole('button', { name: /^Xóa/ })).toHaveCount(0)
 
   await table.getByRole('link', { name: 'Quà Tết', exact: true }).click()
