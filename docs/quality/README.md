@@ -204,6 +204,29 @@ From plan PR 18. The rules are in [design §6.5](../design.md#65-images-within-t
 
 Known limits. The Blob store is reached through a mock only: its sign-in, its private reads and its removals have never run against Vercel, and neither have its deadlines against a store that is slow. The decoder's time bound is shown to stop a decode of 900 million pixels at one second; no file within the real bounds takes five, and the bound does not cover the header read. Vercel's own bundle of the functions is run by no check: the second server shows that nothing asks for `sharp` or the SDK with uploads off, not that they load there. The check for the text of a script is a list of five strings, not a parser. The twelve uploads sent at once run together without a gate; the database's own rule of six places holds whatever order they take.
 
+## A seller's orders and the buyers' ratings
+
+From plan PR 19. The rules are in [design §3.1, §3.2](../design.md#3-scope-by-role), [§5.3](../design.md#53-rules-in-pure-code) and decisions B104 to B110.
+
+- **Every move through the one function** (`src/server/data/orders.test.ts`): each of the five states against each of the four moves, twenty cases, each made or refused as "state" with no row changed. The expected answers are written out in the test, not asked of `canTransition`.
+- **Who may move.** Another seller of the sandbox, the order's buyer, an admin, the same seller of a second sandbox, a suspended seller and a seller whose sandbox ended get "missing"; nobody gets "nobody"; every row is compared before and after.
+- **Races**, each call held inside its transaction until all of them wait (`heldUntilAllWait` in `src/server/db/testing.ts`): a seller shipping, cancelling or confirming against the buyer's cancel; two confirms; two deliveries; and a move that meets a cancel another connection has not committed yet, which waits and is then refused. Stock, the wallet and its ledger are held to having moved once.
+- **Money.** A cash order is unpaid until delivered and paid from then, with the wallet untouched; a wallet order stays paid; a seller's cancel refunds an order's own total, its share of a code taken off, with one ledger entry, and returns stock no further than 9.999.
+- **Ratings** (`src/server/data/reviews.test.ts`): refused before delivery and after a cancel; refused to another buyer, to the seller who sold the line and to the same buyer of a second sandbox, where the line has the same id; refused for one's own shop; refused twice, also at the same moment; stars outside 1 to 5 and 501 characters refused by the function and by the table.
+- **The figures agree with the rows.** `figuresThatDisagree` lists every product, of every sandbox and of the template, whose `rating_sum`, `rating_count` or `sold_count` is not what its visible ratings and its delivered lines add up to. It must list none after a delivery, after ratings in two sandboxes and for the template as seeded. `seed/template.test.ts` holds the same for the seed without a database, and prices every seeded order with `src/domain`.
+- **Hostile text.** A reason and a rating's words go through `tidyText`; the tests send mark-up, a NUL, line breaks, right-to-left and zero-width marks and stacked accents, and read back plain tidy text. The pages write them with React as text; the product page's test and the end-to-end test look for an element made from typed text and find none.
+- **Addresses.** The end-to-end test asks the seller's list, the order page and a product's ratings with states, pages and ids that are not ones (arrays, quotes, a NUL, 4.000 characters): status 200, the same list or "not found", never the error page.
+- **Isolation and the matrix.** `readReviews` is tried from a second sandbox with every text of it marked; `moveOrder`, `readShopOrder`, `readShopOrders` and `writeReview` are rows of the authorisation matrix, called as each of seven callers.
+- **End to end**, at both sizes (`e2e/seller-orders.e2e.ts`): a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves at each step, the buyer rates, the product page shows it and pages it; a seller cancels with a reason and the buyer reads it, with stock and wallet back. The axe scan covers the seller's list with a badge of every state, an order with its actions, the reason dialog, a delivered order, the rating form and a product page with ratings.
+- **Planted:** `review-before-delivery-allowed` (the plan's), `rating-of-another-buyers-line`, `own-shop-rated`, `rating-kept-without-the-products-figures`, `ratings-read-without-their-sandbox`, `order-moved-by-another-seller`, `seller-move-order-row-lock-removed`, `cash-order-left-unpaid-on-delivery`, `history-takes-a-sandbox-s-checkouts`. Eleven older cases were made again for the lines as they are.
+
+Known limits.
+
+- The older tests of the checkout and of products seed their database without the history (`templateWithoutHistory`), because they count every order of the database. A checkout in a sandbox that has the history is covered by the new tests, the matrix and the end-to-end suite.
+- No database rule holds a product's figures to its rows; the tests do. A statement that writes `rating_sum`, `rating_count` or `sold_count` anywhere else would pass the database.
+- A rating shows the name its author has now. Nothing lets an account change its name yet.
+- What a product page takes from the database with its ratings was not measured over the wire; `src/server/data/catalog.ts`, which every catalogue page reads, is unchanged.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.

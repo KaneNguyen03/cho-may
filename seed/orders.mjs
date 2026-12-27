@@ -25,8 +25,7 @@ const said = {
   ],
 }
 
-/** Orders of the demo seller's shop that are still on their way, one in each state a seller acts on, and one the seller cancelled. */
-const underWay = [
+const underWayInTheDemoSellersShop = [
   { number: 101, buyer: 'vuon@chomay.example', product: 'gio-may-dan-co-quai', quantity: 1, status: 'pending', placed: 5 },
   { number: 102, buyer: 'moc@chomay.example', product: 'cuon-soi-cotton-kim-moc', quantity: 2, status: 'pending', placed: 9 },
   { number: 103, buyer: 'giay@chomay.example', product: 'hu-sanh-muoi-dua-5-lit', quantity: 1, status: 'confirmed', placed: 30 },
@@ -66,7 +65,7 @@ export function historyOf({ list, shops, users, addresses, key, hoursBefore }) {
       ? { recipient: saved.recipient, phone: saved.phone, address_line: saved.line, province: saved.province }
       : { recipient: buyer.display_name, phone: `0123 456 7${buyer.number}0`, address_line: `${10 + buyer.number} đường ${own.name}`, province: own.province }
   }
-  const waiting = underWay.flatMap(({ buyer, product, quantity, ...order }) => {
+  const waiting = underWayInTheDemoSellersShop.flatMap(({ buyer, product, quantity, ...order }) => {
     const [found, by] = [list.find((each) => each.slug === product), people.find((user) => user.email === buyer)]
     const shop = stalls.find((each) => each.slug === found?.shop)
     return found && by && shop ? [{ reason: undefined, ...order, shop, buyer: by, lines: [{ product: found, quantity, rating: 0, turn: 0 }] }] : []

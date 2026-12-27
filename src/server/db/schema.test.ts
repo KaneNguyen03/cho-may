@@ -159,6 +159,43 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
     }
   })
 
+  test('the migration that adds the ratings sets the figures of every product a live database holds to nothing, because no row stands behind them yet; from then on the seed may rewrite an order of the template, and a visitor\'s order still never changes', async () => {
+    const live = await emptyDatabase()
+    const before = mkdtempSync(join(tmpdir(), 'before-the-ratings-'))
+    try {
+      cpSync(fileURLToPath(new URL('./migrations', import.meta.url)), before, { recursive: true })
+      const journal = JSON.parse(readFileSync(join(before, 'meta/_journal.json'), 'utf8'))
+      expect(journal.entries[10].tag).toBe('0010_reviews')
+      writeFileSync(join(before, 'meta/_journal.json'), JSON.stringify({ ...journal, entries: journal.entries.slice(0, 10) }))
+      await migrate(live.db, { migrationsFolder: before })
+      await live.db.execute(sql`
+        with place as (insert into sandboxes (is_template, expires_at) values (true, null), (false, now() + interval '1 day') returning id),
+        owner as (insert into users (sandbox_id, email, display_name, role) select id, 'seller@example.com', 'Seller', 'seller' from place returning sandbox_id, id),
+        shop as (insert into shops (sandbox_id, owner_id, name, slug, description, province) select sandbox_id, id, 'Shop', 'shop', '', 'Huế' from owner returning sandbox_id, id),
+        category as (insert into categories (sandbox_id, slug, name_vi, name_en, position) select id, 'things', 'Đồ', 'Things', 0 from place returning sandbox_id, id),
+        product as (
+          insert into products (sandbox_id, shop_id, category_id, slug, title, title_folded, description, price_vnd, stock, rating_sum, rating_count, sold_count)
+          select shop.sandbox_id, shop.id, category.id, 'non-la', 'Nón lá', 'non la', '', 100000, 1, 14, 3, 11 from shop join category using (sandbox_id) returning sandbox_id, id),
+        paid as (
+          insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd)
+          select sandbox_id, id, gen_random_uuid(), 'cod', 100000, 0, 0, 100000 from owner returning sandbox_id, id),
+        placed as (
+          insert into orders (sandbox_id, checkout_id, shop_id, payment_status, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd, recipient, phone, address_line, province)
+          select paid.sandbox_id, paid.id, shop.id, 'unpaid', 100000, 0, 0, 100000, 'Ai', '0123456789', '1 ngõ', 'Huế' from paid join shop using (sandbox_id) returning sandbox_id, id)
+        insert into order_items (sandbox_id, order_id, product_id, title, unit_price_vnd, quantity, line_total_vnd)
+        select placed.sandbox_id, placed.id, product.id, 'Nón lá', 100000, 1, 100000 from placed join product using (sandbox_id)`)
+      await applyMigrations(live.url)
+      expect((await live.db.execute(sql`select distinct rating_sum, rating_count, sold_count from products`)).rows).toEqual([{ rating_sum: 0, rating_count: 0, sold_count: 0 }])
+      const repriced = (ofTheTemplate: boolean) => live.db.execute(sql`update orders set subtotal_vnd = 90000, total_vnd = 90000 where sandbox_id in (select id from sandboxes where is_template = ${ofTheTemplate})`)
+      await expect(repriced(false)).rejects.toMatchObject(refusedBy('orders_stay_as_placed'))
+      await repriced(true)
+      expect((await live.db.execute(sql`select is_template, total_vnd from orders join sandboxes on sandboxes.id = sandbox_id order by 1`)).rows).toEqual([{ is_template: false, total_vnd: 100_000 }, { is_template: true, total_vnd: 90_000 }])
+    } finally {
+      rmSync(before, { recursive: true, force: true })
+      await live.close()
+    }
+  })
+
   test('accept a product in its own sandbox with a deal price below its price', async () => {
     await database.db.insert(products).values(product(here, { dealPriceVnd: 99_999, stock: 0 }))
   })

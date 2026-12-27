@@ -507,7 +507,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesASellerAdds + measured.bytesOfItsOrders) * sandboxesAlive) / 1024 / 1024)
       console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, megabytesAt400 })}`)
       expect([wallet, stock, rated, units]).toEqual([2_000_000_000 - Number(kept), -Number(units), reviewsPerSandbox, 36])
-      expect(megabytesAt400).toBeLessThan(512)
+      expect(megabytesAt400, 'a quarter of the 512 MB stays free').toBeLessThan(384)
     } finally {
       vi.unstubAllEnvs()
       await database.close()

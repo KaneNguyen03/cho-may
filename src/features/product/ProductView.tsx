@@ -35,7 +35,6 @@ export function Offer({ product, locale, buy }: OfferProps) {
   )
 }
 
-/** What buyers said of a product: the average of its ratings and how many there are, then the ratings themselves, newest first, a page at a time. Every word in it was typed by a stranger and is shown as plain text. */
 function Ratings({ rated, locale, href }: { rated: ReviewPage; locale: Locale; href: (page: number) => string }) {
   const { product: text, catalog: listing, home } = dictionary(locale)
   const average = rated.count > 0 ? new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(rated.sum / rated.count) : ''

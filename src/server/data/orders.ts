@@ -130,6 +130,7 @@ function eventsOf(db: Database, sandboxId: string, id: string) {
  * Cancels one order of the actor's own, in one transaction: the order moves to cancelled if src/domain lets its buyer cancel it from where it stands,
  * every unit goes back into stock, up to the most a product may hold, and an order the demo wallet paid for is refunded what it cost, its share of a code already taken off. The code stays used.
  * Rows are locked in the order every order transaction takes them: the sandbox, the buyer, the order, then the products by id.
+ * What a cancel undoes is the same whoever cancels, the buyer here or the seller in moveOrder, and is written once for both.
  * An order that is already cancelled answers as cancelled and nothing is written again. Another buyer's order, or one of another sandbox, is missing.
  */
 export async function cancelOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<CancelAnswer> {
@@ -158,21 +159,16 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db: 
 
 type Cancelled = { sandboxId: string; id: string; status: OrderStatus; totalVnd: number; paymentStatus: PaymentStatus; paymentMethod: PaymentMethod; buyerId: string; walletVnd: number }
 
-/** The units of an order, as rows an update joins, with their products locked by id as a checkout locks them. */
-async function unitsOf(tx: Database, sandboxId: string, id: string) {
+async function unitsOfWithProductsLockedById(tx: Database, sandboxId: string, id: string) {
   const lines = await tx.select({ productId: orderItems.productId, quantity: orderItems.quantity }).from(orderItems).where(and(eq(orderItems.sandboxId, sandboxId), eq(orderItems.orderId, id)))
   const ordered = and(eq(products.sandboxId, sandboxId), inArray(products.id, lines.map((line) => line.productId)))
   await tx.select({ id: products.id }).from(products).where(ordered).orderBy(asc(products.id)).for('no key update')
   return sql.join(lines.map((line) => sql`(${line.productId}::uuid, ${line.quantity}::int)`), sql`, `)
 }
 
-/**
- * What a cancel undoes, whoever cancels: every unit goes back into stock, up to the most a product may hold, the order moves to cancelled with its event,
- * and an order the demo wallet paid for is refunded what it cost, once. The caller holds the buyer's row and the order's.
- */
 async function undo(tx: Database, order: Cancelled, by: { actorId: string; actorRole: 'buyer' | 'seller' }, cancelReason?: string) {
   const { sandboxId, id } = order
-  const back = await unitsOf(tx, sandboxId, id)
+  const back = await unitsOfWithProductsLockedById(tx, sandboxId, id)
   await tx.execute(sql`
     update ${products} set stock = least(${products.stock} + back.quantity, ${mostInStock}::int) from (values ${back}) as back (id, quantity)
     where ${products.sandboxId} = ${sandboxId} and ${products.id} = back.id`)
@@ -258,7 +254,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
       return { moved: to }
     }
     if (to === 'delivered') {
-      const units = await unitsOf(tx, actor.sandboxId, id)
+      const units = await unitsOfWithProductsLockedById(tx, actor.sandboxId, id)
       await tx.execute(sql`
         update ${products} set sold_count = ${products.soldCount} + units.quantity from (values ${units}) as units (id, quantity)
         where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = units.id`)

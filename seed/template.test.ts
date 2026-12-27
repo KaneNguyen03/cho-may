@@ -1,8 +1,12 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import golden from '../evals/golden/pricing.json'
+import { leftToRate } from './orders.mjs'
 import { photos } from './photos.mjs'
 import { products } from './products.mjs'
+import { lineTotal, priceCheckout, unitPrice } from '../src/domain/pricing'
+import { canTransition } from '../src/domain/states'
+import { tidyText } from '../src/domain/text'
 import { addressOf } from '../src/server/data/address'
 import { template, templateId, templateOf, walletVnd } from './template.mjs'
 
@@ -114,4 +118,67 @@ test('holds five codes with the rules the golden set prices under the same names
   expect(template.vouchers.filter((voucher) => Date.parse(voucher.ends_at) < seededAt).map((voucher) => voucher.code)).toEqual(['HETHAN'])
   expect(template.vouchers.filter((voucher) => voucher.used_count >= voucher.usage_limit).map((voucher) => voucher.code)).toEqual(['HETLUOT'])
   expect(template.vouchers.every((voucher) => /^[A-Z0-9]{3,20}$/.test(voucher.code) && voucher.active)).toBe(true)
+})
+
+const ordered = template.orders.map((order) => {
+  const checkout = template.checkouts.find((each) => each.id === order.checkout_id)
+  const shop = template.shops.find((each) => each.id === order.shop_id)
+  const lines = template.order_items.filter((item) => item.order_id === order.id).map((item) => ({ item, product: template.products.find((each) => each.id === item.product_id), review: template.reviews.find((each) => each.order_item_id === item.id) }))
+  return { order, checkout, shop, lines, events: template.order_events.filter((event) => event.order_id === order.id) }
+})
+
+test('the history adds up to exactly the figures the products carry: one visible rating for each of rating_count, their stars to rating_sum, and the units of the delivered lines to sold_count', () => {
+  const delivered = ordered.filter(({ order }) => order.status === 'delivered').flatMap(({ lines }) => lines)
+  for (const product of template.products) {
+    const lines = delivered.filter((line) => line.product === product)
+    const rated = template.reviews.filter((review) => review.product_id === product.id && review.status === 'visible')
+    expect([rated.length, rated.reduce((sum, review) => sum + review.rating, 0), lines.reduce((sum, line) => sum + line.item.quantity, 0)], product.slug).toEqual([product.rating_count ?? 0, product.rating_sum ?? 0, product.sold_count ?? 0])
+  }
+  expect([template.checkouts.length, template.orders.length, template.order_items.length, template.order_events.length, template.reviews.length]).toEqual([29, 29, 49, 105, 43])
+  expect(templateOf(products.toReversed()).reviews).toEqual(template.reviews)
+})
+
+test('every seeded order is priced as src/domain prices it, is paid in cash and moves no wallet, goes to an address a checkout would accept, and is bought by somebody who does not own the shop', () => {
+  for (const { order, checkout, shop, lines } of ordered) {
+    const priced = lines.map(({ item, product }) => ({ priceVnd: product?.price_vnd ?? 0, dealPriceVnd: product?.deal_price_vnd, quantity: item.quantity }))
+    const { orders: [sums] } = priceCheckout([{ shopId: order.shop_id, lines: priced }])
+    const kept = { subtotalVnd: order.subtotal_vnd, discountVnd: order.discount_vnd, shippingVnd: order.shipping_vnd, totalVnd: order.total_vnd }
+    expect(kept, order.id).toEqual(sums)
+    expect({ subtotalVnd: checkout?.subtotal_vnd, discountVnd: checkout?.discount_vnd, shippingVnd: checkout?.shipping_vnd, totalVnd: checkout?.total_vnd }, order.id).toEqual(sums)
+    expect(lines.map(({ item }) => [item.unit_price_vnd, item.line_total_vnd]), order.id).toEqual(priced.map((line) => [unitPrice(line), lineTotal(line)]))
+    expect([checkout?.payment_method, order.payment_status, checkout?.buyer_id === shop?.owner_id], order.id).toEqual(['cod', order.status === 'delivered' ? 'paid' : 'unpaid', false])
+    expect(template.users.find((user) => user.id === checkout?.buyer_id)?.role, order.id).not.toBe('admin')
+    expect(addressOf.safeParse({ recipient: order.recipient, phone: order.phone, line: order.address_line, province: order.province }).success, order.address_line).toBe(true)
+  }
+  expect(template.wallet_entries.every((entry) => entry.reason === 'seed')).toBe(true)
+  expect(new Set(template.checkouts.map((checkout) => checkout.idempotency_key)).size).toBe(template.checkouts.length)
+})
+
+test('every seeded order reached its state by the moves src/domain allows, each made by the buyer or the seller it belongs to, before the newest product was listed; a rating is its buyer\'s, of a delivered line, and tidy', () => {
+  const newest = template.products.map((product) => product.created_at).toSorted().at(-1) ?? ''
+  for (const { order, checkout, shop, lines, events } of ordered) {
+    expect([events[0].from_status, events[0].to_status, events[0].actor_id, events.at(-1)?.to_status], order.id).toEqual([null, 'pending', checkout?.buyer_id, order.status])
+    for (const [nth, event] of events.entries()) {
+      if (nth > 0) expect([event.from_status, event.actor_id, event.actor_role, canTransition(events[nth - 1].to_status, event.to_status, 'seller'), events[nth - 1].at < event.at], order.id).toEqual([events[nth - 1].to_status, shop?.owner_id, 'seller', true, true])
+      expect(event.at < newest, order.id).toBe(true)
+    }
+    expect([order.created_at === events[0].at, order.created_at < newest, order.cancel_reason === null], order.id).toEqual([true, true, order.status !== 'cancelled'])
+    for (const { review } of lines) {
+      if (!review) continue
+      expect([order.status, review.author_id, review.rating >= 1 && review.rating <= 5 && Number.isInteger(review.rating), tidyText(review.body) === review.body && review.body.length <= 500, review.created_at > (events.at(-1)?.at ?? '') && review.created_at < newest], review.id).toEqual(['delivered', checkout?.buyer_id, true, true, true])
+    }
+  }
+  const reasons = template.orders.flatMap((order) => order.cancel_reason ?? [])
+  expect([reasons.length, reasons.every((reason) => tidyText(reason) === reason && reason.length <= 200)]).toEqual([1, true])
+})
+
+test('a new demo is not empty: its buyer has an order on its way and one delivered line still to rate, and its seller\'s shop holds an order in every state, two of them waiting to be confirmed', () => {
+  const [buyer, seller] = template.users
+  const mine = ordered.filter(({ checkout }) => checkout?.buyer_id === buyer.id)
+  expect(Object.fromEntries(Map.groupBy(mine, ({ order }) => order.status).entries().map(([status, held]) => [status, held.length]))).toEqual({ delivered: 6, shipping: 1 })
+  const toRate = mine.filter(({ order }) => order.status === 'delivered').flatMap(({ lines }) => lines).filter((line) => !line.review)
+  expect(toRate.map((line) => line.product?.slug)).toEqual([leftToRate])
+  const inTheShop = ordered.filter(({ shop }) => shop?.owner_id === seller.id)
+  expect(Object.fromEntries(Map.groupBy(inTheShop, ({ order }) => order.status).entries().map(([status, held]) => [status, held.length]))).toEqual({ delivered: 6, pending: 2, confirmed: 1, shipping: 1, cancelled: 1 })
+  expect(ordered.filter(({ order, lines }) => order.status === 'delivered' && lines.some((line) => !line.review)).length).toBe(1)
 })

@@ -1,5 +1,5 @@
 {
-  "rule": "A rating and the product's sum and count are written in one transaction, so the lists and the product's page tell the same and the figures stay what the rows add up to (plan PR 19; decision B105)",
+  "rule": "A rating and the product's sum and count are written in one transaction, so the lists and the product's page tell the same and the figures stay what the rows add up to (plan PR 19; decision B106)",
   "check": [
     "node",
     "--env-file=.env.example",

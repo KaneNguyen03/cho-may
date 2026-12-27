@@ -36,7 +36,7 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
-    checkoutsPerSandbox: 10,
+    checkoutsPerSandbox: 6,
     reviewsPerSandbox: 30,
     uploadsPerSandbox: 6,
     shopsPerSandbox: 12,
