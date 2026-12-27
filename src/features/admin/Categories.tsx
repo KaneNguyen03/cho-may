@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
@@ -29,8 +30,10 @@ async function TheCategories({ locale }: { locale: Locale }) {
       key: category.slug,
       cells: [
         <div key="category" className="min-w-0">
-          <p className="font-serif text-lg/name font-semibold wrap-anywhere">{name}</p>
-          <p className="mt-0.5 text-sm text-muted wrap-anywhere">/c/{category.slug}</p>
+          <Link href={`/${locale}/c/${category.slug}`} className="tap inline-flex items-center font-serif text-lg/name font-semibold underline decoration-1 underline-offset-4 wrap-anywhere hover:text-pine">
+            {name}
+          </Link>
+          <p className="text-sm text-muted wrap-anywhere">/c/{category.slug}</p>
         </div>,
         <span key="products" className="text-sm">
           {fill(text.products, { count: category.products })}

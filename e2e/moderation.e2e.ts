@@ -209,7 +209,7 @@ test('a buyer who registers asks for a shop; the admin approves it, and the same
   await expect(page.getByRole('heading', { level: 1, name: 'Sạp Góc Chợ' })).toBeVisible()
 })
 
-test('an admin adds a category, moves it up and renames it: the market shows it and a seller lists a product in it; one that holds a product cannot be deleted, an empty one is, and the log keeps its name', async ({ page }) => {
+test('an admin adds a category, moves it up and renames it: it has a page of its own in the market and a seller lists a product in it; one that holds a product cannot be deleted, an empty one is, and the log keeps its name', async ({ page }) => {
   await as(page, 'Quản trị')
   await toAdmin(page, '/categories', 'Danh mục')
   await hydratedInTheShownPage(page, 'form')
@@ -238,9 +238,7 @@ test('an admin adds a category, moves it up and renames it: the market shows it 
   await expect(seeded).toContainText('Còn sản phẩm nên chưa xóa được.')
   await expect(seeded.getByRole('button', { name: /^Xóa/ })).toHaveCount(0)
 
-  await page.goto('/vi')
-  await settled(page)
-  await page.getByRole('link', { name: 'Quà Tết' }).filter({ visible: true }).first().click()
+  await table.getByRole('link', { name: 'Quà Tết', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Quà Tết' })).toBeVisible()
   await expect(page).toHaveURL(/\/vi\/c\/do-tet-[a-z0-9]{5}$/)
 

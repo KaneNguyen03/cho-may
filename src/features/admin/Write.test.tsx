@@ -48,7 +48,8 @@ test('a form on the page sends its fields with what it names; a field that was w
   act.mockResolvedValue({ done: 'newVoucher' })
   fireEvent.click(screen.getByRole('button', { name: 'Tạo mã' }))
   const line = await screen.findByText(words.admin.done.newVoucher)
-  expect([line.getAttribute('role'), screen.queryAllByRole('alert')]).toEqual(['status', []])
+  expect(line.getAttribute('role')).toBe('status')
+  await vi.waitFor(() => expect(screen.queryAllByRole('alert')).toEqual([]))
   await vi.waitFor(() => expect(document.activeElement).toBe(line))
 })
 
