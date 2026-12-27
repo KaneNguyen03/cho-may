@@ -1,0 +1,62 @@
+Plan PR 21, part 1 of 2 (pull request #27), head 65ee123. Host log of the builder.
+
+No live run on the built app was made on the build host, and no screen was captured there: the host stood at a
+1-minute load of 10 to 35 for the whole build, never at 8 or lower. By the coordinator's call nothing heavy ran
+on the host: no full suite, no build, no planted replay. GitHub Actions carried every check; its logs are the
+folders ci-ci-* and ci-guards-* beside this file.
+
+What ran on the host, each alone at nice 19 and ionice class 3, against the local Postgres 18 container:
+
+  npm ci                                                   once, exit 0
+  next typegen && tsc --noEmit                             after every step; clean at the head
+  eslint on the changed folders                            clean at the head
+  src/domain/states.test.ts                                210 passed, then with the rating rows
+  src/domain/text.test.ts                                  28 passed
+  src/server/data/moderation.test.ts                       32 passed (first run 31: one expectation of the test sorted wrongly)
+  src/server/data/users.admin.test.ts                      12 passed
+  src/server/data/authz.matrix.test.ts, new rows           58 passed with sandbox.test.ts discovery
+  src/server/data/catalog.test.ts                          6 passed
+  src/server/data/cart, checkout, reviews, limits, i18n    208 passed
+  src/server/data/shops.test.ts, orders.test.ts            55 passed
+  seed/template.test.ts, seed/run.test.ts, index.test.ts   39 passed
+  src/app/[locale]/c/[slug]/page.test.tsx                  23 passed
+  src/features/admin/Change.test.tsx                       2 passed
+  src/features/admin/actions.test.ts with src/i18n         33 passed
+  src/features/orders/RateItem.test.tsx                    1 passed
+  src/features/seller/ProductTable.test.tsx                1 passed
+  src/features/product/mine.test.ts                        19 passed
+  src/features/catalog/CurrentInView.test.tsx              3 passed
+  node scripts/guards/list.mjs --run                       once, by mistake; every guard it printed said ok
+
+Tests seen failing before the change they hold, then passing:
+
+  users.admin.test.ts "in capitals"          an admin suspended themselves: { status: 'suspended', user: 'ABCDEFAB-…' }
+  Change.test.tsx, with say() removed        "Unable to find an element with the text: Đã mở khóa. …"
+  text.test.ts "show as nothing"             3164: expected 'ㅤㅤㅤ' to be ''
+  product/mine.test.ts "database rests"      Error: the database rests
+  ProductTable.test.tsx                      the focus stayed on the body
+  CurrentInView.test.tsx                     expected [ undefined, false ] to deeply equal [ 'true', true ]
+  products.test.ts "seller B cannot read"    fails with evals/planted/product-created-in-a-shop-of-another-seller applied
+
+Measured: what one catalogue read puts on the wire (counting proxy between the test and Postgres, connections open):
+
+  before   catalogue: 34697 bytes sent by the database, 2778 sent to it; home: 5338 and 2609
+  after    catalogue: 12269 and 2123; home: 5322 and 2639; the words of a product: 805 and 940; of a shop: 311 and 441
+
+Measured: a sandbox at every bound at once (sandbox.test.ts), megabytes for 400 alive / with 120 ended:
+
+  6 checkouts, cart of 12, pg_database_size           316 / 410
+  20 checkouts, cart of 8, pg_database_size           439 / 570, 528 / 687, 414 / 538   (three runs: the spread of the old measure)
+  20 checkouts, cart of 6, pg_database_size           459 / 597
+  20 x 8, reclaiming off, pg_database_size            491 / 638, 450 / 585
+  20 x 8, reclaiming off, the tables alone (final)    450 / 585, 456 / 593              bytes at its bound 1179648 and 1196032
+  a new sandbox: 393 rows, 144589 bytes, 55 MB for 400 alive
+
+In GitHub Actions: the first push (3fcf066) passed all 20 checks. cf905df failed integration on 2 tests of 2454
+(a shop test that held the old shape of the catalogue; an order race test whose two events sorted by the start of
+their transactions) and planted-defects on 1 case of 118 (a carried case its test did not catch). 65ee123 fixes the
+three and passes all 20 checks; its e2e job then passed four more times, five in a row (run 52106934685, attempts 1 to 5).
+
+The agent guard refused one command, a search whose file globs reached the guard's own files:
+  grep -rn "…" e2e src docs/runbook.md docs/quality/README.md --include=*.ts --include=*.tsx --include=*.md --include=*.json
+It was not retried.
