@@ -111,7 +111,7 @@ test('a product form with something wrong says what, beside the field, keeps wha
   await expect(page.getByRole('alert').filter({ hasText: 'Hãy xem lại các ô được đánh dấu.' })).toBeVisible()
   await expect(page.getByText('Hãy nhập tên sản phẩm, tối đa 80 ký tự.')).toBeVisible()
   await expect(page.getByText('Giá giảm là số nguyên đồng, từ 1 ₫ và thấp hơn giá bán.')).toBeVisible()
-  await expect(page.getByText('Hãy chọn từ 1 đến 4 ảnh trong thư viện.')).toBeVisible()
+  await expect(page.getByText('Hãy chọn từ 1 đến 4 ảnh, từ thư viện hoặc ảnh bạn đã tải lên.')).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Mô tả' })).toHaveValue(basket.description)
   await expect(page.getByRole('textbox', { name: 'Giá bán (₫)' })).toHaveValue('100000')
   await expect(page.getByRole('combobox', { name: 'Danh mục' })).toHaveValue('thu-cong')
