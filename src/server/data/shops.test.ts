@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
-import { migratedDatabase, noDatabase } from '../db/testing'
+import { heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
 import { readCatalog } from './catalog'
 import { limits, shopsPerSandbox } from './limits'
 import { createProduct } from './products'
@@ -119,8 +119,8 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     const seller = await enter()
     const asking = await buyers(seller.sandboxId, shopsPerSandbox - 6 + 2)
     for (const buyer of asking.slice(0, shopsPerSandbox - 6 - 1)) expect(await openShop(buyer, stall, database.db)).toHaveProperty('shop')
-    const racing = await Promise.all(asking.slice(-3, -1).map((buyer) => openShop(buyer, stall, database.db)))
-    expect(racing.map((answer) => (answer.shop ? 'opened' : answer.refused)).toSorted()).toEqual(['full', 'opened'])
+    const racing = await heldUntilAllWait(database.url, asking.slice(-3, -1).map((buyer) => () => openShop(buyer, stall, database.db)), 'shops')
+    expect(racing.map((answer) => ('failed' in answer ? answer.failed : answer.shop ? 'opened' : answer.refused)).toSorted()).toEqual(['full', 'opened'])
     expect(await openShop(asking.at(-1), stall, database.db)).toEqual({ refused: 'full' })
     expect(await rows(sql`select count(*)::int as held, count(distinct slug)::int as addresses from shops where sandbox_id = ${seller.sandboxId}`)).toEqual([{ held: shopsPerSandbox, addresses: shopsPerSandbox }])
   })

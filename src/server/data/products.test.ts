@@ -4,7 +4,7 @@ import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
-import { migratedDatabase, noDatabase, templateWithoutHistory } from '../db/testing'
+import { heldUntilAllWait, migratedDatabase, noDatabase, templateWithoutHistory } from '../db/testing'
 import { addToCart } from './cart'
 import { readCatalog } from './catalog'
 import { placeOrder } from './checkout'
@@ -338,8 +338,8 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
       expect((await create(seller, { title: `Giỏ số ${more}` })).status).toBe('pending')
     }
     expect((await readProduct(seller, {}, database.db)).room).toBe(1)
-    const racing = await Promise.all([create(seller, { title: 'Một' }), create(seller, { title: 'Hai' })])
-    expect(racing.map((answer) => answer.status ?? answer.refused).toSorted()).toEqual(['full', 'pending'])
+    const racing = await heldUntilAllWait(database.url, [() => create(seller, { title: 'Một' }), () => create(seller, { title: 'Hai' })], 'products')
+    expect(racing.map((answer) => ('failed' in answer ? answer.failed : (answer.status ?? answer.refused))).toSorted()).toEqual(['full', 'pending'])
     expect(await create(seller)).toEqual({ refused: 'full' })
     expect((await readProduct(seller, {}, database.db)).room).toBe(0)
     expect(await rows(sql`select count(*)::int as held from products where sandbox_id = ${seller.sandboxId} and shop_id = ${seller.shopId}`)).toEqual([{ held: productsPerShop }])
