@@ -2,14 +2,14 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { uploadFolder } from '../playwright.config'
+import { madeUpSecrets, uploadFolder } from '../playwright.config'
 import { anAddress, asSeller, basket, enter, expect, fillProduct, productRow, shown, test, toSeller } from './shop'
 
 const photograph = 'public/catalog/gio-may-800.webp'
 const address = /^\/api\/media\/[0-9a-f-]{36}$/
 const kept = (sandbox: string) => (existsSync(join(uploadFolder, sandbox)) ? readdirSync(join(uploadFolder, sandbox)) : [])
 
-test('a seller adds their own photograph to a product; it is stored written again, served to their sandbox only, and leaves with the sandbox', async ({ page, browser, request }) => {
+test('a seller adds their own photograph to a product; it is stored written again, served to their sandbox only, and its file leaves with the sandbox at the next clean-up', async ({ page, browser, request }) => {
   await asSeller(page, '/products/new', 'Thêm sản phẩm')
   await fillProduct(page, { ...basket, photos: undefined })
   await expect(shown(page, /Còn 6 lượt tải\.$/)).toBeVisible()
@@ -50,7 +50,9 @@ test('a seller adds their own photograph to a product; it is stored written agai
 
   await page.getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Làm lại từ đầu' }).click()
   await expect(page.getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Làm lại từ đầu' })).toHaveCount(0)
-  expect([(await page.request.get(src)).status(), kept(sandbox)], 'after a start-over').toEqual([404, []])
+  expect([(await page.request.get(src)).status(), kept(sandbox).length], 'after a start-over the photograph is not found at once, and its file waits for the clean-up').toEqual([404, 1])
+  const cleaned = await request.get('/api/cron/cleanup', { headers: { authorization: `Bearer ${madeUpSecrets.CRON_SECRET}` } })
+  expect([cleaned.status(), kept(sandbox)], 'after the clean-up').toEqual([200, []])
 })
 
 test('the upload takes a photograph only from this site\'s own page and only from a seller: another origin, no origin, a buyer and nobody are refused, and a file is judged by its bytes whatever it is called', async ({ page, baseURL, request }) => {
