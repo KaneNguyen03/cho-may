@@ -1,0 +1,156 @@
+starting at load 7.97 with 3369 MB available, after 1040 s of waiting
+
+Running 8 tests using 1 worker
+
+  ✘  1 [phone] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size (1.6m)
+  ✘  2 [phone] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating (1.6m)
+  ✓  3 [phone] › e2e/seller-orders.e2e.ts:104:1 › a seller cancels an order with a reason: the buyer reads the reason as plain text, the stock and the wallet come back, and the cancelled order offers no move (1.2m)
+  ✓  4 [phone] › e2e/seller-orders.e2e.ts:129:1 › an order of a shop is shown to its seller only, and no address typed by hand breaks the seller's orders or the ratings of a product (1.5m)
+  ✘  5 [desktop] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size (1.5m)
+[WebServer] demo: resting, because Connection terminated due to connection timeout
+  ✘  6 [desktop] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating (1.7m)
+  ✓  7 [desktop] › e2e/seller-orders.e2e.ts:104:1 › a seller cancels an order with a reason: the buyer reads the reason as plain text, the stock and the wallet come back, and the cancelled order offers no move (1.3m)
+  ✘  8 [desktop] › e2e/seller-orders.e2e.ts:129:1 › an order of a shop is shown to its seller only, and no address typed by hand breaks the seller's orders or the ratings of a product (1.5m)
+
+
+  1) [phone] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true })
+    Expected: "true"
+    Received: "false"
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true }) with timeout 15000ms
+      - waiting for getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true })
+        10 × locator resolved to <button name="do" type="submit" value="buyer" aria-pressed="false" class="tap inline-flex min-h-11 items-center justify-center rounded-sm border border-on-pine/45 px-3 text-md font-medium hover:border-on-pine aria-pressed:border-on-pine aria-pressed:bg-on-pine aria-pressed:font-semibold aria-pressed:text-pine motion-safe:transition-colors">Người mua</button>
+           - unexpected value "false"
+      - Test timeout of 90000ms exceeded.
+
+
+       at shop.ts:90
+
+      88 |   await hydrated(page, 'aside form')
+      89 |   await bar.getByRole('button', { name: role, exact: true }).click()
+    > 90 |   await expect(bar.getByRole('button', { name: role, exact: true })).toHaveAttribute('aria-pressed', 'true')
+         |                                                                      ^
+      91 | }
+      92 |
+      93 | export async function toSeller(page: Page, path = '', title = 'Khu người bán') {
+        at enter (/home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/shop.ts:90:70)
+        at /home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/screens.e2e.ts:198:3
+
+    Error Context: node_modules/.cache/e2e/screens.e2e.ts-the-screens-a62cd-f-ratings-each-at-this-size-phone/error-context.md
+
+  2) [phone] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true })
+    Expected: "true"
+    Received: "false"
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true }) with timeout 15000ms
+      - waiting for getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Người mua', exact: true })
+        6 × locator resolved to <button name="do" type="submit" value="buyer" aria-pressed="false" class="tap inline-flex min-h-11 items-center justify-center rounded-sm border border-on-pine/45 px-3 text-md font-medium hover:border-on-pine aria-pressed:border-on-pine aria-pressed:bg-on-pine aria-pressed:font-semibold aria-pressed:text-pine motion-safe:transition-colors">Người mua</button>
+          - unexpected value "false"
+      - Test timeout of 90000ms exceeded.
+
+
+       at shop.ts:90
+
+      88 |   await hydrated(page, 'aside form')
+      89 |   await bar.getByRole('button', { name: role, exact: true }).click()
+    > 90 |   await expect(bar.getByRole('button', { name: role, exact: true })).toHaveAttribute('aria-pressed', 'true')
+         |                                                                      ^
+      91 | }
+      92 |
+      93 | export async function toSeller(page: Page, path = '', title = 'Khu người bán') {
+        at enter (/home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/shop.ts:90:70)
+        at as (/home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/seller-orders.e2e.ts:22:27)
+        at openAsBuyer (/home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/seller-orders.e2e.ts:35:3)
+        at /home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/seller-orders.e2e.ts:65:3
+
+    Error Context: node_modules/.cache/e2e/seller-orders.e2e.ts-a-buy-7119d-oduct-page-shows-the-rating-phone/error-context.md
+
+  3) [desktop] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.goto: Test timeout of 90000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:3187/vi/p/ca-phe-robusta-rang-moc-500-g", waiting until "load"
+
+
+      213 |   await expect(ratings.getByRole('img', { name: 'Bạn đã chấm 5 trên 5 sao' })).toHaveCount(2)
+      214 |   await capture('order-rated')
+    > 215 |   await page.goto('/vi/p/ca-phe-robusta-rang-moc-500-g')
+          |              ^
+      216 |   await settled(page)
+      217 |   await expect(page.getByRole('region', { name: 'Đánh giá' }).filter({ visible: true })).toContainText('5 đánh giá')
+      218 |   await capture('product-with-reviews')
+        at /home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/screens.e2e.ts:215:14
+
+    Error Context: node_modules/.cache/e2e/screens.e2e.ts-the-screens-a62cd-f-ratings-each-at-this-size-desktop/error-context.md
+
+  4) [desktop] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('link', { name: /^Xem đơn của / })
+    Expected: 3
+    Received: 10
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('link', { name: /^Xem đơn của / }) with timeout 15000ms
+      - waiting for getByRole('link', { name: /^Xem đơn của / })
+        6 × locator resolved to 10 elements
+          - unexpected value "10"
+
+
+      55 |   await expect(page.getByRole('table', { name: 'Đơn hàng của gian hàng' }).getByRole('row').nth(1)).toContainText(`${hat.name}Người nhận: ${buyerName} · Hà Nội`)
+      56 |   await page.getByRole('link', { name: 'Chờ xác nhận (3)' }).click()
+    > 57 |   await expect(page.getByRole('link', { name: /^Xem đơn của / })).toHaveCount(3)
+         |                                                                   ^
+      58 |
+      59 |   await openAsSeller(page)
+      60 |   await expect(page.getByRole('region', { name: 'Giao đến' })).toContainText('Thu 190.000 ₫ tiền mặt khi giao hàng.')
+        at /home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/seller-orders.e2e.ts:57:67
+
+    Error Context: node_modules/.cache/e2e/seller-orders.e2e.ts-a-buy-7119d-oduct-page-shows-the-rating-desktop/error-context.md
+
+  5) [desktop] › e2e/seller-orders.e2e.ts:129:1 › an order of a shop is shown to its seller only, and no address typed by hand breaks the seller's orders or the ratings of a product 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: apiResponse.text: Response has been disposed
+
+      145 |   for (const search of hostile) {
+      146 |     const answer = await page.request.get(`/vi/seller/orders?${search}`)
+    > 147 |     const text = await answer.text()
+          |                               ^
+      148 |     expect([answer.status(), text.includes(`Tất cả (${seededInTheShop + 1})`), text.includes('__next_error__'), text.includes('<script>alert(1)')], search.slice(0, 60)).toEqual([200, true, false, false])
+      149 |   }
+      150 |   for (const search of ['reviews=0', 'reviews=-1', 'reviews=abc', 'reviews=1e9', `reviews=${'9'.repeat(400)}`, 'reviews=%00', 'reviews[]=2', 'reviews=2&reviews=3', `reviews=${encodeURIComponent("2' or 1=1 --")}`, 'reviews=77']) {
+        at /home/ubuntu/orca/workspaces/cho-may/pr19-seller-orders/e2e/seller-orders.e2e.ts:147:31
+
+    Error Context: node_modules/.cache/e2e/seller-orders.e2e.ts-an-or-48634-or-the-ratings-of-a-product-desktop/error-context.md
+
+  5 failed
+    [phone] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size 
+    [phone] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating 
+    [desktop] › e2e/screens.e2e.ts:166:1 › the screens of the seller's orders and of ratings, each at this size 
+    [desktop] › e2e/seller-orders.e2e.ts:48:1 › a buyer orders, the seller confirms, ships and delivers, the buyer's timeline moves with each step, the buyer rates what arrived, and the product page shows the rating 
+    [desktop] › e2e/seller-orders.e2e.ts:129:1 › an order of a shop is shown to its seller only, and no address typed by hand breaks the seller's orders or the ratings of a product 
+  3 passed (17.2m)
+exit 1
+finished

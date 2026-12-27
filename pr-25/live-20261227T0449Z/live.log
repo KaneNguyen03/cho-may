@@ -1,0 +1,52 @@
+Plan PR 19, pull request #25. Builder's live run, 2026-12-27 (UTC), on the shared build host.
+Commit of the built app: 9fc9860 (the app's source at 2cc7071; the commits between change tests only).
+The star radios of the rating form were changed afterwards (1bb1d0e): review-form-desktop-1440x900.png shows them as they were, four and one.
+
+Host: 2 cores. The 1-minute load was 9 to 17 for most of the build of this pull request (other owners' work).
+The coordinator's call for this pull request: no full suite, build, guards or planted run on the host; one capture attempt
+when the load is 8 or lower and more than 3 GB is free, waiting at most 30 minutes.
+
+1. npm run db:reset                                   -> template written: ... checkouts 29, orders 29, order_items 49, order_events 105, reviews 43
+2. env $(cat .env.example) nice -n 19 npm run build    -> exit 0 after about 35 minutes (load 6 at its start, 11 to 14 during)
+3. waited 1040 s for load <= 8; started at load 7.97 with 3369 MB available:
+   E2E_SHOTS=... npx --no-install playwright test e2e/screens.e2e.ts e2e/seller-orders.e2e.ts -g "<the four tests of this pull request>"
+   8 tests (4 at 390 x 844, 4 at 1440 x 900), 1 worker, 17.2 minutes. The load rose to 17 during the run.
+   3 passed, 5 stopped at Playwright's 90 s limit for one test; none stopped on an assertion about the page.
+   The same four tests pass at both sizes in GitHub Actions (e2e, 66 passed, run 52055136721).
+
+What the plan's "Checks" line asks, and what was seen.
+
+- Every allowed and refused move through the real function.
+  src/server/data/orders.test.ts: 20 cases, each state against each move; 37 tests pass on the host and in the integration check.
+- Seller B is refused.
+  The same file: another seller, the buyer, an admin, the same seller of a second sandbox, a suspended seller: "missing", no row changed.
+  On the built app, phone: e2e/seller-orders.e2e.ts "an order of a shop is shown to its seller only..." passed (1.5 min):
+  a seller of a second demo asking for the order's address gets "Không tìm thấy đơn hàng này"; 11 made-up ids, 13 made-up states and pages
+  and 10 made-up pages of ratings all answer 200 with the same list or "not found", never the error page.
+- A cash order becomes paid on delivery.
+  The test file; and on the built app the capture seller-order-delivered-*: badge "Đã giao", "Đã thanh toán", "Đã thu 560.000 ₫ tiền mặt khi giao hàng."
+- A seller cancels with a reason (built app, both sizes, passed): the dialog asks the reason, an empty one does not send,
+  "<b>Hết hàng</b> ở xưởng, xin lỗi bạn." is shown to seller and buyer as text with no <b> element, the buyer's wallet is back at 2.000.000 ₫
+  and the stock at 40.
+- A review only for a delivered item, only once, never for one's own shop; average and count in the same transaction.
+  src/server/data/reviews.test.ts: 22 tests pass on the host and in the integration check.
+  Built app, desktop: the rating form was filled and sent for the demo buyer's seeded coffee (review-form-desktop, order-rated-desktop:
+  two lines, each with five stars and its words, no form left).
+- The flow "buyer orders, seller confirms, ships and delivers, the buyer's timeline moves, the buyer rates, the product page shows it":
+  NOT seen to its end on the built app here: stopped at the 90 s limit at both sizes (once while entering the buyer's role,
+  once while the list was read again). It passes at both sizes in GitHub Actions.
+- Planted defect "allow a review before delivery": caught in GitHub Actions (planted-defects, 97 cases caught).
+
+Captures (shots/), taken from the built app with the data of npm run db:reset:
+  phone 390 x 844:    seller-orders, seller-order, seller-order-reason-dialog, seller-order-cancelled, seller-order-delivered, seller-home-with-orders
+  desktop 1440 x 900: the same six, and orders-with-history, order-delivered, review-form, order-rated
+  NOT captured: the review form on the phone; a product page with reviews at either size; the buyer's order pages on the phone.
+
+Measured (src/server/data/sandbox.test.ts, --reporter=verbose):
+  a new sandbox: 383 rows, 135 to 140 kB, 51 to 53 MB for 400 alive (host and GitHub Actions); 21 to 29 ms to make one on an idle machine
+  a sandbox at every bound, for 400 alive: 475 MB at 20 checkouts (idle host, one run); 270, 338, 384 MB at 10; 223, 245, 284 MB at 6 (host under load);
+  284 and 291 MB at 6 in GitHub Actions. The test fails at 384 MB.
+
+Not left running: no server, no browser (ss and pgrep show none). The database container cho-may-dev-db-1 is stopped at the end of the task.
+One command was refused by the agent guard and not retried:
+  ... ; cat .env.example | sed 's/=.*/=…/'; ...   ("touching an .env file other than .env.example")
