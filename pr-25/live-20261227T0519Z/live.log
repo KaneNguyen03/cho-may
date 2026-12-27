@@ -1,0 +1,19 @@
+Plan PR 19, pull request #25. Builder's second live run for the screens the first run did not reach, 2026-12-27 (UTC).
+Allowed by the coordinator in answer to a question: one more browser run, for the missing screens only, with one rebuild.
+Commit of the built app: 0a807d9 (the star radios of the rating form in three columns).
+
+1. waited 700 s for load <= 8; started at load 7.94 with 5640 MB available
+2. npm run db:reset                                   -> exit 0
+3. env $(cat .env.example) nice -n 19 npm run build    -> exit 0 (load 10.3 at its end)
+4. E2E_SHOTS=... npx --no-install playwright test e2e/screens.e2e.ts -g "the screens of a rating" --timeout=300000
+   2 tests, one at 390 x 844 (46.5 s) and one at 1440 x 900 (10.7 s): 2 passed.
+
+What the test did, at each size, as the demo buyer of a new demo:
+- the order list: seven orders of the demo's history (orders-with-history)
+- the delivered order from "Vườn Cao Nguyên": two lines, one rated in the history, one offering "Viết đánh giá" (order-delivered)
+- the rating form over the page: five stars chosen, words typed (review-form)
+- sent: the stars and the words stand in the form's place, both lines now show five stars (order-rated)
+- the product's page "Cà phê Robusta rang mộc 500 g": "Đánh giá", 4,8 of 5, "5 đánh giá", the new rating first with the name
+  "Người mua thử", then the four of the history, two of them stars alone (product-with-reviews)
+
+Servers on 127.0.0.1 only (ports 3187 and 3188, started and stopped by Playwright). Nothing left running.

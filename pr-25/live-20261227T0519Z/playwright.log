@@ -1,0 +1,12 @@
+starting at load 7.94 with 5640 MB available, after 700 s of waiting
+reset exit 0
+build exit 0, load 10.34
+
+Running 2 tests using 1 worker
+
+  ✓  1 [phone] › e2e/screens.e2e.ts:198:1 › the screens of a rating, each at this size (46.5s)
+  ✓  2 [desktop] › e2e/screens.e2e.ts:198:1 › the screens of a rating, each at this size (10.7s)
+
+  2 passed (1.3m)
+exit 0
+finished
