@@ -1,0 +1,4 @@
+{
+  "rule": "Any page asked for with the session cookie is sent as private and not to be stored (review of pull request #29, finding 5)",
+  "check": ["npx", "--no-install", "vitest", "run", "next.config.test.ts"]
+}
