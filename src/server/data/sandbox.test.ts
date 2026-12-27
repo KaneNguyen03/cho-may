@@ -16,7 +16,7 @@ import { longestReview, readReviews, writeReview } from './reviews'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
 import { library, longest, moveShop, openShop, saveShop } from './shops'
-import { enterAs, readVisitor, suspendUser, type Actor } from './users'
+import { enterAs, readVisitor, type Actor } from './users'
 
 type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 
@@ -41,6 +41,7 @@ const byUploader = 'it takes an actor, never a sandbox: the authorisation matrix
 const bySellerOfOrders = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and orders.test.ts as the same seller of a second sandbox, whose orders have the same ids'
 const byAdmin = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and users.admin.test.ts as the admin of a second sandbox, whose accounts have the same ids'
 const byModerator = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, the admin of a second sandbox among them, whose products, shops and ratings have the same ids, and moderation.test.ts as every caller who does not administer'
+const byAdminOfTheMarket = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, the admin of a second sandbox among them, whose categories, codes and orders have the same ids and names, and categories.test.ts, vouchers.test.ts and orders.test.ts as every caller who does not administer'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
@@ -53,6 +54,8 @@ const notTriedBecause = {
   'cart.setQuantity': byTheActor,
   'cart.shopping': 'it builds the condition the cart and the checkout carry and asks nothing itself',
   'checkout.lockedBuyer': 'it locks the rows of the actor it is given inside a transaction and hands back nothing of a sandbox',
+  'categories.changeCategory': byAdminOfTheMarket,
+  'categories.readCategories': byAdminOfTheMarket,
   'checkout.placeOrder': ofCheckout,
   'checkout.readCheckout': ofCheckout,
   'checkout.seenAs': 'it asks the database nothing',
@@ -75,6 +78,7 @@ const notTriedBecause = {
   'orders.cancelOrder': ofCheckout,
   'orders.countShopOrders': bySellerOfOrders,
   'orders.moveOrder': bySellerOfOrders,
+  'orders.readAllOrders': byAdminOfTheMarket,
   'orders.readShopOrder': bySellerOfOrders,
   'orders.readShopOrders': bySellerOfOrders,
   'orders.readOrder': ofCheckout,
@@ -124,6 +128,8 @@ const notTriedBecause = {
   'users.signOut': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.startOver': 'it takes a session, never a sandbox: the authorisation matrix tries it as every caller',
   'users.suspendUser': byAdmin,
+  'vouchers.changeVoucher': byAdminOfTheMarket,
+  'vouchers.readAllVouchers': byAdminOfTheMarket,
   'vouchers.readVouchers': ofCheckout,
   'vouchers.voucherFor': 'it takes an actor, never a sandbox: checkout.test.ts asks through readCheckout for a code that only another sandbox has',
   'wallet.readWallet': ofCheckout,
@@ -476,7 +482,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     }
   })
 
-  test('a sandbox at every bound at once: its seller\'s shop full of the longest products the rules take, every shop that may be opened open and selling one, all of them approved; every checkout it may place, each a cart of as many different products as a cart may hold, one from each shop, sent to the longest address and paid from the wallet; every rating it may write; every other order cancelled by its seller with the longest reason; and every admin action it may take. As many of those as may be alive, with the ended ones not yet removed, leave a tenth of the free gigabyte free though no row version any of them ever wrote is reclaimed', { timeout: 900_000 }, async () => {
+  test('a sandbox at every bound at once: its seller\'s shop and every shop that may be opened, each full of the longest products the rules take, with one product of each approved; every checkout it may place, each a cart of as many different products as a cart may hold, one from each shop, sent to the longest address and paid from the wallet; every rating it may write; every other order confirmed and then cancelled by its seller with the longest reason; and every admin action it has left spent on rejecting a product with the longest reason, the heaviest change an admin makes. As many of those as may be alive, with the ended ones not yet removed, leave a tenth of the free gigabyte free though no row version any of them ever wrote is reclaimed', { timeout: 900_000 }, async () => {
     vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
     const database = await migratedDatabase()
     const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
@@ -546,6 +552,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
         for (const { id, shop, items } of (await readOrders(buyer, { checkout: checkout?.id }, database.db)).orders) {
           await quiet()
           if (placed > toRate) {
+            expect(await moveOrder(sellers.get(shop), { id, to: 'confirmed' }, database.db)).toEqual({ moved: 'confirmed' })
             expect(await moveOrder(sellers.get(shop), { id, to: 'cancelled', reason: threeBytesEach(longestReason) }, database.db)).toEqual({ moved: 'cancelled' })
             continue
           }
@@ -564,18 +571,19 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - ${whole}::int as left from products where ${mine} and status = 'active'`)]
       const ordered = await bytes()
       const [{ written }] = await all<{ written: number }>(sql`select count(*)::int as written from audit_log where ${mine} and id not in (select id from audit_log where sandbox_id = ${templateId})`)
-      const registered = await all<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'khoa' || n || '@chomay.example', 'Người bị khóa ' || n, 'buyer' from generate_series(1, ${adminActionsPerSandbox - written + 1}::int) n returning id`)
-      const suspended: unknown[] = []
-      for (const { id } of registered) {
-        if (suspended.length % limits.admin.max === 0) await quiet()
-        suspended.push(await suspendUser(admin, { user: id, reason: threeBytesEach(longestDetail) }, database.db))
+      const heaviestFirst = await all<{ slug: string }>(sql`select slug from products where ${mine} and status in ('pending', 'active') order by status = 'pending' desc, octet_length(title) + octet_length(description) desc, id limit ${adminActionsPerSandbox - written + 1}::int`)
+      const rejected: unknown[] = []
+      for (const { slug } of heaviestFirst) {
+        if (rejected.length % limits.admin.max === 0) await quiet()
+        const seen = (await readForReview(admin, { product: slug }, database.db)).product?.seen
+        rejected.push(await moveProduct(admin, { product: slug, to: 'rejected', reason: threeBytesEach(longestDetail), seen }, database.db))
       }
-      expect(suspended.slice(0, -1).every((answer) => (answer as { status?: string }).status === 'suspended'), 'every admin action a sandbox may take').toBe(true)
-      expect(suspended.at(-1)).toEqual({ refused: 'spent' })
+      expect(rejected.slice(0, -1).every((answer) => (answer as { status?: string }).status === 'rejected'), 'every admin action a sandbox may take').toBe(true)
+      expect(rejected.at(-1)).toEqual({ refused: 'spent' })
       const atItsBound = (await bytes()) - empty
       const aliveAndEnded = sandboxesAlive + limits.sandboxOverall.max
       const megabytesFor = (sandboxes: number) => Math.round((atItsBound * sandboxes) / 1_000_000)
-      const measured = { checkouts: checkoutsPerSandbox, linesInACart: Math.min(cartLines, shopsPerSandbox), ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), bytesOfANewSandbox: fresh - empty, bytesItsShopsAdd: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfTheRestOfItsAuditLog: atItsBound - (ordered - empty), bytesAtItsBound: atItsBound }
+      const measured = { checkouts: checkoutsPerSandbox, linesInACart: Math.min(cartLines, shopsPerSandbox), ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), bytesOfANewSandbox: fresh - empty, bytesItsShopsAdd: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfItsRejections: atItsBound - (ordered - empty), bytesAtItsBound: atItsBound }
       const megabytes = { alive: megabytesFor(sandboxesAlive), withTheEndedNotYetRemoved: megabytesFor(aliveAndEnded) }
       console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, productsOfItsShops: Number(listed), sandboxes: aliveAndEnded, megabytes, ofTheFreeGigabyte: `${Math.round(megabytes.withTheEndedNotYetRemoved / 10)} %` })}`)
       expect([wallet, stock, rated]).toEqual([2_000_000_000 - Number(kept), -delivered, reviewsPerSandbox])
