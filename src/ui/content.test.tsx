@@ -16,6 +16,7 @@ import { Price } from './Price'
 import { ProductCard } from './ProductCard'
 import { Skeleton } from './Skeleton'
 import { Stars } from './Stars'
+import { StatusBadge } from './StatusBadge'
 import { Tabs } from './Tabs'
 
 afterEach(cleanup)
@@ -162,4 +163,9 @@ test('tabs mark the current one, an empty state offers its action, an alert is a
   expect(tabs.map((tab) => [tab.getAttribute('href'), tab.getAttribute('aria-current')])).toEqual([['/o', 'page'], ['/o?s=done', null]])
   expect([screen.getByText('Giỏ hàng đang trống').tagName, screen.getByText('Chọn món bạn ưng.').tagName, hrefOf('Dạo chợ')]).toEqual(['P', 'P', '/'])
   expect([plain(screen.getByRole('status')), plain(screen.getByRole('alert'))]).toEqual(['Đã lưuXong.', 'Ví không đủ tiền.'])
+})
+
+test('a status badge keeps its words on one line, however narrow its cell', () => {
+  render(<StatusBadge status="pending">Chờ xác nhận</StatusBadge>)
+  expect(screen.getByText('Chờ xác nhận').className).toContain('whitespace-nowrap')
 })
