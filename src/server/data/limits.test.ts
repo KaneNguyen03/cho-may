@@ -39,7 +39,7 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     sandboxHours: 24,
     checkoutsPerSandbox: 6,
     reviewsPerSandbox: 30,
-    adminActionsPerSandbox: 100,
+    adminActionsPerSandbox: 60,
     uploadsPerSandbox: 6,
     shopsPerSandbox: 12,
     productsPerShop: 20,

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { anAddress, asAdmin, enter, expect, hydratedInTheShownPage, secondBrowser, settled, suspend, suspendShown, test, toAdmin, toOrders, userRow } from './shop'
+import { anAddress, asAdmin, enter, expect, hydrated, hydratedInTheShownPage, secondBrowser, settled, suspend, suspendShown, test, toAdmin, toOrders, userRow } from './shop'
 
 const shared = /public|s-maxage/
 const bar = (page: Page) => page.getByRole('complementary', { name: 'Bản demo' })
@@ -20,7 +20,7 @@ test('an admin suspends the demo buyer: the buyer\'s own browser is signed out a
   await expect(bar(buyer)).toContainText('Bạn chưa đăng nhập')
   await settled(buyer)
   await expect(buyer.getByRole('link', { name: /^Xem đơn / })).toHaveCount(0)
-  await hydratedInTheShownPage(buyer, 'aside form')
+  await hydrated(buyer, 'aside form')
   await bar(buyer).getByRole('button', { name: 'Người mua', exact: true }).click()
   await expect(bar(buyer).getByRole('alert')).toHaveText('Tài khoản thử của vai này đang bị khóa trong bản demo của bạn. Chọn vai Quản trị để mở khóa, hoặc bấm “Làm lại từ đầu”.')
   await expect(bar(buyer)).toContainText('Bạn chưa đăng nhập')
@@ -36,7 +36,7 @@ test('an admin suspends the demo buyer: the buyer\'s own browser is signed out a
   await hydratedInTheShownPage(page, 'form')
   await userRow(page, 'Người mua thử').getByRole('button', { name: 'Mở khóa của Người mua thử' }).click()
   await expect(userRow(page, 'Người mua thử').getByRole('status')).toHaveText('Đã mở khóa. Người này đăng nhập lại được.')
-  await expect(userRow(page, 'Người mua thử').getByText('Đang hoạt động', { exact: true })).toBeVisible()
+  await expect(userRow(page, 'Người mua thử').getByText('Hoạt động', { exact: true })).toBeVisible()
   await buyer.reload()
   await expect(bar(buyer)).toContainText('Bạn chưa đăng nhập')
   await enter(buyer, 'Người mua')
@@ -86,7 +86,7 @@ test('the admin area is an address that leads nowhere for nobody, a buyer and a 
   await elsewhere.getByRole('dialog').getByRole('button', { name: 'Khóa tài khoản', exact: true }).click()
   await expect(elsewhere.getByText('Không tìm thấy tài khoản này trong bản demo của bạn.')).toBeVisible()
   await page.reload()
-  await expect(userRow(page, name).getByText('Đang hoạt động', { exact: true })).toBeVisible()
+  await expect(userRow(page, name).getByText('Hoạt động', { exact: true })).toBeVisible()
   for (const each of [seller.context(), elsewhere.context(), nobody]) await each.close()
 })
 
@@ -135,7 +135,7 @@ test('what an address or a form of the admin area carries is held to its shape: 
     expect(forged.status() >= 400, origin).toBe(true)
   }
   await page.reload()
-  await expect(userRow(page, 'Người mua thử').getByText('Đang hoạt động', { exact: true })).toBeVisible()
+  await expect(userRow(page, 'Người mua thử').getByText('Hoạt động', { exact: true })).toBeVisible()
   expect((await page.request.post(sent.url, { headers: { ...headers, origin: baseURL! }, data: sent.body, maxRedirects: 0 })).status()).toBe(200)
   await page.reload()
   await expect(userRow(page, 'Người mua thử').getByText('Đã khóa', { exact: true })).toBeVisible()

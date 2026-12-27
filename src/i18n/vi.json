@@ -674,7 +674,7 @@
       "admin": "Quản trị"
     },
     "status": {
-      "active": "Đang hoạt động",
+      "active": "Hoạt động",
       "suspended": "Đã khóa"
     },
     "demoAccount": "Tài khoản thử",
@@ -702,7 +702,7 @@
       "self": "Bạn không tự khóa được tài khoản của mình.",
       "state": "Tài khoản này đã ở trạng thái đó rồi.",
       "limit": "Bạn thao tác quá nhanh. Mời bạn chờ một phút rồi thử lại.",
-      "spent": "Phiên chợ này đã ghi đủ 100 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã ghi đủ 60 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
       "unsure": "Chưa rõ việc này đã xong chưa. Mời bạn tải lại trang để xem."
     },

@@ -11,7 +11,6 @@ import { Pagination } from '../../ui/Pagination'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { Tabs } from '../../ui/Tabs'
 import { CurrentInView } from '../catalog/CurrentInView'
-import { timeOf } from '../orders/OrdersView'
 import { only } from '../seller/Home'
 import { changeUser } from './actions'
 import { ChangeUser } from './ChangeUser'
@@ -21,6 +20,7 @@ import { myUsers } from './mine'
 type Asked = { locale: Locale; address: Promise<Record<string, unknown>> }
 
 export const userTone = { active: 'delivered', suspended: 'cancelled' } as const
+const dated = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' } as const
 
 async function TheUsers({ locale, address }: Asked) {
   const { admin: text, catalog, refused } = dictionary(locale)
@@ -28,7 +28,7 @@ async function TheUsers({ locale, address }: Asked) {
   const mine = await myUsers({ q, status, page: number })
   if (!('users' in mine)) return <Alert tone="error">{refused.resting}</Alert>
   if (mine.refused) return null
-  const when = timeOf(locale)
+  const when = (moment: Date) => moment.toLocaleDateString(locale, dated)
   const to = (state?: string, at = 1, words = mine.q) => {
     const asked = new URLSearchParams({ ...(words && { q: words }), ...(state && { status: state }), ...(at > 1 && { page: String(at) }) })
     return `/${locale}/admin/users${asked.size > 0 ? `?${asked}` : ''}`

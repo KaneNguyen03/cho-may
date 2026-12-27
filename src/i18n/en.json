@@ -702,7 +702,7 @@
       "self": "You cannot suspend your own account.",
       "state": "This account is already in that state.",
       "limit": "You are going too fast. Please wait a minute and try again.",
-      "spent": "This market has recorded all 100 admin actions, the most one market gets. Press “Start over” in the bar above to open a new one.",
+      "spent": "This market has recorded all 60 admin actions, the most one market gets. Press “Start over” in the bar above to open a new one.",
       "unavailable": "That did not work. Please try again.",
       "unsure": "It is not clear whether that was done. Please reload the page to see."
     },

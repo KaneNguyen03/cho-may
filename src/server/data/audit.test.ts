@@ -74,14 +74,14 @@ describe.skipIf(noDatabase)('the audit log and the list of accounts, in a databa
     expect(JSON.stringify(line)).not.toContain(session.tokenHash)
   })
 
-  test('the thirty-first change of a minute is refused for that sandbox and allowed in another, and a sandbox writes 100 lines in its life, its seeded history not counted', async () => {
+  test('the thirty-first change of a minute is refused for that sandbox and allowed in another, and a sandbox writes 60 lines in its life, its seeded history not counted', async () => {
     const [{ actor }, { actor: other }] = [await asAdmin(), await asAdmin()]
     await database.db.execute(sql`insert into rate_limits (key, window_start, count) select ${`admin:${actor.sandboxId}`}, to_timestamp((floor(extract(epoch from now()) / 60) + n) * 60), ${limits.admin.max}::int from generate_series(0, 1) n`)
     expect(await suspendUser(actor, { user: buyerId, reason: 'Quá nhanh' }, database.db)).toEqual({ refused: 'limit' })
     expect(await suspendUser(other, { user: buyerId, reason: 'Bản demo khác' }, database.db)).toMatchObject({ status: 'suspended' })
     await database.db.execute(sql`delete from rate_limits`)
     await fill(actor.sandboxId, adminActionsPerSandbox - 1)
-    expect(await suspendUser(actor, { user: buyerId, reason: 'Dòng thứ 100' }, database.db)).toMatchObject({ status: 'suspended' })
+    expect(await suspendUser(actor, { user: buyerId, reason: 'Dòng cuối cùng' }, database.db)).toMatchObject({ status: 'suspended' })
     expect([await reactivateUser(actor, { user: buyerId }, database.db), await suspendUser(actor, { user: sellerId, reason: 'Hết dòng' }, database.db)]).toEqual([{ refused: 'spent' }, { refused: 'spent' }])
     expect([await statusOf(actor.sandboxId, buyerId), await statusOf(actor.sandboxId, sellerId), await written(actor.sandboxId)]).toEqual([[{ status: 'suspended' }], [{ status: 'active' }], adminActionsPerSandbox])
   })

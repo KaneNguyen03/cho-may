@@ -225,7 +225,7 @@ From this merge the admin of a demo sees its accounts, suspends and reactivates 
 - Without any demo (a new private tab, no tap): `/vi/admin`, `/vi/admin/users` and `/vi/admin/audit` show "Không tìm thấy trang này", as `/vi/khong-co` does. The same after a tap on "Người mua" or "Người bán".
 - Tap "Quản trị", then your name in the header: the admin area, with eight accounts and four lines in the log. Open "Người dùng", press "Khóa tài khoản" beside "Người mua thử", write a reason, confirm: the row says "Đã khóa". Tap "Người mua" in the bar: it is refused, in words that say why. Open "Nhật ký": your line is first, with the reason. Back in "Người dùng", press "Mở khóa"; the tap on "Người mua" works again.
 - **Demos that were open before the deploy** have no line in the log until their admin acts; the log and the admin home say so (decision B116). They end within 24 hours.
-- **What one demo can hold now** (decision B114): 100 admin actions in its life and 30 a minute. The 101st is refused with words that name "Làm lại từ đầu".
+- **What one demo can hold now** (decision B114): 60 admin actions in its life and 30 a minute. The 61st is refused with words that name "Làm lại từ đầu".
 - **Undoing it.** The merge carries migration `0011_admin.sql` (one table, two types, one trigger and its function, one function replaced; nothing dropped and no row changed). A plain revert cannot deploy, as "Undoing a change that carried a migration" says: roll back with Instant Rollback, or fix forward. The older build runs on the migrated database: it does not read the new table, and it copies a new demo without the log.
 
 ## The daily clean-up

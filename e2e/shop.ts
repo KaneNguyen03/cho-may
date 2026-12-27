@@ -194,6 +194,11 @@ export async function secondBrowser(page: Page, browser: Browser, baseURL: strin
     await database.end()
   }
   const context = await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-real-ip': anAddress() } })
-  await context.addCookies([{ name: '__Host-cm_session', value: token, url: baseURL, httpOnly: true, secure: true, sameSite: 'Lax' }])
-  return context.newPage()
+  const second = await context.newPage()
+  const handOver = '**/a-session-for-the-test'
+  await second.route(handOver, (route) => route.fulfill({ status: 200, contentType: 'text/plain', headers: { 'set-cookie': `__Host-cm_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax` }, body: 'ok' }))
+  await second.goto('/a-session-for-the-test')
+  await second.unroute(handOver)
+  expect((await context.cookies()).map((each) => each.value), 'the second browser holds the token').toContain(token)
+  return second
 }

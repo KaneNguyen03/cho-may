@@ -11,5 +11,5 @@ const tones = {
 export type OrderState = keyof typeof tones
 
 export function StatusBadge({ status, children }: { status: OrderState; children: ReactNode }) {
-  return <span className={`inline-block rounded-sm px-2 py-0.5 text-sm font-semibold whitespace-nowrap ${tones[status]}`}>{children}</span>
+  return <span className={`inline-block rounded-sm px-2 py-0.5 text-sm font-semibold ${tones[status]}`}>{children}</span>
 }
