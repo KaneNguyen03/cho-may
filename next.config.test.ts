@@ -34,5 +34,5 @@ test('every page that belongs to one visitor is private and not to be stored who
 
 test('no rule gives the template\'s own pages, asked for without a session, a label of their own', async () => {
   const labelled = ((await nextConfig.headers?.()) ?? []).filter((each) => each.headers.some((header) => header.key === 'Cache-Control')).map((each) => [each.source, Boolean(each.has)])
-  expect(labelled).toEqual([['/catalog/:file*', false], [`${underALanguage}/:area(admin|cart|checkout|orders|register|seller|sign-in)/:path*`, false], [`${underALanguage}/:path*`, true]])
+  expect(labelled).toEqual([[`${underALanguage}/:area(admin|cart|checkout|orders|register|seller|sign-in)/:path*`, false], [`${underALanguage}/:path*`, true], ['/catalog/:file*', false]])
 })
