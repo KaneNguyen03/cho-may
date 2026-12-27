@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
 import { heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
-import { readCatalog } from './catalog'
+import { readCatalog, readWords } from './catalog'
 import { limits, shopsPerSandbox } from './limits'
 import { createProduct } from './products'
 import { library, openShop, readShop, saveShop } from './shops'
@@ -58,7 +58,8 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     const before = [await everyShop(elsewhere.sandboxId), await everyShop(templateId), (await shopsOf(seller.sandboxId)).filter((shop) => shop.slug !== 'may-tre-la')]
     expect(await saveShop(seller, { name: '  Mây\u200b Tre\n Lá Mới ', description: 'Đan lát <b>thủ công</b>.', province: 'Huế', picture: 'non-la' }, database.db)).toEqual({ shop: 'may-tre-la' })
     const mine = (await readCatalog(database.db, seller.sandboxId)).shops.find((shop) => shop.slug === 'may-tre-la')
-    expect(mine).toEqual({ slug: 'may-tre-la', name: 'Mây Tre Lá Mới', description: 'Đan lát <b>thủ công</b>.', descriptionEn: null, province: 'Huế', picture: 'non-la' })
+    expect(mine).toEqual({ slug: 'may-tre-la', name: 'Mây Tre Lá Mới', province: 'Huế', picture: 'non-la' })
+    expect(await readWords(database.db, seller.sandboxId, 'shops', 'may-tre-la')).toMatchObject({ description: 'Đan lát <b>thủ công</b>.', descriptionEn: null })
     expect(await saveShop(seller, { name: 'Mây Tre Lá Mới', description: 'Đan lát <b>thủ công</b>.', province: 'Huế' }, database.db)).toEqual({ shop: 'may-tre-la' })
     expect((await readShop(seller, database.db)).shop).toMatchObject({ picture: null, status: 'active' })
     expect([await everyShop(elsewhere.sandboxId), await everyShop(templateId), (await shopsOf(seller.sandboxId)).filter((shop) => shop.slug !== 'may-tre-la')]).toEqual(before)

@@ -174,7 +174,7 @@ async function undo(tx: Database, order: Cancelled, by: { actorId: string; actor
     where ${products.sandboxId} = ${sandboxId} and ${products.id} = back.id`)
   const paid = paymentStatus(order.paymentMethod, 'cancelled')
   await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid, cancelReason }).where(and(eq(orders.sandboxId, sandboxId), eq(orders.id, id)))
-  await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by })
+  await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by, at: sql`clock_timestamp()` })
   if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
     await tx.update(users).set({ walletVnd: dong(order.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, sandboxId), eq(users.id, order.buyerId)))
     await tx.insert(walletEntries).values({ sandboxId, userId: order.buyerId, amountVnd: order.totalVnd, reason: 'refund', orderId: id })
@@ -229,6 +229,7 @@ export async function readShopOrder(actor: Actor | undefined, typed: unknown, db
  * The one way a seller moves an order of their own shop: confirm it, ship it, deliver it, or cancel it with a reason. Whether a move may be made from where the order stands is src/domain's to say, and nothing else decides it.
  * One transaction, with rows locked in the order every order transaction takes them: the sandbox, then, for a cancel, the buyer, read from the checkout before anything is locked; the order; the products by id.
  * So of a seller's move and a buyer's cancel, or of two moves at once, one is made and the other waits, reads the order as it then stands and is refused as "state".
+ * Each move is written into the order's timeline at the moment it is made, not at the moment its transaction began, so two moves that waited for each other are told in the order they were made.
  * A cancel returns stock and refunds an order the demo wallet paid for, once; a delivery marks an order paid in cash as paid and adds its units to what each product has sold.
  * To anyone who is not the seller of the order's own shop the order is missing.
  */
@@ -268,7 +269,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
         where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = units.id`)
     }
     await tx.update(orders).set({ status: to, paymentStatus: paymentStatus(order.paymentMethod, to) }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
-    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by })
+    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by, at: sql`clock_timestamp()` })
     return { moved: to }
   })
 }

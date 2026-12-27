@@ -188,7 +188,9 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     expect((await readProducts(sellerB, {}, database.db)).products.map((product) => product.slug)).not.toContain(cup)
     expect((await readProducts(sellerB, {}, database.db)).products).toHaveLength(8)
     expect(await everyRowOf(sellerA.sandboxId)).toEqual(before)
-    expect((await create(sellerB)).status).toBe('pending')
+    const theirs = await create(sellerB)
+    expect(theirs.status).toBe('pending')
+    expect(await kept(sellerA.sandboxId, theirs.product ?? ''), 'a product is created in the shop its creator owns, whichever shop the database finds first').toMatchObject({ shop_id: sellerB.shopId })
     expect((await readProducts(sellerA, {}, database.db)).counts).toEqual({ active: 12 })
   })
 
