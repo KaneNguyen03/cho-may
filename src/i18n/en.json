@@ -241,7 +241,7 @@
       "unsure": "No answer came back, so it is not known whether the order went through. Press place order again: you will not be ordered twice.",
       "limit": "Your demo has placed too many orders this hour. Please try again later.",
       "placed": "An earlier press of this page already placed its order: it is in your list of orders. The cart is a new one now and has not been ordered; look it over and press place order again.",
-      "spent": "This demo has placed 12 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
+      "spent": "This demo has placed 10 checkouts, the most one demo may. Press “Start over” in the bar at the top for a new one.",
       "voucher": "The discount code can no longer be used for this order. Nothing was ordered: look over the order and press place order again.",
       "lines": "The cart holds more than 8 different products, the most one order takes. Go back to the cart and remove some."
     },
@@ -705,7 +705,15 @@
       "openShop": "The shop is open.",
       "rejectShop": "The shop has been rejected. Its owner can apply again.",
       "suspendShop": "The shop is suspended. Its products have left the market.",
-      "hideRating": "The rating is hidden. The product's figures have been worked out again."
+      "hideRating": "The rating is hidden. The product's figures have been worked out again.",
+      "cancelOrder": "The order is cancelled. Its goods are back in stock; an order paid from the wallet has been refunded.",
+      "moveUp": "The category has moved up one place.",
+      "moveDown": "The category has moved down one place.",
+      "deleteCategory": "The category has been deleted.",
+      "switchOff": "The code is switched off. The next checkout that carries it will be refused.",
+      "newCategory": "The category has been added. Sellers can choose it for a product.",
+      "renameCategory": "The category has a new name.",
+      "newVoucher": "The code has been made. Buyers can use it at checkout."
     },
     "said": {
       "reason": "Enter a reason, 1 to 200 characters.",
@@ -713,7 +721,7 @@
       "self": "You cannot suspend your own account.",
       "state": "This account is already in that state.",
       "limit": "You are going too fast. Please wait a minute and try again.",
-      "spent": "This market has recorded all 60 admin actions, the most one market gets. Press “Start over” in the bar above to open a new one.",
+      "spent": "This market has recorded all 40 admin actions, the most one market gets. Press “Start over” in the bar above to open a new one.",
       "unavailable": "That did not work. Please try again.",
       "unsure": "It is not clear whether that was done. Please reload the page to see.",
       "changed": "The seller has just changed this product. The page has been read again: please look once more, then decide.",
@@ -742,7 +750,14 @@
       "shop_rejected": "Shop rejected",
       "shop_suspended": "Shop suspended",
       "shop_reactivated": "Shop reopened",
-      "review_hidden": "Rating hidden"
+      "review_hidden": "Rating hidden",
+      "category_created": "Category added",
+      "category_renamed": "Category renamed",
+      "category_moved": "Category moved",
+      "category_deleted": "Category deleted",
+      "voucher_created": "Code made",
+      "voucher_disabled": "Code switched off",
+      "order_cancelled": "Order cancelled"
     },
     "noDetail": "No reason given",
     "auditEmptyTitle": "The log has no line yet",
@@ -836,6 +851,124 @@
       "waitsForOwner": "Waiting for its owner to apply again.",
       "noneTitle": "No shop is in this state",
       "noneNote": "Clear the filter to see every shop."
+    },
+    "orders": {
+      "title": "Orders",
+      "lede": "Every order of your demo, from every buyer and every shop. You can cancel an order that has not been delivered: its goods go back into stock, an order paid from the wallet is refunded, and your reason is written on the order and in the audit log.",
+      "tabs": "Filter orders by state",
+      "columns": {
+        "order": "Order",
+        "status": "State",
+        "total": "Total",
+        "placed": "Placed",
+        "actions": "Actions"
+      },
+      "from": "{shop} · to {recipient}, {province}",
+      "cancel": "Cancel order",
+      "of": "to {recipient}, placed {at}",
+      "cancelTitle": "Cancel this order?",
+      "cancelNote": "The order of {recipient} from {shop} will be cancelled. Its goods go back into stock; if it was paid from the wallet, the money is refunded. A code used on it is not given back.",
+      "reason": "Reason for cancelling",
+      "cancelConfirm": "Cancel the order",
+      "keep": "Keep the order",
+      "reasonWas": "Cancelled because: {reason}",
+      "emptyTitle": "No orders yet",
+      "emptyNote": "When a buyer places an order in this demo, it is listed here.",
+      "noneTitle": "No order is in this state",
+      "noneNote": "Clear the filter to see every order."
+    },
+    "categories": {
+      "title": "Categories",
+      "lede": "The categories of the market in your demo, in the order buyers see them. A category can be deleted only when no product is in it.",
+      "addTitle": "New category",
+      "name": "Category name",
+      "nameHint": "Up to 40 characters. The name is shown in both languages.",
+      "nameWrong": "Enter a name, 1 to 40 characters.",
+      "add": "Add category",
+      "full": "This market holds all 20 categories, the most one market gets. Delete an empty category to add a new one.",
+      "label": "Categories of the market",
+      "columns": {
+        "category": "Category",
+        "products": "Products",
+        "actions": "Actions"
+      },
+      "products": "{count} products",
+      "of": "the category {name}",
+      "up": "Up",
+      "down": "Down",
+      "rename": "Rename",
+      "renameTitle": "Rename the category",
+      "renameConfirm": "Save the new name",
+      "delete": "Delete",
+      "held": "It still holds products, so it cannot be deleted.",
+      "said": {
+        "products": "This category still holds products, so it cannot be deleted. The page has been read again.",
+        "edge": "This category is already first or last. The page has been read again.",
+        "full": "This market holds all 20 categories, the most one market gets."
+      }
+    },
+    "vouchers": {
+      "title": "Discount codes",
+      "lede": "The discount codes of this demo. A code you make can be used at checkout on the days you choose. Switch a code off and the next checkout that carries it is refused.",
+      "newTitle": "Make a new code",
+      "code": "Code",
+      "codeHint": "3 to 20 plain letters or digits, for example TET2027.",
+      "kind": "Kind of discount",
+      "percent": "A percentage off",
+      "fixed": "An amount off",
+      "value": "Discount",
+      "valueHint": "A percentage from 1 to 100, or an amount in đồng.",
+      "cap": "At most (₫)",
+      "capHint": "For a percentage only. Leave empty for no cap.",
+      "minSpend": "Minimum spend (₫)",
+      "minSpendHint": "Enter 0 if any order may use it.",
+      "uses": "Number of uses",
+      "usesHint": "From 1 to 100,000. Each buyer uses a code once.",
+      "starts": "First day",
+      "ends": "Last day",
+      "endsHint": "The code works to the end of this day, Vietnam time.",
+      "create": "Make the code",
+      "wrong": {
+        "code": "A code is 3 to 20 plain letters or digits.",
+        "kind": "Choose a kind of discount.",
+        "value": "A percentage is a whole number from 1 to 100; an amount is a whole number from 1 ₫.",
+        "maxDiscountVnd": "The cap is an amount from 1 ₫, and only a percentage has one.",
+        "minSpendVnd": "The minimum spend is an amount from 0 ₫.",
+        "usageLimit": "The number of uses is a whole number from 1 to 100,000.",
+        "starts": "Choose the first day.",
+        "ends": "The last day must not be before the first."
+      },
+      "said": {
+        "taken": "This demo already has a code of that name. Choose another.",
+        "full": "This market holds all 20 discount codes, the most one market gets.",
+        "state": "This code is already switched off. The page has been read again."
+      },
+      "full": "This market holds all 20 discount codes, the most one market gets.",
+      "label": "Discount codes of the demo",
+      "columns": {
+        "code": "Code",
+        "gives": "Discount",
+        "uses": "Uses",
+        "dates": "Dates",
+        "status": "State",
+        "actions": "Actions"
+      },
+      "givesPercent": "{value}% off",
+      "upTo": "at most {amount}",
+      "givesFixed": "{amount} off",
+      "from": "orders from {amount}",
+      "anySpend": "any order",
+      "used": "Used {used} / {limit}",
+      "dates": "{from} – {to}",
+      "state": {
+        "on": "In use",
+        "inactive": "Switched off",
+        "not-started": "Not started",
+        "ended": "Ended",
+        "used-up": "Used up"
+      },
+      "switchOff": "Switch off",
+      "of": "the code {code}"
     }
   }
 }

@@ -241,7 +241,7 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 12 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 10 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.",
       "lines": "Giỏ đang có nhiều hơn 8 món khác nhau, mức nhiều nhất cho một lần đặt. Hãy quay lại giỏ hàng và bỏ bớt món."
     },
@@ -705,7 +705,15 @@
       "openShop": "Gian hàng đã mở cửa.",
       "rejectShop": "Đã từ chối gian hàng. Chủ gian hàng gửi lại yêu cầu được.",
       "suspendShop": "Đã tạm khóa gian hàng. Sản phẩm của nó đã rời chợ.",
-      "hideRating": "Đã ẩn đánh giá. Điểm của sản phẩm đã được tính lại."
+      "hideRating": "Đã ẩn đánh giá. Điểm của sản phẩm đã được tính lại.",
+      "cancelOrder": "Đã hủy đơn. Hàng đã về kho; đơn trả bằng ví đã được hoàn tiền.",
+      "moveUp": "Đã chuyển danh mục lên một bậc.",
+      "moveDown": "Đã chuyển danh mục xuống một bậc.",
+      "deleteCategory": "Đã xóa danh mục.",
+      "switchOff": "Đã tắt mã. Lần thanh toán kế tiếp có mã này sẽ bị từ chối.",
+      "newCategory": "Đã thêm danh mục. Người bán chọn được nó cho sản phẩm.",
+      "renameCategory": "Đã đổi tên danh mục.",
+      "newVoucher": "Đã tạo mã. Người mua dùng được ở bước thanh toán."
     },
     "said": {
       "reason": "Hãy nhập lý do, từ 1 đến 200 ký tự.",
@@ -713,7 +721,7 @@
       "self": "Bạn không tự khóa được tài khoản của mình.",
       "state": "Tài khoản này đã ở trạng thái đó rồi.",
       "limit": "Bạn thao tác quá nhanh. Mời bạn chờ một phút rồi thử lại.",
-      "spent": "Phiên chợ này đã ghi đủ 60 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã ghi đủ 40 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
       "unsure": "Chưa rõ việc này đã xong chưa. Mời bạn tải lại trang để xem.",
       "changed": "Người bán vừa sửa sản phẩm này. Trang đã tải lại: mời bạn xem lại rồi quyết định.",
@@ -742,7 +750,14 @@
       "shop_rejected": "Từ chối gian hàng",
       "shop_suspended": "Tạm khóa gian hàng",
       "shop_reactivated": "Mở lại gian hàng",
-      "review_hidden": "Ẩn đánh giá"
+      "review_hidden": "Ẩn đánh giá",
+      "category_created": "Thêm danh mục",
+      "category_renamed": "Đổi tên danh mục",
+      "category_moved": "Đổi thứ tự danh mục",
+      "category_deleted": "Xóa danh mục",
+      "voucher_created": "Tạo mã giảm giá",
+      "voucher_disabled": "Tắt mã giảm giá",
+      "order_cancelled": "Hủy đơn hàng"
     },
     "noDetail": "Không ghi lý do",
     "auditEmptyTitle": "Nhật ký chưa có dòng nào",
@@ -836,6 +851,124 @@
       "waitsForOwner": "Chờ chủ gian hàng gửi lại yêu cầu.",
       "noneTitle": "Không có gian hàng nào ở trạng thái này",
       "noneNote": "Bỏ bộ lọc để xem mọi gian hàng."
+    },
+    "orders": {
+      "title": "Đơn hàng",
+      "lede": "Mọi đơn hàng trong bản demo của bạn, của mọi người mua và mọi gian hàng. Bạn hủy được đơn chưa giao: hàng về lại kho, đơn trả bằng ví được hoàn tiền, và lý do của bạn được ghi vào đơn và vào nhật ký.",
+      "tabs": "Lọc đơn hàng theo trạng thái",
+      "columns": {
+        "order": "Đơn hàng",
+        "status": "Trạng thái",
+        "total": "Tổng tiền",
+        "placed": "Đặt lúc",
+        "actions": "Thao tác"
+      },
+      "from": "{shop} · gửi tới {recipient}, {province}",
+      "cancel": "Hủy đơn",
+      "of": "gửi tới {recipient}, đặt lúc {at}",
+      "cancelTitle": "Hủy đơn hàng này?",
+      "cancelNote": "Đơn của {recipient} ở {shop} sẽ bị hủy. Hàng về lại kho; nếu đơn đã trả bằng ví thì tiền được hoàn. Mã giảm giá đã dùng cho đơn không được trả lại.",
+      "reason": "Lý do hủy",
+      "cancelConfirm": "Hủy đơn hàng",
+      "keep": "Không hủy",
+      "reasonWas": "Lý do hủy: {reason}",
+      "emptyTitle": "Chưa có đơn hàng nào",
+      "emptyNote": "Khi có người mua đặt hàng trong bản demo này, đơn hiện ở đây.",
+      "noneTitle": "Không có đơn nào ở trạng thái này",
+      "noneNote": "Bỏ bộ lọc để xem mọi đơn."
+    },
+    "categories": {
+      "title": "Danh mục",
+      "lede": "Các danh mục của chợ trong bản demo của bạn, theo đúng thứ tự người mua thấy. Chỉ xóa được danh mục không còn sản phẩm nào.",
+      "addTitle": "Danh mục mới",
+      "name": "Tên danh mục",
+      "nameHint": "Tối đa 40 ký tự. Tên hiện ở cả hai ngôn ngữ.",
+      "nameWrong": "Hãy nhập tên, từ 1 đến 40 ký tự.",
+      "add": "Thêm danh mục",
+      "full": "Phiên chợ này đã có đủ 20 danh mục, mức nhiều nhất cho một phiên. Xóa một danh mục trống để thêm danh mục mới.",
+      "label": "Danh mục của chợ",
+      "columns": {
+        "category": "Danh mục",
+        "products": "Sản phẩm",
+        "actions": "Thao tác"
+      },
+      "products": "{count} sản phẩm",
+      "of": "danh mục {name}",
+      "up": "Lên",
+      "down": "Xuống",
+      "rename": "Đổi tên",
+      "renameTitle": "Đổi tên danh mục",
+      "renameConfirm": "Lưu tên mới",
+      "delete": "Xóa",
+      "held": "Còn sản phẩm nên chưa xóa được.",
+      "said": {
+        "products": "Danh mục này vẫn còn sản phẩm nên chưa xóa được. Trang đã tải lại.",
+        "edge": "Danh mục này đã ở đầu hoặc cuối danh sách. Trang đã tải lại.",
+        "full": "Phiên chợ này đã có đủ 20 danh mục, mức nhiều nhất cho một phiên."
+      }
+    },
+    "vouchers": {
+      "title": "Mã giảm giá",
+      "lede": "Các mã giảm giá của bản demo này. Mã bạn tạo dùng được ở bước thanh toán trong những ngày bạn chọn. Tắt một mã thì lần thanh toán kế tiếp có mã đó bị từ chối.",
+      "newTitle": "Tạo mã mới",
+      "code": "Mã",
+      "codeHint": "3 đến 20 chữ cái không dấu hoặc chữ số, ví dụ TET2027.",
+      "kind": "Loại giảm",
+      "percent": "Giảm theo phần trăm",
+      "fixed": "Giảm một số tiền",
+      "value": "Mức giảm",
+      "valueHint": "Phần trăm từ 1 đến 100, hoặc số tiền bằng đồng.",
+      "cap": "Giảm tối đa (₫)",
+      "capHint": "Chỉ cho mã phần trăm. Để trống nếu không giới hạn.",
+      "minSpend": "Đơn tối thiểu (₫)",
+      "minSpendHint": "Nhập 0 nếu đơn nào cũng dùng được.",
+      "uses": "Số lượt dùng",
+      "usesHint": "Từ 1 đến 100.000. Mỗi người mua dùng một mã một lần.",
+      "starts": "Ngày bắt đầu",
+      "ends": "Ngày cuối",
+      "endsHint": "Mã dùng được đến hết ngày này, theo giờ Việt Nam.",
+      "create": "Tạo mã",
+      "wrong": {
+        "code": "Mã gồm 3 đến 20 chữ cái không dấu hoặc chữ số.",
+        "kind": "Hãy chọn một loại giảm.",
+        "value": "Phần trăm là số nguyên từ 1 đến 100; số tiền là số nguyên từ 1 ₫.",
+        "maxDiscountVnd": "Mức giảm tối đa là số tiền từ 1 ₫ và chỉ dùng cho mã phần trăm.",
+        "minSpendVnd": "Đơn tối thiểu là số tiền từ 0 ₫.",
+        "usageLimit": "Số lượt dùng là số nguyên từ 1 đến 100.000.",
+        "starts": "Hãy chọn ngày bắt đầu.",
+        "ends": "Ngày cuối phải từ ngày bắt đầu trở đi."
+      },
+      "said": {
+        "taken": "Bản demo này đã có mã tên đó. Hãy chọn tên khác.",
+        "full": "Phiên chợ này đã có đủ 20 mã giảm giá, mức nhiều nhất cho một phiên.",
+        "state": "Mã này đã tắt rồi. Trang đã tải lại."
+      },
+      "full": "Phiên chợ này đã có đủ 20 mã giảm giá, mức nhiều nhất cho một phiên.",
+      "label": "Mã giảm giá của bản demo",
+      "columns": {
+        "code": "Mã",
+        "gives": "Mức giảm",
+        "uses": "Lượt dùng",
+        "dates": "Thời gian",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "givesPercent": "Giảm {value}%",
+      "upTo": "tối đa {amount}",
+      "givesFixed": "Giảm {amount}",
+      "from": "đơn từ {amount}",
+      "anySpend": "mọi đơn",
+      "used": "Đã dùng {used} / {limit}",
+      "dates": "{from} – {to}",
+      "state": {
+        "on": "Đang dùng được",
+        "inactive": "Đã tắt",
+        "not-started": "Chưa bắt đầu",
+        "ended": "Đã hết hạn",
+        "used-up": "Đã hết lượt"
+      },
+      "switchOff": "Tắt mã",
+      "of": "{code}"
     }
   }
 }

@@ -1,10 +1,13 @@
 import { refresh } from 'next/cache'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { reactivateUser, suspendUser, type UserAnswer } from '../../server/data/users'
+import { changeCategory } from '../../server/data/categories'
+import { moveOrder } from '../../server/data/orders'
 import { moveProduct } from '../../server/data/products'
 import { hideReview } from '../../server/data/reviews'
 import { moveShop } from '../../server/data/shops'
-import { change } from './actions'
+import { reactivateUser, suspendUser, type UserAnswer } from '../../server/data/users'
+import { changeVoucher } from '../../server/data/vouchers'
+import { change, write } from './actions'
 import { administers } from './mine'
 
 const held = vi.hoisted(() => ({ actor: undefined as unknown, resting: false }))
@@ -22,6 +25,9 @@ vi.mock('../../server/data/users', () => ({ suspendUser: vi.fn(), reactivateUser
 vi.mock('../../server/data/products', () => ({ moveProduct: vi.fn(), readQueue: vi.fn(), readForReview: vi.fn() }))
 vi.mock('../../server/data/reviews', () => ({ hideReview: vi.fn(), readRatings: vi.fn() }))
 vi.mock('../../server/data/shops', () => ({ moveShop: vi.fn(), readShops: vi.fn(), countWaiting: vi.fn() }))
+vi.mock('../../server/data/categories', () => ({ changeCategory: vi.fn(), readCategories: vi.fn() }))
+vi.mock('../../server/data/vouchers', () => ({ changeVoucher: vi.fn(), readAllVouchers: vi.fn() }))
+vi.mock('../../server/data/orders', () => ({ moveOrder: vi.fn(), readAllOrders: vi.fn() }))
 
 const sent = (fields: Record<string, string | Blob>) => {
   const form = new FormData()
@@ -108,5 +114,53 @@ test('a press that names no change, or is no form, reaches no function; a failur
   expect([vi.mocked(suspendUser).mock.calls, vi.mocked(reactivateUser).mock.calls]).toEqual([[], []])
   vi.mocked(suspendUser).mockRejectedValue(new Error('the database rests'))
   expect(await change({}, sent({ do: 'suspend', user: 'u', reason: 'why' }))).toEqual({ refused: 'unsure', typed: { reason: 'why' } })
+  expect(refresh).not.toHaveBeenCalled()
+})
+
+test('a cancel, a move or a delete of a category and a code switched off each hand on the actor of the session and only the fields of their own form, cut short', async () => {
+  vi.mocked(moveOrder).mockResolvedValue({ moved: 'cancelled' })
+  vi.mocked(changeCategory).mockResolvedValue({ category: 'c' })
+  vi.mocked(changeVoucher).mockResolvedValue({ code: 'MAY10' })
+  const form = { order: 'o'.repeat(500), category: 'c'.repeat(500), code: 'm'.repeat(500), reason: 'why', name: 'not asked for', to: 'delivered', actor: 'another' }
+  for (const what of ['cancelOrder', 'moveUp', 'moveDown', 'deleteCategory', 'switchOff']) expect(await change({}, sent({ ...form, do: what }))).toEqual({ done: what })
+  expect(vi.mocked(moveOrder).mock.calls).toEqual([['the actor of the session', { id: 'o'.repeat(40), to: 'cancelled', reason: 'why' }]])
+  expect(vi.mocked(changeCategory).mock.calls.map(([actor, typed]) => [actor, typed])).toEqual(['up', 'down', 'delete'].map((what) => ['the actor of the session', { do: what, category: 'c'.repeat(130) }]))
+  expect(vi.mocked(changeVoucher).mock.calls).toEqual([['the actor of the session', { do: 'disable', code: 'm'.repeat(40) }]])
+  vi.mocked(moveOrder).mockResolvedValue({ refused: 'invalid', fields: ['reason'] })
+  expect(await change({}, sent({ ...form, do: 'cancelOrder' }))).toEqual({ refused: 'reason', typed: { reason: 'why' } })
+  expect(refresh).toHaveBeenCalledTimes(5)
+})
+
+test('a typed form hands on the actor of the session and its own fields, cut short, an amount read as the digits typed; a refusal comes back with its fields and with what was typed', async () => {
+  vi.mocked(changeCategory).mockResolvedValue({ category: 'c' })
+  vi.mocked(changeVoucher).mockResolvedValue({ code: 'TET2027' })
+  expect(await write({}, sent({ do: 'newCategory', name: 'n'.repeat(900), category: 'not asked for' }))).toEqual({ done: 'newCategory' })
+  expect(await write({}, sent({ do: 'renameCategory', category: 'c'.repeat(500), name: 'Quà Tết', actor: 'another' }))).toEqual({ done: 'renameCategory' })
+  const code = { code: 'tet2027', kind: 'percent', value: '15', maxDiscountVnd: '', minSpendVnd: '100.000', usageLimit: '1 000', starts: '2027-01-01', ends: '2027-01-31' }
+  expect(await write({}, sent({ do: 'newVoucher', ...code, sandbox: 'another' }))).toEqual({ done: 'newVoucher' })
+  expect(await write({}, sent({ do: 'newVoucher', ...code, value: '15 %', maxDiscountVnd: '30,000', usageLimit: '1e3', starts: '2027-01-01T00:00' }))).toEqual({ done: 'newVoucher' })
+  expect(vi.mocked(changeCategory).mock.calls).toEqual([
+    ['the actor of the session', { do: 'create', name: 'n'.repeat(400) }],
+    ['the actor of the session', { do: 'rename', category: 'c'.repeat(130), name: 'Quà Tết' }],
+  ])
+  const made = { do: 'create', code: 'tet2027', kind: 'percent', value: 15, maxDiscountVnd: null, minSpendVnd: 100_000, usageLimit: 1_000, starts: '2027-01-01', ends: '2027-01-31' }
+  expect(vi.mocked(changeVoucher).mock.calls).toEqual([
+    ['the actor of the session', made],
+    ['the actor of the session', { ...made, value: Number.NaN, maxDiscountVnd: 30_000, usageLimit: Number.NaN }],
+  ])
+  expect(refresh).toHaveBeenCalledTimes(4)
+  vi.mocked(changeVoucher).mockResolvedValue({ refused: 'invalid', fields: ['value'] })
+  expect(await write({}, sent({ do: 'newVoucher', ...code }))).toEqual({ refused: 'invalid', fields: ['value'], typed: code })
+  vi.mocked(changeVoucher).mockResolvedValue({ refused: 'taken' })
+  expect(await write({}, sent({ do: 'newVoucher', ...code }))).toEqual({ refused: 'taken', fields: undefined, typed: code })
+  expect(refresh).toHaveBeenCalledTimes(5)
+})
+
+test('a typed form that names none of the three, or is no form, reaches no function; a failure is said as unsure with what was typed, never thrown', async () => {
+  for (const what of ['suspend', 'cancelOrder', '', 'toString', '__proto__']) expect(await write({}, sent({ do: what, name: 'n' }))).toEqual({ refused: 'missing' })
+  expect(await write({}, 'not a form' as never)).toEqual({ refused: 'missing' })
+  expect([vi.mocked(changeCategory).mock.calls, vi.mocked(changeVoucher).mock.calls]).toEqual([[], []])
+  vi.mocked(changeCategory).mockRejectedValue(new Error('the database rests'))
+  expect(await write({}, sent({ do: 'newCategory', name: 'Quà Tết' }))).toEqual({ refused: 'unsure', typed: { name: 'Quà Tết' } })
   expect(refresh).not.toHaveBeenCalled()
 })

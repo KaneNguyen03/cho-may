@@ -12,7 +12,7 @@ import { NotFound, notFoundMetadata } from '../catalog/NotFound'
 import { photo } from '../home/photos'
 import { administers } from './mine'
 
-type Part = 'overview' | 'moderation' | 'shops' | 'users' | 'audit'
+type Part = 'overview' | 'moderation' | 'shops' | 'categories' | 'vouchers' | 'orders' | 'users' | 'audit'
 type FrameProps = { locale: Locale; part: Part; title?: string; children: ReactNode }
 
 /** The title of a page of the admin area for an admin of their own sandbox, and for anyone else the title of an address that leads nowhere. */
@@ -42,6 +42,9 @@ async function ForAnAdmin({ locale, part, title, children }: FrameProps) {
     { href: at(), label: text.overview, current: part === 'overview' },
     { href: at('/moderation'), label: text.moderation.title, current: part === 'moderation' },
     { href: at('/shops'), label: text.shops.title, current: part === 'shops' },
+    { href: at('/orders'), label: text.orders.title, current: part === 'orders' },
+    { href: at('/categories'), label: text.categories.title, current: part === 'categories' },
+    { href: at('/vouchers'), label: text.vouchers.title, current: part === 'vouchers' },
     { href: at('/users'), label: text.users, current: part === 'users' },
     { href: at('/audit'), label: text.audit, current: part === 'audit' },
   ]
