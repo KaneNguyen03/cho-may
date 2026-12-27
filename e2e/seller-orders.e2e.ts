@@ -17,7 +17,9 @@ async function order(page: Page, payment: 'Thanh toán khi nhận hàng' | 'Ví 
 
 async function as(page: Page, role: 'Người mua' | 'Người bán') {
   await page.goto('/vi/credits')
-  await enter(page, role)
+  await hydrated(page, 'aside form')
+  const pressed = await page.getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: role, exact: true }).getAttribute('aria-pressed')
+  if (pressed !== 'true') await enter(page, role)
 }
 
 async function openAsSeller(page: Page) {

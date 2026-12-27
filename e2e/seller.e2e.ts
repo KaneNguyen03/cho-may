@@ -1,4 +1,4 @@
-import { asSeller, basket, cup, enter, expect, fillProduct, hat, hydrated, productRow, settled, shown, test, toEdit, toSeller } from './shop'
+import { asSeller, basket, cup, enter, expect, fillProduct, hat, hydrated, neverOrdered, productRow, settled, shown, test, toEdit, toSeller } from './shop'
 
 test('the demo seller edits the shop and creates a product, which waits for approval and is seen in the seller area only; a new price applies at once and a new title sends a product to be approved again', async ({ page }) => {
   await asSeller(page)
@@ -82,7 +82,7 @@ test('a seller hides a product and sells it again, and deletes one: a product wi
   await expect(page.getByText('Sản phẩm đã bán lại ở chợ.')).toBeVisible()
   await expect(productRow(page, hat.name)).toContainText('Đang bán')
 
-  for (const [name, said, left] of [[hat.name, 'Đã xóa sản phẩm.', 0], [cup.name, 'Sản phẩm đã có đơn hàng nên được ẩn đi thay vì xóa.', 1]] as const) {
+  for (const [name, said, left] of [[neverOrdered.name, 'Đã xóa sản phẩm.', 0], [cup.name, 'Sản phẩm đã có đơn hàng nên được ẩn đi thay vì xóa.', 1]] as const) {
     await productRow(page, name).getByRole('button', { name: `Xóa ${name}` }).click()
     const dialog = page.getByRole('dialog', { name: 'Xóa sản phẩm này?' })
     await expect(dialog).toContainText(`“${name}” sẽ bị xóa khỏi gian hàng.`)

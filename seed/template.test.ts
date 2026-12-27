@@ -181,4 +181,6 @@ test('a new demo is not empty: its buyer has an order on its way and one deliver
   const inTheShop = ordered.filter(({ shop }) => shop?.owner_id === seller.id)
   expect(Object.fromEntries(Map.groupBy(inTheShop, ({ order }) => order.status).entries().map(([status, held]) => [status, held.length]))).toEqual({ delivered: 6, pending: 2, confirmed: 1, shipping: 1, cancelled: 1 })
   expect(ordered.filter(({ order, lines }) => order.status === 'delivered' && lines.some((line) => !line.review)).length).toBe(1)
+  const neverOrdered = template.products.filter((product) => product.shop_id === template.shops[0].id && !template.order_items.some((item) => item.product_id === product.id))
+  expect(neverOrdered.map((product) => product.slug), 'one product of the demo seller is left for a visitor to delete').toEqual(['hop-go-kham-xa-cu'])
 })

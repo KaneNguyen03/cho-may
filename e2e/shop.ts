@@ -80,6 +80,7 @@ export async function cancelShown(page: Page, shop: string) {
 }
 
 export const cup = { slug: 'coc-su-soc-vang-300-ml', name: 'Cốc sứ sọc vàng 300 ml' }
+export const neverOrdered = { slug: 'hop-go-kham-xa-cu', name: 'Hộp gỗ khảm xà cừ' }
 export const basket = { name: 'Giỏ cói đi chợ', description: 'Giỏ cói đan tay, quai da, đựng vừa một buổi chợ.', category: 'Thủ công', price: '180000', stock: '5', photos: ['Giỏ mây đan đựng đầy táo xanh trên bàn gỗ', 'Chiếc gùi mây đan hoa văn có quai đeo, đứng trên nền trắng'] }
 
 export async function enter(page: Page, role: 'Người mua' | 'Người bán' | 'Quản trị') {

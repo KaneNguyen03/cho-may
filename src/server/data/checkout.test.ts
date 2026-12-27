@@ -200,15 +200,15 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     ])
   })
 
-  test('eight buyers whose carts hold the same products, put in in opposite order, all get their order, and the stock falls by exactly what they bought', async () => {
+  test('six buyers whose carts hold the same products, put in in opposite order, all get their order, and the stock falls by exactly what they bought', async () => {
     const first = await enter()
-    const buyers = [first, ...(await moreBuyers(first.sandboxId, 7))]
+    const buyers = [first, ...(await moreBuyers(first.sandboxId, checkoutsPerSandbox - 1))]
     for (const [index, buyer] of buyers.entries()) for (const slug of index % 2 ? [hat, cup, chilli] : [chilli, cup, hat]) await add(buyer, slug)
     const before = await stockOf(first.sandboxId, cup, hat, chilli)
     const answers = await Promise.all(buyers.map((buyer, index) => order(buyer, { payment: index % 2 ? 'cod' : 'wallet' })))
-    expect(answers.map((answer) => answer.checkout?.totalVnd)).toEqual(Array(8).fill(164_000 + 34_000))
-    expect(await stockOf(first.sandboxId, cup, hat, chilli)).toEqual(before.map(({ slug, stock }) => ({ slug, stock: stock - 8 })))
-    expect(await rows(sql`select count(*)::int as orders, count(distinct checkout_id)::int as checkouts from orders where sandbox_id = ${first.sandboxId}`)).toEqual([{ orders: 16, checkouts: 8 }])
+    expect(answers.map((answer) => answer.checkout?.totalVnd)).toEqual(Array(6).fill(164_000 + 34_000))
+    expect(await stockOf(first.sandboxId, cup, hat, chilli)).toEqual(before.map(({ slug, stock }) => ({ slug, stock: stock - 6 })))
+    expect(await rows(sql`select count(*)::int as orders, count(distinct checkout_id)::int as checkouts from orders where sandbox_id = ${first.sandboxId}`)).toEqual([{ orders: 12, checkouts: 6 }])
   })
 
   test('a key that was used before answers with the first result and orders nothing twice, also when it is pressed twice at the same moment', async () => {
