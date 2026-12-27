@@ -1,0 +1,12 @@
+Plan PR 18, after the first CI run of pull request #23.
+
+The e2e check failed at e402010 on one test, added in 476105b: "every file of the golden set that must be
+refused...". It counted the files of the whole upload folder before and after, and CI runs two workers:
+another test stored three photographs meanwhile (expected 9, received 12). Every refusal in it had
+passed. The fault was the count, not the app. The test now uploads one photograph, finds the folder
+of its own sandbox by it, and holds that this folder still has that one file and the form says five
+uploads are left.
+
+Run here as CI runs it, on the built app: npm run e2e -- e2e/upload.e2e.ts --workers=2 --repeat-each=2
+12 passed, 4 skipped on purpose (e2e-upload-two-workers-twice.log).
+The run before the live run used one worker, which is why it did not show.
