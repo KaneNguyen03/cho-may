@@ -93,6 +93,8 @@ Plan PR 17 (the seller's shop and products) carries `0007_seller.sql`. It adds o
 
 It also carries `0008_stock.sql`, which adds one check: a product's stock is at most 9.999 (decision B87). No row of a seeded or a live sandbox is above it. An older build works on the migrated database; the undo is the same.
 
+Plan PR 18 (photo uploads) carries `0009_uploads.sql`, which only adds the tables `uploads` and `upload_removals`, their keys and one trigger that notes the file of a removed row. It removes and rewrites nothing. An older build reads neither table and works on the migrated database; a revert cannot deploy, because it deletes the file; the undo is Instant Rollback or a fix forward. To stop uploads without undoing anything, set `UPLOADS` to `off` (see "Turning them off again").
+
 **When a deploy adds seeded rows.** Sandboxes that are alive were copied from the template as it was. A new table of seeded rows is handed to them by the build itself, right after it writes the template (`addedSinceSandboxesBegan` in `seed/run.mjs`; decision B71). A sandbox made by the old deployment in the last minute before the switch misses them and ends within 24 hours.
 
 ## After plan PR 11 goes live
@@ -143,12 +145,53 @@ From this merge a stranger, as the seller of their own demo, types a shop's name
 - **What a page view takes from the database** (decisions B88 and C9): 35 kB for every category, shop, product and search page of a visitor who has a demo, nothing for a visitor who has none. The free database sends 5 GB a month, about 150.000 such page views, and is suspended past it until the month turns. The next day, and in the monthly look, read two figures: Neon's **Monitoring** page for the data it sent, and Vercel's **Usage** for active CPU, and set both against the day's page views. Nobody has measured either on the hosted site.
 - A buyer who asks to open a shop is told it waits and that approving comes with a later update. That is the page saying what is missing, not a fault.
 
+## After plan PR 18 goes live
+
+Merging it changes nothing a visitor can do. The code for a seller's own photographs is there and switched off: it turns on only when you connect a Blob store, below. Use a private tab on the phone.
+
+- The deployment's build log says `migrations applied`.
+- Tap "Người bán", then "Sản phẩm", "Thêm sản phẩm": under "Ảnh sản phẩm" there is "Chọn ảnh từ thư viện" and nothing about uploading.
+- On a computer: `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://cho-may.vercel.app/api/upload` prints `404`, and so does `curl -s -o /dev/null -w '%{http_code}\n' https://cho-may.vercel.app/api/media/00000000-0000-4000-8000-000000000000`.
+
+### Turning photo uploads on
+
+Yours alone, about five minutes, and it costs nothing on the Hobby plan. Labels are as Vercel's documentation gave them on 2026-12-26 ([private storage](https://vercel.com/docs/vercel-blob/private-storage), [the SDK's getting started](https://vercel.com/docs/vercel-blob/using-blob-sdk)), not checked by clicking. If a screen differs, stop and ask rather than guess.
+
+1. In the Vercel dashboard open the project `cho-may`, then the **Storage** tab.
+2. **Create Storage**, choose **Blob**, **Continue**, and set the access to **Private**. Private cannot be changed later, and it is the point: a private file has no address that works for a stranger.
+3. Name it, for example `cho-may-photos`. Choose the region **Singapore**, where the site runs; it cannot be changed later either.
+4. Leave **Add a read-write token env var to this connection** unticked and **Custom Environment Variable Prefix** empty. The site signs in to the store with a short-lived token Vercel renews by itself, so there is no secret to keep.
+5. **Create**. Vercel connects the store to the project.
+6. Check: the project's **Settings**, **Environment Variables** now lists `BLOB_STORE_ID`. That one variable is the switch. It is the store's public name, not a secret.
+7. **Deployments**, the newest one, the **⋯** menu, **Redeploy**.
+8. On the phone, in a private tab: "Người bán", "Sản phẩm", "Thêm sản phẩm". There is now "Tải ảnh của bạn lên". Choose a photograph: it appears beside the others within a few seconds, and the line under the button says "Đã tải ảnh lên và thêm vào sản phẩm."
+9. On a computer, do step 8 again in a private window, right-click the photograph and copy its address. Then, in a terminal, `curl -s -o /dev/null -w '%{http_code}\n' <the address>` must print `404`: without your session nobody is sent it. Another browser shows the same. If it prints `200`, turn uploads off at once (below) and tell the coordinator.
+
+No agent has seen this run against a real store: your first upload is its first. If the line under the button says "Chưa tải được ảnh lên", open the function's log in **Logs**: a line starting `upload: the photo store could not` names what failed. Turn uploads off and pass the line on.
+
+### Turning them off again
+
+- **The gentle way.** **Settings**, **Environment Variables**, add `UPLOADS` with the value `off` for **Production**, **Save**, then **Redeploy**. The form shows only the library again and the upload address answers 404. Photographs already uploaded are still shown to the visitors who uploaded them, and still removed with their demos. Remove the variable and redeploy to turn uploads on again.
+- **For good.** Do the gentle way first. Deleting the store, in its own settings, then deletes every photograph in it; nothing else on the site needs the store. The label of that button was not read in the documentation.
+
+### What it costs, and how the site stays inside
+
+Nothing. The Hobby plan includes, each month, 1 GB stored, 2.000 advanced operations (an upload, a listing), 10.000 simple operations (a read that misses the cache) and 10 GB sent ([Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing), read 2026-12-26). Past a limit nothing is charged: Vercel emails you as a limit comes near, and past it Blob stops for 30 days. An upload then says it could not be stored and photographs already uploaded stop showing, so set `UPLOADS` to `off` for that month: the form then offers only the library.
+
+- **Uploads**: 6 for one demo, 50 a day for everyone, so at most 1.500 a month. The daily clean-up lists the store once a day, three pages at most: 90 more.
+- **Looking at the files in the dashboard counts too**: every refresh of the store's file browser is one advanced operation. About 400 a month are spare.
+- **Reads**: a browser that already holds a photograph is answered without the store. At most 60 fetches an hour for one demo and 300 a day for everyone, so at most 9.000 a month, under the 10.000 even if none came from Vercel's cache.
+- **Size**: a photograph is stored as one WebP of at most 1.200 px and 500 kB, and removed with its demo within about two days. 300 fetches a day of the largest are 4,5 GB a month.
+- **The function**: an upload is at most 3 MiB, under the 4,5 MB a Vercel function accepts ([limits](https://vercel.com/docs/functions/limitations#request-body-size), read 2026-12-26); it may run 30 seconds and decodes for at most 5.
+- In the monthly look: **Observability**, then **Blob**, shows the store's usage.
+
 ## The daily clean-up
 
-From plan PR 10. `vercel.json` asks Vercel to call `/api/cron/cleanup` once a day at 20:00 UTC, 03:00 in Vietnam; on the Hobby plan the call comes some time within that hour. The route removes the sandboxes that have expired, with everything in them, and the counters of windows long over. It never touches the template or a sandbox that is still alive.
+From plan PR 10. `vercel.json` asks Vercel to call `/api/cron/cleanup` once a day at 20:00 UTC, 03:00 in Vietnam; on the Hobby plan the call comes some time within that hour. The route removes the sandboxes that have expired, with everything in them, and the counters of windows long over. It never touches the template or a sandbox that is still alive. From plan PR 18 it then removes, from the photo store, the files of the photographs those sandboxes held, and any file older than an hour that no row holds; with no store connected it skips that.
 
 - Vercel sends `Authorization: Bearer` with the value of `CRON_SECRET`. Anyone else gets 401 and nothing else, and the database is not asked.
 - Where to look, as Vercel's documentation gives it, not checked by clicking: the project's **Settings**, then **Cron Jobs**, lists the job and its last runs.
+- If its runs show 500 and the log says `clean-up failed: the photo store could not`, the store did not answer. Nothing is lost: the files stay noted in the database and the next run removes them.
 - If its runs show 401, `CRON_SECRET` is missing for Production or shorter than 16 characters: set it again as under "Worth knowing" and redeploy. Nothing is lost meanwhile: an expired sandbox cannot be reached, and expired ones are also removed whenever a new one is made.
 - The same holds for `IP_HASH_SECRET`: without it, or with one shorter than 16 characters, no sandbox is made and the catalogue keeps serving.
 

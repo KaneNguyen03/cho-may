@@ -25,7 +25,7 @@ async function shown() {
 const buttons = (page: HTMLElement) => [...page.querySelectorAll('form > fieldset > div button, form > fieldset > div + div > button')].map((button) => button.textContent)
 const chosen = (page: HTMLElement) => [...page.querySelectorAll('form > fieldset > ul img')].map((image) => image.getAttribute('src'))
 
-test.each([[{}], [{ UPLOADS: 'off', UPLOAD_DIR: 'a-folder' }], [{ UPLOADS: 'off', BLOB_STORE_ID: 'store_made_up' }], [{ BLOB_READ_WRITE_TOKEN: 'a-token-alone-turns-nothing-on' }]])(
+test.each([[{ UPLOAD_DIR: undefined }], [{ UPLOADS: 'off', UPLOAD_DIR: 'a-folder' }], [{ UPLOADS: 'off', UPLOAD_DIR: undefined, BLOB_STORE_ID: 'store_made_up' }], [{ UPLOAD_DIR: undefined, BLOB_READ_WRITE_TOKEN: 'a-token-alone-turns-nothing-on' }]])(
   'with %j the form shows only the library: no button to upload, no field for a file, and the words name the library alone; a photograph uploaded before is still shown and still sent',
   async (settings) => {
     for (const [name, value] of Object.entries(settings)) vi.stubEnv(name, value)
@@ -38,7 +38,7 @@ test.each([[{}], [{ UPLOADS: 'off', UPLOAD_DIR: 'a-folder' }], [{ UPLOADS: 'off'
   },
 )
 
-test.each([[{ UPLOAD_DIR: 'a-folder' }], [{ BLOB_STORE_ID: 'store_made_up' }]])('with %j the form offers the upload beside the library and says how many are left for the sandbox', async (settings) => {
+test.each([[{ UPLOAD_DIR: 'a-folder' }], [{ UPLOAD_DIR: undefined, BLOB_STORE_ID: 'store_made_up' }]])('with %j the form offers the upload beside the library and says how many are left for the sandbox', async (settings) => {
   for (const [name, value] of Object.entries(settings)) vi.stubEnv(name, value)
   const page = await shown()
   expect(buttons(page)).toContain('Tải ảnh của bạn lên')
