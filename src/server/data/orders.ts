@@ -206,6 +206,14 @@ export async function readShopOrders(actor: Actor | undefined, typed: unknown = 
   return { orders: await ordersOf(db, soldBy(actor), 'seller', status ? eq(orders.status, status) : undefined, page), counts }
 }
 
+/** How many orders the actor's own shop holds in each state, and no order: what the seller's overview shows. Only a seller has any, and only of the shop they own. */
+export async function countShopOrders(actor: Actor | undefined, db: Database = getDb()) {
+  if (actor?.role !== 'seller') return { counts: {} as Partial<Record<OrderStatus, number>>, held: 0 }
+  const inEach = await db.select({ status: orders.status, held: count() }).from(orders).innerJoin(shops, ofItsShop).where(soldBy(actor)).groupBy(orders.status)
+  const counts: Partial<Record<OrderStatus, number>> = Object.fromEntries(inEach.map((each) => [each.status, each.held]))
+  return { counts, held: inEach.reduce((sum, each) => sum + each.held, 0) }
+}
+
 /** One order placed with the actor's own shop, with its timeline and the moves src/domain gives its seller. An order of another shop, of another sandbox, or asked for by anyone who is not that seller is missing. */
 export async function readShopOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   const wanted = one.safeParse(typed)

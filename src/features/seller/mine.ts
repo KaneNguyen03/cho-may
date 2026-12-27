@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { z } from 'zod'
 import { orderStatuses, productStatuses } from '../../domain/states'
 import { getActor, orResting } from '../../server/auth/actor'
-import { ordersToAPage, readShopOrder, readShopOrders } from '../../server/data/orders'
+import { countShopOrders, ordersToAPage, readShopOrder, readShopOrders } from '../../server/data/orders'
 import { readProduct, readProducts } from '../../server/data/products'
 import { library, readShop } from '../../server/data/shops'
 import { photo } from '../home/photos'
@@ -59,6 +59,11 @@ export function myShopOrders(asked: { status?: unknown; page?: unknown } = {}) {
     const shown = page > pages ? await readShopOrders(actor, { status, page: pages }) : first
     return { ...shown, held, status, page: Math.min(page, pages), pages }
   })
+}
+
+/** How many orders the visitor's own shop holds in each state, for the overview: the counts alone, with no order and no line read. */
+export function myShopOrderCounts() {
+  return orResting(async () => countShopOrders(await getActor()))
 }
 
 /** One order of the visitor's own shop, by the id in the address. An id that is not one reaches no query. */

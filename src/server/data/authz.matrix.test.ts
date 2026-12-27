@@ -11,7 +11,7 @@ import { readAddress } from './address'
 import { readAudit } from './audit'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
-import { cancelOrder, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
+import { cancelOrder, countShopOrders, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
 import { hideReview, readRatings, writeReview } from './reviews'
 import { createProduct, deleteProduct, moveProduct, readForReview, readProduct, readProducts, readQueue, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
@@ -69,6 +69,7 @@ const matrix: Record<string, Row> = {
   'reviews.hideReview': { allowed: admins, call: async (as, db) => hideReview(await actorOf(as, db), { review: template.reviews[0].id, reason: 'Thử ẩn' }, db), done: moved('hidden') },
   'audit.readAudit': { allowed: admins, call: async (as, db) => readAudit(await actorOf(as, db), {}, db), done: (found: { entries: unknown[] }) => found.entries.length > 0 },
   'orders.readShopOrders': { allowed: sellers, call: async (as, db) => readShopOrders(await actorOf(as, db), {}, db), done: (sold: { orders: unknown[] }) => sold.orders.length > 0 },
+  'orders.countShopOrders': { allowed: sellers, call: async (as, db) => countShopOrders(await actorOf(as, db), db), done: (sold: { held: number }) => sold.held > 0 },
   'orders.readShopOrder': { allowed: ['sellerA'], call: async (as, db) => readShopOrder(await actorOf(as, db), waitingInTheShopOfSellerA, db), done: (found: { order?: unknown }) => Boolean(found.order) },
   'orders.moveOrder': { allowed: ['sellerA'], call: async (as, db) => moveOrder(await actorOf(as, db), { ...waitingInTheShopOfSellerA, to: 'confirmed' }, db), done: (answer: { moved?: string }) => Boolean(answer.moved) },
   'reviews.writeReview': { allowed: ['buyerA'], call: async (as, db) => writeReview(await actorOf(as, db), { item: leftForBuyerAToRate, rating: 5 }, db), done: (answer: { product?: string }) => Boolean(answer.product) },

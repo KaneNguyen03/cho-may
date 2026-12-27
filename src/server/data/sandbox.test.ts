@@ -64,6 +64,7 @@ const notTriedBecause = {
   'limits.secretKey': 'it asks the database nothing',
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
   'orders.cancelOrder': ofCheckout,
+  'orders.countShopOrders': bySellerOfOrders,
   'orders.moveOrder': bySellerOfOrders,
   'orders.readShopOrder': bySellerOfOrders,
   'orders.readShopOrders': bySellerOfOrders,
