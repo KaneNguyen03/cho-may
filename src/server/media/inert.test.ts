@@ -21,7 +21,7 @@ vi.mock('../data/sandbox', async (original) => ({ ...(await original<typeof impo
 vi.mock('../data/users', () => ({ startOver: vi.fn(async () => 1), enterAs: async () => ({}), signOut: async () => ({}) }))
 vi.mock('../data/uploads', () => ({ attemptUpload: async () => ({}), claimUpload: vi.fn(), settleUpload: vi.fn(), readUpload: vi.fn(), removeQueuedFiles: vi.fn(), unheldFiles: vi.fn() }))
 
-const secret = 'a-secret-of-the-scheduler-0123456789'
+const secret = 's'.repeat(40)
 const onePixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 const posted = () => new Request('https://chomay.example/api/upload', { method: 'POST', headers: { origin: 'https://chomay.example', host: 'chomay.example' }, body: onePixel })
 
