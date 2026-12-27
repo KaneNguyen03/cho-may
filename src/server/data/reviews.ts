@@ -133,8 +133,9 @@ export async function readRatings(actor: Actor | undefined, typed: unknown = {},
 
 /**
  * An admin hides one rating of their own sandbox, with the reason they typed. Whether it may be hidden from where it stands is src/domain's to say.
- * One transaction: the sandbox, shared, then the rating's row, so two admins who hide the same rating take it off its product once; the rating leaves the product's `rating_sum` and `rating_count`
- * in the statement after, so the lists, the product's page and the rows still tell the same; the line of the audit log is written in the same transaction.
+ * One transaction, with rows taken in the order every transaction takes them: the sandbox, shared; the rating's row, so two admins who hide the same rating take it off its product once;
+ * the product's row, as the rating leaves its `rating_sum` and `rating_count`, so the lists, the product's page and the rows still tell the same; and last, in `record`, the sandbox's own row,
+ * after the product and never before it, as a checkout and a buyer's rating take them: taken the other way round, the two would wait for each other until the database ended one.
  * To anyone who is not an admin of that sandbox every rating is "missing".
  */
 export async function hideReview(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<HideAnswer> {
@@ -149,12 +150,12 @@ export async function hideReview(actor: Actor | undefined, typed: unknown, db: D
     const [found] = await tx.select({ productId: reviews.productId, rating: reviews.rating, status: reviews.status }).from(reviews).where(and(theReview, administering(actor))).for('no key update')
     if (!found) throw new Refusal('missing')
     if (!canReviewTransition(found.status, 'hidden', 'admin')) throw new Refusal('state')
-    await record(tx, actor, { action: 'review_hidden', targetType: 'review', targetId: review, detail: reason })
     await tx.update(reviews).set({ status: 'hidden' }).where(theReview)
     await tx
       .update(products)
       .set({ ratingSum: sql`${products.ratingSum} - ${found.rating}::int`, ratingCount: sql`${products.ratingCount} - 1` })
       .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.id, found.productId)))
+    await record(tx, actor, { action: 'review_hidden', targetType: 'review', targetId: review, detail: reason })
     return { review, status: 'hidden' }
   })
 }

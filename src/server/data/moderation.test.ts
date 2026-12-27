@@ -13,7 +13,7 @@ import { placeOrder } from './checkout'
 import { adminActionsPerSandbox, limits } from './limits'
 import { moveOrder, readShopOrders } from './orders'
 import { createProduct, moveProduct, readForReview, readProducts, readQueue, saveProduct, showOrHide } from './products'
-import { hideReview, readRatings, readReviews } from './reviews'
+import { hideReview, readRatings, readReviews, writeReview } from './reviews'
 import { createSandbox } from './sandbox'
 import { moveShop, openShop, readShops } from './shops'
 import type { Actor } from './users'
@@ -272,6 +272,16 @@ describe.skipIf(noDatabase)('an admin and the products, shops and ratings of the
     expect(await readRatings(admin, { status: 'hidden' }, database.db)).toMatchObject({ counts: { hidden: 2, visible: template.reviews.length - 2 }, page: 1, pages: 1, reviews: [{ status: 'hidden', product: hat }, { status: 'hidden', product: hat }] })
     expect((await lines(admin))[0]).toEqual({ action: 'review_hidden', target: 'Nón lá cọ đan tay', detail: 'Cùng lúc' })
     expect((await readReviews(database.db, templateId, hat)).count).toBe(before.rating_count)
+  })
+
+  test('an admin who hides a rating while its product is being rated by a buyer, each held until both wait: neither is ended by the database, both are made, and the figures are what the rows add up to', async () => {
+    const { sandboxId, buyer, admin } = await market()
+    const toRate = template.order_items.find((item) => item.title.startsWith('Cà phê Robusta') && !template.reviews.some((review) => review.order_item_id === item.id))
+    const shown = template.reviews.find((review) => review.product_id === toRate?.product_id)
+    const answers = await heldUntilAllWait<object>(database.url, [() => hideReview(admin, { review: shown?.id, reason: 'Cùng lúc với một đánh giá mới' }, database.db), () => writeReview(buyer, { item: toRate?.id, rating: 5 }, database.db)], 'audit_log')
+    expect(answers).toEqual([{ review: shown?.id, status: 'hidden' }, { product: 'ca-phe-robusta-rang-moc-500-g' }])
+    expect((await figuresThatDisagree(database.db)).rows).toEqual([])
+    expect(await rows(sql`select count(*)::int as lines from audit_log where sandbox_id = ${sandboxId} and action = 'review_hidden'`)).toEqual([{ lines: 1 }])
   })
 
   test('the ratings are listed ten to a page, the newest first; what is no rating, no state and no page is refused, and nothing is written', async () => {
