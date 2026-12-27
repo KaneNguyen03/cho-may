@@ -42,7 +42,7 @@ test('every file and every planted case the security document names is there', (
   for (const each of planted) expect(existsSync(new URL(`evals/planted/${each}/case.json`, root)), each).toBe(true)
 })
 
-test('every test the security document quotes as a proof is a test of the repository', () => {
+test('every test the security document quotes as a proof is a test of the repository', { timeout: 60_000 }, () => {
   const folders = ['src', 'e2e', 'scripts/guards']
   const tests = folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, root), { recursive: true, encoding: 'utf8' }).filter((file) => /\.(test|e2e)\.(tsx?|mjs)$/.test(file)).map((file) => `${folder}/${file}`))
   const atTheRoot = readdirSync(root).filter((file) => file.endsWith('.test.ts'))

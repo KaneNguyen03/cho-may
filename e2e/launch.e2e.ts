@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
 import { siteAddress } from '../src/site'
-import { add, applyCode, asAdmin, expect, filter, hat, hydratedInTheShownPage, settled, test, toAdmin, toCheckout } from './shop'
+import { add, applyCode, asAdmin, asSeller, expect, filter, hat, hydratedInTheShownPage, settled, test, toAdmin, toCheckout } from './shop'
 
 const folder = process.env.CAPTURES ?? 'node_modules/.cache/e2e-captures'
 const ofAVisitor = /\/(cart|checkout|orders|seller|admin|sign-in|register|search|api)(\/|$|\?)/
@@ -75,6 +75,31 @@ test('no page asked for with a visitor\'s session, in any role, is marked for a 
     const cache = answer.headers()['cache-control'] ?? ''
     expect([answer.status(), /private|no-store/.test(cache), /public|s-maxage/.test(cache)], `${path}: ${cache}`).toEqual([200, true, false])
   }
+})
+
+const everyPage = ['', '/c/thu-cong', '/shop/may-tre-la', `/p/${hat.slug}`, '/search', '/credits', '/cart', '/checkout', '/checkout/done', '/orders', '/orders/detail', '/sign-in', '/register', '/seller', '/seller/profile', '/seller/products', '/seller/products/new', '/seller/products/edit', '/seller/orders', '/seller/orders/detail', '/admin', '/admin/users', '/admin/shops', '/admin/moderation', '/admin/moderation/product', '/admin/categories', '/admin/vouchers', '/admin/orders', '/admin/audit']
+const madeUp = [
+  `?page=-1&sort=%00&q=${encodeURIComponent("' or 1=1 --")}&status[]=x&id=../../etc/passwd&slug=${'x'.repeat(3000)}&show=%3Cscript%3E&reviews=1e99&code=%F0%9F%98%80&min=NaN&max=Infinity`,
+  '?page=99999999999999999999&sort=price&sort=new&q=&status=&id=00000000-0000-4000-8000-000000000000&slug=khong-co&show=ratings&reviews=-0&code=MAY10%00&user=x&shop=x&product=x',
+  `?id=${'a'.repeat(36)}&page=2.5&status=delivered%27&slug=%2e%2e%2f&q=${'%C3%A0'.repeat(400)}&next=//evil.example&__proto__[x]=1&constructor=1`,
+]
+
+test('every page of the site, handed made-up address parameters, answers a page and never an error: to nobody, and to a visitor in each of the three roles', async ({ page }) => {
+  test.setTimeout(240_000)
+  const asked = async (who: string) => {
+    for (const path of everyPage)
+      for (const search of madeUp) {
+        const answer = await page.request.get(`/vi${path}${search}`)
+        expect([answer.status(), (await answer.text()).includes('__next_error__')], `${who} at ${path}${search.slice(0, 40)}`).toEqual([200, false])
+      }
+  }
+  await asked('nobody')
+  await add(page, hat.slug)
+  await asked('a buyer')
+  await asSeller(page)
+  await asked('a seller')
+  await asAdmin(page)
+  await asked('an admin')
 })
 
 test('the screens of the launch, each at this size', async ({ page }, { project }) => {

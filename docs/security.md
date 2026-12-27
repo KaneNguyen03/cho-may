@@ -80,3 +80,33 @@ A seller's limit is also counted in `src/server/data/shops.ts` and, for a seller
 | `mostInStock` | 9999 | units of a product in stock | `src/server/data/products.ts` | B87 |
 
 Design §7.3 gave checkout "20 an hour" and no bound for a sandbox's life. The numbers above are what the decisions say now; where a number changed more than once (checkouts 20, 6, 20, 12; shops 12, 8; admin actions 60, 40, 60), the last decision is the one named.
+
+## What an address carries
+
+Every address parameter comes from the public internet. None reaches a query as it was typed: a page hands it to the data layer as `unknown`, and the function's schema takes it or falls back to the first page, the first list or "not found".
+
+- `e2e/launch.e2e.ts`: "every page of the site, handed made-up address parameters, answers a page and never an error: to nobody, and to a visitor in each of the three roles". All 29 pages, three made-up query strings each, four callers.
+- `src/server/data/authz.matrix.test.ts`: the test of "What it takes" above hands the same kind of values to the 15 reads that take input.
+- `e2e/boundaries.e2e.ts`: "a confirmation is shown to the visitor who ordered and to nobody else, is never marked for a shared cache, and a made-up id is a page, not an error".
+- A slug is looked for in the catalogue the page already holds, never in a query (`src/server/data/index.ts`, the comment on `ownCatalog`); an id is held to the shape of a UUID first.
+
+## Search engines, from the launch on
+
+- `robots.txt` lets every crawler in and keeps it off `/api/`. The sitemap lists the home page, the credits and the template's categories, shops and products, in both languages, and nothing else: `src/site.test.ts`, "the sitemap never lists an address that belongs to one visitor, and gives each page its other language". Planted: `sitemap-lists-a-visitors-page`, `search-engines-kept-out-after-launch`.
+- A page of one visitor (cart, checkout, orders, the seller and admin areas, sign-in, register, search) and the page of an unknown address say `noindex` and name no canonical address: `e2e/launch.e2e.ts`, "%s asks not to be listed and names no address to list".
+- A crawler cannot make a sandbox: that takes a POST from the site's own origin (row 1), so crawling costs the database nothing.
+
+## Headers
+
+One rule for every response in `next.config.ts`: a Content Security Policy that names only the site's own origin, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and HSTS for two years. **Known gap, as design §7.2 says:** inline scripts are allowed, because a nonce would make every page render for each request. What stands in for it: no typed text is ever drawn as HTML (F1), and `base-uri`, `form-action` and `object-src` are closed.
+
+## Left open, with the reason
+
+| What | Why it is left |
+|---|---|
+| The pages of a visitor, asked for with a session, **on the live site**: that the host's shared cache never keeps one. | The tests hold `cache-control` on the built app (`next start`). What the host's edge does with it can only be read on the live site, and is part of the live run of this pull request; its result is in the description. |
+| Role taps, cart changes and a seller's saves are bounded by the minute, not for a sandbox's life. | Decision B139: with the database reclaiming space as Postgres does by default they hold; the storage figure on the host's dashboard, read monthly, is the check ([runbook](runbook.md#every-month)). |
+| A page of one order for the admin. | The list shows what a cancel needs (review of pull request #28). A new page needs a new read with its matrix row, a page, its captures: not small, and not a boundary. |
+| A trace kept for a failed end-to-end test. | One attempt in eleven failed once in pull request #28 with no cause found. A trace for every failed test would go to `qa-logs`, which never forgets; the failure has not been seen in the runs of this pull request. |
+| The database role of the live site, and whether it could switch off the "only ever added" triggers of the ledger and the audit log. | No agent reads the host's settings (review of pull request #26, Low 7). No statement of the application does it. |
+| The secrets of production: that they are set and long enough. | No agent reads a secret. The build stops when one is missing; the routes answer 401 to everyone when `CRON_SECRET` is short. |

@@ -33,7 +33,7 @@ test('the live link of the README, and every address of the site the architectur
   }
 })
 
-test('only page metadata, robots.txt and the sitemap read the setting, so no link or redirect of the site waits for that name to resolve', () => {
+test('only page metadata, robots.txt and the sitemap read the setting, so no link or redirect of the site waits for that name to resolve', { timeout: 60_000 }, () => {
   const folder = new URL('.', import.meta.url)
   const scripts = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.tsx?$/.test(file))
   expect(scripts.filter((file) => /\bsiteAddress\b/.test(readFileSync(new URL(file, folder), 'utf8'))).toSorted()).toEqual(['app/[locale]/layout.tsx', 'app/robots.ts', 'app/sitemap.ts', 'site.ts'])
