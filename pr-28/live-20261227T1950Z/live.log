@@ -1,0 +1,9 @@
+second capture run, of the fixes made after the first, 2026-12-27T19:43:51Z
+tree: 84c2b4d, nothing uncommitted (0 changed files)
+ 19:43:51 up 31 days, 10:04,  3 users,  load average: 9.93, 11.24, 12.51
+  audit_log: 4
+build exit 0 at 19:48:54, load 9.87
+phone captures start 19:49:32, load 9.46
+phone exit 0 at 19:50:14, load 13.90
+read by eye: admin-vouchers-made, admin-categories-added and admin-category-rename-dialog of this run: the three fixes are as meant. The other seven were not opened. No desktop pass: the load was 13.9 after the phone pass.
+ 19:50:38 up 31 days, 10:11,  3 users,  load average: 12.16, 11.52, 12.16
