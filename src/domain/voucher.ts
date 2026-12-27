@@ -41,3 +41,22 @@ export function discountOf(voucher: Voucher, subtotalVnd: number) {
   if (voucher.kind === 'fixed') return Math.min(voucher.value, dong(subtotalVnd))
   return Math.min(portion(subtotalVnd, voucher.value, 100).whole, dong(voucher.maxDiscountVnd ?? subtotalVnd))
 }
+
+export const mostUses = 100_000
+export type VoucherFault = 'kind' | 'value' | 'maxDiscountVnd' | 'minSpendVnd' | 'usageLimit' | 'dates'
+
+/**
+ * The first rule a new code breaks, named by the field that breaks it, or null when the code may be made. A percentage is a whole number from 1 to 100 and may carry a cap of at least 1 ₫;
+ * a fixed amount is at least 1 ₫ and carries no cap; the minimum spend is an amount from 0; the code has from 1 to 100.000 uses; and it starts before it ends.
+ * These are the rules discountOf and refusalOf lean on, so a code that passes here never makes them throw.
+ */
+export function faultOf(voucher: Pick<Voucher, 'kind' | 'value' | 'maxDiscountVnd' | 'minSpendVnd' | 'usageLimit' | 'startsAt' | 'endsAt'>): VoucherFault | null {
+  const whole = (amount: unknown, least: number, most: number) => typeof amount === 'number' && Number.isInteger(amount) && amount >= least && amount <= most
+  if (voucher.kind !== 'percent' && voucher.kind !== 'fixed') return 'kind'
+  if (!whole(voucher.value, 1, voucher.kind === 'percent' ? 100 : mostVnd)) return 'value'
+  if (voucher.maxDiscountVnd !== null && (voucher.kind !== 'percent' || !whole(voucher.maxDiscountVnd, 1, mostVnd))) return 'maxDiscountVnd'
+  if (!whole(voucher.minSpendVnd, 0, mostVnd)) return 'minSpendVnd'
+  if (!whole(voucher.usageLimit, 1, mostUses)) return 'usageLimit'
+  if (!(voucher.startsAt instanceof Date && voucher.endsAt instanceof Date && voucher.startsAt < voucher.endsAt)) return 'dates'
+  return null
+}

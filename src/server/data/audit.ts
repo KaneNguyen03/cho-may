@@ -4,7 +4,7 @@ import { alias, type PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { auditAction, auditLog, auditTarget, products, reviews, sandboxes, shops, users } from '../db/schema'
+import { auditAction, auditLog, auditTarget, categories, orders, products, reviews, sandboxes, shops, users, vouchers } from '../db/schema'
 import { adminActionsPerSandbox } from './limits'
 import { Refusal, writtenHere } from './sandbox'
 import type { Actor } from './users'
@@ -43,7 +43,7 @@ export async function record(tx: Database, actor: Actor, entry: AuditEntry) {
 
 /**
  * A page of what the admins of the actor's own sandbox did, newest first, twenty to a page, and how many lines there are.
- * Each line names its admin and what it was done to, as that account, product or shop is called now; a hidden rating is named by its product. Anyone who is not an admin of that sandbox is answered "missing".
+ * Each line names its admin and what it was done to, as that account, product, shop, category or code is called now; a hidden rating is named by its product, a cancelled order by whom it was sent to, and a deleted category by the name its line kept. Anyone who is not an admin of that sandbox is answered "missing".
  */
 export async function readAudit(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
   const wanted = asked.safeParse(typed)
@@ -51,11 +51,14 @@ export async function readAudit(actor: Actor | undefined, typed: unknown = {}, d
   const [by, target] = [alias(users, 'by'), alias(users, 'target')]
   const mine = and(eq(auditLog.sandboxId, actor.sandboxId), administering(actor))
   const [{ held }] = await db.select({ held: count() }).from(auditLog).where(mine)
-  const of = (table: typeof products | typeof shops | typeof reviews) => sql`${table}.sandbox_id = ${auditLog}.sandbox_id and ${table}.id = ${auditLog}.target_id`
+  const of = (table: typeof products | typeof shops | typeof reviews | typeof categories | typeof vouchers | typeof orders) => sql`${table}.sandbox_id = ${auditLog}.sandbox_id and ${table}.id = ${auditLog}.target_id`
   const named = sql<string | null>`case ${auditLog}.target_type
     when 'product' then (select ${products}.title from ${products} where ${of(products)})
     when 'shop' then (select ${shops}.name from ${shops} where ${of(shops)})
     when 'review' then (select ${products}.title from ${reviews} join ${products} on ${products}.sandbox_id = ${reviews}.sandbox_id and ${products}.id = ${reviews}.product_id where ${of(reviews)})
+    when 'category' then (select ${categories}.name_vi from ${categories} where ${of(categories)})
+    when 'voucher' then (select ${vouchers}.code from ${vouchers} where ${of(vouchers)})
+    when 'order' then (select ${orders}.recipient from ${orders} where ${of(orders)})
     else ${target.displayName} end`
   const entries = await db
     .select({ id: auditLog.id, action: auditLog.action, detail: auditLog.detail, at: auditLog.at, by: by.displayName, target: named, targetEmail: target.email })
@@ -66,5 +69,5 @@ export async function readAudit(actor: Actor | undefined, typed: unknown = {}, d
     .orderBy(desc(auditLog.at), asc(auditLog.id))
     .limit(auditToAPage)
     .offset(((wanted.data.page ?? 1) - 1) * auditToAPage)
-  return { entries, held }
+  return { entries: entries.map((entry) => (entry.action === 'category_deleted' ? { ...entry, target: entry.detail, detail: null } : entry)), held }
 }

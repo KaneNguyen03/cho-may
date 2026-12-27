@@ -174,7 +174,7 @@ async function lockedProduct(tx: Database, actor: Actor, product: string, streng
 }
 
 async function categoryOf(tx: Database, actor: Actor, category: string) {
-  const [found] = await tx.select({ id: categories.id }).from(categories).where(and(eq(categories.sandboxId, actor.sandboxId), eq(categories.slug, category)))
+  const [found] = await tx.select({ id: categories.id }).from(categories).where(and(eq(categories.sandboxId, actor.sandboxId), eq(categories.slug, category))).for('key share')
   if (!found) throw new Refusal('category')
   return found.id
 }
