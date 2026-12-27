@@ -74,11 +74,12 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
     }
   })
 
-  test('the rules a migration writes by hand, which the schema cannot say, are these triggers: three checked when a transaction commits, six at once', async () => {
+  test('the rules a migration writes by hand, which the schema cannot say, are these triggers: three checked when a transaction commits, seven at once', async () => {
     const written = await database.db.execute(sql`
       select tgrelid::regclass::text || '.' || tgname as name, tgdeferrable as at_commit, proname::text as runs
       from pg_trigger join pg_proc on pg_proc.oid = tgfoid where not tgisinternal order by 1`)
     expect(written.rows).toEqual([
+      { name: 'audit_log.audit_log_only_added', at_commit: false, runs: 'audit_row_stays_as_written' },
       { name: 'checkouts.checkouts_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
       { name: 'order_items.order_items_stay_as_placed', at_commit: false, runs: 'what_was_ordered_stays' },
       { name: 'orders.orders_add_up', at_commit: true, runs: 'order_adds_up' },
@@ -223,6 +224,18 @@ describe.skipIf(noDatabase)('the catalogue tables, migrated into an empty databa
     await db.insert(sandboxes).values({ isTemplate: true })
     await expect(db.insert(sandboxes).values({ isTemplate: true })).rejects.toMatchObject(refusedBy('sandboxes_one_template'))
     await expect(db.insert(sandboxes).values({})).rejects.toMatchObject(refusedBy('sandboxes_only_the_template_never_expires'))
+  })
+
+  test('refuse to rewrite a placed checkout by moving it into the template, where the seed alone may rewrite one', async () => {
+    const { db } = database
+    await db.insert(sandboxes).values({ isTemplate: true }).onConflictDoNothing()
+    const [{ id: templateId }] = await db.select({ id: sandboxes.id }).from(sandboxes).where(eq(sandboxes.isTemplate, true))
+    const [buyer] = await db.insert(users).values({ sandboxId: here.sandboxId, email: 'buyer@example.com', displayName: 'Buyer', role: 'buyer' }).returning()
+    await db.insert(users).values({ ...buyer, sandboxId: templateId })
+    const placed = sql`insert into checkouts (sandbox_id, buyer_id, idempotency_key, payment_method, subtotal_vnd, discount_vnd, shipping_vnd, total_vnd) values (${here.sandboxId}, ${buyer.id}, gen_random_uuid(), 'cod', 100, 0, 0, 100)`
+    await db.execute(placed)
+    const moved = db.execute(sql`update checkouts set sandbox_id = ${templateId}, subtotal_vnd = 1, total_vnd = 1 where sandbox_id = ${here.sandboxId}`)
+    await expect(moved).rejects.toMatchObject(refusedBy('checkouts_stay_as_placed'))
   })
 
   test('refuse to delete a shop that products still point at', async () => {

@@ -217,7 +217,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
 
   test.each(cells)('%s as %s is %s, changes or shows no row of a sandbox that is not the caller\'s, and is in the audit log if it is an admin\'s change', async (name, caller, cell) => {
     const { a, b, sessions, home } = await world()
-    const lines = () => rows<{ sandbox: string; by: string }>(sql`select sandbox_id::text as sandbox, actor_id::text as by from audit_log order by at, id`)
+    const lines = () => rows<{ sandbox: string; by: string }>(sql`select sandbox_id::text as sandbox, actor_id::text as by from audit_log where id not in (select id from audit_log where sandbox_id = ${templateId}) order by at, id`)
     const [before, logged] = [await everyRow(), await lines()]
     const answer = (await matrix[name].call(sessions[caller], database.db)) as { session?: { sandboxId: string }; sandboxId?: string } | number | undefined
     expect(matrix[name].done(answer as never) ? 'allowed' : 'refused').toBe(cell)

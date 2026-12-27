@@ -156,7 +156,8 @@
     "own": "Đây là sản phẩm của gian hàng bạn, nên bạn không tự mua được.",
     "gone": "Món này hiện không còn bán.",
     "soldOut": "Món này tạm hết hàng.",
-    "most": "Mỗi món mua tối đa 10, và không quá số còn trong kho."
+    "most": "Mỗi món mua tối đa 10, và không quá số còn trong kho.",
+    "suspended": "Tài khoản thử của vai này đang bị khóa trong bản demo của bạn. Chọn vai Quản trị để mở khóa, hoặc bấm “Làm lại từ đầu”."
   },
   "cart": {
     "title": "Giỏ hàng",
@@ -636,5 +637,93 @@
       "seller": "Gian hàng đã hủy đơn này.",
       "admin": "Quản trị đã hủy đơn này."
     }
+  },
+  "admin": {
+    "title": "Khu quản trị",
+    "sections": "Các phần của khu quản trị",
+    "overview": "Tổng quan",
+    "users": "Người dùng",
+    "audit": "Nhật ký",
+    "loading": "Đang tải…",
+    "needsScript": "Phần này của trang cần JavaScript để hiện.",
+    "lede": "Bạn là quản trị của phiên chợ riêng này. Việc bạn làm ở đây chỉ có hiệu lực trong bản demo của bạn, và đều được ghi vào nhật ký.",
+    "figures": "Người dùng trong phiên chợ",
+    "all": "Tất cả",
+    "tab": "{label} ({count})",
+    "newest": "Tài khoản mới nhất",
+    "manageUsers": "Quản lý người dùng",
+    "recent": "Việc gần đây",
+    "allAudit": "Xem cả nhật ký",
+    "usersTitle": "Người dùng",
+    "usersLede": "Mọi tài khoản trong bản demo của bạn. Khóa một tài khoản thì người đó bị đăng xuất ngay và không đăng nhập lại được cho tới khi bạn mở khóa.",
+    "search": "Tìm theo tên hoặc email",
+    "searchSubmit": "Tìm",
+    "searchClear": "Bỏ tìm",
+    "tabs": "Lọc người dùng theo trạng thái",
+    "found": "{count} tài khoản",
+    "columns": {
+      "user": "Người dùng",
+      "role": "Vai",
+      "status": "Trạng thái",
+      "joined": "Tham gia",
+      "actions": "Thao tác"
+    },
+    "role": {
+      "buyer": "Người mua",
+      "seller": "Người bán",
+      "admin": "Quản trị"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "suspended": "Đã khóa"
+    },
+    "demoAccount": "Tài khoản thử",
+    "you": "Đây là bạn",
+    "ownsShop": "Chủ gian hàng {shop}",
+    "yourself": "Bạn không tự khóa được tài khoản của mình.",
+    "suspend": "Khóa tài khoản",
+    "of": "của {name}",
+    "suspendTitle": "Khóa tài khoản này?",
+    "suspendNote": "{name} sẽ bị đăng xuất ngay và không đăng nhập lại được cho tới khi bạn mở khóa. Giỏ hàng, đơn hàng và gian hàng của họ được giữ nguyên.",
+    "reason": "Lý do khóa",
+    "reasonHint": "Bắt buộc, tối đa 200 ký tự. Lý do được ghi vào nhật ký.",
+    "confirm": "Khóa tài khoản",
+    "keep": "Không khóa",
+    "close": "Đóng",
+    "reactivate": "Mở khóa",
+    "moving": "Đang lưu…",
+    "done": {
+      "suspended": "Đã khóa tài khoản. Người này đã bị đăng xuất.",
+      "active": "Đã mở khóa. Người này đăng nhập lại được."
+    },
+    "said": {
+      "reason": "Hãy nhập lý do, từ 1 đến 200 ký tự.",
+      "missing": "Không tìm thấy tài khoản này trong bản demo của bạn.",
+      "self": "Bạn không tự khóa được tài khoản của mình.",
+      "state": "Tài khoản này đã ở trạng thái đó rồi.",
+      "limit": "Bạn thao tác quá nhanh. Mời bạn chờ một phút rồi thử lại.",
+      "spent": "Phiên chợ này đã ghi đủ 100 việc quản trị, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
+      "unsure": "Chưa rõ việc này đã xong chưa. Mời bạn tải lại trang để xem."
+    },
+    "noneTitle": "Không có tài khoản nào khớp",
+    "noneNote": "Thử từ khác, hoặc bỏ bộ lọc để xem mọi tài khoản.",
+    "auditTitle": "Nhật ký quản trị",
+    "auditLede": "Mỗi việc quản trị trong bản demo này được ghi một dòng: ai làm, làm gì, với ai và lúc nào. Nhật ký chỉ thêm dòng mới, không sửa và không xóa.",
+    "lines": "{count} dòng",
+    "auditColumns": {
+      "when": "Thời điểm",
+      "by": "Người làm",
+      "action": "Việc",
+      "target": "Đối tượng",
+      "detail": "Lý do"
+    },
+    "action": {
+      "user_suspended": "Khóa tài khoản",
+      "user_reactivated": "Mở khóa tài khoản"
+    },
+    "noDetail": "Không ghi lý do",
+    "auditEmptyTitle": "Nhật ký chưa có dòng nào",
+    "auditEmptyNote": "Chưa có việc quản trị nào được ghi trong bản demo này. Khóa thử một tài khoản ở trang Người dùng để thấy dòng đầu tiên."
   }
 }
