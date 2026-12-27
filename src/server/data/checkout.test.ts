@@ -262,7 +262,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     await placedBefore(buyer, checkoutsPerSandbox - 2)
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
-    expect(checkoutsPerSandbox).toBe(15)
+    expect(checkoutsPerSandbox).toBe(12)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })], 'counted before the cart is read or anything is written').toEqual([{ refused: 'spent' }, { refused: 'spent' }])

@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
+import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
@@ -475,7 +476,7 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     }
   })
 
-  test('a sandbox at every bound at once: its seller\'s shop full of the longest products the rules take, every shop that may be opened open and selling one, all of them approved; every checkout it may place, each a cart of as many different products as a cart may hold, one from each shop, sent to the longest address and paid from the wallet; every rating it may write; every other order cancelled by its seller with the longest reason; and every admin action it may take. As many of those as may be alive, with the ended ones not yet removed, stay under three quarters of the free gigabyte', { timeout: 900_000 }, async () => {
+  test('a sandbox at every bound at once: its seller\'s shop full of the longest products the rules take, every shop that may be opened open and selling one, all of them approved; every checkout it may place, each a cart of as many different products as a cart may hold, one from each shop, sent to the longest address and paid from the wallet; every rating it may write; every other order cancelled by its seller with the longest reason; and every admin action it may take. As many of those as may be alive, with the ended ones not yet removed, leave a tenth of the free gigabyte free though no row version any of them ever wrote is reclaimed', { timeout: 900_000 }, async () => {
     vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
     const database = await migratedDatabase()
     const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
@@ -487,7 +488,11 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     const aShop = () => ({ name: threeBytesEach(longest.shopName), description: threeBytesEach(longest.shopDescription), province: 'TP. Hồ Chí Minh', picture: 'non-la' })
     const photos = library.slice(0, photosPerProduct).map((each) => each.photo)
     const aProduct = () => ({ title: threeBytesEach(longest.title), description: threeBytesEach(longest.description), category: 'thu-cong', priceVnd: 1_000, dealPriceVnd: 999, stock: 9_999, photos })
+    const keptFromBeingReclaimed = new Client({ connectionString: database.url })
+    await keptFromBeingReclaimed.connect()
     try {
+      await keptFromBeingReclaimed.query('begin isolation level repeatable read')
+      await keptFromBeingReclaimed.query('select 1')
       await database.db.execute(sql.raw(`do $$ declare held record; begin for held in select tablename from pg_tables where schemaname = 'public' loop execute format('alter table %I set (autovacuum_enabled = false)', held.tablename); end loop; end $$`))
       await writeTemplate(database.url)
       const empty = await bytes()
@@ -574,9 +579,10 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       const megabytes = { alive: megabytesFor(sandboxesAlive), withTheEndedNotYetRemoved: megabytesFor(aliveAndEnded) }
       console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, productsOfItsShops: Number(listed), sandboxes: aliveAndEnded, megabytes, ofTheFreeGigabyte: `${Math.round(megabytes.withTheEndedNotYetRemoved / 10)} %` })}`)
       expect([wallet, stock, rated]).toEqual([2_000_000_000 - Number(kept), -delivered, reviewsPerSandbox])
-      expect(megabytes.withTheEndedNotYetRemoved, 'megabytes of a million bytes, against the 1.000 of the free gigabyte: a quarter of it stays free').toBeLessThan(750)
+      expect(megabytes.withTheEndedNotYetRemoved, 'megabytes of a million bytes, against the 1.000 of the free gigabyte: a tenth of it stays free even when the database reclaims nothing').toBeLessThan(900)
     } finally {
       vi.unstubAllEnvs()
+      await keptFromBeingReclaimed.end()
       await database.close()
     }
   })
