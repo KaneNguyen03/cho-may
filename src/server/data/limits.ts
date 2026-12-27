@@ -21,6 +21,7 @@ export const limits = {
   cancel: { max: 60, seconds: 3_600 },
   seller: { max: 30, seconds: 60 },
   review: { max: 20, seconds: 3_600 },
+  admin: { max: 30, seconds: 60 },
   uploadOverall: { max: 50, seconds: 86_400 },
   uploadAttempt: { max: 30, seconds: 3_600 },
   media: { max: 60, seconds: 3_600 },
@@ -32,6 +33,7 @@ export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
 export const checkoutsPerSandbox = 6
 export const reviewsPerSandbox = 30
+export const adminActionsPerSandbox = 100
 export const uploadsPerSandbox = 6
 export const shopsPerSandbox = 12
 export const productsPerShop = 20
