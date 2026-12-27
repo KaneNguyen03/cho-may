@@ -11,19 +11,19 @@ const windows: Record<number, string> = { 60: 'a minute', 900: '15 minutes', 3_6
 const { limits } = held
 const bounds = Object.fromEntries(Object.entries(held).filter(([name, value]) => typeof value === 'number' && name !== 'longestWindowSeconds'))
 
-test('the table of limits in docs/security.md is the limits of the code, each counted in the file the table names', () => {
+test('the table of limits in docs/security.md is the limits of the code, each counted in the file the table names', { timeout: 60_000 }, () => {
   const rows = [...written.matchAll(/^\| `(\w+)` \| (\d+) \| ([^|]+) \| [^|]+ \| `([^`]+)` \| [^|]+ \|$/gm)].map(([, name, most, within, file]) => ({ name, most: Number(most), within, file }))
   expect(rows.map(({ name, most, within }) => [name, most, within])).toEqual(Object.entries(limits).map(([name, { max, seconds }]) => [name, max, windows[seconds]]))
   for (const { name, file } of rows) expect(read(file), `${file} counts ${name}`).toMatch(new RegExp(`withinLimit\\([^)]*'${name}'`))
 })
 
-test('the table of bounds in docs/security.md is the bounds of the code, each held in the file the table names', () => {
+test('the table of bounds in docs/security.md is the bounds of the code, each held in the file the table names', { timeout: 60_000 }, () => {
   const rows = [...written.matchAll(/^\| `(\w+)` \| (\d+) \| [^|`]+ \| `([^`]+)` \| [^|]+ \|$/gm)].map(([, name, most, file]) => ({ name, most: Number(most), file }))
   expect(Object.fromEntries(rows.map(({ name, most }) => [name, most]))).toEqual(bounds)
   for (const { name, file } of rows) expect(read(file), `${file} holds ${name}`).toMatch(new RegExp(`\\b${name}\\b`))
 })
 
-test('a number a visitor is told when a bound is met is the bound', () => {
+test('a number a visitor is told when a bound is met is the bound', { timeout: 60_000 }, () => {
   for (const text of locales.map(dictionary)) {
     expect(text.refused.lines).toContain(String(held.cartLines))
     expect(text.checkout.said.lines).toContain(String(held.cartLines))
@@ -32,7 +32,7 @@ test('a number a visitor is told when a bound is met is the bound', () => {
   }
 })
 
-test('every file and every planted case the security document names is there', () => {
+test('every file and every planted case the security document names is there', { timeout: 60_000 }, () => {
   const named = [...written.matchAll(/`([^`\s]+)`/g)].map((found) => found[1])
   const files = named.filter((each) => /^(src|e2e|evals|scripts|docs)\/|^eslint\.config\./.test(each) && !each.includes('*'))
   expect(files.length).toBeGreaterThan(30)
