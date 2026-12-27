@@ -1,10 +1,11 @@
 import { mkdirSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
 import { siteAddress } from '../src/site'
-import { add, applyCode, asAdmin, expect, filter, hat, hydratedInTheShownPage, settled, summary, test, toAdmin, toCheckout } from './shop'
+import { add, applyCode, asAdmin, expect, filter, hat, hydratedInTheShownPage, settled, test, toAdmin, toCheckout } from './shop'
 
 const folder = process.env.CAPTURES ?? 'node_modules/.cache/e2e-captures'
 const ofAVisitor = /\/(cart|checkout|orders|seller|admin|sign-in|register|search|api)(\/|$|\?)/
+const toTheTop = (of: Locator) => of.evaluate((element) => element.scrollIntoView({ block: 'start' }))
 const head = (page: Page, selector: string, attribute: string) => page.locator(selector).first().getAttribute(attribute)
 
 async function drawn(page: Page) {
@@ -94,11 +95,12 @@ test('the screens of the launch, each at this size', async ({ page }, { project 
   await toCheckout(page)
   await applyCode(page, 'MAY10')
   await expect(page.getByRole('link', { name: 'Bỏ mã' })).toBeVisible()
-  await summary(page).scrollIntoViewIfNeeded()
+  await toTheTop(page.getByRole('heading', { name: 'Mã giảm giá' }))
   await capture('checkout-with-a-code')
   await capture('checkout-with-a-code-full', undefined, true)
 
   await asAdmin(page, '/moderation', 'Kiểm duyệt')
+  await toTheTop(page.getByRole('heading', { level: 1, name: 'Kiểm duyệt' }))
   await capture('admin-moderation-queue')
   await toAdmin(page, '/categories', 'Danh mục')
   await hydratedInTheShownPage(page, 'form')
@@ -124,8 +126,8 @@ const card = `
       <p style="display:flex;align-items:center;gap:18px;margin-top:26px;font:italic 600 124px/1 var(--font-fraunces);letter-spacing:-0.01em;color:var(--color-pine)">
         <svg viewBox="0 0 24 24" width="104" height="104" fill="currentColor" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.25 4.25 0 0 1 .5 8.5H7z"/></svg>Chợ Mây
       </p>
-      <p style="margin-top:30px;max-width:15em;font:500 38px/1.3 var(--font-fraunces)">Chợ họp trên mây, <em style="color:var(--color-pine)">hàng về tận ngõ</em></p>
-      <p style="margin-top:28px;padding-top:22px;border-top:1px solid var(--color-line);font:400 23px/1.5 var(--font-be-vietnam-pro);color:var(--color-muted)">Người mua · Người bán · Quản trị, thử ngay bằng một lần chạm</p>
+      <p style="margin-top:30px;font:500 38px/1.3 var(--font-fraunces)">Chợ họp trên mây,<br /><em style="color:var(--color-pine)">hàng về tận ngõ</em></p>
+      <p style="margin-top:28px;padding-top:22px;border-top:1px solid var(--color-line);font:400 23px/1.5 var(--font-be-vietnam-pro);color:var(--color-muted)">Người mua · Người bán · Quản trị<br />Thử ngay bằng một lần chạm, không cần đăng ký</p>
     </div>
     <img src="/hero-cho.jpg" alt="" style="flex:0.85;min-width:0;height:506px;object-fit:cover;border-radius:9999px 9999px 8px 8px;border:1px solid var(--color-line)" />
   </div>`

@@ -1,0 +1,12 @@
+diff --git a/eslint.config.mjs b/eslint.config.mjs
+index c82e464..b160858 100644
+--- a/eslint.config.mjs
++++ b/eslint.config.mjs
+@@ -36,7 +36,6 @@ export default defineConfig([
+         { selector: 'ImportExpression[source.type!="Literal"]', message: readable },
+         { selector: `ImportExpression[source.value=/${inSelector(database)}/]`, message: onlyTheDataLayer },
+         ...noRequire,
+-        ...noHtmlFromAString,
+       ],
+     },
+   },

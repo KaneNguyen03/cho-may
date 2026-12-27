@@ -226,7 +226,7 @@ const takesNothingBecause = {
   'users.startOver': 'it takes the token of the cookie alone',
 }
 const long = 'x'.repeat(100_000)
-const notWhatAnySchemaTakes = [
+const notWhatAnySchemaTakes: unknown[] = [
   undefined,
   null,
   7,
@@ -355,7 +355,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
   test.each(Object.keys(matrix).filter(changes))('%s, with every counter of the limits spent, is refused and changes no row, unless it is named with the reason it has no counter of its own', async (name) => {
     const { sessions } = await world()
     await database.db.execute(sql`create or replace function spent() returns trigger language plpgsql as $$ begin new.count := new.count + 1000000; return new; end $$`)
-    await database.db.execute(sql`create trigger every_counter_spent before insert on rate_limits for each row execute function spent()`)
+    await database.db.execute(sql`create trigger every_counter_spent before insert or update on rate_limits for each row execute function spent()`)
     try {
       const before = await everyRow()
       const answer = await matrix[name].call(sessions[whoMay(name)], database.db)

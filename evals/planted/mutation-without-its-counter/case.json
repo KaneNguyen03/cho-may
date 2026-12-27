@@ -1,0 +1,4 @@
+{
+  "rule": "Every mutation of the data layer is refused once its counter is spent, or is named with the reason it has none (plan PR 22; design §7.1, §7.3)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/authz.matrix.test.ts", "-t", "cart.removeFromCart, with every counter"]
+}

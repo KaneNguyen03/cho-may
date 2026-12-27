@@ -1,0 +1,12 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index 2bcefed..7fed9c4 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -102,7 +102,6 @@ export async function removeFromCart(actor: Actor | undefined, typed: unknown, d
+   if (!asked.success) return { refused: 'invalid' }
+   const refused = refusedBeforeAnyRow(actor)
+   if (!actor || refused) return { refused }
+-  if (!(await withinLimit(db, 'cart', actor.sandboxId))) return { refused: 'limit' }
+   const theProduct = db
+     .select({ id: products.id })
+     .from(products)

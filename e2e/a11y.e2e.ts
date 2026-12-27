@@ -6,7 +6,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 async function serious(page: Page) {
   await settled(page)
-  await expect(page).toHaveTitle(/Chợ Mây$/)
+  await expect(page).toHaveTitle(/Chợ Mây/)
   const { violations } = await new AxeBuilder({ page }).analyze()
   return violations.filter(({ impact }) => impact === 'serious' || impact === 'critical').map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`)
 }

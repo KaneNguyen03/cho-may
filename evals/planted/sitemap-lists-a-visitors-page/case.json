@@ -1,0 +1,4 @@
+{
+  "rule": "The sitemap lists the public pages of the template and never an address that belongs to one visitor (plan PR 22; decision N10)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/site.test.ts", "-t", "the sitemap"]
+}
