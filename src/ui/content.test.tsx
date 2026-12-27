@@ -99,6 +99,20 @@ test('a category chip is a link named by the category alone', () => {
 })
 
 test.each([
+  ['Đồ gốm', 'Đ'],
+  ['  ấm trà', 'Ấ'],
+  ['<b>', '<'],
+  ['', ''],
+])('a category chip without a photograph draws the first letter of %j as %j, hidden from a screen reader, and stays a link named by the category', (name, letter) => {
+  render(<CategoryChip href="/c/moi" name={name} />)
+  const link = document.querySelector('a[href="/c/moi"]')
+  expect(link?.querySelector('[aria-hidden="true"]')?.textContent).toBe(letter)
+  expect(link?.querySelector('img')).toBeNull()
+  expect(link?.querySelector('b')).toBeNull()
+  expect(link?.lastChild?.textContent).toBe(name)
+})
+
+test.each([
   [3, 'Giỏ hàng, 3 sản phẩm', '3'],
   [0, 'Giỏ hàng, chưa có sản phẩm', undefined],
 ])('the header with %i in the cart', (cartCount, cartSummary, badge) => {

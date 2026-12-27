@@ -883,7 +883,7 @@
       "addTitle": "Danh mục mới",
       "name": "Tên danh mục",
       "nameHint": "Tối đa 40 ký tự. Tên hiện ở cả hai ngôn ngữ.",
-      "newHint": "Danh mục mới chưa có ảnh nên không hiện ở hàng danh mục trên trang chủ; nó có trang riêng, mở từ tên của nó trong danh sách.",
+      "newHint": "Danh mục mới chưa có ảnh: ở hàng danh mục trên trang chủ, nó hiện bằng chữ cái đầu trong một ô tròn, và tên của nó trong danh sách mở trang riêng của nó.",
       "nameWrong": "Hãy nhập tên, từ 1 đến 40 ký tự.",
       "add": "Thêm danh mục",
       "full": "Phiên chợ này đã có đủ 20 danh mục, mức nhiều nhất cho một phiên. Xóa một danh mục trống để thêm danh mục mới.",

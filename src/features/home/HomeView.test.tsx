@@ -73,17 +73,24 @@ test('a rating and a sold count show only once a product has them', () => {
 test('the English home page uses the English names, and the Vietnamese one where there is none', () => {
   const page = show('en')
   expect([...page.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual(['Flash deals', 'New at the stalls'])
-  expect(screen.getByRole('navigation', { name: 'Categories' }).textContent).toBe('Handicraft')
+  expect(screen.getByRole('navigation', { name: 'Categories' }).querySelector('a')?.textContent).toBe('Handicraft')
   expect(card('/en/p/non-la').getByText('Name non-la')).toBeTruthy()
   expect(card('/en/p/mat-ong').getByText('Tên mat-ong')).toBeTruthy()
   expect(card('/en/p/mat-ong').getByRole('img', { name: '4.9 out of 5 stars' })).toBeTruthy()
   expect(card('/en/p/dau-tay').getByText('18 left')).toBeTruthy()
 })
 
-test('nothing is drawn without its photograph, and a shelf with no product is not drawn at all', () => {
+test('a category without a photograph is in the row all the same, with a tile drawn from its first letter and no picture', () => {
+  const made = show('vi').querySelector('a[href="/vi/c/chua-co-anh"]')
+  expect(made?.textContent).toBe('CChưa có ảnh')
+  expect(made?.querySelector('[aria-hidden="true"]')?.textContent).toBe('C')
+  expect(made?.querySelector('img')).toBeNull()
+  expect(show('en').querySelector('a[href="/en/c/chua-co-anh"] [aria-hidden="true"]')?.textContent).toBe('N')
+})
+
+test('no product is drawn without its photograph, and a shelf with no product is not drawn at all', () => {
   const page = show('vi', { ...home, deals: [] })
   expect(page.querySelector('a[href="/vi/p/anh-la"]')).toBeNull()
-  expect(page.querySelector('a[href="/vi/c/chua-co-anh"]')).toBeNull()
   expect([...page.querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual(['Mới về sạp'])
   expect(page.querySelectorAll('img:not([src]), img[src=""], img:not([alt])')).toHaveLength(0)
 })
