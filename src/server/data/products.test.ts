@@ -350,6 +350,8 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
   test('a sandbox makes at most thirty seller changes a minute, whoever makes them and whatever they are, and another sandbox is not held up', async () => {
     const [seller, elsewhere] = [await enter(), await enter()]
     const theForm = await form(seller, cup)
+    const [{ left }] = await rows<{ left: number }>(sql`select (60 - extract(second from now()))::float8 as left`)
+    if (left < 20) await new Promise((resolve) => setTimeout(resolve, left * 1_000 + 250))
     for (let made = 1; made <= limits.seller.max; made++) expect((await saveProduct(seller, { ...theForm, priceVnd: 100_000 + made }, database.db)).status, String(made)).toBe('active')
     const refused = [await saveProduct(seller, { ...theForm, priceVnd: 200_000 }, database.db), await create(seller), await showOrHide(seller, { product: cup, shown: false }, database.db), await deleteProduct(seller, { product: cup }, database.db)]
     expect(refused).toEqual(Array(4).fill({ refused: 'limit' }))
