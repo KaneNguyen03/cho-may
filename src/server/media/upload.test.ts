@@ -82,7 +82,7 @@ describe.skipIf(noDatabase)('a photograph a seller sends, in a database that hol
     expect(await readUpload(seller.sandboxId, { upload }, database.db)).toBeUndefined()
   })
 
-  test.each(golden.filter((each) => typeof each.expect === 'string').map((each) => [each.name, each.expect, each] as const))('the golden file %s is refused as "%s" and leaves no row and no file', async (name, refusal, each) => {
+  test.each(golden.filter((each) => typeof each.expect === 'string').map((each) => [each.name, each.expect] as const))('the golden file %s is refused as "%s" and leaves no row, no file and no count of the day', async (name, refusal) => {
     const seller = await enter()
     expect(await receive(seller, await named(name), store)).toEqual({ refused: refusal })
     expect([await uploadsOf(seller.sandboxId), await stored()]).toEqual([[], []])
