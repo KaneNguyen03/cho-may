@@ -1,11 +1,11 @@
 diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
-index ceb85ff..bfe78f8 100644
+index 66a2137..24d2d0d 100644
 --- a/src/server/data/orders.ts
 +++ b/src/server/data/orders.ts
 @@ -175,7 +175,7 @@ async function undo(tx: Database, order: Cancelled, by: { actorId: string; actor
    const paid = paymentStatus(order.paymentMethod, 'cancelled')
    await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid, cancelReason }).where(and(eq(orders.sandboxId, sandboxId), eq(orders.id, id)))
-   await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by })
+   await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by, at: sql`clock_timestamp()` })
 -  if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
 +  if (order.totalVnd > 0) {
      await tx.update(users).set({ walletVnd: dong(order.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, sandboxId), eq(users.id, order.buyerId)))

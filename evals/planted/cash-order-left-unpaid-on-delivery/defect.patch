@@ -1,13 +1,13 @@
 diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
-index ceb85ff..72aa654 100644
+index 66a2137..ec63966 100644
 --- a/src/server/data/orders.ts
 +++ b/src/server/data/orders.ts
-@@ -259,7 +259,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
+@@ -268,7 +268,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
          update ${products} set sold_count = ${products.soldCount} + units.quantity from (values ${units}) as units (id, quantity)
          where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = units.id`)
      }
 -    await tx.update(orders).set({ status: to, paymentStatus: paymentStatus(order.paymentMethod, to) }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
 +    await tx.update(orders).set({ status: to }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
-     await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by })
+     await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by, at: sql`clock_timestamp()` })
      return { moved: to }
    })
