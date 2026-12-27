@@ -95,7 +95,9 @@ test('every file of the golden set that must be refused is refused by the built 
   test.skip(project.name !== 'phone', 'the set does not depend on the size of the screen')
   await asSeller(page)
   const statuses: Record<string, number> = { empty: 400, large: 413, type: 415 }
-  const before = readdirSync(uploadFolder, { recursive: true }).length
+  const own = await page.request.post('/api/upload', { headers: { origin: baseURL ?? '' }, data: readFileSync(photograph) })
+  const { upload } = await own.json()
+  const [sandbox] = readdirSync(uploadFolder).filter((folder) => kept(folder).includes(`${upload}.webp`))
   const made = mkdtempSync(join(tmpdir(), 'golden-uploads-'))
   execFileSync('node', ['evals/golden/uploads/make.mjs', made])
   const { cases }: { cases: { name: string; claims: { name: string; type: string }; expect: string | object }[] } = JSON.parse(readFileSync('evals/golden/uploads/cases.json', 'utf8'))
@@ -105,7 +107,7 @@ test('every file of the golden set that must be refused is refused by the built 
     const answer = await page.request.post('/api/upload', { headers: { origin: baseURL ?? '', 'content-type': each.claims.type, 'x-file-name': each.claims.name }, data })
     expect([answer.status(), await answer.json()], each.name).toEqual([statuses[each.expect] ?? 422, { refused: each.expect }])
   }
-  expect(readdirSync(uploadFolder, { recursive: true }).length).toBe(before)
+  expect(kept(sandbox), 'the folder of this sandbox holds the one photograph it held before').toEqual([`${upload}.webp`])
   await toSeller(page, '/products/new', 'Thêm sản phẩm')
-  await expect(shown(page, /Còn 6 lượt tải\.$/)).toBeVisible()
+  await expect(shown(page, /Còn 5 lượt tải\.$/)).toBeVisible()
 })
