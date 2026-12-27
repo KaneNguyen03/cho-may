@@ -1,0 +1,12 @@
+diff --git a/src/server/data/shops.ts b/src/server/data/shops.ts
+index 5659efd..26dc0d5 100644
+--- a/src/server/data/shops.ts
++++ b/src/server/data/shops.ts
+@@ -192,7 +192,6 @@ export async function moveShop(actor: Actor | undefined, typed: unknown, db: Dat
+     const action = to === 'active' ? opened : to === 'rejected' ? 'shop_rejected' : 'shop_suspended'
+     await record(tx, actor, { action, targetType: 'shop', targetId: found.id, detail: reason })
+     await tx.update(shops).set({ status: to }).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.id, found.id)))
+-    if (action === 'shop_approved') await tx.update(users).set({ role: 'seller' }).where(and(theOwner, eq(users.role, 'buyer')))
+     return { shop, status: to }
+   })
+ }

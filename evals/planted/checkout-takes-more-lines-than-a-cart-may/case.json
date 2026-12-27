@@ -1,0 +1,12 @@
+{
+  "rule": "A checkout orders no more different products than a cart may hold, however they got into the cart (plan PR 21; decision B124)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/checkout.test.ts",
+    "-t",
+    "more different products than a cart may"
+  ]
+}

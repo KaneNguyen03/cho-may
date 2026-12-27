@@ -1,0 +1,12 @@
+{
+  "rule": "An admin cannot suspend their own account by writing its id in capitals: an id is compared as the database reads it (plan PR 21; review of pull request #26, Low 1)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/users.admin.test.ts",
+    "-t",
+    "in capitals"
+  ]
+}

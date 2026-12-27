@@ -1,0 +1,12 @@
+diff --git a/src/features/admin/Change.tsx b/src/features/admin/Change.tsx
+index 11ebb74..58af0ab 100644
+--- a/src/features/admin/Change.tsx
++++ b/src/features/admin/Change.tsx
+@@ -32,7 +32,6 @@ export function Change({ act, send, label, ask, variant = 'primary', moving, don
+   const [state, submit, pending] = useActionState(async (before: AdminState, form: FormData): Promise<AdminState> => {
+     try {
+       const answer = await act(before, form)
+-      if (answer.done) say(done[answer.done] ?? '')
+       return answer
+     } catch (error) {
+       unstable_rethrow(error)

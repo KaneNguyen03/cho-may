@@ -1,0 +1,10 @@
+{
+  "rule": "A product an admin rejected or took down comes back only as an edit an admin sees first: its seller never puts it on sale (plan PR 21; decision B121)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/domain/states.test.ts"
+  ]
+}

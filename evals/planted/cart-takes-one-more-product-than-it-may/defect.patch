@@ -1,0 +1,12 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index dea0d0d..d5a8f3f 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -66,7 +66,6 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
+       and ${listed} and ${shops.ownerId} <> ${actor.userId}
+       and ${quantity}::int <= least(${mostOfOne}::int, ${products.stock})
+       and ${how === 'add' ? sql`true` : sql`exists (select 1 from ${cartItems} where ${theLine})`}
+-      and (exists (select 1 from ${cartItems} where ${theLine}) or (select count(*) from ${cartItems} line where line.sandbox_id = ${products.sandboxId} and line.user_id = ${actor.userId}) < ${cartLines}::int)
+       and ${shopping(actor)}
+     on conflict (sandbox_id, user_id, product_id) do update
+       set quantity = ${together}

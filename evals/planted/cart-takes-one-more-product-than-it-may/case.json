@@ -1,0 +1,12 @@
+{
+  "rule": "A cart holds a bounded number of different products, which is what bounds the lines of a checkout (plan PR 21; decision B124)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/cart.test.ts",
+    "-t",
+    "at most as many different products"
+  ]
+}

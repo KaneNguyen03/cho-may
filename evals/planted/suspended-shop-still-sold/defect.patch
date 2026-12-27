@@ -1,0 +1,13 @@
+diff --git a/src/server/data/cart.ts b/src/server/data/cart.ts
+index dea0d0d..8887c9b 100644
+--- a/src/server/data/cart.ts
++++ b/src/server/data/cart.ts
+@@ -26,7 +26,7 @@ export const shopping = (actor: Actor) => sql`exists (
+     and not ${sandboxes.isTemplate} and ${sandboxes.expiresAt} > now()
+ )`
+ const mine = (actor: Actor) => and(eq(cartItems.sandboxId, actor.sandboxId), eq(cartItems.userId, actor.userId), shopping(actor))
+-export const listed = sql<boolean | null>`${products.status} = 'active' and ${shops.status} = 'active'`
++export const listed = sql<boolean | null>`${products.status} = 'active'`
+ 
+ function refusedBeforeAnyRow(actor: Actor | undefined): CartRefusal | undefined {
+   if (!actor) return 'nobody'

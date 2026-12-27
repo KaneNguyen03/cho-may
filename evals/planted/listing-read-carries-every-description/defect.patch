@@ -1,0 +1,12 @@
+diff --git a/src/server/data/catalog.ts b/src/server/data/catalog.ts
+index a15f9ff..1026f23 100644
+--- a/src/server/data/catalog.ts
++++ b/src/server/data/catalog.ts
+@@ -90,6 +90,7 @@ export async function readCatalog(db: Database, sandboxId: string) {
+         title: products.title,
+         titleEn: products.titleEn,
+         titleFolded: products.titleFolded,
++        description: products.description,
+         priceVnd: products.priceVnd,
+         dealPriceVnd: products.dealPriceVnd,
+         stock: products.stock,

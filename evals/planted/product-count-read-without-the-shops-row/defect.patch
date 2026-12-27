@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index a57882d..6a7fef0 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -194,7 +194,7 @@ export async function createProduct(actor: Actor | undefined, typed: unknown, db
+   if (!canProductTransition('draft', 'pending', 'seller')) return { refused: 'state' }
+   const answer = await unlessRefused<ProductAnswer, ProductRefusal>(db, async (tx) => {
+     await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+-    const [shop] = await tx.select({ id: shops.id }).from(shops).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor))).for('no key update')
++    const [shop] = await tx.select({ id: shops.id }).from(shops).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor)))
+     if (!shop) throw new Refusal('missing')
+     const categoryId = await categoryOf(tx, actor, category)
+     if ((await tx.$count(products, and(eq(products.sandboxId, actor.sandboxId), eq(products.shopId, shop.id)))) >= productsPerShop) throw new Refusal('full')

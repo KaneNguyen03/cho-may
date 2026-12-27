@@ -1,0 +1,12 @@
+{
+  "rule": "Hiding a rating takes it off its product's sum and count in the same transaction, so the lists and the rows tell the same (plan PR 21; decision B106)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "a hidden rating leaves"
+  ]
+}

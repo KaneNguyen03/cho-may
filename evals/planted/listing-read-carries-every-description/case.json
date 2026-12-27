@@ -1,0 +1,12 @@
+{
+  "rule": "A listing reads only what a card shows: no description rides on a catalogue read (plan PR 21; decision B125)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/catalog.test.ts",
+    "-t",
+    "the template catalogue has every category"
+  ]
+}
