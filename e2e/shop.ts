@@ -141,3 +141,32 @@ export async function openEdit(page: Page, slug: string) {
   await toSeller(page, `/products/edit?slug=${slug}`, 'Sửa sản phẩm')
   await hydrated(page, 'main form')
 }
+
+export async function toAdmin(page: Page, path = '', title = 'Khu quản trị') {
+  await page.goto(`/vi/admin${path}`)
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await settled(page)
+}
+
+export async function asAdmin(page: Page, path = '', title?: string) {
+  await page.goto('/vi/credits')
+  await enter(page, 'Quản trị')
+  await toAdmin(page, path, title)
+}
+
+export const userRow = (page: Page, name: string) => page.getByRole('table', { name: 'Người dùng' }).getByRole('row').filter({ hasText: name })
+
+export async function suspendShown(page: Page, name: string) {
+  await hydratedInTheShownPage(page, 'button[aria-haspopup=dialog]')
+  await userRow(page, name).getByRole('button', { name: `Khóa tài khoản của ${name}` }).click()
+  const dialog = page.getByRole('dialog', { name: 'Khóa tài khoản này?' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+export async function suspend(page: Page, name: string, reason: string) {
+  const dialog = await suspendShown(page, name)
+  await dialog.getByRole('textbox', { name: 'Lý do khóa' }).fill(reason)
+  await dialog.getByRole('button', { name: 'Khóa tài khoản', exact: true }).click()
+  await expect(userRow(page, name).getByRole('status')).toHaveText('Đã khóa tài khoản. Người này đã bị đăng xuất.')
+}
