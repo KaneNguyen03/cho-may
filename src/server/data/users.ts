@@ -197,11 +197,6 @@ export async function readUsers(actor: Actor | undefined, typed: unknown = {}, d
   return { users: shown, counts, held: all.length, found: listed.length, page, pages }
 }
 
-/**
- * One transaction for both ways: the sandbox, then the account's row, then, in `record`, the sandbox's own row, which is the order every transaction takes them in.
- * Every session of the account is left in its sandbox with nobody signed in, in both ways, so a token never comes back to life with the account.
- * The cart, the orders and the shop of the account stay as they are.
- */
 async function moveUser(actor: Actor, user: string, to: UserStatus, detail: string | null, db: Database): Promise<UserAnswer> {
   if (!(await withinLimit(db, 'admin', actor.sandboxId))) return { refused: 'limit' }
   return unlessRefused<UserAnswer, UserRefusal>(db, async (tx) => {
@@ -220,6 +215,8 @@ async function moveUser(actor: Actor, user: string, to: UserStatus, detail: stri
 /**
  * An admin suspends an account of their own sandbox, with the reason they typed: it is signed out at once and cannot sign in until an admin reactivates it.
  * Never their own account, so a sandbox always keeps an admin who can act. To anyone who is not an admin of that sandbox every account is "missing".
+ * One transaction, here and for a reactivation: the sandbox, then the account's row, then, in `record`, the sandbox's own row, which is the order every transaction takes them in.
+ * Every session of the account is left in its sandbox with nobody signed in, both ways, so a token never comes back to life with the account. Its cart, its orders and its shop stay as they are.
  */
 export async function suspendUser(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<UserAnswer> {
   if (actor?.role !== 'admin') return { refused: 'missing' }

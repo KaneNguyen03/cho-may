@@ -8,6 +8,7 @@ import { hashPassword } from '../auth/passwords'
 import { issueToken } from '../auth/session'
 import { everyFunctionIn, migratedDatabase, noDatabase } from '../db/testing'
 import { readAddress } from './address'
+import { readAudit } from './audit'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
 import { cancelOrder, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
@@ -16,7 +17,7 @@ import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, s
 import { createSandbox } from './sandbox'
 import { openShop, readShop, saveShop } from './shops'
 import { attemptUpload, claimUpload, readUpload, settleUpload } from './uploads'
-import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
+import { enterAs, reactivateUser, readUsers, readVisitor, register, signIn, signOut, startOver, suspendUser } from './users'
 import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
 
@@ -51,7 +52,14 @@ const photoOfSellerA = async (db: Database, state: SQL) => ({ upload: (await db.
 const taken = (answer: { upload?: string; refused?: unknown }) => Boolean(answer.upload) && !answer.refused
 const waitingInTheShopOfSellerA = { id: template.orders.find((order) => order.shop_id === template.shops[0].id && order.status === 'pending')?.id }
 const leftForBuyerAToRate = template.order_items.find((item) => !template.reviews.some((review) => review.order_item_id === item.id) && template.orders.some((order) => order.id === item.order_id && order.status === 'delivered'))?.id
+const admins = ['adminA', 'adminElsewhere'] as const
+const [demoBuyer, suspendedInBoth] = [template.users[0].id, template.users[7].id]
+const moved = (to: string) => (answer: { status?: string }) => answer.status === to
 const matrix: Record<string, Row> = {
+  'users.readUsers': { allowed: admins, call: async (as, db) => readUsers(await actorOf(as, db), {}, db), done: (found: { users: unknown[] }) => found.users.length > 0 },
+  'users.suspendUser': { allowed: admins, call: async (as, db) => suspendUser(await actorOf(as, db), { user: demoBuyer, reason: 'Thử khóa' }, db), done: moved('suspended') },
+  'users.reactivateUser': { allowed: admins, call: async (as, db) => reactivateUser(await actorOf(as, db), { user: suspendedInBoth }, db), done: moved('active') },
+  'audit.readAudit': { allowed: admins, call: async (as, db) => readAudit(await actorOf(as, db), {}, db), done: (found: { entries: unknown[] }) => found.entries.length > 0 },
   'orders.readShopOrders': { allowed: sellers, call: async (as, db) => readShopOrders(await actorOf(as, db), {}, db), done: (sold: { orders: unknown[] }) => sold.orders.length > 0 },
   'orders.readShopOrder': { allowed: ['sellerA'], call: async (as, db) => readShopOrder(await actorOf(as, db), waitingInTheShopOfSellerA, db), done: (found: { order?: unknown }) => Boolean(found.order) },
   'orders.moveOrder': { allowed: ['sellerA'], call: async (as, db) => moveOrder(await actorOf(as, db), { ...waitingInTheShopOfSellerA, to: 'confirmed' }, db), done: (answer: { moved?: string }) => Boolean(answer.moved) },
@@ -91,6 +99,8 @@ const matrix: Record<string, Row> = {
 const publicRead = 'it is a public read of one sandbox, tried from another sandbox in sandbox.test.ts'
 const asksNothing = 'it asks the database nothing itself'
 const notInTheMatrixBecause = {
+  'audit.administering': asksNothing,
+  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of users.suspendUser or users.reactivateUser, which are rows here',
   'cart.shopping': asksNothing,
   'catalog.readCatalog': publicRead,
   'catalog.readHome': publicRead,
@@ -155,6 +165,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
         select u.sandbox_id, u.id, p.id, 1 from users u join products p on p.sandbox_id = u.sandbox_id and p.slug = ${inEveryCart}
         where u.sandbox_id in (${a.id}, ${b.id}) on conflict do nothing`)
     await fillEveryCart()
+    await database.db.execute(sql`update users set status = 'suspended' where sandbox_id in (${a.id}, ${b.id}) and id = ${suspendedInBoth}`)
     await database.db.execute(sql`
       insert into uploads (sandbox_id, owner_id, place, pathname, bytes, width, height)
       select u.sandbox_id, u.id, place, 'tep-' || place, stored, stored, stored from users u, (values (1, 9), (2, null)) as photo (place, stored)
@@ -204,12 +215,16 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
 
   const cells = Object.keys(matrix).flatMap((name) => callers.map((caller) => [name, caller, matrix[name].allowed.includes(caller) ? 'allowed' : 'refused'] as const))
 
-  test.each(cells)('%s as %s is %s, and changes or shows no row of a sandbox that is not the caller\'s', async (name, caller, cell) => {
+  test.each(cells)('%s as %s is %s, changes or shows no row of a sandbox that is not the caller\'s, and is in the audit log if it is an admin\'s change', async (name, caller, cell) => {
     const { a, b, sessions, home } = await world()
-    const before = await everyRow()
+    const lines = () => rows<{ sandbox: string; by: string }>(sql`select sandbox_id::text as sandbox, actor_id::text as by from audit_log order by at, id`)
+    const [before, logged] = [await everyRow(), await lines()]
     const answer = (await matrix[name].call(sessions[caller], database.db)) as { session?: { sandboxId: string }; sandboxId?: string } | number | undefined
     expect(matrix[name].done(answer as never) ? 'allowed' : 'refused').toBe(cell)
     const after = await everyRow()
+    const changedAtHome = JSON.stringify(after[home(caller) ?? '']) !== JSON.stringify(before[home(caller) ?? ''])
+    const audited = matrix[name].allowed === admins && cell === 'allowed' && changedAtHome
+    expect((await lines()).slice(logged.length), 'a change only an admin may make writes one line of the audit log, as that admin, and nothing else writes any').toEqual(audited ? [{ sandbox: home(caller), by: (await actorOf(sessions[caller], database.db))?.userId }] : [])
     for (const sandbox of [a, b, templateId].filter((each) => each !== home(caller))) expect(after[sandbox], sandbox).toEqual(before[sandbox])
     const reached = typeof answer === 'object' ? (answer.session?.sandboxId ?? answer.sandboxId) : undefined
     expect([a, b, templateId].filter((each) => each !== home(caller))).not.toContain(reached)

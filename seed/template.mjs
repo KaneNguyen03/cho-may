@@ -53,6 +53,20 @@ const walletEntries = shoppers.map((user, index) => ({
   created_at: user.created_at,
 }))
 
+const audited = [
+  { hours: 400, action: 'user_suspended', user: 8, detail: 'Ảnh sản phẩm thiếu nguồn và giấy phép, chờ chủ tiệm bổ sung.' },
+  { hours: 376, action: 'user_reactivated', user: 8, detail: null },
+  { hours: 150, action: 'user_suspended', user: 6, detail: 'Đăng trùng một sản phẩm nhiều lần trong một ngày.' },
+  { hours: 102, action: 'user_reactivated', user: 6, detail: null },
+].map(({ hours, user, ...entry }, index) => ({
+  ...key(15, index + 1),
+  actor_id: key(1, 3).id,
+  ...entry,
+  target_type: 'user',
+  target_id: key(1, user).id,
+  at: hoursBefore(hours),
+}))
+
 const daysFrom = (days) => new Date(seededAt + days * 86_400_000).toISOString()
 const open = { starts_at: daysFrom(-30), ends_at: daysFrom(3_650), usage_limit: 1_000, used_count: 0 }
 
@@ -180,6 +194,7 @@ export function templateOf(list = products) {
     wallet_entries: walletEntries,
     vouchers,
     ...historyOf({ list, shops, users, addresses, key, hoursBefore }),
+    audit_log: audited,
   }
 }
 
