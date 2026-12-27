@@ -1,0 +1,12 @@
+{
+  "rule": "A code's first and last day are days the calendar has: 30 February is refused by its field, never read as 2 March (plan PR 21, part two; review of pull request #28, Low 4; decision B140)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/vouchers.test.ts",
+    "-t",
+    "is refused by its field"
+  ]
+}

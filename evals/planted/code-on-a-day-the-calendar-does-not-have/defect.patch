@@ -1,0 +1,13 @@
+diff --git a/src/domain/voucher.ts b/src/domain/voucher.ts
+index e4326c9..b0ec4b2 100644
+--- a/src/domain/voucher.ts
++++ b/src/domain/voucher.ts
+@@ -50,7 +50,7 @@ const [soonest, latest] = [Date.UTC(1999, 11, 31), Date.UTC(2100, 0, 2)]
+ export function isADay(typed: unknown): typed is string {
+   if (typeof typed !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(typed) || typed < firstDay || typed > lastDay) return false
+   const read = new Date(`${typed}T00:00:00Z`)
+-  return !Number.isNaN(read.getTime()) && read.toISOString().slice(0, 10) === typed
++  return !Number.isNaN(read.getTime())
+ }
+ export type VoucherFault = 'kind' | 'value' | 'maxDiscountVnd' | 'minSpendVnd' | 'usageLimit' | 'dates'
+ 
