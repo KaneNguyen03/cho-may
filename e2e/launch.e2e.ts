@@ -32,6 +32,8 @@ test('search engines are let in: robots.txt and the sitemap name the public page
   expect(listed.filter((each) => !each.startsWith(`${siteAddress}/vi`) && !each.startsWith(`${siteAddress}/en`))).toEqual([])
   expect(listed.filter((each) => ofAVisitor.test(each) || each.includes('?'))).toEqual([])
   expect(listed).toContain(`${siteAddress}/en/p/${hat.slug}`)
+  const card = await request.get('/og-cho-may.png')
+  expect([card.status(), card.headers()['content-type']]).toEqual([200, 'image/png'])
 })
 
 for (const [path, title] of [
@@ -51,6 +53,8 @@ for (const [path, title] of [
     expect(await head(page, `link[rel=alternate][hreflang=${other.slice(1, 3)}]`, 'href')).toBe(`${siteAddress}${other}`)
     expect((await head(page, 'meta[name=description]', 'content'))?.length).toBeGreaterThan(40)
     expect(await head(page, 'meta[property="og:url"]', 'content')).toBe(`${siteAddress}${path}`)
+    expect(await head(page, 'meta[property="og:image"]', 'content')).toBe(`${siteAddress}/og-cho-may.png`)
+    expect(await head(page, 'meta[name="twitter:card"]', 'content')).toBe('summary_large_image')
     await expect(page.locator('meta[name=robots]')).toHaveCount(0)
   })
 
@@ -61,6 +65,17 @@ for (const path of ['/vi/cart', '/vi/checkout', '/vi/orders', '/vi/seller', '/vi
     expect(await head(page, 'meta[name=robots]', 'content')).toContain('noindex')
     await expect(page.locator('link[rel=canonical]')).toHaveCount(0)
   })
+
+test('no page asked for with a visitor\'s session, in any role, is marked for a shared cache', async ({ page }) => {
+  await add(page, hat.slug)
+  const pages = ['/vi', '/en', `/vi/p/${hat.slug}`, '/vi/c/thu-cong', '/vi/shop/may-tre-la', '/vi/search?q=non', '/vi/credits', '/vi/cart', '/vi/checkout', '/vi/orders', '/vi/sign-in']
+  const areas = ['/vi/seller', '/vi/seller/products', '/vi/seller/orders', '/vi/admin', '/vi/admin/users', '/vi/admin/moderation', '/vi/admin/orders', '/vi/admin/audit']
+  for (const path of [...pages, ...areas]) {
+    const answer = await page.request.get(path)
+    const cache = answer.headers()['cache-control'] ?? ''
+    expect([answer.status(), /private|no-store/.test(cache), /public|s-maxage/.test(cache)], `${path}: ${cache}`).toEqual([200, true, false])
+  }
+})
 
 test('the screens of the launch, each at this size', async ({ page }, { project }) => {
   test.setTimeout(240_000)

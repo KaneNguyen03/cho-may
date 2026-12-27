@@ -6,7 +6,7 @@ import robots from './app/robots'
 import { dictionary } from './i18n/dictionaries'
 import { locales } from './i18n/locales'
 import sitemap from './app/sitemap'
-import { builder, publicPage, repositoryAddress, siteAddress } from './site'
+import { builder, card, publicPage, repositoryAddress, siteAddress } from './site'
 
 vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 vi.mock('./server/data', () => ({
@@ -83,6 +83,14 @@ test.each([
   expect(said.alternates).toEqual({ canonical: `/${locale}${path}`, languages: { vi: `/vi${path}`, en: `/en${path}`, 'x-default': `/vi${path}` } })
   expect(said.openGraph).toMatchObject({ title: 'Tên · Chợ Mây', description: 'Lời', url: `/${locale}${path}`, siteName: 'Chợ Mây', locale: ogLocale, type: 'website' })
   expect(said.robots).toBeUndefined()
+  expect(said.openGraph?.images).toEqual([{ url: '/og-cho-may.png', width: 1200, height: 630, alt: dictionary(locale).meta.card }])
+})
+
+test('the card a shared link shows is a PNG of the size its pages say, kept with the site', () => {
+  const file = readFileSync(new URL(`../public${card.url}`, import.meta.url))
+  expect(file.subarray(1, 4).toString('latin1')).toBe('PNG')
+  expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([card.width, card.height])
+  expect(file.length).toBeLessThan(600_000)
 })
 
 test.each(locales)('the words of the /%s home page count the products on sale and the open shops as the template has them', (locale) => {

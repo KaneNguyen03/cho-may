@@ -6,7 +6,8 @@
       "description": "Chợ Mây là một bản demo sàn thương mại điện tử: 48 sản phẩm thủ công và đặc sản từ 6 gian hàng nhỏ khắp ba miền. Thử ngay vai người mua, người bán hoặc quản trị chỉ bằng một lần chạm, không cần đăng ký."
     },
     "category": "{name} trên Chợ Mây, từ những gian hàng nhỏ khắp ba miền.",
-    "credits": "Tác giả, giấy phép và nguồn của từng bức ảnh trên Chợ Mây."
+    "credits": "Tác giả, giấy phép và nguồn của từng bức ảnh trên Chợ Mây.",
+    "card": "Chữ Chợ Mây bên một sạp ớt đỏ và chanh xanh trong khung vòm."
   },
   "shell": {
     "skip": "Bỏ qua đến nội dung chính",
