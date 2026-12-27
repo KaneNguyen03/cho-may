@@ -7,9 +7,10 @@ import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
 import { readCatalog, readHome } from './catalog'
 import { placeOrder } from './checkout'
-import { addressKey, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
-import { cancelOrder, readOrders } from './orders'
+import { addressKey, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
+import { cancelOrder, longestReason, moveOrder, readOrders } from './orders'
 import { createProduct } from './products'
+import { longestReview, readReviews, writeReview } from './reviews'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
 import { library, longest, openShop, saveShop } from './shops'
@@ -22,10 +23,15 @@ const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown
   'catalog.readCatalog': readCatalog,
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
+  'reviews.readReviews': async (db, sandboxId) => {
+    await db.execute(sql`update products set slug = replace(slug, ${strangersMark}, '') where sandbox_id = ${sandboxId}`)
+    return (await readReviews(db, sandboxId, 'non-la-co-dan-tay')).reviews
+  },
 }
 const byTheActor = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and cart.test.ts from a second sandbox with a cart of its own'
 const bySeller = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and products.test.ts and shops.test.ts as a seller of a second sandbox with the same shop'
 const byUploader = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and src/server/media/upload.test.ts as a seller of a second sandbox'
+const bySellerOfOrders = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and orders.test.ts as the same seller of a second sandbox, whose orders have the same ids'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
@@ -40,15 +46,21 @@ const notTriedBecause = {
   'checkout.seenAs': 'it asks the database nothing',
   'index.databaseAnswers': 'it asks for no row',
   'index.ownCatalog': 'it hands the sandbox it is given to catalog.readCatalog, which is tried here',
+  'index.ownReviews': 'it hands the sandbox it is given to reviews.readReviews, which is tried here',
   'index.ownHome': 'it hands the sandbox it is given to catalog.readHome, which is tried here',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
   'index.templateHome': 'it reads the template only and takes no sandbox',
+  'index.templateReviews': 'it reads the template only and takes no sandbox',
+  'index.templateReviewsWith': 'it reads the template only and takes no sandbox',
   'limits.addressKey': 'it asks the database nothing',
   'limits.giveBack': 'it counts in rate_limits, which belongs to no sandbox',
   'limits.secretKey': 'it asks the database nothing',
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox',
   'orders.cancelOrder': ofCheckout,
+  'orders.moveOrder': bySellerOfOrders,
+  'orders.readShopOrder': bySellerOfOrders,
+  'orders.readShopOrders': bySellerOfOrders,
   'orders.readOrder': ofCheckout,
   'orders.readOrders': ofCheckout,
   'products.createProduct': bySeller,
@@ -57,11 +69,13 @@ const notTriedBecause = {
   'products.readProducts': bySeller,
   'products.saveProduct': bySeller,
   'products.showOrHide': bySeller,
+  'reviews.writeReview': 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and reviews.test.ts as the same buyer of a second sandbox, where the line has the same id',
   'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
   'sandbox.removeExpired': 'it takes no sandbox, and its own tests hold what it may remove',
   'sandbox.stillOpen': 'it builds the condition the reads carry and asks nothing itself',
   'sandbox.unlessRefused': 'it runs the work it is given in one transaction and asks nothing itself',
+  'sandbox.writtenHere': 'it builds a condition that names the template\'s ids and asks nothing itself',
   'shops.fieldsOf': 'it asks the database nothing',
   'shops.line': 'it asks the database nothing',
   'shops.openShop': bySeller,
@@ -105,8 +119,8 @@ const outsideTheDataLayer = {
 const strings = (answer: unknown): string[] =>
   typeof answer === 'string' ? [answer] : answer !== null && typeof answer === 'object' ? Object.values(answer).flatMap(strings) : []
 const dataLayer = new URL('.', import.meta.url)
-const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5 }
-const seeded = { ...copied, sessions: 0, cart_items: 0, checkouts: 0, orders: 0, order_items: 0, order_events: 0, voucher_redemptions: 0, uploads: 0 }
+const copied = { users: 8, shops: 6, categories: 8, products: 48, product_images: 48, addresses: 2, wallet_entries: 2, vouchers: 5, checkouts: 29, orders: 29, order_items: 49, order_events: 105, reviews: 43 }
+const seeded = { ...copied, sessions: 0, cart_items: 0, voucher_redemptions: 0, uploads: 0 }
 const thisHour = () => Math.floor(Date.now() / 3_600_000) * 3_600_000 + 1_000
 
 test('every function of every file in the data layer is tried from another sandbox, or named with the reason it is not', { timeout: 60_000 }, async () => {
@@ -169,7 +183,7 @@ describe.skipIf(noDatabase)('sandboxes, in a database that holds the template', 
     expect(await counts(templateId)).toEqual(seeded)
     for (const table of Object.keys(copied)) {
       const of = (sandboxId: string) =>
-        rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' - 'starts_at' - 'ends_at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
+        rows(sql`select to_jsonb(each) - 'sandbox_id' - 'created_at' - 'starts_at' - 'ends_at' - 'at' as kept from ${sql.identifier(table)} each where sandbox_id = ${sandboxId} order by id`)
       expect(await of(made.id), table).toEqual(await of(templateId))
     }
     const moved = await rows<{ seconds: string; newest: string }>(sql`
@@ -407,7 +421,9 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
         select 1 + (select count(*) from users where sandbox_id = s.id) + (select count(*) from shops where sandbox_id = s.id)
           + (select count(*) from categories where sandbox_id = s.id) + (select count(*) from products where sandbox_id = s.id)
           + (select count(*) from product_images where sandbox_id = s.id) + (select count(*) from addresses where sandbox_id = s.id)
-          + (select count(*) from wallet_entries where sandbox_id = s.id) + (select count(*) from vouchers where sandbox_id = s.id) as rows
+          + (select count(*) from wallet_entries where sandbox_id = s.id) + (select count(*) from vouchers where sandbox_id = s.id)
+          + (select count(*) from checkouts where sandbox_id = s.id) + (select count(*) from orders where sandbox_id = s.id) + (select count(*) from order_items where sandbox_id = s.id)
+          + (select count(*) from order_events where sandbox_id = s.id) + (select count(*) from reviews where sandbox_id = s.id) as rows
         from sandboxes s where not is_template limit 1`)
       await database.db.execute(sql`update sandboxes set expires_at = now() - interval '1 second' where not is_template`)
       const started = performance.now()
@@ -462,24 +478,36 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
       for (const { id } of asking.rows)
         expect(await openShop({ sandboxId: buyer.sandboxId, userId: id, role: 'buyer', shopId: null }, { name: threeBytesEach(longest.shopName), description: threeBytesEach(longest.shopDescription), province: 'TP. Hồ Chí Minh', picture: 'non-la' }, database.db)).toHaveProperty('shop')
       const selling = await bytes()
+      const [{ whole }] = (await database.db.execute(sql`update products set stock = 9999 where ${mine} and status = 'active' returning (select count(*)::int * 9999 from products where ${mine} and status = 'active') as whole`)).rows
+      let rated = 0
       for (let placed = 1; placed <= checkoutsPerSandbox; placed++) {
         await database.db.execute(sql`delete from rate_limits`)
         await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine} and status = 'active'`)
         expect(await placeOrder(buyer, { key: randomUUID(), payment: 'wallet', address, code: placed === 1 ? 'TET7' : undefined }, database.db)).toHaveProperty('checkout')
-        for (const { id, status } of (await readOrders(buyer, {}, database.db)).orders) if (status === 'pending') expect(await cancelOrder(buyer, { id }, database.db)).toEqual({ cancelled: id })
+        for (const { id, status, shop, items } of (await readOrders(buyer, {}, database.db)).orders) {
+          if (status !== 'pending') continue
+          if (shop !== 'may-tre-la') expect(await cancelOrder(buyer, { id }, database.db)).toEqual({ cancelled: id })
+          else if (rated >= reviewsPerSandbox) expect(await moveOrder(seller, { id, to: 'cancelled', reason: threeBytesEach(longestReason) }, database.db)).toEqual({ moved: 'cancelled' })
+          else {
+            for (const to of ['confirmed', 'shipping', 'delivered']) expect(await moveOrder(seller, { id, to }, database.db)).toEqual({ moved: to })
+            for (const item of items.slice(0, reviewsPerSandbox - rated)) expect(await writeReview(buyer, { item: item.id, rating: 5, body: threeBytesEach(longestReview) }, database.db), String(++rated)).toHaveProperty('product')
+          }
+        }
       }
       await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine} and status = 'active'`)
       expect(await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address }, database.db)).toEqual({ refused: 'spent' })
       const { rows: held } = await one(sql`
         select (select count(*) from checkouts where ${mine}) + (select count(*) from orders where ${mine}) + (select count(*) from order_items where ${mine})
-          + (select count(*) from order_events where ${mine}) + (select count(*) from wallet_entries where ${mine}) + (select count(*) from voucher_redemptions where ${mine}) as rows`)
-      const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - (select sum(stock)::int from products where sandbox_id = ${templateId}) as left from products where ${mine} and status = 'active'`)]
+          + (select count(*) from order_events where ${mine}) + (select count(*) from wallet_entries where ${mine}) + (select count(*) from voucher_redemptions where ${mine}) + (select count(*) from reviews where ${mine})
+          - ${copied.checkouts + copied.orders + copied.order_items + copied.order_events + copied.reviews}::int as rows`)
+      const [{ kept, units }] = (await database.db.execute(sql`select coalesce(sum(o.total_vnd), 0)::int as kept, (select coalesce(sum(i.quantity), 0)::int from order_items i join orders d on d.sandbox_id = i.sandbox_id and d.id = i.order_id join checkouts paid on paid.sandbox_id = d.sandbox_id and paid.id = d.checkout_id where i.sandbox_id = ${buyer.sandboxId} and d.status = 'delivered' and paid.payment_method = 'wallet') as units from orders o join checkouts c on c.sandbox_id = o.sandbox_id and c.id = o.checkout_id where o.sandbox_id = ${buyer.sandboxId} and o.status = 'delivered' and c.payment_method = 'wallet'`)).rows
+      const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - ${whole}::int as left from products where ${mine} and status = 'active'`)]
       const { rows: sold } = await one(sql`select (select count(*) from products where ${mine}) + (select count(*) from product_images where ${mine}) + (select count(*) from shops where ${mine}) - ${copied.products + copied.product_images + copied.shops}::int as rows`)
-      const measured = { checkouts: checkoutsPerSandbox, rowsOfOrders: Number(held), rowsASellerAdds: Number(sold), bytesOfANewSandbox: fresh - empty, bytesASellerAdds: selling - fresh, bytesOfItsOrders: (await bytes()) - selling }
+      const measured = { checkouts: checkoutsPerSandbox, ratings: rated, rowsOfOrders: Number(held), rowsASellerAdds: Number(sold), bytesOfANewSandbox: fresh - empty, bytesASellerAdds: selling - fresh, bytesOfItsOrders: (await bytes()) - selling }
       const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesASellerAdds + measured.bytesOfItsOrders) * sandboxesAlive) / 1024 / 1024)
       console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, megabytesAt400 })}`)
-      expect([wallet, stock]).toEqual([2_000_000_000, 0])
-      expect(megabytesAt400).toBeLessThan(512)
+      expect([wallet, stock, rated, units]).toEqual([2_000_000_000 - Number(kept), -Number(units), reviewsPerSandbox, 36])
+      expect(megabytesAt400, 'a quarter of the 512 MB stays free').toBeLessThan(384)
     } finally {
       vi.unstubAllEnvs()
       await database.close()

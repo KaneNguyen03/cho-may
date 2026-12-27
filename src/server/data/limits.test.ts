@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { addressKey, checkoutsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
+import { addressKey, checkoutsPerSandbox, reviewsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
 import { searchWithinLimit } from './search'
 
 const secret = 'a-secret-for-tests-only-0123456789'
@@ -32,11 +32,12 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     media: { max: 60, seconds: 3_600 },
     mediaOverall: { max: 300, seconds: 86_400 },
   })
-  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
+  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, reviewsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
-    checkoutsPerSandbox: 20,
+    checkoutsPerSandbox: 6,
+    reviewsPerSandbox: 30,
     uploadsPerSandbox: 6,
     shopsPerSandbox: 12,
     productsPerShop: 20,
@@ -129,7 +130,7 @@ describe.skipIf(noDatabase)('the counters, in a database', { timeout: 60_000 }, 
   })
 
   test('a search in a sandbox is refused after sixty in a minute from one address, and the address is not stored', async () => {
-    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 45 then 61 - extract(second from now()) else 0 end)`)
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 40 then 60.25 - extract(second from now()) else 0 end)`)
     const first = Array.from({ length: limits.search.max }, () => searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7'))
     expect(new Set((await Promise.all(first)).map((slugs) => slugs?.join()))).toEqual(new Set(['non-la-co-dan-tay']))
     expect(await searchWithinLimit(database.db, templateId, 'non la', '203.0.113.7')).toBeNull()

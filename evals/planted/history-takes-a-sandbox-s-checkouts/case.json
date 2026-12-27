@@ -1,0 +1,12 @@
+{
+  "rule": "The history a sandbox starts with takes none of the checkouts it may place in its life (plan PR 19; decision B107)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/orders.test.ts",
+    "-t",
+    "takes none of the checkouts"
+  ]
+}

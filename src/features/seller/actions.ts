@@ -4,6 +4,7 @@ import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { defaultLocale, isLocale } from '../../i18n/locales'
 import { getActor, orResting } from '../../server/auth/actor'
+import { longestReason, moveOrder, type MoveAnswer } from '../../server/data/orders'
 import { createProduct, deleteProduct, saveProduct, showOrHide, type ProductAnswer } from '../../server/data/products'
 import { openShop, saveShop, type ShopAnswer } from '../../server/data/shops'
 
@@ -70,4 +71,15 @@ export async function changeProduct(_: SellerState, form: FormData): Promise<Sel
   if (answer.refused) return { refused: answer.refused === 'invalid' ? 'unavailable' : answer.refused }
   if (what === 'delete') return { done: answer.hidden ? 'hidden' : 'deleted' }
   return { done: what === 'show' ? 'shown' : 'hid' }
+}
+
+export async function sendMove(_: SellerState, form: FormData): Promise<SellerState> {
+  if (!(form instanceof FormData)) return { refused: 'unavailable' }
+  const [id, to] = [typedIn(form, 'id', 40), typedIn(form, 'to', 12)]
+  const typed = { reason: typedIn(form, 'reason', longestReason * 8) }
+  const answer: Omit<MoveAnswer, 'refused'> & { refused?: string } = await orResting<MoveAnswer>(async () => moveOrder(await getActor(), { id, to, ...(to === 'cancelled' && typed) }))
+  if (answer.refused === 'resting') return { refused: 'unsure', typed }
+  if (answer.refused !== 'invalid') refresh()
+  if (answer.refused) return { refused: answer.refused === 'invalid' ? (answer.fields?.includes('reason') ? 'reason' : 'unavailable') : answer.refused, typed }
+  return { done: answer.moved }
 }

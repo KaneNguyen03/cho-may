@@ -13,7 +13,7 @@ import { written } from '../checkout/Bill'
 import { photo } from '../home/photos'
 import { sendShop } from './actions'
 import { heading, notSelling, SellerFrame } from './Frame'
-import { myProducts, pictures } from './mine'
+import { myProducts, myShopOrders, pictures } from './mine'
 import { ShopForm } from './ShopForm'
 
 export const shopTone: Record<ShopStatus, OrderState> = { pending: 'pending', active: 'delivered', rejected: 'cancelled', suspended: 'cancelled' }
@@ -49,8 +49,23 @@ function ShopCard({ locale, shop }: { locale: Locale; shop: { slug: string; name
   )
 }
 
+function Figures({ figures }: { figures: { label: string; held: number; href: string }[] }) {
+  return (
+    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+      {figures.map((figure) => (
+        <li key={figure.label}>
+          <Link href={figure.href} className="tap block border-t border-line pt-2 hover:text-pine">
+            <span className="block font-serif text-3xl/display font-semibold">{figure.held}</span>
+            <span className="text-sm text-muted">{figure.label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 async function Overview({ locale }: { locale: Locale }) {
-  const { seller: text } = dictionary(locale)
+  const { seller: text, orders: words } = dictionary(locale)
   const allowed = await notSelling(locale, true)
   if ('instead' in allowed) return allowed.instead
   const { role, shop, counts, soldOut } = allowed.mine
@@ -78,6 +93,8 @@ async function Overview({ locale }: { locale: Locale }) {
     )
   const mine = await myProducts()
   const newest = 'products' in mine ? mine.products.slice(0, 4) : []
+  const placed = await myShopOrders()
+  const sold = 'counts' in placed && placed.held > 0 ? (['pending', 'confirmed', 'shipping', 'delivered'] as const).map((state) => ({ label: words.status[state], held: placed.counts[state] ?? 0, href: at(`/orders?status=${state}`) })) : []
   const dong = written(locale)
   const figures = [
     { label: text.status.active, held: counts.active ?? 0, href: at('/products?status=active') },
@@ -108,17 +125,16 @@ async function Overview({ locale }: { locale: Locale }) {
         <h2 id="so-lieu" className={heading}>
           {text.figures}
         </h2>
-        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
-          {figures.map((figure) => (
-            <li key={figure.label}>
-              <Link href={figure.href} className="tap block border-t border-line pt-2 hover:text-pine">
-                <span className="block font-serif text-3xl/display font-semibold">{figure.held}</span>
-                <span className="text-sm text-muted">{figure.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Figures figures={figures} />
       </section>
+      {sold.length > 0 && (
+        <section aria-labelledby="don-hang" className="mt-10">
+          <h2 id="don-hang" className={heading}>
+            {text.orderFigures}
+          </h2>
+          <Figures figures={sold} />
+        </section>
+      )}
       {newest.length > 0 && (
         <section aria-labelledby="moi-nhat" className="mt-10">
           <h2 id="moi-nhat" className={heading}>

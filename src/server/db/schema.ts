@@ -26,6 +26,7 @@ export const paymentMethod = pgEnum('payment_method', ['cod', 'wallet'])
 export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'refunded'])
 export const walletReason = pgEnum('wallet_reason', ['seed', 'payment', 'refund'])
 export const voucherKind = pgEnum('voucher_kind', ['percent', 'fixed'])
+export const reviewStatus = pgEnum('review_status', ['visible', 'hidden'])
 
 const moment = (name: string) => timestamp(name, { withTimezone: true })
 const createdAt = () => moment('created_at').notNull().defaultNow()
@@ -376,6 +377,7 @@ export const orders = pgTable(
     }).onDelete('restrict'),
     check('orders_total_adds_up', totalAddsUp(table)),
     check('orders_parts_in_range', partsInRange(table)),
+    check('orders_cancel_reason_within_its_bound', sql`char_length(${table.cancelReason}) <= 200`),
   ],
 )
 
@@ -484,5 +486,36 @@ export const voucherRedemptions = pgTable(
       columns: [table.sandboxId, table.checkoutId],
       foreignColumns: [checkouts.sandboxId, checkouts.id],
     }).onDelete('cascade'),
+  ],
+)
+
+export const reviews = pgTable(
+  'reviews',
+  {
+    ...inSandbox(),
+    orderItemId: uuid('order_item_id').notNull(),
+    productId: uuid('product_id').notNull(),
+    authorId: uuid('author_id').notNull(),
+    rating: integer('rating').notNull(),
+    body: text('body').notNull().default(''),
+    status: reviewStatus('status').notNull().default('visible'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sandboxId, table.id] }),
+    unique('reviews_one_for_an_order_item').on(table.sandboxId, table.orderItemId),
+    foreignKey({
+      name: 'reviews_order_item',
+      columns: [table.sandboxId, table.orderItemId],
+      foreignColumns: [orderItems.sandboxId, orderItems.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'reviews_product',
+      columns: [table.sandboxId, table.productId],
+      foreignColumns: [products.sandboxId, products.id],
+    }).onDelete('restrict'),
+    ofUser('reviews_author', table, table.authorId).onDelete('restrict'),
+    check('reviews_rating_one_to_five', sql`${table.rating} between 1 and 5`),
+    check('reviews_body_within_its_bound', sql`char_length(${table.body}) <= 500`),
   ],
 )

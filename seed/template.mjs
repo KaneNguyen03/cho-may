@@ -1,4 +1,5 @@
 import { fold } from '../src/domain/fold.mjs'
+import { historyOf } from './orders.mjs'
 import { products } from './products.mjs'
 
 export const templateId = '00000000-0000-4000-8000-000000000000'
@@ -178,6 +179,7 @@ export function templateOf(list = products) {
     addresses,
     wallet_entries: walletEntries,
     vouchers,
+    ...historyOf({ list, shops, users, addresses, key, hoursBefore }),
   }
 }
 

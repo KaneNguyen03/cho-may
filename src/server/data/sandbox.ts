@@ -1,14 +1,15 @@
 import { and, eq, getTableColumns, gt, lt, lte, not, sql } from 'drizzle-orm'
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
+import { templateId } from '../../../seed/template.mjs'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { addresses, categories, productImages, products, rateLimits, sandboxes, shops, users, vouchers, walletEntries } from '../db/schema'
+import { addresses, categories, checkouts, orderEvents, orderItems, orders, productImages, products, rateLimits, reviews, sandboxes, shops, users, vouchers, walletEntries } from '../db/schema'
 import { addressKey, longestWindowSeconds, sandboxHours, sandboxesAlive, sandboxesAlivePerAddress, withinLimit } from './limits'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
-const copied = [users, shops, categories, products, productImages, addresses, walletEntries, vouchers]
+const copied = [users, shops, categories, products, productImages, addresses, walletEntries, vouchers, checkouts, orders, orderItems, orderEvents, reviews]
 const moments = (table: (typeof copied)[number]) =>
   Object.values(getTableColumns(table)).filter((column) => column.columnType === 'PgTimestamp')
 
@@ -16,6 +17,12 @@ export const stillOpen = (sandboxId: string) => sql`exists (
   select 1 from ${sandboxes}
   where ${sandboxes.id} = ${sandboxId} and (${sandboxes.isTemplate} or ${sandboxes.expiresAt} > now())
 )`
+
+/**
+ * Holds for a row a sandbox wrote itself. A row it was handed at its making carries the id it has in the template, so the history every sandbox starts with
+ * takes none of the places a bound counts.
+ */
+export const writtenHere = (table: typeof checkouts | typeof reviews) => sql`${table.id} not in (select seeded.id from ${table} seeded where seeded.sandbox_id = ${templateId})`
 
 export async function removeExpired(db: Database = getDb()) {
   const expired = and(not(sandboxes.isTemplate), lte(sandboxes.expiresAt, sql`now()`))

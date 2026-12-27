@@ -1,0 +1,13 @@
+diff --git a/src/server/data/orders.ts b/src/server/data/orders.ts
+index ceb85ff..247105d 100644
+--- a/src/server/data/orders.ts
++++ b/src/server/data/orders.ts
+@@ -244,7 +244,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
+     const [placed] = await asItStands()
+     if (!placed) throw new Refusal('missing')
+     const [buyer] = to === 'cancelled' ? await tx.select({ walletVnd: users.walletVnd }).from(users).where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, placed.buyerId))).for('no key update') : []
+-    const [order] = await asItStands().for('no key update', { of: orders })
++    const [order] = await asItStands()
+     if (!order) throw new Refusal('missing')
+     if (!canTransition(order.status, to, 'seller')) throw new Refusal('state')
+     const by = { actorId: actor.userId, actorRole: 'seller' as const }

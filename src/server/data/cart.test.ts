@@ -178,8 +178,8 @@ describe.skipIf(noDatabase)('the cart, in a database that holds the template', {
   })
 
   test('the 121st change of a minute in one sandbox is refused, and another sandbox still fills its cart', async () => {
-    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 50 then 61 - extract(second from now()) else 0 end)`)
     const [buyer, elsewhere] = [await enter(), await enter()]
+    await database.db.execute(sql`select pg_sleep(case when extract(second from now()) > 40 then 60.25 - extract(second from now()) else 0 end)`)
     await add(buyer, hat)
     await database.db.execute(sql`update rate_limits set count = ${limits.cart.max} where key = ${`cart:${buyer.sandboxId}`}`)
     expect([await add(buyer, tea), await set(buyer, hat, 2), await remove(buyer, hat)]).toEqual(Array(3).fill({ refused: 'limit' }))

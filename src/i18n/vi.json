@@ -97,7 +97,13 @@
     "soldOut": "Tạm hết hàng",
     "description": "Mô tả",
     "visitShop": "Xem gian hàng",
-    "related": "Cùng danh mục"
+    "related": "Cùng danh mục",
+    "reviews": "Đánh giá",
+    "rated": "{count} đánh giá",
+    "ratedOne": "{count} đánh giá",
+    "outOfFive": "trên 5",
+    "noReviews": "Chưa có đánh giá nào. Người mua đánh giá được sau khi đơn hàng đã giao.",
+    "reviewPages": "Các trang đánh giá"
   },
   "notFound": {
     "title": "Không tìm thấy trang này",
@@ -233,7 +239,7 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 20 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 6 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa."
     },
     "doneKicker": "Hoàn tất",
@@ -366,7 +372,32 @@
       "missing": "Không tìm thấy đơn hàng này.",
       "limit": "Bạn đã hủy quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã hủy được hay chưa. Hãy tải lại trang để xem trạng thái của đơn."
-    }
+    },
+    "reason": "Lý do người bán đưa ra: {reason}",
+    "ratings": "Đánh giá của bạn",
+    "ratingsNote": "Đơn đã giao. Mỗi món đánh giá được một lần, và đánh giá hiện ở trang sản phẩm.",
+    "rate": "Viết đánh giá",
+    "rateNamed": "cho {name}",
+    "rateTitle": "Đánh giá món này",
+    "stars": "Số sao",
+    "starsOf": "{count} sao",
+    "starsOne": "{count} sao",
+    "words": "Nhận xét (không bắt buộc)",
+    "wordsHint": "Tối đa 500 ký tự. Nhận xét hiện dưới dạng chữ thường, không có liên kết hay định dạng.",
+    "send": "Gửi đánh giá",
+    "sending": "Đang gửi đánh giá…",
+    "rated": "Bạn đã chấm {rating} trên 5 sao",
+    "rateSaid": {
+      "invalid": "Hãy chọn số sao từ 1 đến 5, và viết nhận xét không quá 500 ký tự.",
+      "missing": "Không tìm thấy món này trong đơn hàng của bạn.",
+      "early": "Đơn chưa giao xong nên chưa đánh giá được.",
+      "reviewed": "Món này bạn đã đánh giá rồi.",
+      "own": "Đây là sản phẩm của gian hàng bạn, nên bạn không tự đánh giá được.",
+      "full": "Phiên chợ này đã viết đủ số đánh giá, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "limit": "Phiên chợ này đã gửi quá nhiều đánh giá trong giờ này. Mời bạn thử lại sau.",
+      "unsure": "Chưa nhận được trả lời, nên chưa biết đánh giá đã được lưu hay chưa. Hãy tải lại trang để xem."
+    },
+    "paidOnDelivery": "Đã trả {amount} bằng tiền mặt khi nhận hàng."
   },
   "seller": {
     "title": "Khu người bán",
@@ -539,6 +570,71 @@
       "ordered": "Sản phẩm đã có đơn hàng và đang chờ duyệt, nên chưa xóa được.",
       "unavailable": "Chưa làm được việc này. Mời bạn thử lại.",
       "unsure": "Chưa nhận được trả lời, nên chưa biết thay đổi đã được lưu hay chưa. Hãy tải lại trang để xem."
+    },
+    "orders": "Đơn hàng",
+    "ordersTitle": "Đơn hàng của gian hàng",
+    "orderTabs": "Lọc đơn theo trạng thái",
+    "orderColumns": {
+      "order": "Đơn hàng",
+      "status": "Trạng thái",
+      "total": "Tổng đơn",
+      "placed": "Đặt lúc",
+      "actions": "Thao tác"
+    },
+    "sentTo": "Người nhận: {recipient} · {province}",
+    "viewOrder": "Xem đơn",
+    "viewOrderOf": "của {recipient}, đặt lúc {at}",
+    "ordersEmptyTitle": "Gian hàng chưa có đơn nào",
+    "ordersEmptyNote": "Khi người mua đặt hàng ở gian hàng của bạn, đơn sẽ hiện ở đây.",
+    "ordersNoneTitle": "Không có đơn nào ở trạng thái này",
+    "ordersNoneNote": "Chọn “Tất cả” để xem mọi đơn của gian hàng.",
+    "orderOf": "Đơn của {recipient}",
+    "orderMissingTitle": "Không tìm thấy đơn hàng này",
+    "orderMissingNote": "Đơn này không có trong gian hàng của bạn. Có thể địa chỉ bị gõ sai, hoặc bản demo đã được làm lại từ đầu.",
+    "backToOrders": "Về danh sách đơn hàng",
+    "whatNext": "Việc cần làm",
+    "collect": "Thu {amount} tiền mặt khi giao hàng.",
+    "collected": "Đã thu {amount} tiền mặt khi giao hàng.",
+    "paidByWallet": "Người mua đã trả {amount} bằng ví demo.",
+    "refundedToBuyer": "Đã hoàn {amount} vào ví demo của người mua.",
+    "nothingToCollect": "Đơn đã hủy nên không thu tiền.",
+    "next": {
+      "confirmed": "Xác nhận đơn",
+      "shipping": "Đánh dấu đã gửi hàng",
+      "delivered": "Đánh dấu đã giao"
+    },
+    "nextNote": {
+      "pending": "Xác nhận để người mua biết bạn đã nhận đơn và đang chuẩn bị hàng.",
+      "confirmed": "Bấm khi bạn đã giao gói hàng cho bên vận chuyển. Từ lúc đó người mua không tự hủy đơn được nữa.",
+      "shipping": "Bấm khi người mua đã nhận hàng. Đơn trả tiền mặt được tính là đã thanh toán.",
+      "delivered": "Đơn đã giao xong. Người mua có thể đánh giá từng món.",
+      "cancelled": "Đơn đã hủy. Hàng đã trở lại kho."
+    },
+    "cancelOrder": "Hủy đơn này",
+    "cancelOrderTitle": "Hủy đơn của {recipient}?",
+    "cancelOrderNote": "Hàng trở lại kho, và tiền người mua đã trả bằng ví demo được hoàn ngay. Người mua sẽ đọc được lý do bạn viết.",
+    "cancelReason": "Lý do hủy",
+    "cancelReasonHint": "Tối đa 200 ký tự, hiện cho người mua dưới dạng chữ thường.",
+    "cancelConfirm": "Hủy đơn",
+    "cancelKeep": "Giữ đơn",
+    "moving": "Đang cập nhật đơn…",
+    "moved": {
+      "confirmed": "Đã xác nhận đơn.",
+      "shipping": "Đã đánh dấu đơn đang giao.",
+      "delivered": "Đã đánh dấu đơn đã giao.",
+      "cancelled": "Đã hủy đơn. Hàng đã trở lại kho."
+    },
+    "orderRefused": {
+      "state": "Đơn này vừa đổi trạng thái nên thao tác không còn làm được. Trang đang hiện trạng thái mới nhất của đơn.",
+      "missing": "Không tìm thấy đơn hàng này trong gian hàng của bạn.",
+      "reason": "Hãy viết lý do hủy, tối đa 200 ký tự."
+    },
+    "reasonGiven": "Lý do hủy: {reason}",
+    "orderFigures": "Đơn hàng theo trạng thái",
+    "cancelledBy": {
+      "buyer": "Người mua đã hủy đơn này.",
+      "seller": "Gian hàng đã hủy đơn này.",
+      "admin": "Quản trị đã hủy đơn này."
     }
   }
 }

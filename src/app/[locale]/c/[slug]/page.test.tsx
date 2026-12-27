@@ -14,11 +14,19 @@ vi.mock('../../../../server/data', async () => {
   const templateCatalog = async () => catalog
   const templateCatalogWith = async (kind: 'categories' | 'shops' | 'products', slug: string) =>
     catalog[kind].some((row) => row.slug === slug) ? catalog : undefined
-  return { templateCatalog, templateCatalogWith }
+  const templateReviewsWith = async (slug: string) => (catalog.products.some((row) => row.slug === slug) ? { count: 1, sum: 5, page: 1, pages: 1, reviews: [{ author: 'Của trang dựng sẵn', rating: 5, body: '' }] } : undefined)
+  return { templateCatalog, templateCatalogWith, templateReviewsWith }
 })
 const mine = vi.hoisted(() => ({ catalog: undefined as Catalog | undefined, lines: [] as { slug: string; quantity: number }[] }))
 vi.mock('../../../../features/catalog/mine', () => ({ myCatalog: async () => mine.catalog }))
 vi.mock('../../../../features/cart/mine', () => ({ myCart: async () => ({ lines: mine.lines }) }))
+const ratings = vi.hoisted(() => ({ asked: [] as unknown[][] }))
+vi.mock('../../../../features/product/mine', () => ({
+  ratingsOf: async (...asked: unknown[]) => {
+    ratings.asked.push(asked)
+    return { count: 1, sum: 4, page: 1, pages: 1, reviews: [{ author: asked[2] ? 'Của phiên chợ này' : 'Của chợ mẫu', rating: 4, body: 'Tốt.' }] }
+  },
+}))
 vi.mock('../../../../server/auth/actor', () => ({ getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
 vi.mock('next/form', () => ({ default: (props: ComponentProps<'form'>) => <form {...props} /> }))
 
@@ -30,7 +38,10 @@ const at = (locale: string, slug: string, search: Record<string, string | string
   searchParams: Promise.resolve(search),
 })
 
-beforeEach(() => void Object.assign(mine, { catalog: undefined, lines: [] }))
+beforeEach(() => {
+  Object.assign(mine, { catalog: undefined, lines: [] })
+  ratings.asked.length = 0
+})
 
 async function written(page: Promise<ReactNode>) {
   const stream = await renderToReadableStream(await page, { progressiveChunkSize: 1_000_000 })
@@ -187,4 +198,19 @@ test('until the visitor\'s own page arrives the template\'s stands in for it, ma
   expect(await written(ProductPage(at('vi', cup.slug)))).not.toContain('data-standing-in')
   const whole = renderToString(await ProductPage(at('vi', cup.slug)))
   expect([whole.split('value="add"').length - 1, whole.includes('aria-busy="true"')], 'the stand-in holds one buy form and nothing that is read later').toEqual([1, false])
+})
+
+test('a product page shows the ratings of the visitor\'s own sandbox when they have one and the template\'s when they have none, asked for by the product the catalogue lists and by what the address says of the page; an address that names no product asks for none', async () => {
+  const hat = 'non-la-co-dan-tay'
+  const anonymous = await written(ProductPage(at('vi', hat, { reviews: '3' })))
+  expect([anonymous.includes('Của chợ mẫu'), anonymous.includes('Của phiên chợ này')]).toEqual([true, false])
+  expect(ratings.asked).toContainEqual([hat, '3', false])
+  mine.catalog = seededCatalog
+  const theirs = await written(ProductPage(at('vi', hat, { reviews: ['2', '9'] })))
+  expect([theirs.includes('Của phiên chợ này'), theirs.includes('Của chợ mẫu'), theirs.includes('Của trang dựng sẵn')]).toEqual([true, false, false])
+  expect(renderToString(await ProductPage(at('vi', hat, { reviews: '2' })))).toContain('Của trang dựng sẵn')
+  expect(ratings.asked).toContainEqual([hat, ['2', '9'], true])
+  ratings.asked.length = 0
+  for (const slug of nonsense) await written(ProductPage(at('vi', slug, { reviews: '2' })))
+  expect(ratings.asked).toEqual([])
 })

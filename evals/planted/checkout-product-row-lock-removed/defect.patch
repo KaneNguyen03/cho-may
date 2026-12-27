@@ -1,10 +1,10 @@
 diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
-index 4d01a5b..f2f92b3 100644
+index cdd5b57..51fae76 100644
 --- a/src/server/data/checkout.ts
 +++ b/src/server/data/checkout.ts
 @@ -187,7 +187,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
      if (first) return first
-     const placedHere = () => tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))
+     const placedHere = () => tx.$count(checkouts, and(eq(checkouts.sandboxId, actor.sandboxId), writtenHere(checkouts)))
      if ((await placedHere()) >= checkoutsPerSandbox) throw new Refusal('spent')
 -    const lines = await cartOf(tx, actor).for('no key update', { of: products })
 +    const lines = await cartOf(tx, actor)

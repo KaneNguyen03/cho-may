@@ -87,3 +87,34 @@ test('the page has one main landmark, headings in order, and the tap target on e
   expect(levels).toEqual([1, 2, 2, 2])
   expect([...page.querySelectorAll('a[href]')].filter((link) => !link.classList.contains('tap'))).toEqual([])
 })
+
+test('the ratings of a product are shown as plain text under its description: the average and the count come from the ratings themselves, hostile words stay words, and a second page is linked', () => {
+  const product = find('non-la-co-dan-tay')
+  const hostile = '<img src=x onerror=alert(1)> <a href="https://example.com">bấm</a> ' + 'ầ'.repeat(300)
+  const rated = { count: 7, sum: 30, page: 1, pages: 2, reviews: [{ author: '<b>Người mua</b>', rating: 2, body: hostile }, { author: 'Người mua thử', rating: 5, body: '' }] }
+  const page = render(<ProductView catalog={seededCatalog} product={product} locale="vi" rated={rated} />).container
+  const said = within(screen.getByRole('region', { name: 'Đánh giá' }))
+  expect(plain(said.getByText('4,3').parentElement)).toContain('4,3 trên 5')
+  expect(said.getByText('7 đánh giá')).toBeTruthy()
+  expect(said.getAllByRole('listitem').map((item) => item.querySelector('p')?.textContent)).toEqual(['<b>Người mua</b>', 'Người mua thử'])
+  expect(said.getByText(hostile)).toBeTruthy()
+  expect([page.querySelectorAll('#danh-gia img, #danh-gia b, #danh-gia a[href^="http"]').length, said.getAllByRole('listitem')[1].querySelectorAll('p').length]).toEqual([0, 1])
+  expect(said.getAllByRole('img').map((stars) => stars.getAttribute('aria-label'))).toEqual(['4,3 trên 5 sao', '2 trên 5 sao', '5 trên 5 sao'])
+  expect(within(page.querySelector('h1')!.parentElement!).getByRole('img', { name: '4,3 trên 5 sao' })).toBeTruthy()
+  const pages = within(said.getByRole('navigation', { name: 'Các trang đánh giá' }))
+  expect([pages.getByText('Trang 1 / 2').textContent, hrefs(said.getByRole('navigation', { name: 'Các trang đánh giá' }))]).toEqual(['Trang 1 / 2', ['/vi/p/non-la-co-dan-tay?reviews=2#danh-gia']])
+})
+
+test('a product nobody rated says so, shows no stars beside its name whatever its columns say, and one rating is counted as one in English', () => {
+  const product = find('non-la-co-dan-tay')
+  const none = { count: 0, sum: 0, page: 1, pages: 1, reviews: [] }
+  const page = render(<ProductView catalog={seededCatalog} product={product} locale="vi" rated={none} />).container
+  expect(within(screen.getByRole('region', { name: 'Đánh giá' })).getByText(/^Chưa có đánh giá nào\./)).toBeTruthy()
+  expect(within(page.querySelector('h1')!.parentElement!).queryByRole('img', { name: /trên 5 sao/ })).toBeNull()
+  cleanup()
+  render(<ProductView catalog={seededCatalog} product={product} locale="en" rated={{ ...none, count: 1, sum: 4, reviews: [{ author: 'A', rating: 4, body: 'Good.' }] }} />)
+  expect(within(screen.getByRole('region', { name: 'Ratings' })).getByText('1 rating')).toBeTruthy()
+  cleanup()
+  show('non-la-co-dan-tay')
+  expect(screen.queryByRole('region', { name: 'Đánh giá' })).toBeNull()
+})

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { add, applyCode, asSeller, basket, cancelShown, choosePhotos, enter, expect, fillProduct, filter, hat, openOrder, placed, placeOrder, productRow, settled, test, toCheckout, toSeller } from './shop'
+import { add, applyCode, asSeller, basket, cancelShown, choosePhotos, enter, expect, fillProduct, filter, hat, hydrated, hydratedInTheShownPage, openOrder, placed, placeOrder, productRow, settled, test, toCheckout, toOrders, toSeller } from './shop'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -46,7 +46,7 @@ test('an axe scan of the checkout with a code applied and with one refused, the 
   await placeOrder(page).click()
   await placed(page)
   await page.getByRole('link', { name: 'Xem đơn hàng của bạn' }).click()
-  await expect(page.getByRole('link', { name: 'Tất cả (2)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Tất cả (9)' })).toBeVisible()
   expect(await serious(page), 'order list').toEqual([])
   await openOrder(page, 'Mây Tre Lá')
   expect(await serious(page), 'order').toEqual([])
@@ -97,4 +97,34 @@ test('an axe scan of the product form with the upload control waiting, after a r
   await file.setInputFiles('public/catalog/gio-may-800.webp')
   await expect(page.getByRole('status').filter({ hasText: 'Đã tải ảnh lên và thêm vào sản phẩm.' })).toBeVisible()
   expect(await serious(page), 'with a photograph uploaded').toEqual([])
+})
+
+test('an axe scan of the seller\'s orders with a badge of every state, an order with its actions, the reason dialog, the buyer\'s list, a delivered order, its rating form and a product page with ratings finds nothing serious', async ({ page }) => {
+  await asSeller(page, '/orders', 'Đơn hàng của gian hàng')
+  const badges = page.getByRole('table', { name: 'Đơn hàng của gian hàng' }).getByText(/^(Chờ xác nhận|Đã xác nhận|Đang giao|Đã giao|Đã hủy)$/)
+  expect(new Set(await badges.allTextContents())).toEqual(new Set(['Chờ xác nhận', 'Đã xác nhận', 'Đang giao', 'Đã giao', 'Đã hủy']))
+  expect(await serious(page), 'the seller\'s order list').toEqual([])
+  await page.getByRole('link', { name: /^Xem đơn của / }).first().click()
+  await expect(page.getByRole('heading', { level: 2, name: /^Đơn của / })).toBeVisible()
+  expect(await serious(page), 'an order with its actions').toEqual([])
+  await hydratedInTheShownPage(page, 'form')
+  await page.getByRole('button', { name: 'Hủy đơn này' }).click()
+  await expect(page.getByRole('dialog', { name: /^Hủy đơn của / })).toBeVisible()
+  expect(await serious(page), 'the reason dialog').toEqual([])
+  await page.keyboard.press('Escape')
+  await page.goto('/vi/credits')
+  await enter(page, 'Người mua')
+  await toOrders(page)
+  expect(await serious(page), 'the buyer\'s list with orders on their way and delivered').toEqual([])
+  await page.getByRole('link', { name: /^Xem đơn Vườn Cao Nguyên/ }).first().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Đơn từ Vườn Cao Nguyên' })).toBeVisible()
+  expect(await serious(page), 'a delivered order').toEqual([])
+  await hydrated(page, 'main button[aria-haspopup=dialog]')
+  await page.getByRole('button', { name: /^Viết đánh giá cho / }).click()
+  await expect(page.getByRole('dialog', { name: 'Đánh giá món này' })).toBeVisible()
+  expect(await serious(page), 'the rating form').toEqual([])
+  await page.keyboard.press('Escape')
+  await page.goto(`/vi/p/${hat.slug}`)
+  await expect(page.getByRole('region', { name: 'Đánh giá' }).filter({ visible: true })).toContainText('5 đánh giá')
+  expect(await serious(page), 'a product page with ratings').toEqual([])
 })

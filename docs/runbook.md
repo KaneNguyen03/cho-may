@@ -201,7 +201,20 @@ Nothing. The Hobby plan includes, each month, 1 GB stored, 2.000 advanced operat
 - **Reads**: a browser that already holds a photograph is answered without the store. At most 60 fetches an hour for one demo and 300 a day for everyone, so at most 9.000 a month, under the 10.000 even if none came from Vercel's cache.
 - **Size**: a photograph is stored as one WebP of at most 1.200 px and 500 kB, and removed with its demo within about two days. 300 fetches a day of the largest are 4,5 GB a month.
 - **The function**: an upload is at most 3 MiB, under the 4,5 MB a Vercel function accepts ([limits](https://vercel.com/docs/functions/limitations#request-body-size), read 2026-12-26); it may run 30 seconds, decodes for at most 5 and waits for the store at most 8. The site asks the store again twice after a failure, not the ten times the SDK would; `VERCEL_BLOB_RETRIES` changes that number if you ever need to.
+- **The decoder**: what bounds its work is the tries of each demo, 30 an hour, counted before a byte of the file is read (decision B98), not the fifty a day. One address holds five demos and may open five more within the hour, so one address can ask for 150 to 300 decodes an hour, each of a file of at most 3 MiB and 2.400 px a side, stopped after 5 seconds. What one decode costs in function time on Vercel has not been measured. Page views, which no limit counts, cost more (decision C9).
 - In the monthly look: **Observability**, then **Blob**, shows the store's usage.
+
+## After plan PR 19 goes live
+
+From this merge the seller of a demo moves its orders and its buyers rate what was delivered; other accounts of the same demo read the ratings. Nothing typed leaves the demo it was typed in. Use a private tab on the phone.
+
+- The deployment's build log says `migrations applied` and a `template written:` line that ends `checkouts 29, orders 29, order_items 49, order_events 105, reviews 43`.
+- Tap "Người bán", then "Đơn hàng": eleven orders, two of them "Chờ xác nhận". Open the first, press "Xác nhận đơn", then "Đánh dấu đã gửi hàng", then "Đánh dấu đã giao". Open another waiting order, press "Hủy đơn này", write a reason, confirm.
+- Tap "Người mua", then your name, then the orders: seven orders of the demo's history. Open the one from "Vườn Cao Nguyên": one line is rated, one offers "Viết đánh giá". Rate it; the stars take the form's place. The product's page shows five ratings and yours first.
+- Without any demo (a new private tab, no tap): a product page such as `/vi/p/non-la-co-dan-tay` shows "Đánh giá" with five ratings. Vercel's **Observability** should show no database time for that request; no agent can look.
+- **Demos that were open before the deploy** keep their own orders and get none of the history. Their products show no stars and no "Đã bán" until they end, within 24 hours: the migration set those figures to nothing because no row stood behind them (decision B108). A demo made in the minute or two while the deploy was building shows stars in its lists and none on its product pages; that is expected too. If a demo made after the deploy shows a product page whose count differs from its list, tell the coordinator.
+- **What one demo can hold now** (decision B107): 6 checkouts in its life, where it was 20, and 30 ratings. A demo open at the deploy with six or more checkouts is told it is spent. A new demo is 383 rows and about 137 kB; the worst case measured 223 to 284 MB for 400 demos on the build host. The next day, read the storage figure in **Storage**, then **Usage**.
+- **Undoing it.** The merge carries migration `0010_reviews.sql` (one table, one type, one check, three figures set to 0, one function replaced; nothing dropped). A plain revert cannot deploy, as "Undoing a change that carried a migration" says: roll back with Instant Rollback, or fix forward. The older build runs on the migrated database: it does not read the new table, and it copies a new demo without the history.
 
 ## The daily clean-up
 

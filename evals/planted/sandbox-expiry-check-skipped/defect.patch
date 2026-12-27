@@ -1,8 +1,8 @@
 diff --git a/src/server/data/sandbox.ts b/src/server/data/sandbox.ts
-index 79ac77d..e222739 100644
+index d762373..36301f6 100644
 --- a/src/server/data/sandbox.ts
 +++ b/src/server/data/sandbox.ts
-@@ -13,7 +13,7 @@ const moments = (table: (typeof copied)[number]) =>
+@@ -15,7 +15,7 @@ const moments = (table: (typeof copied)[number]) =>
  
  export const stillOpen = (sandboxId: string) => sql`exists (
    select 1 from ${sandboxes}
@@ -10,4 +10,4 @@ index 79ac77d..e222739 100644
 +  where ${sandboxes.id} = ${sandboxId}
  )`
  
- export async function removeExpired(db: Database = getDb()) {
+ /**

@@ -1,0 +1,13 @@
+diff --git a/src/server/data/reviews.ts b/src/server/data/reviews.ts
+index ce8dfd1..1830e4b 100644
+--- a/src/server/data/reviews.ts
++++ b/src/server/data/reviews.ts
+@@ -75,7 +75,7 @@ export async function writeReview(actor: Actor | undefined, typed: unknown, db:
+       .innerJoin(shops, and(eq(shops.sandboxId, orders.sandboxId), eq(shops.id, orders.shopId)))
+       .innerJoin(products, and(eq(products.sandboxId, orderItems.sandboxId), eq(products.id, orderItems.productId)))
+       .leftJoin(reviews, and(eq(reviews.sandboxId, orderItems.sandboxId), eq(reviews.orderItemId, orderItems.id)))
+-      .where(and(eq(orderItems.sandboxId, actor.sandboxId), eq(orderItems.id, item), eq(checkouts.buyerId, actor.userId), shopping(actor)))
++      .where(and(eq(orderItems.sandboxId, actor.sandboxId), eq(orderItems.id, item), shopping(actor)))
+     if (!line) throw new Refusal('missing')
+     if (line.own) throw new Refusal('own')
+     if (line.status !== 'delivered') throw new Refusal('early')

@@ -1,0 +1,12 @@
+{
+  "rule": "A line is rated only once its order was delivered: while the order waits, is on its way or was cancelled the rating is refused and nothing is written (plan PR 19; design §3.1)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/reviews.test.ts",
+    "-t",
+    "cannot be rated yet"
+  ]
+}

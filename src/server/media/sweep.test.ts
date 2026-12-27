@@ -115,6 +115,15 @@ describe.skipIf(noDatabase)('the files of photographs, in a database that holds 
     expect(await stored()).toEqual(alive.files)
   })
 
+  test('a queue longer than one batch is emptied by one sweep, a batch at a time: 450 names leave in three removals, and a sweep stops after 25 batches', async () => {
+    await database.db.execute(sql`insert into upload_removals (pathname, queued_at) select gen_random_uuid() || '/' || gen_random_uuid() || '.webp', now() - make_interval(secs => n) from generate_series(1, 450) n`)
+    const batches: number[] = []
+    const counting = { ...store, remove: async (pathnames: string[]) => void batches.push(pathnames.length) }
+    expect([await sweep({}, counting), batches, await queued()]).toEqual([{ files: 450, orphans: 0 }, [200, 200, 50], []])
+    await database.db.execute(sql`insert into upload_removals (pathname) select gen_random_uuid() || '/' || gen_random_uuid() || '.webp' from generate_series(1, 5200)`)
+    expect([await sweep({}, counting), (await queued()).length]).toEqual([{ files: 5_000, orphans: 0 }, 200])
+  })
+
   test('with no store there is nothing to sweep, and the database is not asked', async () => {
     vi.stubEnv('UPLOAD_DIR', undefined)
     const asked = vi.spyOn(database.db, 'select')

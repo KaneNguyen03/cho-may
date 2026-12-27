@@ -89,10 +89,10 @@ test('the bounds are the ones the design and the platform give: under the 4,5 MB
   expect(bounds.bytes).toBeLessThan(4_500_000)
 })
 
-test('a decode that outlasts its time bound is stopped at the bound and refused as "slow": 900 million pixels, let in by a pixel bound raised for this test alone, against one second', { timeout: 120_000 }, async () => {
+test('a decode that outlasts its time bound is stopped at the bound and refused as "slow": 3.600 million pixels, let in by a pixel bound raised for this test alone, against one second', { timeout: 120_000 }, async () => {
   const before = { ...bounds }
-  const huge = await build({ made: { blankPng: { width: 30_000, height: 30_000 } } })
-  Object.assign(bounds, { side: 30_000, seconds: 1 })
+  const huge = await build({ made: { blankPng: { width: 60_000, height: 60_000 } } })
+  Object.assign(bounds, { side: 60_000, seconds: 1 })
   try {
     const began = Date.now()
     expect(await asWebp(huge)).toEqual({ refused: 'slow' })
