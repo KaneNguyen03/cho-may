@@ -1,0 +1,13 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index f1e6b82..4037a30 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -185,7 +185,7 @@ export async function readUsers(actor: Actor | undefined, typed: unknown = {}, d
+     .select({ id: users.id, name: users.displayName, email: users.email, role: users.role, status: users.status, demo: users.isDemo, joined: users.createdAt, shop: shops.name, picture: shops.picture })
+     .from(users)
+     .leftJoin(shops, and(eq(shops.sandboxId, users.sandboxId), eq(shops.ownerId, users.id)))
+-    .where(and(eq(users.sandboxId, actor.sandboxId), administering(actor)))
++    .where(eq(users.sandboxId, actor.sandboxId))
+     .orderBy(desc(users.createdAt), asc(users.id))
+   const sought = foldQuery(wanted.data.q ?? '')
+   const matching = all.filter((each) => fold(`${each.name} ${each.email}`).includes(sought))

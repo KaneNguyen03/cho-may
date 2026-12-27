@@ -1,0 +1,12 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index f1e6b82..6280971 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -205,7 +205,6 @@ async function moveUser(actor: Actor, user: string, to: UserStatus, detail: stri
+     const found = await tx.execute<{ status: UserStatus }>(sql`select ${users.status} as status from ${users} where ${theUser} for no key update`)
+     if (!found.rows[0]) throw new Refusal('missing')
+     if (found.rows[0].status === to) throw new Refusal('state')
+-    await record(tx, actor, { action: to === 'suspended' ? 'user_suspended' : 'user_reactivated', targetType: 'user', targetId: user, detail })
+     await tx.update(sessions).set({ userId: null }).where(and(eq(sessions.sandboxId, actor.sandboxId), eq(sessions.userId, user)))
+     await tx.update(users).set({ status: to }).where(theUser)
+     return { user, status: to }

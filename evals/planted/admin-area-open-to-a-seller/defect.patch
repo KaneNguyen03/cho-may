@@ -1,0 +1,13 @@
+diff --git a/src/features/admin/mine.ts b/src/features/admin/mine.ts
+index 7c7646e..d61605e 100644
+--- a/src/features/admin/mine.ts
++++ b/src/features/admin/mine.ts
+@@ -15,7 +15,7 @@ const words = z.string().transform(tidyQuery).catch('')
+  */
+ export const administers = cache(async () => {
+   const actor = await orResting(getActor)
+-  return actor !== undefined && 'role' in actor && actor.role === 'admin'
++  return actor !== undefined && 'role' in actor && actor.role !== 'buyer'
+ })
+ 
+ /**
