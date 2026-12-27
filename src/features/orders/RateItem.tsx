@@ -45,7 +45,7 @@ export function RateItem({ act, item, name, longestReview, text, stars, said }: 
             <input type="hidden" name="item" value={item} />
             <fieldset key={typed.rating}>
               <legend className="pb-1.5 text-md font-medium">{text.stars}</legend>
-              <div className="flex flex-wrap gap-x-5">
+              <div className="grid grid-cols-3 gap-x-5">
                 {stars.map((label, at) => (
                   <Radio key={label} name="rating" value={at + 1} label={label} required defaultChecked={typed.rating === String(at + 1)} />
                 ))}
