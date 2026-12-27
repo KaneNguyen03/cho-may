@@ -1,0 +1,36 @@
+Live run of plan PR 20 (pull request #26) on the built app, build host, 2026-12-27, 06:41 to 07:05 UTC.
+
+Built tree: commit 3a4106f plus one uncommitted change of a test helper (e2e/shop.ts, how the second browser gets its cookie).
+The fixes this run led to are in 8b4d71f, which was not built on the host.
+
+Host: 1-minute load 7,8 with 5 GB free when the run began (the one capture run the coordinator allowed at load 8 or lower);
+between 9 and 21 while it ran, from other owners' work and from this build.
+
+What was run, each at the lowest priority:
+  npm run db:reset                                   exit 0; template written with audit_log: 4
+  env $(cat .env.example) npm run build              exit 0; /[locale]/admin, /admin/users and /admin/audit are partly prerendered pages
+  E2E_SHOTS=<folder> env $(cat .env.example) npm run e2e -- e2e/screens.e2e.ts e2e/admin.e2e.ts -g admin --timeout=300000
+                                                     5 passed, 3 failed (6,2 minutes); e2e.log beside this file
+
+What passed, on the built app:
+  - the screens of the admin area, phone 390 x 844 and desktop 1440 x 900: 12 captures in shots/
+  - "what an address or a form of the admin area carries is held to its shape", at both sizes:
+    made-up parameters are pages, a form changed by hand is refused in words, a press from another origin is refused and suspends nobody
+  - "the admin area is an address that leads nowhere", desktop
+
+What failed, and why:
+  - "an admin suspends the demo buyer", at both sizes: the test called the wrong helper to wait for the demo bar of the second browser
+    (it looked for the bar inside <main>). The steps before it passed on the built app: the second browser, signed in as the demo buyer,
+    saw its orders; the admin suspended the buyer; after a reload the second browser's bar said "Bạn chưa đăng nhập" and no order was listed.
+    Fixed in 8b4d71f.
+  - "the admin area is an address that leads nowhere", phone: after the registration form was sent the demo bar still showed nobody
+    15 seconds later, under load. The same step passed on the desktop in this run and in GitHub Actions.
+
+What the captures showed:
+  - admin-users-phone-390x844.png: DEFECT. The status badge "Đang hoạt động" is wider than its column and covers the first digit of the hour
+    in the "Tham gia" cell beside it. Fixed in 8b4d71f: the label is "Hoạt động" and the cell shows the day without the hour.
+    The captures of the user list in this folder are from before that fix.
+  - No other defect seen in the 12 captures: admin home, users, the suspend dialog, users after a suspension, the audit log, at both sizes.
+
+Not done in this run: the checks of the plan entry that the end-to-end flow carries past the suspension (the role refused in words,
+the log line, the reactivation) did not run on the host; they are left to GitHub Actions.

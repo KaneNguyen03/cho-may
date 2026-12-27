@@ -1,0 +1,170 @@
+
+> e2e
+> playwright test e2e/screens.e2e.ts e2e/admin.e2e.ts -g admin --timeout=300000
+
+
+Running 8 tests using 1 worker
+
+  ✘  1 [phone] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again (38.7s)
+  ✘  2 [phone] › e2e/admin.e2e.ts:48:1 › the admin area is an address that leads nowhere for nobody, a buyer and a seller, in the page, in what a script fetches and in what is fetched ahead; an admin reaches the accounts of their own sandbox only, and no page of the area is marked for a shared cache (23.3s)
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `evil.example` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `null` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `127.0.0.1:1` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+  ✓  3 [phone] › e2e/admin.e2e.ts:93:1 › what an address or a form of the admin area carries is held to its shape: made-up parameters are pages, never errors; a form changed by hand is refused in words; a press from another origin is refused and suspends nobody (1.6m)
+  ✓  4 [phone] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size (20.7s)
+  ✘  5 [desktop] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again (27.4s)
+  ✓  6 [desktop] › e2e/admin.e2e.ts:48:1 › the admin area is an address that leads nowhere for nobody, a buyer and a seller, in the page, in what a script fetches and in what is fetched ahead; an admin reaches the accounts of their own sandbox only, and no page of the area is marked for a shared cache (41.9s)
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `evil.example` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `null` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+[WebServer] `x-forwarded-host` header with value `127.0.0.1:3187` does not match `origin` header with value `127.0.0.1:1` from a forwarded Server Actions request. Aborting the action.
+[WebServer] ⨯ Error: Invalid Server Actions request.
+[WebServer]     at t0 (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:17:12047)
+[WebServer]     at sy (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:2237)
+[WebServer]     at sv (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:282:3819)
+[WebServer]     at async l (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:1:11402)
+[WebServer]     at async n (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:4913)
+[WebServer]     at async le.handleResponse (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:326:54502)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6732
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr20-admin/.next/server/chunks/ssr/node_modules_next_dist_1tvl46c87-b1a._.js:2:6358
+[WebServer]     at async NextNodeServer.renderToResponseWithComponentsImpl (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1778:9)
+[WebServer]     at async NextNodeServer.renderPageComponent (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/node_modules/next/dist/server/base-server.js:1837:24) {
+[WebServer]   digest: '3738738525'
+[WebServer] }
+  ✓  7 [desktop] › e2e/admin.e2e.ts:93:1 › what an address or a form of the admin area carries is held to its shape: made-up parameters are pages, never errors; a form changed by hand is refused in words; a press from another origin is refused and suspends nobody (24.2s)
+  ✓  8 [desktop] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size (15.9s)
+
+
+  1) [phone] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again 
+
+    TimeoutError: page.waitForFunction: Timeout 15000ms exceeded.
+
+       at shop.ts:129
+
+      127 |
+      128 | export const hydratedInTheShownPage = (page: Page, selector: string) =>
+    > 129 |   page.waitForFunction((found) => {
+          |        ^
+      130 |     const shownNow = [...document.querySelectorAll('main')].find((each) => each.checkVisibility())
+      131 |     return Object.keys(shownNow?.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$'))
+      132 |   }, selector)
+        at hydratedInTheShownPage (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/shop.ts:129:8)
+        at /home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/admin.e2e.ts:23:9
+
+    Error Context: node_modules/.cache/e2e/admin.e2e.ts-an-admin-susp-d52b4-ated-the-buyer-enters-again-phone/error-context.md
+
+  2) [phone] › e2e/admin.e2e.ts:48:1 › the admin area is an address that leads nowhere for nobody, a buyer and a seller, in the page, in what a script fetches and in what is fetched ahead; an admin reaches the accounts of their own sandbox only, and no page of the area is marked for a shared cache 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('complementary', { name: 'Bản demo' })
+    Expected substring: "Bạn là Khách Riêng 1798354823411"
+    Received string:    "Dùng thử ngay: chọn một vai. Bạn có một phiên chợ riêng trong 24 giờ, không ai khác nhìn thấy.Người muaNgười bánQuản trị"
+    Timeout: 15000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('complementary', { name: 'Bản demo' }) with timeout 15000ms
+      - waiting for getByRole('complementary', { name: 'Bản demo' })
+        25 × locator resolved to <aside aria-label="Bản demo" class="bg-pine text-on-pine">…</aside>
+           - unexpected value "Dùng thử ngay: chọn một vai. Bạn có một phiên chợ riêng trong 24 giờ, không ai khác nhìn thấy.Người muaNgười bánQuản trị"
+
+
+      54 |   await page.getByLabel('Mật khẩu').fill('mật khẩu dài 12')
+      55 |   await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    > 56 |   await expect(bar(page)).toContainText(`Bạn là ${name}`)
+         |                           ^
+      57 |   const [seller, elsewhere, nobody] = [await secondBrowser(page, browser, baseURL!, 'seller'), await (await browser.newContext({ baseURL, extraHTTPHeaders: { 'x-real-ip': anAddress() } })).newPage(), await browser.newContext({ baseURL })]
+      58 |   await asAdmin(elsewhere, '/users', 'Người dùng')
+      59 |   const asked = async (path: string, headers: Record<string, string> = {}) => {
+        at /home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/admin.e2e.ts:56:27
+
+    Error Context: node_modules/.cache/e2e/admin.e2e.ts-the-admin-are-56e8f-s-marked-for-a-shared-cache-phone/error-context.md
+
+  3) [desktop] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again 
+
+    TimeoutError: page.waitForFunction: Timeout 15000ms exceeded.
+
+       at shop.ts:129
+
+      127 |
+      128 | export const hydratedInTheShownPage = (page: Page, selector: string) =>
+    > 129 |   page.waitForFunction((found) => {
+          |        ^
+      130 |     const shownNow = [...document.querySelectorAll('main')].find((each) => each.checkVisibility())
+      131 |     return Object.keys(shownNow?.querySelector(found) ?? {}).some((key) => key.startsWith('__reactProps$'))
+      132 |   }, selector)
+        at hydratedInTheShownPage (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/shop.ts:129:8)
+        at /home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/admin.e2e.ts:23:9
+
+    Error Context: node_modules/.cache/e2e/admin.e2e.ts-an-admin-susp-d52b4-ated-the-buyer-enters-again-desktop/error-context.md
+
+  3 failed
+    [phone] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again 
+    [phone] › e2e/admin.e2e.ts:48:1 › the admin area is an address that leads nowhere for nobody, a buyer and a seller, in the page, in what a script fetches and in what is fetched ahead; an admin reaches the accounts of their own sandbox only, and no page of the area is marked for a shared cache 
+    [desktop] › e2e/admin.e2e.ts:8:1 › an admin suspends the demo buyer: the buyer's own browser is signed out at its next request and cannot take the role again, the log says who did what and why; reactivated, the buyer enters again 
+  5 passed (6.2m)
+e2e exit 1
