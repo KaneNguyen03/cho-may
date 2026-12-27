@@ -1,9 +1,9 @@
 diff --git a/src/app/api/upload/route.ts b/src/app/api/upload/route.ts
-index 35be0f8..b98ffc3 100644
+index a074111..d7befa1 100644
 --- a/src/app/api/upload/route.ts
 +++ b/src/app/api/upload/route.ts
-@@ -50,7 +50,7 @@ export async function POST(request: Request) {
-     if (actor?.role !== 'seller') return refusal(actor ? 'role' : 'nobody')
+@@ -53,7 +53,7 @@ export async function POST(request: Request) {
+     if (tried.refused) return refusal(tried.refused)
      const bytes = await bytesOf(request, bounds.bytes)
      if (!bytes) return refusal('large')
 -    const { upload, refused } = await receive(actor, bytes)
@@ -12,12 +12,12 @@ index 35be0f8..b98ffc3 100644
    } catch (error) {
      const cause = error instanceof Error ? (error.cause ?? error) : error
 diff --git a/src/server/media/upload.ts b/src/server/media/upload.ts
-index e385c30..9ca8cb0 100644
+index 2799ed7..5755c93 100644
 --- a/src/server/media/upload.ts
 +++ b/src/server/media/upload.ts
 @@ -13,9 +13,9 @@ const anHour = 3_600_000
-  * so decoding is bounded by the same quotas; and only the picture written again by this server reaches the store, under a name made here.
-  * A claim whose file was not stored is given back.
+  * and only the picture written again by this server reaches the store, under a name made here.
+  * A claim whose file was not stored, because the decoder refused it or the store did not answer in time, is given back with its count of the day.
   */
 -export async function receive(actor: Actor | undefined, bytes: Buffer, store: Store | undefined = theStore()): Promise<UploadAnswer> {
 +export async function receive(actor: Actor | undefined, bytes: Buffer, store: Store | undefined = theStore(), declared = ''): Promise<UploadAnswer> {
