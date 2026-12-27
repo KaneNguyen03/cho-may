@@ -3,14 +3,15 @@ import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { dong } from '../../domain/money'
-import { canTransition, orderStatuses, paymentStatus, type OrderStatus } from '../../domain/states'
+import { canTransition, orderStatuses, paymentStatus, type OrderStatus, type PaymentMethod, type PaymentStatus } from '../../domain/states'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { checkouts, orderEvents, orderItems, orders, productImages, products, shops, users, vouchers, walletEntries } from '../db/schema'
+import { checkouts, orderEvents, orderItems, orders, productImages, products, reviews, sandboxes, shops, users, vouchers, walletEntries } from '../db/schema'
 import { shopping } from './cart'
 import { lockedBuyer } from './checkout'
 import { mostInStock, withinLimit } from './limits'
 import { Refusal, unlessRefused } from './sandbox'
+import { fieldsOf, line, selling } from './shops'
 import type { Actor } from './users'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
@@ -24,10 +25,12 @@ const one = z.object({ id: z.uuid() })
 const none = <Why extends string>(refused: Why) => ({ orders: [], counts: {} as Partial<Record<OrderStatus, number>>, refused })
 
 const ofItsCheckout = and(eq(checkouts.sandboxId, orders.sandboxId), eq(checkouts.id, orders.checkoutId))
+const ofItsShop = and(eq(shops.sandboxId, orders.sandboxId), eq(shops.id, orders.shopId))
 const placedBy = (actor: Actor) => and(eq(orders.sandboxId, actor.sandboxId), eq(checkouts.buyerId, actor.userId), shopping(actor))
+const soldBy = (actor: Actor) => and(eq(orders.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor))
 
-async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page?: number) {
-  const newestFirst = db.select({ id: orders.id }).from(orders).innerJoin(checkouts, ofItsCheckout).where(and(placedBy(actor), which))
+async function ordersOf(db: Database, whose: SQL | undefined, part: 'buyer' | 'seller', which: SQL | undefined, page?: number) {
+  const newestFirst = db.select({ id: orders.id }).from(orders).innerJoin(checkouts, ofItsCheckout).innerJoin(shops, ofItsShop).where(and(whose, which))
   const listed = page ? newestFirst.orderBy(desc(orders.createdAt), asc(orders.checkoutId), asc(orders.shopId)).limit(ordersToAPage).offset((page - 1) * ordersToAPage) : newestFirst
   const rows = await db
     .select({
@@ -48,9 +51,11 @@ async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page
         phone: orders.phone,
         addressLine: orders.addressLine,
         province: orders.province,
+        cancelReason: orders.cancelReason,
         placedAt: orders.createdAt,
       },
       item: {
+        id: orderItems.id,
         slug: products.slug,
         title: orderItems.title,
         titleEn: orderItems.titleEn,
@@ -63,7 +68,7 @@ async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page
     })
     .from(orders)
     .innerJoin(checkouts, ofItsCheckout)
-    .innerJoin(shops, and(eq(shops.sandboxId, orders.sandboxId), eq(shops.id, orders.shopId)))
+    .innerJoin(shops, ofItsShop)
     .innerJoin(orderItems, and(eq(orderItems.sandboxId, orders.sandboxId), eq(orderItems.orderId, orders.id)))
     .innerJoin(products, and(eq(products.sandboxId, orderItems.sandboxId), eq(products.id, orderItems.productId)))
     .leftJoin(vouchers, and(eq(vouchers.sandboxId, checkouts.sandboxId), eq(vouchers.id, checkouts.voucherId)))
@@ -71,10 +76,13 @@ async function ordersOf(db: Database, actor: Actor, which: SQL | undefined, page
       productImages,
       and(eq(productImages.sandboxId, products.sandboxId), eq(productImages.productId, products.id), eq(productImages.position, 0)),
     )
-    .where(and(placedBy(actor), inArray(orders.id, listed)))
+    .where(and(whose, inArray(orders.id, listed)))
     .orderBy(desc(orders.createdAt), asc(orders.checkoutId), asc(shops.id), asc(orderItems.title), asc(orderItems.id))
   const placed = Map.groupBy(rows, (row) => row.order.id)
-  return [...placed.values()].map((lines) => ({ ...lines[0].order, cancellable: canTransition(lines[0].order.status, 'cancelled', 'buyer'), items: lines.map((line) => line.item) }))
+  return [...placed.values()].map((lines) => {
+    const moves = orderStatuses.filter((to) => canTransition(lines[0].order.status, to, part))
+    return { ...lines[0].order, moves, cancellable: moves.includes('cancelled'), items: lines.map((line) => line.item) }
+  })
 }
 
 /**
@@ -90,23 +98,32 @@ export async function readOrders(actor: Actor | undefined, typed: unknown = {}, 
   const which = and(checkout ? eq(orders.checkoutId, checkout) : undefined, status ? eq(orders.status, status) : undefined)
   const inEach = await db.select({ status: orders.status, held: count() }).from(orders).innerJoin(checkouts, ofItsCheckout).where(placedBy(actor)).groupBy(orders.status)
   const counts: Partial<Record<OrderStatus, number>> = Object.fromEntries(inEach.map((each) => [each.status, each.held]))
-  return { orders: await ordersOf(db, actor, which, checkout ? undefined : page), counts }
+  return { orders: await ordersOf(db, placedBy(actor), 'buyer', which, checkout ? undefined : page), counts }
 }
 
-/** One order of the actor's own, with its timeline. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
+/** One order of the actor's own, with its timeline and the rating the actor gave each line. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
 export async function readOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   const wanted = one.safeParse(typed)
   if (!wanted.success) return { refused: 'invalid' as const }
   if (!actor) return { refused: 'nobody' as const }
   if (actor.role === 'admin') return { refused: 'role' as const }
-  const [order] = await ordersOf(db, actor, eq(orders.id, wanted.data.id))
+  const [order] = await ordersOf(db, placedBy(actor), 'buyer', eq(orders.id, wanted.data.id))
   if (!order) return { refused: 'missing' as const }
-  const events = await db
+  const given = await db
+    .select({ item: reviews.orderItemId, rating: reviews.rating, body: reviews.body })
+    .from(reviews)
+    .where(and(eq(reviews.sandboxId, actor.sandboxId), inArray(reviews.orderItemId, order.items.map((item) => item.id))))
+  const rated = new Map(given.map(({ item, ...review }) => [item, review]))
+  const items = order.items.map((item) => ({ ...item, review: rated.get(item.id) }))
+  return { order: { ...order, items, events: await eventsOf(db, actor.sandboxId, order.id) } }
+}
+
+function eventsOf(db: Database, sandboxId: string, id: string) {
+  return db
     .select({ fromStatus: orderEvents.fromStatus, toStatus: orderEvents.toStatus, actorRole: orderEvents.actorRole, note: orderEvents.note, at: orderEvents.at })
     .from(orderEvents)
-    .where(and(eq(orderEvents.sandboxId, actor.sandboxId), eq(orderEvents.orderId, order.id)))
+    .where(and(eq(orderEvents.sandboxId, sandboxId), eq(orderEvents.orderId, id)))
     .orderBy(asc(orderEvents.at), asc(orderEvents.id))
-  return { order: { ...order, events } }
 }
 
 /**
@@ -134,21 +151,120 @@ export async function cancelOrder(actor: Actor | undefined, typed: unknown, db: 
     if (!order) throw new Refusal('missing')
     if (order.status === 'cancelled') return { cancelled: id }
     if (!canTransition(order.status, 'cancelled', 'buyer')) throw new Refusal('state')
-    const mine = { sandboxId: actor.sandboxId }
-    const lines = await tx.select({ productId: orderItems.productId, quantity: orderItems.quantity }).from(orderItems).where(and(eq(orderItems.sandboxId, actor.sandboxId), eq(orderItems.orderId, id)))
-    const ordered = and(eq(products.sandboxId, actor.sandboxId), inArray(products.id, lines.map((line) => line.productId)))
-    await tx.select({ id: products.id }).from(products).where(ordered).orderBy(asc(products.id)).for('no key update')
-    const back = sql.join(lines.map((line) => sql`(${line.productId}::uuid, ${line.quantity}::int)`), sql`, `)
-    await tx.execute(sql`
-      update ${products} set stock = least(${products.stock} + back.quantity, ${mostInStock}::int) from (values ${back}) as back (id, quantity)
-      where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = back.id`)
-    const paid = paymentStatus(order.paymentMethod, 'cancelled')
-    await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
-    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: 'cancelled', actorId: actor.userId, actorRole: 'buyer' })
-    if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
-      await tx.update(users).set({ walletVnd: dong(buyer.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, actor.userId)))
-      await tx.insert(walletEntries).values({ ...mine, userId: actor.userId, amountVnd: order.totalVnd, reason: 'refund', orderId: id })
-    }
+    await undo(tx, { ...order, sandboxId: actor.sandboxId, id, buyerId: actor.userId, walletVnd: buyer.walletVnd }, { actorId: actor.userId, actorRole: 'buyer' })
     return { cancelled: id }
+  })
+}
+
+type Cancelled = { sandboxId: string; id: string; status: OrderStatus; totalVnd: number; paymentStatus: PaymentStatus; paymentMethod: PaymentMethod; buyerId: string; walletVnd: number }
+
+/** The units of an order, as rows an update joins, with their products locked by id as a checkout locks them. */
+async function unitsOf(tx: Database, sandboxId: string, id: string) {
+  const lines = await tx.select({ productId: orderItems.productId, quantity: orderItems.quantity }).from(orderItems).where(and(eq(orderItems.sandboxId, sandboxId), eq(orderItems.orderId, id)))
+  const ordered = and(eq(products.sandboxId, sandboxId), inArray(products.id, lines.map((line) => line.productId)))
+  await tx.select({ id: products.id }).from(products).where(ordered).orderBy(asc(products.id)).for('no key update')
+  return sql.join(lines.map((line) => sql`(${line.productId}::uuid, ${line.quantity}::int)`), sql`, `)
+}
+
+/**
+ * What a cancel undoes, whoever cancels: every unit goes back into stock, up to the most a product may hold, the order moves to cancelled with its event,
+ * and an order the demo wallet paid for is refunded what it cost, once. The caller holds the buyer's row and the order's.
+ */
+async function undo(tx: Database, order: Cancelled, by: { actorId: string; actorRole: 'buyer' | 'seller' }, cancelReason?: string) {
+  const { sandboxId, id } = order
+  const back = await unitsOf(tx, sandboxId, id)
+  await tx.execute(sql`
+    update ${products} set stock = least(${products.stock} + back.quantity, ${mostInStock}::int) from (values ${back}) as back (id, quantity)
+    where ${products.sandboxId} = ${sandboxId} and ${products.id} = back.id`)
+  const paid = paymentStatus(order.paymentMethod, 'cancelled')
+  await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid, cancelReason }).where(and(eq(orders.sandboxId, sandboxId), eq(orders.id, id)))
+  await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by })
+  if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
+    await tx.update(users).set({ walletVnd: dong(order.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, sandboxId), eq(users.id, order.buyerId)))
+    await tx.insert(walletEntries).values({ sandboxId, userId: order.buyerId, amountVnd: order.totalVnd, reason: 'refund', orderId: id })
+  }
+}
+
+export const longestReason = 200
+export type MoveRefusal = 'invalid' | 'nobody' | 'limit' | 'missing' | 'state'
+export type MoveAnswer = { moved?: OrderStatus; refused?: MoveRefusal; fields?: string[] }
+
+const sold = asked.omit({ checkout: true })
+const move = z.discriminatedUnion('to', [
+  z.object({ id: z.uuid(), to: z.enum(['confirmed', 'shipping', 'delivered']) }),
+  z.object({ id: z.uuid(), to: z.literal('cancelled'), reason: line(longestReason) }),
+])
+
+/**
+ * The orders placed with the actor's own shop, newest first, ten to a page, and how many it has in each state. Given a state, only the orders in it.
+ * Only a seller has any, and only those of the shop they own: another seller's orders are never among them.
+ */
+export async function readShopOrders(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
+  const wanted = sold.safeParse(typed)
+  if (!wanted.success) return none('invalid')
+  if (!actor) return none('nobody')
+  if (actor.role !== 'seller') return none('role')
+  const { status, page = 1 } = wanted.data
+  const inEach = await db.select({ status: orders.status, held: count() }).from(orders).innerJoin(shops, ofItsShop).where(soldBy(actor)).groupBy(orders.status)
+  const counts: Partial<Record<OrderStatus, number>> = Object.fromEntries(inEach.map((each) => [each.status, each.held]))
+  return { orders: await ordersOf(db, soldBy(actor), 'seller', status ? eq(orders.status, status) : undefined, page), counts }
+}
+
+/** One order placed with the actor's own shop, with its timeline and the moves src/domain gives its seller. An order of another shop, of another sandbox, or asked for by anyone who is not that seller is missing. */
+export async function readShopOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
+  const wanted = one.safeParse(typed)
+  if (!wanted.success) return { refused: 'invalid' as const }
+  if (!actor) return { refused: 'nobody' as const }
+  if (actor.role !== 'seller') return { refused: 'missing' as const }
+  const [order] = await ordersOf(db, soldBy(actor), 'seller', eq(orders.id, wanted.data.id))
+  if (!order) return { refused: 'missing' as const }
+  return { order: { ...order, events: await eventsOf(db, actor.sandboxId, order.id) } }
+}
+
+/**
+ * The one way a seller moves an order of their own shop: confirm it, ship it, deliver it, or cancel it with a reason. Whether a move may be made from where the order stands is src/domain's to say, and nothing else decides it.
+ * One transaction, with rows locked in the order every order transaction takes them: the sandbox, then, for a cancel, the buyer, read from the checkout before anything is locked; the order; the products by id.
+ * So of a seller's move and a buyer's cancel, or of two moves at once, one is made and the other waits, reads the order as it then stands and is refused as "state".
+ * A cancel returns stock and refunds an order the demo wallet paid for, once; a delivery marks an order paid in cash as paid and adds its units to what each product has sold.
+ * To anyone who is not the seller of the order's own shop the order is missing.
+ */
+export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<MoveAnswer> {
+  const wanted = move.safeParse(typed)
+  if (!wanted.success) return { refused: 'invalid', fields: fieldsOf(wanted.error) }
+  if (!actor) return { refused: 'nobody' }
+  if (actor.role !== 'seller') return { refused: 'missing' }
+  if (!(await withinLimit(db, 'seller', actor.sandboxId))) return { refused: 'limit' }
+  const { id, to } = wanted.data
+  const mine = { sandboxId: actor.sandboxId }
+  return unlessRefused<MoveAnswer, MoveRefusal>(db, async (tx) => {
+    await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+    const asItStands = () =>
+      tx
+        .select({ status: orders.status, totalVnd: orders.totalVnd, paymentStatus: orders.paymentStatus, paymentMethod: checkouts.paymentMethod, buyerId: checkouts.buyerId })
+        .from(orders)
+        .innerJoin(checkouts, ofItsCheckout)
+        .innerJoin(shops, ofItsShop)
+        .where(and(soldBy(actor), eq(orders.id, id)))
+    const [placed] = await asItStands()
+    if (!placed) throw new Refusal('missing')
+    const [buyer] = to === 'cancelled' ? await tx.select({ walletVnd: users.walletVnd }).from(users).where(and(eq(users.sandboxId, actor.sandboxId), eq(users.id, placed.buyerId))).for('no key update') : []
+    const [order] = await asItStands().for('no key update', { of: orders })
+    if (!order) throw new Refusal('missing')
+    if (!canTransition(order.status, to, 'seller')) throw new Refusal('state')
+    const by = { actorId: actor.userId, actorRole: 'seller' as const }
+    if (wanted.data.to === 'cancelled') {
+      if (!buyer) throw new Refusal('missing')
+      await undo(tx, { ...order, ...mine, id, walletVnd: buyer.walletVnd }, by, wanted.data.reason)
+      return { moved: to }
+    }
+    if (to === 'delivered') {
+      const units = await unitsOf(tx, actor.sandboxId, id)
+      await tx.execute(sql`
+        update ${products} set sold_count = ${products.soldCount} + units.quantity from (values ${units}) as units (id, quantity)
+        where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = units.id`)
+    }
+    await tx.update(orders).set({ status: to, paymentStatus: paymentStatus(order.paymentMethod, to) }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
+    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by })
+    return { moved: to }
   })
 }

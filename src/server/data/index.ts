@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache'
 import { template, templateId } from '../../../seed/template.mjs'
 import { getDb } from '../db/client'
 import { readCatalog, readHome } from './catalog'
+import { readReviews } from './reviews'
 
 export type { Catalog, CatalogProduct, Home, HomeProduct } from './catalog'
 
@@ -43,6 +44,24 @@ export async function templateHome() {
   'use cache'
   cacheLife('max')
   return readHome(getDb(), templateId)
+}
+
+export async function templateReviews(product: string, page: number) {
+  'use cache'
+  cacheLife('max')
+  return readReviews(getDb(), templateId, product, page)
+}
+
+/** A page of a template product's ratings, kept like the template's catalogue. Only a product the template lists and a page that product has are ever asked for, so no address adds an entry of its own. */
+export async function templateReviewsWith(product: string, page = 1) {
+  if (!seeded.products.has(product)) return undefined
+  const first = await templateReviews(product, 1)
+  return page > 1 && first.pages > 1 ? templateReviews(product, Math.min(Math.floor(page), first.pages)) : first
+}
+
+/** A page of a product's ratings in one visitor's own sandbox, asked again for every request and kept in no cache. */
+export async function ownReviews(sandboxId: string, product: string, page: number) {
+  return readReviews(getDb(), sandboxId, product, page)
 }
 
 export async function databaseAnswers() {

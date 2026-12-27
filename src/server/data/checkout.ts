@@ -12,7 +12,7 @@ import { addresses, cartItems, checkouts, orderEvents, orderItems, orders, produ
 import { addressOf } from './address'
 import { listed, shopping } from './cart'
 import { checkoutsPerSandbox, withinLimit } from './limits'
-import { Refusal, unlessRefused } from './sandbox'
+import { Refusal, unlessRefused, writtenHere } from './sandbox'
 import type { Actor } from './users'
 import { codeOf, voucherFor } from './vouchers'
 
@@ -167,7 +167,7 @@ export async function lockedBuyer(tx: Database, actor: Actor) {
  * The caller chooses the address, the payment method, a code and the key of this press. Every price, discount, fee and total is worked out by src/domain from rows locked in a fixed order:
  * the sandbox, the buyer, the products by id, then the code. A press that carries the mark of the bill its page showed orders only that bill: the two are compared under those locks.
  * A key that was used before answers with what it ordered the first time, unless the cart has been filled again since.
- * A sandbox places a bounded number of checkouts in its life: they are counted once before anything is written, so a sandbox at its bound writes nothing,
+ * A sandbox places a bounded number of checkouts in its life, the ones of the history it started with not among them: they are counted once before anything is written, so a sandbox at its bound writes nothing,
  * and again last, with the sandbox's row held, so two buyers of one sandbox cannot both take the last place.
  */
 export async function placeOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<CheckoutAnswer> {
@@ -185,7 +185,7 @@ export async function placeOrder(actor: Actor | undefined, typed: unknown, db: D
     const first = await answeredWith(tx, actor, key)
     if (first?.refused) throw new Refusal(first.refused)
     if (first) return first
-    const placedHere = () => tx.$count(checkouts, eq(checkouts.sandboxId, actor.sandboxId))
+    const placedHere = () => tx.$count(checkouts, and(eq(checkouts.sandboxId, actor.sandboxId), writtenHere(checkouts)))
     if ((await placedHere()) >= checkoutsPerSandbox) throw new Refusal('spent')
     const lines = await cartOf(tx, actor).for('no key update', { of: products })
     const voucher = await codeFor(tx, actor, code, true)

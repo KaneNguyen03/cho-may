@@ -31,6 +31,7 @@ export const sandboxesAlive = 400
 export const sandboxesAlivePerAddress = 5
 export const sandboxHours = 24
 export const checkoutsPerSandbox = 20
+export const reviewsPerSandbox = 30
 export const uploadsPerSandbox = 6
 export const shopsPerSandbox = 12
 export const productsPerShop = 20
