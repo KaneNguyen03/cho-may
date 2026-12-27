@@ -41,7 +41,7 @@ Each answers one of the checks of plan PR 6. Use a private tab, so that being si
 
 - `https://cho-may.vercel.app` shows the home page in Vietnamese, with no Vercel sign-in.
 - `https://cho-may.vercel.app/api/ready` answers 401 with an empty page. From plan PR 11 it says `ready` only to a request that carries `CRON_SECRET`, so that nobody can keep the database awake by asking.
-- On a computer, not the phone: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`. It prints the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`.
+- On a computer, not the phone, **until the launch**: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`, and the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`. From the launch on it prints nothing: see "The launch" below.
 - After a push to a branch other than `main`, **Deployments** shows no deployment for it.
 
 ## Every month
@@ -261,6 +261,44 @@ From this merge the admin of a demo adds, renames, reorders and deletes categori
 - "Đơn hàng": the 29 orders of the demo's history, and any you placed. Press "Hủy đơn" beside one that waits, write a reason, confirm: the row says "Đã hủy" with the reason. As "Người mua", an order of yours that an admin cancelled shows the reason, and the refund if the wallet paid.
 - **What one demo can hold now** (decision B139): what it held since part one, 12 checkouts in its life and 60 admin actions, and now 20 categories and 20 codes. Nothing changes for a demo that is open at the deploy. **Storage**, which replaces the figure of part one above: the table of demos never holds more than the 400 that may be alive, because an ended demo is removed in the same transaction that makes the next one. With every bound reached at once in all 400, the heaviest way found, and the database reclaiming nothing of what they wrote, the tables measure 757 MB of a million bytes, as GitHub Actions measures it on every run, against Neon's 1 GB for a Free project (https://neon.com/docs/introduction/plans, read 2026-12-27); the test stops a pull request at 900 MB. **Two things that figure does not count**, and only the database's own reclaiming holds them: the space of demos that have been removed, until it is reclaimed, and what a seller's edits and changes to a cart leave behind, which are bounded by the minute and not for a demo's life. Look at the database's storage figure the day after, as every month.
 - **Undoing it.** The merge carries migration `0013_categories_vouchers_orders.sql` (ten values added to two types; nothing dropped and no row changed). A plain revert cannot deploy, as "Undoing a change that carried a migration" says: roll back with Instant Rollback, or fix forward. The older build runs on the migrated database, with two things to know. It has no page for categories, codes or every order: a category or a code a demo's admin made stays and works, a code that was switched off stays off and an order an admin cancelled stays cancelled, in demos that are alive, with no way back but "Làm lại từ đầu". And its log shows the lines of those changes without the name of what was done.
+
+## The launch
+
+The merge of plan PR 22 is the launch. It waits for your word, "ra mắt" (decision O4). From that merge on search engines may list the site and the footer carries your name.
+
+### The address
+
+The site has one public address in the code: `siteAddress` in `src/site.ts`, set to `https://chomay.kanenguyen.com`. The canonical address of every public page, the sitemap, `robots.txt` and the card a shared link shows are made from it. Nothing else reads it: no link and no redirect of the site names it. So:
+
+- **`https://cho-may.vercel.app` keeps answering**, before and after. Nothing sends a visitor from it to the new name.
+- **Before the DNS record exists** the site works on `cho-may.vercel.app` exactly as today. Only the search listing waits: the sitemap and the canonical addresses name `chomay.kanenguyen.com`, which a search engine cannot fetch until the name resolves. Nothing breaks, so the record can come before or after the merge; before is better, because the README's live link is that name.
+- **A demo belongs to the name it was started under.** The session cookie is kept for one host only, so a visitor who opens the other name starts a new demo there.
+- **To change the address later**: one line in `src/site.ts`, by a pull request. `src/site.test.ts` fails until the README's live link says the same.
+
+### Your two steps for the subdomain
+
+Labels are as [Vercel's documentation](https://vercel.com/docs/domains/working-with-domains/add-a-domain) gave them on 2026-12-27 (its page was last changed on 2026-12-01), not checked by clicking. If a screen differs, stop and ask rather than guess.
+
+1. **In Vercel**: the project `cho-may`, **Settings**, **Domains**, **Add Existing**. Type `chomay.kanenguyen.com` and confirm. The page then shows one DNS record for it: type **CNAME**, name `chomay`, and a value that is your project's own (Vercel gives each project its own). Copy that value from the page; it is written nowhere in this repository.
+2. **At the registrar of `kanenguyen.com`** (where its DNS records are kept): add that one record, type CNAME, name `chomay`, value as copied. If Vercel also asks for a **TXT** record, it is because the domain is already used in another Vercel account or team: add it the same way.
+
+Then, on the same **Domains** page, wait until the domain shows as valid; Vercel issues the certificate by itself. Leave **Redirect to** empty for both names: a redirect from `cho-may.vercel.app` to a name that does not resolve yet would take the site away.
+
+### Checks, once the name resolves and the merge is live
+
+On a computer, in a private tab or with `curl`:
+
+- `https://chomay.kanenguyen.com` shows the home page; `https://cho-may.vercel.app` still does, with no redirect between them.
+- `curl -sI https://chomay.kanenguyen.com/vi | grep -i x-robots-tag` prints nothing.
+- `https://chomay.kanenguyen.com/robots.txt` says `Allow: /`, `Disallow: /api/` and names `https://chomay.kanenguyen.com/sitemap.xml`.
+- `curl -s https://chomay.kanenguyen.com/sitemap.xml | grep -c '<loc>'` prints 128, and no line holds `cart`, `checkout`, `orders`, `seller`, `admin` or `search`.
+- The source of `/vi/p/non-la-co-dan-tay` holds `<link rel="canonical" href="https://chomay.kanenguyen.com/vi/p/non-la-co-dan-tay"/>`; the source of `/vi/cart` holds `noindex` and no canonical.
+- The footer of any page says "Xây dựng bởi Kane Nguyen", linked to `kanenguyen.com`, and "Mã nguồn trên GitHub", linked to the repository.
+- Optional, yours to choose: adding the site to a search engine's webmaster tool and handing it the sitemap makes the listing come sooner. Nothing in the code needs it.
+
+### Undoing it
+
+Revert the pull request: the `noindex` header comes back with the next deploy and search engines drop the pages over the following weeks. The domain in Vercel and the DNS record can stay; they cost nothing.
 
 ## The daily clean-up
 
