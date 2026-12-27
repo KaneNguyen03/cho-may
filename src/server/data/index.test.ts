@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { products } from '../../../seed/products.mjs'
 import { templateId } from '../../../seed/template.mjs'
-import { readCatalog, readHome } from './catalog'
-import { ownCatalog, ownHome, templateCatalogWith } from './index'
+import { readCatalog, readHome, readWords } from './catalog'
+import { ownCatalog, ownHome, ownWords, templateCatalogWith, templateWordsWith } from './index'
 
 vi.mock('../../../seed/template.mjs', async (original) => {
   const seed = await original<typeof import('../../../seed/template.mjs')>()
@@ -21,7 +21,7 @@ vi.mock('../../../seed/template.mjs', async (original) => {
 })
 vi.mock('next/cache', () => ({ cacheLife: () => undefined }))
 vi.mock('../db/client', () => ({ getDb: () => 'the database' }))
-vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue'), readHome: vi.fn(async () => 'the shelves') }))
+vi.mock('./catalog', () => ({ readCatalog: vi.fn(async () => 'the catalogue'), readHome: vi.fn(async () => 'the shelves'), readWords: vi.fn(async () => 'the words') }))
 
 beforeEach(() => void vi.clearAllMocks())
 
@@ -52,6 +52,13 @@ test.each([
 ] as const)('a slug the template does not list among its %s, %j, never reaches the database', async (kind, slug) => {
   expect(await templateCatalogWith(kind, slug)).toBeUndefined()
   expect(readCatalog).not.toHaveBeenCalled()
+  if (kind !== 'categories') expect(await templateWordsWith(kind, slug)).toBeUndefined()
+  expect(readWords).not.toHaveBeenCalled()
+})
+
+test('the words of a page are asked of the template only for a product or a shop it lists, and of a visitor\'s sandbox for the name the page found there', async () => {
+  expect([await templateWordsWith('shops', 'may-tre-la'), await templateWordsWith('products', products[0].slug), await ownWords('a-sandbox', 'products', 'only-theirs')]).toEqual(['the words', 'the words', 'the words'])
+  expect(vi.mocked(readWords).mock.calls).toEqual([['the database', templateId, 'shops', 'may-tre-la'], ['the database', templateId, 'products', products[0].slug], ['the database', 'a-sandbox', 'products', 'only-theirs']])
 })
 
 test('the catalogue and the shelves of a visitor are asked of the sandbox that is named, each time they are wanted, and of no other', async () => {

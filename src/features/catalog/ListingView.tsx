@@ -1,6 +1,6 @@
 import { dictionary } from '../../i18n/dictionaries'
 import type { Locale } from '../../i18n/locales'
-import type { Catalog, CatalogProduct } from '../../server/data'
+import type { CatalogProduct } from '../../server/data'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
 import { Photo } from '../../ui/Photo'
 import type { Picture } from '../home/photos'
@@ -20,7 +20,7 @@ type ListingViewProps = {
 }
 
 export const page = 'mx-auto max-w-290 px-5 pt-3 pb-14 lg:px-8 lg:pt-5 lg:pb-22'
-export const shopWords = (shop: Catalog['shops'][number], locale: Locale) =>
+export const shopWords = (shop: { description: string; descriptionEn: string | null }, locale: Locale) =>
   locale === 'en' && shop.descriptionEn ? { text: shop.descriptionEn } : { text: shop.description, lang: locale === 'en' ? 'vi' : undefined }
 export const kickerLine = 'text-xs font-semibold tracking-[0.14em] text-pine uppercase'
 

@@ -5,7 +5,7 @@ import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
-import { readCatalog, readHome } from './catalog'
+import { readCatalog, readHome, readWords } from './catalog'
 import { placeOrder } from './checkout'
 import { longestDetail } from './audit'
 import { addressKey, adminActionsPerSandbox, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
@@ -22,6 +22,10 @@ type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 const reads: Record<string, (db: Database, sandboxId: string) => Promise<unknown>> = {
   'catalog.readHome': readHome,
   'catalog.readCatalog': readCatalog,
+  'catalog.readWords': async (db, sandboxId) => {
+    await db.execute(sql`update products set slug = replace(slug, ${strangersMark}, '') where sandbox_id = ${sandboxId}`)
+    return readWords(db, sandboxId, 'products', 'non-la-co-dan-tay')
+  },
   'search.searchProducts': (db, sandboxId) => searchProducts(db, sandboxId, 'ca phe'),
   'search.searchWithinLimit': (db, sandboxId) => searchWithinLimit(db, sandboxId, 'ca phe', '198.51.100.9'),
   'reviews.readReviews': async (db, sandboxId) => {
@@ -54,11 +58,14 @@ const notTriedBecause = {
   'index.ownCatalog': 'it hands the sandbox it is given to catalog.readCatalog, which is tried here',
   'index.ownReviews': 'it hands the sandbox it is given to reviews.readReviews, which is tried here',
   'index.ownHome': 'it hands the sandbox it is given to catalog.readHome, which is tried here',
+  'index.ownWords': 'it hands the sandbox it is given to catalog.readWords, which is tried here',
   'index.templateCatalog': 'it reads the template only and takes no sandbox',
   'index.templateCatalogWith': 'it reads the template only and takes no sandbox',
   'index.templateHome': 'it reads the template only and takes no sandbox',
   'index.templateReviews': 'it reads the template only and takes no sandbox',
   'index.templateReviewsWith': 'it reads the template only and takes no sandbox',
+  'index.templateWords': 'it reads the template only and takes no sandbox',
+  'index.templateWordsWith': 'it reads the template only and takes no sandbox',
   'limits.addressKey': 'it asks the database nothing',
   'limits.giveBack': 'it counts in rate_limits, which belongs to no sandbox',
   'limits.secretKey': 'it asks the database nothing',
