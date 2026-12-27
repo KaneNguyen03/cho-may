@@ -14,7 +14,7 @@ import { cancelOrder, readOrder, readOrders } from './orders'
 import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
 import { openShop, readShop, saveShop } from './shops'
-import { claimUpload, readUpload, settleUpload } from './uploads'
+import { attemptUpload, claimUpload, readUpload, settleUpload } from './uploads'
 import { enterAs, readVisitor, register, signIn, signOut, startOver } from './users'
 import { readVouchers } from './vouchers'
 import { readWallet } from './wallet'
@@ -49,6 +49,7 @@ const changed = (answer: { product?: string; shop?: string; refused?: unknown })
 const photoOfSellerA = async (db: Database, state: SQL) => ({ upload: (await db.execute<{ id: string }>(sql`select id from uploads where ${state} order by place limit 1`)).rows[0]?.id ?? randomUUID() })
 const taken = (answer: { upload?: string; refused?: unknown }) => Boolean(answer.upload) && !answer.refused
 const matrix: Record<string, Row> = {
+  'uploads.attemptUpload': { allowed: sellers, call: async (as, db) => attemptUpload(await actorOf(as, db), db), done: (answer: { refused?: unknown }) => !answer.refused },
   'uploads.claimUpload': { allowed: sellers, call: async (as, db) => claimUpload(await actorOf(as, db), db), done: taken },
   'uploads.settleUpload': { allowed: ['sellerA'], call: async (as, db) => settleUpload(await actorOf(as, db), { ...(await photoOfSellerA(db, sql`bytes is null`)), stored: { bytes: 9, width: 3, height: 3 } }, db), done: taken },
   'uploads.readUpload': { allowed: ofSandboxA, call: async (as, db) => readUpload(as && (await readVisitor(as, db))?.sandboxId, await photoOfSellerA(db, sql`bytes is not null`), db), done: (found: { pathname?: string } | undefined) => Boolean(found?.pathname) },
@@ -95,6 +96,7 @@ const notInTheMatrixBecause = {
   'index.templateCatalogWith': 'it reads the template only and takes no caller',
   'index.templateHome': 'it reads the template only and takes no caller',
   'limits.addressKey': asksNothing,
+  'limits.giveBack': 'it counts in rate_limits, which belongs to no sandbox, and only uploads.claimUpload and uploads.settleUpload, which are rows here, call it',
   'limits.secretKey': asksNothing,
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox, and no page or action calls it',
   'sandbox.Refusal': asksNothing,

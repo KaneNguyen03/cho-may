@@ -1,5 +1,3 @@
-import sharp from 'sharp'
-
 export type Kind = 'jpeg' | 'png' | 'webp'
 export type FileRefusal = 'empty' | 'large' | 'type' | 'script' | 'frames' | 'extra' | 'broken' | 'dimensions' | 'slow'
 
@@ -10,6 +8,7 @@ export type FileRefusal = 'empty' | 'large' | 'type' | 'script' | 'frames' | 'ex
 export const bounds = { bytes: 3 * 1024 * 1024, side: 2_400, widest: 1_200, seconds: 5, stored: 500 * 1024 }
 
 const markup = /<script|<iframe|<html|<!doctype|javascript:/i
+const decoder = async () => (await import('sharp')).default
 const text = (bytes: Buffer, from: number, length: number) => bytes.toString('latin1', from, from + length)
 
 /** What the file is, read from its first bytes and from nothing else: never its name, never the type a request declares. */
@@ -75,6 +74,7 @@ export async function examine(bytes: Buffer): Promise<FileRefusal | undefined> {
   if (markup.test(bytes.toString('latin1'))) return 'script'
   const unfit = ends[kind](bytes)
   if (unfit) return unfit
+  const sharp = await decoder()
   try {
     const { format, width = 0, height = 0, pages = 1 } = await sharp(bytes, { limitInputPixels: false }).metadata()
     if (format !== kind) return 'broken'
@@ -90,6 +90,7 @@ export async function examine(bytes: Buffer): Promise<FileRefusal | undefined> {
  * and written again as WebP. Nothing else of the file is carried over: no EXIF, so no location, no profile, no comment, no byte a stranger sent.
  */
 export async function asWebp(bytes: Buffer): Promise<{ bytes: Buffer; width: number; height: number } | { refused: FileRefusal }> {
+  const sharp = await decoder()
   try {
     for (const quality of [80, 60]) {
       const { data, info } = await sharp(bytes, { limitInputPixels: bounds.side ** 2 })

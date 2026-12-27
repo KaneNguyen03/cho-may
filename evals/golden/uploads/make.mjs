@@ -22,7 +22,7 @@ function blankPng({ width, height }) {
   return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), pngChunk('IHDR', header), pngChunk('IDAT', rows), pngChunk('IEND', Buffer.alloc(0))])
 }
 
-async function picture({ format, width, height, alpha = false, progressive = false, orientation, location = false }) {
+async function picture({ format, width, height, alpha = false, progressive = false, orientation, location = false, space, profile }) {
   const channels = alpha ? 4 : 3
   const pattern = Buffer.alloc(width * height * channels)
   for (let at = 0; at < width * height; at++) {
@@ -32,7 +32,9 @@ async function picture({ format, width, height, alpha = false, progressive = fal
   let made = sharp(pattern, { raw: { width, height, channels } })
   if (orientation) made = made.withMetadata({ orientation })
   if (location) made = made.withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '16/1 4/1 30/1', GPSLongitudeRef: 'E', GPSLongitude: '108/1 13/1 12/1' } })
-  return made.toFormat(format, format === 'jpeg' ? { progressive } : {}).toBuffer()
+  if (space) made = made.toColourspace(space)
+  if (profile) made = made.withIccProfile(profile)
+  return made.toFormat(format, format === 'webp' ? {} : { progressive }).toBuffer()
 }
 
 function jpegFrame(bytes) {
@@ -63,6 +65,10 @@ const changes = {
   pngChunk(bytes, { type, hex }) {
     const data = bytes.indexOf('IDAT') - 4
     return Buffer.concat([bytes.subarray(0, data), pngChunk(type, Buffer.from(hex, 'hex')), bytes.subarray(data)])
+  },
+  pngUnfolding(bytes, { type, megabytes }) {
+    const unfolding = deflateSync(Buffer.alloc(megabytes * 1024 * 1024))
+    return changes.pngChunk(bytes, { type, hex: Buffer.concat([Buffer.from(type === 'iCCP' ? 'profile\0\0' : 'Comment\0\0', 'latin1'), unfolding]).toString('hex') })
   },
   pngDamage(bytes) {
     const changed = Buffer.from(bytes)

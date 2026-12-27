@@ -1,0 +1,12 @@
+{
+  "rule": "A sandbox tries an upload thirty times an hour, counted before a byte of the body is read (plan PR 18; review of #23, finding 3)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/media/upload.test.ts",
+    "-t",
+    "tries thirty times an hour"
+  ]
+}

@@ -2,8 +2,9 @@ import { defineConfig } from '@playwright/test'
 
 const port = 3187
 const origin = `http://127.0.0.1:${port}`
-const madeUpSecrets = { IP_HASH_SECRET: 'a-secret-for-tests-only-0123456789', CRON_SECRET: 'another-secret-for-tests-0123456789' }
+export const madeUpSecrets = { IP_HASH_SECRET: 'a-secret-for-tests-only-0123456789', CRON_SECRET: 'another-secret-for-tests-0123456789' }
 export const uploadFolder = 'node_modules/.cache/e2e-uploads'
+export const inertOrigin = `http://127.0.0.1:${port + 1}`
 
 export default defineConfig({
   testDir: 'e2e',
@@ -26,10 +27,18 @@ export default defineConfig({
     { name: 'phone', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port}`,
-    url: `${origin}/healthz`,
-    reuseExistingServer: false,
-    env: { ...madeUpSecrets, UPLOAD_DIR: uploadFolder },
-  },
+  webServer: [
+    {
+      command: `node node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port}`,
+      url: `${origin}/healthz`,
+      reuseExistingServer: false,
+      env: { ...madeUpSecrets, UPLOAD_DIR: uploadFolder },
+    },
+    {
+      command: `node --import ./e2e/unloadable.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port + 1}`,
+      url: `${inertOrigin}/healthz`,
+      reuseExistingServer: false,
+      env: { ...madeUpSecrets, UPLOAD_DIR: '', BLOB_STORE_ID: '', UPLOADS: '' },
+    },
+  ],
 })

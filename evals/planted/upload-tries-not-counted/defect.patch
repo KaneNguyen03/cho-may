@@ -1,0 +1,13 @@
+diff --git a/src/server/data/uploads.ts b/src/server/data/uploads.ts
+index 3d777a7..6a38287 100644
+--- a/src/server/data/uploads.ts
++++ b/src/server/data/uploads.ts
+@@ -32,7 +32,7 @@ const theDay = (db: Database, claims: { at: Date }[]) => Promise.all(claims.map(
+ export async function attemptUpload(actor: Actor | undefined, db: Database = getDb()): Promise<{ refused?: UploadRefusal }> {
+   if (!actor) return { refused: 'nobody' }
+   if (actor.role !== 'seller') return { refused: 'role' }
+-  return (await withinLimit(db, 'uploadAttempt', actor.sandboxId)) ? {} : { refused: 'busy' }
++  return (await withinLimit(db, 'uploadAttempt', actor.sandboxId)) ? {} : {}
+ }
+ 
+ /**

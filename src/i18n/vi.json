@@ -503,6 +503,7 @@
       "unfit": "Tệp này không dùng làm ảnh sản phẩm được. Hãy chọn một ảnh chụp khác.",
       "full": "Bản demo này đã dùng hết lượt tải ảnh. Bạn vẫn chọn được ảnh từ thư viện.",
       "limit": "Hôm nay chợ đã nhận đủ ảnh tải lên. Mời bạn chọn ảnh từ thư viện, hoặc thử lại vào ngày mai.",
+      "busy": "Bạn đã thử tải ảnh quá nhiều lần. Mời bạn chọn ảnh từ thư viện, hoặc thử lại sau một giờ.",
       "nobody": "Hãy chọn vai Người bán ở thanh phía trên, tải lại trang rồi thử lại.",
       "unavailable": "Chưa tải được ảnh lên. Mời bạn thử lại."
     },

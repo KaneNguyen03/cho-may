@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto'
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm'
 import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres'
 import type { PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { sandboxes, shops, uploadRemovals, uploads } from '../db/schema'
-import { uploadsPerSandbox, withinLimit } from './limits'
+import { giveBack, uploadsPerSandbox, withinLimit } from './limits'
 import { Refusal, stillOpen, unlessRefused } from './sandbox'
 import { selling } from './shops'
 import type { Actor } from './users'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
-export type UploadRefusal = 'invalid' | 'nobody' | 'role' | 'missing' | 'full' | 'limit'
+export type UploadRefusal = 'invalid' | 'nobody' | 'role' | 'missing' | 'full' | 'limit' | 'busy'
 export type Claim = { upload?: string; pathname?: string; refused?: UploadRefusal }
 
 const named = z.object({ upload: z.uuid() })
@@ -23,10 +23,23 @@ const asked = named.extend({ cached: z.boolean().optional() })
 /** Where a photograph is kept: under its sandbox, by an id made here from 122 random bits. Nothing a browser sends is part of it. */
 export const pathnameOf = (sandboxId: string, id: string) => `${sandboxId}/${id}.webp`
 
+const theDay = (db: Database, claims: { at: Date }[]) => Promise.all(claims.map((each) => giveBack(db, 'uploadOverall', 'everyone', each.at)))
+
+/**
+ * Counts one try at an upload for the seller's sandbox, before a byte of it is read: thirty an hour, whatever becomes of them.
+ * It bounds what one sandbox can make the server read and decode, and takes nothing from anybody else.
+ */
+export async function attemptUpload(actor: Actor | undefined, db: Database = getDb()): Promise<{ refused?: UploadRefusal }> {
+  if (!actor) return { refused: 'nobody' }
+  if (actor.role !== 'seller') return { refused: 'role' }
+  return (await withinLimit(db, 'uploadAttempt', actor.sandboxId)) ? {} : { refused: 'busy' }
+}
+
 /**
  * A seller with a shop of their own takes one of the sandbox's six places for a photograph, before a byte is decoded or stored.
  * The places are counted with the sandbox's row held, so requests sent together cannot take a seventh, and the day's count for everyone is taken in the same step:
- * a claim that is refused takes neither.
+ * a claim that is refused takes neither. A claim of this sandbox left unfinished for two minutes, four times as long as an upload may run, belonged to a function that died:
+ * it is given up first, with its count of the day, and the database queues its name for removal.
  */
 export async function claimUpload(actor: Actor | undefined, db: Database = getDb()): Promise<Claim> {
   if (!actor) return { refused: 'nobody' }
@@ -35,6 +48,8 @@ export async function claimUpload(actor: Actor | undefined, db: Database = getDb
     await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for no key update`)
     const [shop] = await tx.select({ id: shops.id }).from(shops).where(and(eq(shops.sandboxId, actor.sandboxId), eq(shops.ownerId, actor.userId), selling(actor)))
     if (!shop) throw new Refusal('missing')
+    const died = and(eq(uploads.sandboxId, actor.sandboxId), isNull(uploads.bytes), lt(uploads.createdAt, sql`now() - interval '2 minutes'`))
+    await theDay(tx, await tx.delete(uploads).where(died).returning({ at: uploads.createdAt }))
     const free = await tx.execute<{ place: number }>(sql`
       select place from generate_series(1, ${uploadsPerSandbox}::int) place
       where place not in (select ${uploads.place} from ${uploads} where ${uploads.sandboxId} = ${actor.sandboxId}) order by place limit 1`)
@@ -48,7 +63,8 @@ export async function claimUpload(actor: Actor | undefined, db: Database = getDb
 }
 
 /**
- * Ends a claim of the actor's own. With what was stored, the photograph can be shown and chosen; without it, the place is given back.
+ * Ends a claim of the actor's own. With what was stored, the photograph can be shown and chosen; without it, the place is given back, and the day's count with it:
+ * the day counts photographs stored, so a file that fails in the decoder, or a store that does not answer, takes nothing from everyone else.
  * Nobody else's claim is reached, and a photograph already stored is never changed.
  */
 export async function settleUpload(actor: Actor | undefined, typed: unknown, db: Database = getDb()): Promise<{ upload?: string; refused?: UploadRefusal }> {
@@ -58,8 +74,10 @@ export async function settleUpload(actor: Actor | undefined, typed: unknown, db:
   if (actor.role !== 'seller') return { refused: 'role' }
   const { upload, stored } = ending.data
   const claimed = and(eq(uploads.sandboxId, actor.sandboxId), eq(uploads.id, upload), eq(uploads.ownerId, actor.userId), isNull(uploads.bytes), stillOpen(actor.sandboxId))
-  const ended = stored ? await db.update(uploads).set(stored).where(claimed).returning({ upload: uploads.id }) : await db.delete(uploads).where(claimed).returning({ upload: uploads.id })
-  return ended[0] ?? { refused: 'missing' }
+  if (stored) return (await db.update(uploads).set(stored).where(claimed).returning({ upload: uploads.id }))[0] ?? { refused: 'missing' }
+  const given = await db.delete(uploads).where(claimed).returning({ upload: uploads.id, at: uploads.createdAt })
+  await theDay(db, given)
+  return given[0] ? { upload: given[0].upload } : { refused: 'missing' }
 }
 
 /**

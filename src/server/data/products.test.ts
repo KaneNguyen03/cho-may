@@ -150,7 +150,7 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     const [mine, theirs] = [await storedBy(seller), await storedBy(other)]
     const { upload: claimed } = await claimUpload(seller, database.db)
     const before = await everyRowOf(seller.sandboxId)
-    for (const photos of [[theirs], ['gio-may', claimed], [randomUUID()], [mine, mine]]) expect(await create(seller, { photos }), String(photos)).toEqual({ refused: 'invalid', fields: ['photos'] })
+    for (const photos of [[theirs], ['gio-may', claimed], [randomUUID()], [mine, mine], [mine.toUpperCase()], ['gio-may', mine.toUpperCase()]]) expect(await create(seller, { photos }), String(photos)).toEqual({ refused: 'invalid', fields: ['photos'] })
     expect(await save(seller, cup, { photos: [theirs] })).toEqual({ refused: 'invalid', fields: ['photos'] })
     expect(await everyRowOf(seller.sandboxId)).toEqual(before)
     const made = await create(seller, { photos: [mine, 'gio-may'] })

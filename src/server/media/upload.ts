@@ -10,8 +10,8 @@ const anHour = 3_600_000
 /**
  * Takes the bytes a seller sent and keeps one photograph of them, or says why not. The order is the cost: with uploads off nothing is looked at;
  * a file that is refused for what it is costs the database and the store nothing; a place and the day's count are taken before a pixel is decoded,
- * so decoding is bounded by the same quotas; and only the picture written again by this server reaches the store, under a name made here.
- * A claim whose file was not stored is given back.
+ * and only the picture written again by this server reaches the store, under a name made here.
+ * A claim whose file was not stored, because the decoder refused it or the store did not answer in time, is given back with its count of the day.
  */
 export async function receive(actor: Actor | undefined, bytes: Buffer, store: Store | undefined = theStore()): Promise<UploadAnswer> {
   if (!store || !accepting()) return { refused: 'off' }

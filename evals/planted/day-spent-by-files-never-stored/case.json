@@ -1,0 +1,12 @@
+{
+  "rule": "The day's fifty count photographs stored: a claim given back, because the decoder refused the file or the store did not answer, gives back its count of the day, so one sandbox cannot spend everyone's day (plan PR 18; review of #23, findings 1 and 3)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/media/upload.test.ts",
+    "-t",
+    "one sandbox cannot spend"
+  ]
+}

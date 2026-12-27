@@ -1,0 +1,12 @@
+diff --git a/src/server/data/uploads.ts b/src/server/data/uploads.ts
+index 3d777a7..8f283c0 100644
+--- a/src/server/data/uploads.ts
++++ b/src/server/data/uploads.ts
+@@ -76,7 +76,6 @@ export async function settleUpload(actor: Actor | undefined, typed: unknown, db:
+   const claimed = and(eq(uploads.sandboxId, actor.sandboxId), eq(uploads.id, upload), eq(uploads.ownerId, actor.userId), isNull(uploads.bytes), stillOpen(actor.sandboxId))
+   if (stored) return (await db.update(uploads).set(stored).where(claimed).returning({ upload: uploads.id }))[0] ?? { refused: 'missing' }
+   const given = await db.delete(uploads).where(claimed).returning({ upload: uploads.id, at: uploads.createdAt })
+-  await theDay(db, given)
+   return given[0] ? { upload: given[0].upload } : { refused: 'missing' }
+ }
+ 

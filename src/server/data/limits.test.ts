@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('the limits are the ones of design §7.3, one for all password work together (decision B24), one for changes to a cart (decision B25), one for cancels (decision B67) one for what a seller changes (decision B82) and two for fetching stored photographs (decision B92), and a sandbox places 20 checkouts in its life (decision B65) and holds 12 shops of 20 products with 4 photographs each (decision B82)', () => {
+test('the limits are the ones of design §7.3, one for all password work together (decision B24), one for changes to a cart (decision B25), one for cancels (decision B67) one for what a seller changes (decision B82) two for fetching stored photographs (decision B92) and one for the tries of a sandbox at an upload (decision B98), and a sandbox places 20 checkouts in its life (decision B65) and holds 12 shops of 20 products with 4 photographs each (decision B82)', () => {
   expect(limits).toEqual({
     sandboxPerAddress: { max: 5, seconds: 3_600 },
     sandboxOverall: { max: 120, seconds: 3_600 },
@@ -28,6 +28,7 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     seller: { max: 30, seconds: 60 },
     review: { max: 20, seconds: 3_600 },
     uploadOverall: { max: 50, seconds: 86_400 },
+    uploadAttempt: { max: 30, seconds: 3_600 },
     media: { max: 60, seconds: 3_600 },
     mediaOverall: { max: 300, seconds: 86_400 },
   })

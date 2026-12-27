@@ -503,6 +503,7 @@
       "unfit": "This file cannot be used as a product photograph. Choose another picture.",
       "full": "This demo has used its uploads. You can still choose from the library.",
       "limit": "The market has taken all its uploads for today. Choose from the library, or try again tomorrow.",
+      "busy": "Too many tries at an upload. Choose from the library, or try again in an hour.",
       "nobody": "Choose the Seller role in the bar above, reload the page and try again.",
       "unavailable": "The photograph could not be uploaded. Please try again."
     },
