@@ -18,7 +18,7 @@ function chunksOf(webp: Buffer) {
 
 test('the golden set holds every kind of file design §7.1 and the task name, and some that must be stored', () => {
   expect(new Set(refusedOnes.map((each) => each.expect))).toEqual(new Set(['empty', 'large', 'type', 'script', 'extra', 'frames', 'broken', 'dimensions']))
-  expect(storedOnes.length).toBeGreaterThanOrEqual(5)
+  expect([refusedOnes.length, storedOnes.length]).toEqual([25, 13])
   expect(new Set(golden.map((each) => each.name)).size).toBe(golden.length)
 })
 
@@ -58,6 +58,24 @@ test('the file with a location really carries one, and the picture stored from i
   expect('bytes' in stored && (await sharp(stored.bytes).metadata()).exif).toBeUndefined()
 })
 
+test('the file in four inks and the file with a colour profile are what they are called, the two unfolding files hold what they claim, and none of it reaches what is stored', async () => {
+  const [inks, profiled] = [await named('jpeg-in-four-inks'), await named('jpeg-with-a-colour-profile')]
+  expect([(await sharp(inks).metadata()).space, Boolean((await sharp(profiled).metadata()).icc)]).toEqual(['cmyk', true])
+  for (const bytes of [inks, profiled]) {
+    const stored = await asWebp(bytes)
+    const kept = 'bytes' in stored ? await sharp(stored.bytes).metadata() : undefined
+    expect([kept?.space, kept?.icc, kept?.channels]).toEqual(['srgb', undefined, 3])
+  }
+  for (const name of ['png-with-a-comment-that-unfolds-large', 'png-with-a-profile-that-unfolds-large']) {
+    const bytes = await named(name)
+    const before = process.memoryUsage().rss
+    const began = Date.now()
+    expect(await examine(bytes)).toBeUndefined()
+    expect(await asWebp(bytes)).toMatchObject({ width: 64, height: 64 })
+    expect([bytes.length < 200_000, Date.now() - began < 5_000, process.memoryUsage().rss - before < 60 * 1024 * 1024], name).toEqual([true, true, true])
+  }
+})
+
 test('a file is known by its first bytes alone: the three formats, and nothing for anything else', () => {
   expect(kindOf(Buffer.from('ffd8ffe0', 'hex'))).toBe('jpeg')
   expect(kindOf(Buffer.from('89504e470d0a1a0a', 'hex'))).toBe('png')
@@ -69,4 +87,19 @@ test('a file is known by its first bytes alone: the three formats, and nothing f
 test('the bounds are the ones the design and the platform give: under the 4,5 MB of a request, at most 1.200 px stored', () => {
   expect(bounds).toEqual({ bytes: 3_145_728, side: 2_400, widest: 1_200, seconds: 5, stored: 512_000 })
   expect(bounds.bytes).toBeLessThan(4_500_000)
+})
+
+test('a decode that outlasts its time bound is stopped at the bound and refused as "slow": 900 million pixels, let in by a pixel bound raised for this test alone, against one second', { timeout: 120_000 }, async () => {
+  const before = { ...bounds }
+  const huge = await build({ made: { blankPng: { width: 30_000, height: 30_000 } } })
+  Object.assign(bounds, { side: 30_000, seconds: 1 })
+  try {
+    const began = Date.now()
+    expect(await asWebp(huge)).toEqual({ refused: 'slow' })
+    expect(Date.now() - began, 'stopped near the bound, long before the decode would have ended').toBeLessThan(2_500)
+    Object.assign(bounds, before)
+    expect(await examine(huge), 'and with the bounds as they are, its header alone refuses it').toBe('dimensions')
+  } finally {
+    Object.assign(bounds, before)
+  }
 })

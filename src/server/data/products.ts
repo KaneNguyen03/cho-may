@@ -60,8 +60,8 @@ async function pictures(tx: Database, actor: Actor, productId: string, title: st
   const ids = photos.filter((photo) => !alt.has(photo))
   const stored = and(eq(uploads.sandboxId, actor.sandboxId), eq(uploads.ownerId, actor.userId), isNotNull(uploads.bytes), inArray(uploads.id, ids))
   const mine = ids.length === 0 ? [] : await tx.select({ id: uploads.id, width: uploads.width, height: uploads.height }).from(uploads).where(stored)
-  if (mine.length !== ids.length) throw new Refusal('photos')
   const sizes = new Map(mine.map((each) => [each.id, each]))
+  if (!ids.every((id) => sizes.has(id))) throw new Refusal('photos')
   return photos.map((path, position) => {
     const own = sizes.get(path)
     const file = own ? { kind: 'upload' as const, path, width: own.width ?? 0, height: own.height ?? 0, alt: title } : fromTheLibrary(path)
