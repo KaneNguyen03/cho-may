@@ -12,10 +12,10 @@ import { readAudit } from './audit'
 import { addToCart, readCart, removeFromCart, setQuantity } from './cart'
 import { placeOrder, readCheckout } from './checkout'
 import { cancelOrder, moveOrder, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
-import { writeReview } from './reviews'
-import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
+import { hideReview, readRatings, writeReview } from './reviews'
+import { createProduct, deleteProduct, moveProduct, readForReview, readProduct, readProducts, readQueue, saveProduct, showOrHide } from './products'
 import { createSandbox } from './sandbox'
-import { openShop, readShop, saveShop } from './shops'
+import { moveShop, openShop, readShop, readShops, saveShop } from './shops'
 import { attemptUpload, claimUpload, readUpload, settleUpload } from './uploads'
 import { enterAs, reactivateUser, readUsers, readVisitor, register, signIn, signOut, startOver, suspendUser } from './users'
 import { readVouchers } from './vouchers'
@@ -55,10 +55,18 @@ const leftForBuyerAToRate = template.order_items.find((item) => !template.review
 const admins = ['adminA', 'adminElsewhere'] as const
 const [demoBuyer, suspendedInBoth] = [template.users[0].id, template.users[7].id]
 const moved = (to: string) => (answer: { status?: string }) => answer.status === to
+const asShownTo = async (as: string | undefined, db: Database) => (await readForReview(await actorOf(as, db), { product: ofSellerA }, db)).product?.seen ?? 'chưa xem'
 const matrix: Record<string, Row> = {
   'users.readUsers': { allowed: admins, call: async (as, db) => readUsers(await actorOf(as, db), {}, db), done: (found: { users: unknown[] }) => found.users.length > 0 },
   'users.suspendUser': { allowed: admins, call: async (as, db) => suspendUser(await actorOf(as, db), { user: demoBuyer, reason: 'Thử khóa' }, db), done: moved('suspended') },
   'users.reactivateUser': { allowed: admins, call: async (as, db) => reactivateUser(await actorOf(as, db), { user: suspendedInBoth }, db), done: moved('active') },
+  'products.readQueue': { allowed: admins, call: async (as, db) => readQueue(await actorOf(as, db), { status: 'active' }, db), done: (found: { products: unknown[] }) => found.products.length > 0 },
+  'products.readForReview': { allowed: admins, call: async (as, db) => readForReview(await actorOf(as, db), { product: ofSellerA }, db), done: (found: { product?: unknown }) => Boolean(found.product) },
+  'products.moveProduct': { allowed: admins, call: async (as, db) => moveProduct(await actorOf(as, db), { product: ofSellerA, to: 'rejected', reason: 'Thử gỡ', seen: await asShownTo(as, db) }, db), done: moved('rejected') },
+  'shops.readShops': { allowed: admins, call: async (as, db) => readShops(await actorOf(as, db), {}, db), done: (found: { shops: unknown[] }) => found.shops.length > 0 },
+  'shops.moveShop': { allowed: admins, call: async (as, db) => moveShop(await actorOf(as, db), { shop: 'may-tre-la', to: 'suspended', reason: 'Thử đóng' }, db), done: moved('suspended') },
+  'reviews.readRatings': { allowed: admins, call: async (as, db) => readRatings(await actorOf(as, db), {}, db), done: (found: { reviews: unknown[] }) => found.reviews.length > 0 },
+  'reviews.hideReview': { allowed: admins, call: async (as, db) => hideReview(await actorOf(as, db), { review: template.reviews[0].id, reason: 'Thử ẩn' }, db), done: moved('hidden') },
   'audit.readAudit': { allowed: admins, call: async (as, db) => readAudit(await actorOf(as, db), {}, db), done: (found: { entries: unknown[] }) => found.entries.length > 0 },
   'orders.readShopOrders': { allowed: sellers, call: async (as, db) => readShopOrders(await actorOf(as, db), {}, db), done: (sold: { orders: unknown[] }) => sold.orders.length > 0 },
   'orders.readShopOrder': { allowed: ['sellerA'], call: async (as, db) => readShopOrder(await actorOf(as, db), waitingInTheShopOfSellerA, db), done: (found: { order?: unknown }) => Boolean(found.order) },
@@ -96,11 +104,12 @@ const matrix: Record<string, Row> = {
   'users.signOut': { allowed: signedIn, call: (as, db) => signOut(as, db), done: session },
   'users.startOver': { allowed: signedIn, call: (as, db) => startOver(as, db), done: (removed: number) => removed === 1 },
 }
+const ofTheSessionAlone = ['users.enterAs', 'users.register', 'users.signIn', 'users.signOut', 'users.startOver']
 const publicRead = 'it is a public read of one sandbox, tried from another sandbox in sandbox.test.ts'
 const asksNothing = 'it asks the database nothing itself'
 const notInTheMatrixBecause = {
   'audit.administering': asksNothing,
-  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of users.suspendUser or users.reactivateUser, which are rows here',
+  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of an admin\'s change, each of which is a row here',
   'cart.shopping': asksNothing,
   'catalog.readCatalog': publicRead,
   'catalog.readHome': publicRead,
@@ -119,6 +128,7 @@ const notInTheMatrixBecause = {
   'limits.giveBack': 'it counts in rate_limits, which belongs to no sandbox, and only uploads.claimUpload and uploads.settleUpload, which are rows here, call it',
   'limits.secretKey': asksNothing,
   'limits.withinLimit': 'it counts in rate_limits, which belongs to no sandbox, and no page or action calls it',
+  'products.reviewedAs': asksNothing,
   'reviews.readReviews': publicRead,
   'sandbox.Refusal': asksNothing,
   'sandbox.createSandbox': 'it takes no caller and writes under an id it has just made; a visitor reaches it only through users.enterAs and users.register',
@@ -215,7 +225,7 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
 
   const cells = Object.keys(matrix).flatMap((name) => callers.map((caller) => [name, caller, matrix[name].allowed.includes(caller) ? 'allowed' : 'refused'] as const))
 
-  test.each(cells)('%s as %s is %s, changes or shows no row of a sandbox that is not the caller\'s, and is in the audit log if it is an admin\'s change', async (name, caller, cell) => {
+  test.each(cells)('%s as %s is %s, changes or shows no row of a sandbox that is not the caller\'s, and is in the audit log if an admin changed anything by it', async (name, caller, cell) => {
     const { a, b, sessions, home } = await world()
     const lines = () => rows<{ sandbox: string; by: string }>(sql`select sandbox_id::text as sandbox, actor_id::text as by from audit_log where id not in (select id from audit_log where sandbox_id = ${templateId}) order by at, id`)
     const [before, logged] = [await everyRow(), await lines()]
@@ -223,8 +233,8 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     expect(matrix[name].done(answer as never) ? 'allowed' : 'refused').toBe(cell)
     const after = await everyRow()
     const changedAtHome = JSON.stringify(after[home(caller) ?? '']) !== JSON.stringify(before[home(caller) ?? ''])
-    const audited = matrix[name].allowed === admins && cell === 'allowed' && changedAtHome
-    expect((await lines()).slice(logged.length), 'a change only an admin may make writes one line of the audit log, as that admin, and nothing else writes any').toEqual(audited ? [{ sandbox: home(caller), by: (await actorOf(sessions[caller], database.db))?.userId }] : [])
+    const audited = admins.some((admin) => admin === caller) && cell === 'allowed' && changedAtHome && !ofTheSessionAlone.includes(name)
+    expect((await lines()).slice(logged.length), 'whatever an admin changes, but for the session they hold, writes one line of the audit log, as that admin, and nothing else writes any').toEqual(audited ? [{ sandbox: home(caller), by: (await actorOf(sessions[caller], database.db))?.userId }] : [])
     for (const sandbox of [a, b, templateId].filter((each) => each !== home(caller))) expect(after[sandbox], sandbox).toEqual(before[sandbox])
     const reached = typeof answer === 'object' ? (answer.session?.sandboxId ?? answer.sandboxId) : undefined
     expect([a, b, templateId].filter((each) => each !== home(caller))).not.toContain(reached)

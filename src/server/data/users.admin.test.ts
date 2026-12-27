@@ -106,6 +106,17 @@ describe.skipIf(noDatabase)('an admin and the accounts of their sandbox, in a da
     expect(await kept()).toEqual(before)
   })
 
+  test('an admin whose id holds letters cannot suspend themselves by writing it in capitals, which the database reads as the same id', async () => {
+    const { actor } = await asAdmin()
+    const other = await secondAdmin(actor.sandboxId)
+    await database.db.execute(sql`update users set id = 'abcdefab-cdef-4abc-8def-abcdefabcdef' where sandbox_id = ${other.sandboxId} and id = ${other.userId}`)
+    const lettered = { ...other, userId: 'abcdefab-cdef-4abc-8def-abcdefabcdef' }
+    const before = await kept()
+    expect(await suspendUser(lettered, { user: lettered.userId.toUpperCase(), reason: 'Tự khóa bằng chữ hoa' }, database.db)).toEqual({ refused: 'self' })
+    expect(await kept()).toEqual(before)
+    expect(await suspendUser(actor, { user: lettered.userId.toUpperCase(), reason: 'Khóa người khác' }, database.db)).toEqual({ user: lettered.userId, status: 'suspended' })
+  })
+
   test('an account already in the state asked for, an account only another sandbox has, and every caller who does not administer this sandbox now are refused, and nothing is written', async () => {
     const [{ actor }, elsewhere] = [await asAdmin(), await register(undefined, second, address(), database.db)]
     const [{ id: theirs }] = await rows<{ id: string }>(sql`select id from users where email = ${second.email}`)

@@ -34,12 +34,13 @@ const bySeller = 'it takes an actor, never a sandbox: the authorisation matrix t
 const byUploader = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and src/server/media/upload.test.ts as a seller of a second sandbox'
 const bySellerOfOrders = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and orders.test.ts as the same seller of a second sandbox, whose orders have the same ids'
 const byAdmin = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and users.admin.test.ts as the admin of a second sandbox, whose accounts have the same ids'
+const byModerator = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, the admin of a second sandbox among them, whose products, shops and ratings have the same ids, and moderation.test.ts as every caller who does not administer'
 const ofCheckout = 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and checkout.test.ts from a second sandbox with orders of its own'
 const notTriedBecause = {
   'address.readAddress': ofCheckout,
   'audit.administering': 'it builds the condition an admin\'s statements carry and asks nothing itself',
   'audit.readAudit': byAdmin,
-  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of suspendUser or reactivateUser, which the matrix tries',
+  'audit.record': 'it writes one line under the sandbox of the actor it is given, inside the transaction of an admin\'s change, each of which the matrix tries',
   'cart.addToCart': byTheActor,
   'cart.readCart': byTheActor,
   'cart.removeFromCart': byTheActor,
@@ -70,10 +71,16 @@ const notTriedBecause = {
   'orders.readOrders': ofCheckout,
   'products.createProduct': bySeller,
   'products.deleteProduct': bySeller,
+  'products.moveProduct': byModerator,
+  'products.readForReview': byModerator,
   'products.readProduct': bySeller,
   'products.readProducts': bySeller,
+  'products.readQueue': byModerator,
+  'products.reviewedAs': 'it asks the database nothing',
   'products.saveProduct': bySeller,
   'products.showOrHide': bySeller,
+  'reviews.hideReview': byModerator,
+  'reviews.readRatings': byModerator,
   'reviews.writeReview': 'it takes an actor, never a sandbox: the authorisation matrix tries it as every caller, and reviews.test.ts as the same buyer of a second sandbox, where the line has the same id',
   'sandbox.Refusal': 'it is the error a refused attempt throws and asks nothing',
   'sandbox.createSandbox': 'it writes under an id it has just made',
@@ -83,8 +90,10 @@ const notTriedBecause = {
   'sandbox.writtenHere': 'it builds a condition that names the template\'s ids and asks nothing itself',
   'shops.fieldsOf': 'it asks the database nothing',
   'shops.line': 'it asks the database nothing',
+  'shops.moveShop': byModerator,
   'shops.openShop': bySeller,
   'shops.readShop': bySeller,
+  'shops.readShops': byModerator,
   'shops.saveShop': bySeller,
   'shops.selling': 'it builds the condition a seller\'s statements carry and asks nothing itself',
   'shops.underANewSlug': 'it makes an address and hands it to the write it is given, which is one of the rows here',
