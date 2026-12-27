@@ -2,20 +2,20 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
-import { templateId } from '../../../seed/template.mjs'
+import { template, templateId } from '../../../seed/template.mjs'
 import { products, sandboxes, shops, users } from '../db/schema'
 import { asAnotherSandbox, everyFunctionIn, migratedDatabase, noDatabase, rowsIn, strangersMark, withoutTheMark } from '../db/testing'
 import { readCatalog, readHome, readWords } from './catalog'
 import { placeOrder } from './checkout'
 import { longestDetail } from './audit'
-import { addressKey, adminActionsPerSandbox, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
-import { cancelOrder, longestReason, moveOrder, readOrders } from './orders'
-import { createProduct } from './products'
+import { addressKey, adminActionsPerSandbox, cartLines, checkoutsPerSandbox, limits, photosPerProduct, productsPerShop, reviewsPerSandbox, sandboxesAlive, sandboxesAlivePerAddress, shopsPerSandbox } from './limits'
+import { longestReason, moveOrder, readOrders } from './orders'
+import { createProduct, moveProduct, readForReview } from './products'
 import { longestReview, readReviews, writeReview } from './reviews'
 import { createSandbox, removeExpired } from './sandbox'
 import { searchProducts, searchWithinLimit } from './search'
-import { library, longest, openShop, saveShop } from './shops'
-import { enterAs, readVisitor, suspendUser } from './users'
+import { library, longest, moveShop, openShop, saveShop } from './shops'
+import { enterAs, readVisitor, suspendUser, type Actor } from './users'
 
 type Database = Awaited<ReturnType<typeof migratedDatabase>>['db']
 
@@ -473,77 +473,100 @@ describe.skipIf(noDatabase)('what one sandbox costs, measured in a database of i
     }
   })
 
-  test('a sandbox whose seller fills the shop with the longest products the rules take, where every shop that may be opened is, and that places every checkout it may, each one a cart of every product on sale sent to the longest address and paid from the wallet, and cancels every order, and whose admin takes every action it may, each with the longest reason: 400 such alive stay under half the free gigabyte', { timeout: 300_000 }, async () => {
+  test('a sandbox at every bound at once: its seller\'s shop full of the longest products the rules take, every shop that may be opened open and selling one, all of them approved; every checkout it may place, each a cart of as many different products as a cart may hold, one from each shop, sent to the longest address and paid from the wallet; every rating it may write; every other order cancelled by its seller with the longest reason; and every admin action it may take. As many of those as may be alive, with the ended ones not yet removed, stay under three quarters of the free gigabyte', { timeout: 900_000 }, async () => {
     vi.stubEnv('IP_HASH_SECRET', 'a-secret-for-tests-only-0123456789')
     const database = await migratedDatabase()
     const one = async (query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows[0]
-    const bytes = async () => Number((await one(sql`select pg_database_size(current_database()) as bytes`)).bytes)
+    const all = async <Row>(query: ReturnType<typeof sql>) => (await database.db.execute(query)).rows as Row[]
+    const bytes = async () => Number((await one(sql`select sum(pg_total_relation_size(held.oid)) as bytes from pg_class held join pg_namespace space on space.oid = held.relnamespace where space.nspname = 'public' and held.relkind = 'r'`)).bytes)
+    const quiet = () => database.db.execute(sql`delete from rate_limits`)
+    const threeBytesEach = (letters: number) => Array.from({ length: letters }, () => String.fromCodePoint(0x4e00 + randomInt(0x5000))).join('')
     const address = { recipient: 'ầ'.repeat(60), phone: '01 2 3 4 5 6 7 8 9 0', line: 'ầ'.repeat(200), province: 'TP. Hồ Chí Minh' }
+    const aShop = () => ({ name: threeBytesEach(longest.shopName), description: threeBytesEach(longest.shopDescription), province: 'TP. Hồ Chí Minh', picture: 'non-la' })
+    const photos = library.slice(0, photosPerProduct).map((each) => each.photo)
+    const aProduct = () => ({ title: threeBytesEach(longest.title), description: threeBytesEach(longest.description), category: 'thu-cong', priceVnd: 1_000, dealPriceVnd: 999, stock: 9_999, photos })
     try {
+      await database.db.execute(sql.raw(`do $$ declare held record; begin for held in select tablename from pg_tables where schemaname = 'public' loop execute format('alter table %I set (autovacuum_enabled = false)', held.tablename); end loop; end $$`))
       await writeTemplate(database.url)
       const empty = await bytes()
       const { session } = await enterAs(undefined, 'buyer', '198.51.100.1', database.db)
       const buyer = session && (await readVisitor(session.tokenHash, database.db))?.actor
       if (!buyer) throw new Error('no sandbox for the test')
       const mine = sql`sandbox_id = ${buyer.sandboxId}`
+      const as = (userId: string, role: Actor['role']): Actor => ({ sandboxId: buyer.sandboxId, userId, role, shopId: null })
+      const [seller, admin] = [as(template.users[1].id, 'seller'), as(template.users[2].id, 'admin')]
       await database.db.transaction(async (tx) => {
         await tx.execute(sql`update users set wallet_vnd = 2000000000 where ${mine} and id = ${buyer.userId}`)
         await tx.execute(sql`insert into wallet_entries (sandbox_id, user_id, amount_vnd, reason) values (${buyer.sandboxId}, ${buyer.userId}, 1998000000, 'seed')`)
       })
       const fresh = await bytes()
-      const threeBytesEach = (letters: number) => Array.from({ length: letters }, () => String.fromCodePoint(0x4e00 + randomInt(0x5000))).join('')
-      const entered = await enterAs(session.tokenHash, 'seller', '198.51.100.1', database.db)
-      const seller = entered.session && (await readVisitor(entered.session.tokenHash, database.db))?.actor
-      if (!seller) throw new Error('no seller for the test')
-      expect(await saveShop(seller, { name: threeBytesEach(longest.shopName), description: threeBytesEach(longest.shopDescription), province: 'TP. Hồ Chí Minh', picture: 'non-la' }, database.db)).toHaveProperty('shop')
-      const photos = library.slice(0, photosPerProduct).map((each) => each.photo)
-      for (let held = 12; held < productsPerShop; held++)
-        expect(await createProduct(seller, { title: threeBytesEach(longest.title), description: threeBytesEach(longest.description), category: 'thu-cong', priceVnd: 2_000_000_000, dealPriceVnd: 1_999_999_999, stock: 9_999, photos }, database.db)).toHaveProperty('status', 'pending')
-      const asking = await database.db.execute<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'mo' || n || '@chomay.example', 'Người mở ' || n, 'buyer' from generate_series(1, ${shopsPerSandbox - 6}::int) n returning id`)
-      for (const { id } of asking.rows)
-        expect(await openShop({ sandboxId: buyer.sandboxId, userId: id, role: 'buyer', shopId: null }, { name: threeBytesEach(longest.shopName), description: threeBytesEach(longest.shopDescription), province: 'TP. Hồ Chí Minh', picture: 'non-la' }, database.db)).toHaveProperty('shop')
+      expect(await saveShop(seller, aShop(), database.db)).toHaveProperty('shop')
+      for (let held = 12; held < productsPerShop; held++) expect(await createProduct(seller, aProduct(), database.db)).toHaveProperty('status', 'pending')
+      const asking = await all<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'mo' || n || '@chomay.example', 'Người mở ' || n, 'buyer' from generate_series(1, ${shopsPerSandbox - 6}::int) n returning id`)
+      await quiet()
+      for (const { id } of asking) {
+        const opened = await openShop(as(id, 'buyer'), aShop(), database.db)
+        expect(await moveShop(admin, { shop: opened.shop, to: 'active' }, database.db)).toHaveProperty('status', 'active')
+        expect(await createProduct(as(id, 'seller'), aProduct(), database.db)).toHaveProperty('status', 'pending')
+      }
+      await quiet()
+      for (const { slug } of await all<{ slug: string }>(sql`select slug from products where ${mine} and status = 'pending' and id not in (select id from products where sandbox_id = ${templateId})`)) {
+        const seen = (await readForReview(admin, { product: slug }, database.db)).product?.seen
+        expect(await moveProduct(admin, { product: slug, to: 'active', seen }, database.db)).toHaveProperty('status', 'active')
+      }
       const selling = await bytes()
-      const [{ whole }] = (await database.db.execute(sql`update products set stock = 9999 where ${mine} and status = 'active' returning (select count(*)::int * 9999 from products where ${mine} and status = 'active') as whole`)).rows
-      let rated = 0
+      const [{ whole }] = await all<{ whole: number }>(sql`update products set stock = 9999 where ${mine} and status = 'active' returning (select count(*)::int * 9999 from products where ${mine} and status = 'active') as whole`)
+      const sellers = new Map((await all<{ slug: string; owner_id: string }>(sql`select slug, owner_id from shops where ${mine}`)).map((shop) => [shop.slug, as(shop.owner_id, 'seller')]))
+      const heaviestOfEachShop = sql`
+        insert into cart_items (sandbox_id, user_id, product_id, quantity)
+        select sandbox_id, ${buyer.userId}, id, 1 from (
+          select distinct on (p.shop_id) p.sandbox_id, p.id, octet_length(p.title) + octet_length(p.description) as weight
+          from products p join shops s on s.sandbox_id = p.sandbox_id and s.id = p.shop_id
+          where p.sandbox_id = ${buyer.sandboxId} and p.status = 'active' and s.status = 'active' order by p.shop_id, weight desc) heaviest
+        order by weight desc limit ${cartLines}::int`
+      const toRate = Math.ceil(reviewsPerSandbox / Math.min(cartLines, shopsPerSandbox))
+      let [rated, delivered] = [0, 0]
       for (let placed = 1; placed <= checkoutsPerSandbox; placed++) {
-        await database.db.execute(sql`delete from rate_limits`)
-        await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine} and status = 'active'`)
-        expect(await placeOrder(buyer, { key: randomUUID(), payment: 'wallet', address, code: placed === 1 ? 'TET7' : undefined }, database.db)).toHaveProperty('checkout')
-        for (const { id, status, shop, items } of (await readOrders(buyer, {}, database.db)).orders) {
-          if (status !== 'pending') continue
-          if (shop !== 'may-tre-la') expect(await cancelOrder(buyer, { id }, database.db)).toEqual({ cancelled: id })
-          else if (rated >= reviewsPerSandbox) expect(await moveOrder(seller, { id, to: 'cancelled', reason: threeBytesEach(longestReason) }, database.db)).toEqual({ moved: 'cancelled' })
-          else {
-            for (const to of ['confirmed', 'shipping', 'delivered']) expect(await moveOrder(seller, { id, to }, database.db)).toEqual({ moved: to })
-            for (const item of items.slice(0, reviewsPerSandbox - rated)) expect(await writeReview(buyer, { item: item.id, rating: 5, body: threeBytesEach(longestReview) }, database.db), String(++rated)).toHaveProperty('product')
+        await quiet()
+        await database.db.execute(heaviestOfEachShop)
+        const { checkout } = await placeOrder(buyer, { key: randomUUID(), payment: 'wallet', address, code: placed === 1 ? 'TET7' : undefined }, database.db)
+        expect(checkout, `checkout ${placed}`).toBeDefined()
+        for (const { id, shop, items } of (await readOrders(buyer, { checkout: checkout?.id }, database.db)).orders) {
+          await quiet()
+          if (placed > toRate) {
+            expect(await moveOrder(sellers.get(shop), { id, to: 'cancelled', reason: threeBytesEach(longestReason) }, database.db)).toEqual({ moved: 'cancelled' })
+            continue
           }
+          for (const to of ['confirmed', 'shipping', 'delivered']) expect(await moveOrder(sellers.get(shop), { id, to }, database.db)).toEqual({ moved: to })
+          delivered += items.length
+          for (const item of items.slice(0, reviewsPerSandbox - rated)) expect(await writeReview(buyer, { item: item.id, rating: 5, body: threeBytesEach(longestReview) }, database.db), String(++rated)).toHaveProperty('product')
         }
       }
-      await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where ${mine} and status = 'active'`)
+      await database.db.execute(heaviestOfEachShop)
       expect(await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address }, database.db)).toEqual({ refused: 'spent' })
       const { rows: held } = await one(sql`
         select (select count(*) from checkouts where ${mine}) + (select count(*) from orders where ${mine}) + (select count(*) from order_items where ${mine})
           + (select count(*) from order_events where ${mine}) + (select count(*) from wallet_entries where ${mine}) + (select count(*) from voucher_redemptions where ${mine}) + (select count(*) from reviews where ${mine})
           - ${copied.checkouts + copied.orders + copied.order_items + copied.order_events + copied.reviews}::int as rows`)
-      const [{ kept, units }] = (await database.db.execute(sql`select coalesce(sum(o.total_vnd), 0)::int as kept, (select coalesce(sum(i.quantity), 0)::int from order_items i join orders d on d.sandbox_id = i.sandbox_id and d.id = i.order_id join checkouts paid on paid.sandbox_id = d.sandbox_id and paid.id = d.checkout_id where i.sandbox_id = ${buyer.sandboxId} and d.status = 'delivered' and paid.payment_method = 'wallet') as units from orders o join checkouts c on c.sandbox_id = o.sandbox_id and c.id = o.checkout_id where o.sandbox_id = ${buyer.sandboxId} and o.status = 'delivered' and c.payment_method = 'wallet'`)).rows
+      const [{ kept }] = await all<{ kept: number }>(sql`select coalesce(sum(o.total_vnd), 0)::int as kept from orders o join checkouts c on c.sandbox_id = o.sandbox_id and c.id = o.checkout_id where o.sandbox_id = ${buyer.sandboxId} and o.status = 'delivered' and c.payment_method = 'wallet'`)
       const [{ wallet_vnd: wallet }, { left: stock }] = [await one(sql`select wallet_vnd from users where ${mine} and id = ${buyer.userId}`), await one(sql`select sum(stock)::int - ${whole}::int as left from products where ${mine} and status = 'active'`)]
-      const { rows: sold } = await one(sql`select (select count(*) from products where ${mine}) + (select count(*) from product_images where ${mine}) + (select count(*) from shops where ${mine}) - ${copied.products + copied.product_images + copied.shops}::int as rows`)
       const ordered = await bytes()
-      const admin = (await enterAs(entered.session?.tokenHash, 'admin', '198.51.100.1', database.db)).session
-      const acting = admin && (await readVisitor(admin.tokenHash, database.db))?.actor
-      const registered = await database.db.execute<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'khoa' || n || '@chomay.example', 'Người bị khóa ' || n, 'buyer' from generate_series(1, ${adminActionsPerSandbox + 1}::int) n returning id`)
+      const [{ written }] = await all<{ written: number }>(sql`select count(*)::int as written from audit_log where ${mine} and id not in (select id from audit_log where sandbox_id = ${templateId})`)
+      const registered = await all<{ id: string }>(sql`insert into users (sandbox_id, email, display_name, role) select ${buyer.sandboxId}::uuid, 'khoa' || n || '@chomay.example', 'Người bị khóa ' || n, 'buyer' from generate_series(1, ${adminActionsPerSandbox - written + 1}::int) n returning id`)
       const suspended: unknown[] = []
-      for (const { id } of registered.rows) {
-        if (suspended.length % limits.admin.max === 0) await database.db.execute(sql`delete from rate_limits`)
-        suspended.push(await suspendUser(acting, { user: id, reason: threeBytesEach(longestDetail) }, database.db))
+      for (const { id } of registered) {
+        if (suspended.length % limits.admin.max === 0) await quiet()
+        suspended.push(await suspendUser(admin, { user: id, reason: threeBytesEach(longestDetail) }, database.db))
       }
-      expect(suspended.slice(0, adminActionsPerSandbox).every((answer) => (answer as { status?: string }).status === 'suspended'), 'every admin action a sandbox may take').toBe(true)
-      expect(suspended[adminActionsPerSandbox]).toEqual({ refused: 'spent' })
-      const measured = { checkouts: checkoutsPerSandbox, ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), rowsASellerAdds: Number(sold), bytesOfANewSandbox: fresh - empty, bytesASellerAdds: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfItsAuditLog: (await bytes()) - ordered }
-      const megabytesAt400 = Math.round(((measured.bytesOfANewSandbox + measured.bytesASellerAdds + measured.bytesOfItsOrders + measured.bytesOfItsAuditLog) * sandboxesAlive) / 1024 / 1024)
-      console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, megabytesAt400 })}`)
-      expect([wallet, stock, rated, units]).toEqual([2_000_000_000 - Number(kept), -Number(units), reviewsPerSandbox, 36])
-      expect(megabytesAt400, 'a quarter of the 512 MB stays free').toBeLessThan(384)
+      expect(suspended.slice(0, -1).every((answer) => (answer as { status?: string }).status === 'suspended'), 'every admin action a sandbox may take').toBe(true)
+      expect(suspended.at(-1)).toEqual({ refused: 'spent' })
+      const atItsBound = (await bytes()) - empty
+      const held520 = sandboxesAlive + limits.sandboxOverall.max
+      const measured = { checkouts: checkoutsPerSandbox, linesInACart: Math.min(cartLines, shopsPerSandbox), ratings: rated, adminActions: adminActionsPerSandbox, rowsOfOrders: Number(held), bytesOfANewSandbox: fresh - empty, bytesItsShopsAdd: selling - fresh, bytesOfItsOrders: ordered - selling, bytesOfTheRestOfItsAuditLog: atItsBound - (ordered - empty), bytesAtItsBound: atItsBound }
+      const megabytes = { alive: Math.round((atItsBound * sandboxesAlive) / 1024 / 1024), withTheEndedNotYetRemoved: Math.round((atItsBound * held520) / 1024 / 1024) }
+      console.log(`sandbox at its bound: ${JSON.stringify({ ...measured, sandboxes: held520, megabytes })}`)
+      expect([wallet, stock, rated]).toEqual([2_000_000_000 - Number(kept), -delivered, reviewsPerSandbox])
+      expect(megabytes.withTheEndedNotYetRemoved, 'a quarter of the free gigabyte stays free').toBeLessThan(768)
     } finally {
       vi.unstubAllEnvs()
       await database.close()

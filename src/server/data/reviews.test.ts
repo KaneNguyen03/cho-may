@@ -8,7 +8,7 @@ import { figuresThatDisagree, heldUntilAllWait, migratedDatabase, noDatabase } f
 import { addToCart } from './cart'
 import { readCatalog } from './catalog'
 import { placeOrder } from './checkout'
-import { limits, reviewsPerSandbox } from './limits'
+import { cartLines, limits, reviewsPerSandbox } from './limits'
 import { moveOrder, readOrder, readOrders } from './orders'
 import { longestReview, readReviews, reviewsToAPage, writeReview } from './reviews'
 import { createSandbox } from './sandbox'
@@ -164,10 +164,13 @@ describe.skipIf(noDatabase)('ratings, in a database that holds the template', { 
 
   test(`a sandbox writes ${reviewsPerSandbox} ratings in its life and no more, the ones of the history it started with not among them: the next is refused and leaves no row and no figure changed`, async () => {
     const { sandboxId, buyer } = await market()
-    await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where sandbox_id = ${sandboxId} order by slug limit ${reviewsPerSandbox + 1}`)
-    const { checkout } = await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address: home }, database.db)
-    await database.db.execute(sql`update orders set status = 'delivered' where sandbox_id = ${sandboxId} and checkout_id = ${checkout?.id}`)
-    const lines = (await readOrders(buyer, { checkout: checkout?.id }, database.db)).orders.flatMap((order) => order.items)
+    const lines: { id: string; slug: string }[] = []
+    for (let from = 0; from <= reviewsPerSandbox; from += cartLines) {
+      await database.db.execute(sql`insert into cart_items (sandbox_id, user_id, product_id, quantity) select sandbox_id, ${buyer.userId}, id, 1 from products where sandbox_id = ${sandboxId} and status = 'active' order by slug limit ${Math.min(cartLines, reviewsPerSandbox + 1 - from)} offset ${from}`)
+      const { checkout } = await placeOrder(buyer, { key: randomUUID(), payment: 'cod', address: home }, database.db)
+      await database.db.execute(sql`update orders set status = 'delivered' where sandbox_id = ${sandboxId} and checkout_id = ${checkout?.id}`)
+      lines.push(...(await readOrders(buyer, { checkout: checkout?.id }, database.db)).orders.flatMap((order) => order.items))
+    }
     expect(lines).toHaveLength(reviewsPerSandbox + 1)
     for (const [nth, line] of lines.slice(0, reviewsPerSandbox).entries()) {
       if (nth % limits.review.max === 0) await database.db.execute(sql`delete from rate_limits`)

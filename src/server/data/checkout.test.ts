@@ -202,7 +202,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
 
   test('six buyers whose carts hold the same products, put in in opposite order, all get their order, and the stock falls by exactly what they bought', async () => {
     const first = await enter()
-    const buyers = [first, ...(await moreBuyers(first.sandboxId, checkoutsPerSandbox - 1))]
+    const buyers = [first, ...(await moreBuyers(first.sandboxId, 5))]
     for (const [index, buyer] of buyers.entries()) for (const slug of index % 2 ? [hat, cup, chilli] : [chilli, cup, hat]) await add(buyer, slug)
     const before = await stockOf(first.sandboxId, cup, hat, chilli)
     const answers = await Promise.all(buyers.map((buyer, index) => order(buyer, { payment: index % 2 ? 'cod' : 'wallet' })))
@@ -262,7 +262,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     await placedBefore(buyer, checkoutsPerSandbox - 2)
     const answers = await heldUntilAllWait([() => order(buyer, { payment: 'cod' }), () => order(neighbour, { payment: 'cod' })])
     expect(answers.map((answer) => ('failed' in answer ? answer.failed : (answer.refused ?? 'ordered'))).toSorted()).toEqual(['ordered', 'spent'])
-    expect(checkoutsPerSandbox).toBe(6)
+    expect(checkoutsPerSandbox).toBe(20)
     expect(await rows(sql`select count(*)::int as checkouts, (select count(*)::int from cart_items where sandbox_id = ${buyer.sandboxId}) as lines_left from checkouts`)).toEqual([{ checkouts: checkoutsPerSandbox, lines_left: 1 }])
     const before = await everyRow()
     expect([await order(buyer, { payment: 'cod' }), await order(neighbour, { payment: 'cod' })], 'counted before the cart is read or anything is written').toEqual([{ refused: 'spent' }, { refused: 'spent' }])

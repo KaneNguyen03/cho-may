@@ -44,3 +44,9 @@ test('ratings come from the sandbox of the session for a visitor who has one; wi
   expect(await ratingsOf('non-la', '2', true)).toBeUndefined()
   expect(vi.mocked(templateReviewsWith)).not.toHaveBeenCalled()
 })
+
+test('a page of the template\'s ratings that cannot be read while the database rests shows none, and is no error', async () => {
+  vi.mocked(templateReviewsWith).mockRejectedValueOnce(new Error('the database rests'))
+  expect(await ratingsOf('non-la', '2', false)).toBeUndefined()
+  expect(await ratingsOf('non-la', '2', false)).toBe('of the template')
+})

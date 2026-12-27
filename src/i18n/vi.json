@@ -158,7 +158,7 @@
     "soldOut": "Món này tạm hết hàng.",
     "most": "Mỗi món mua tối đa 10, và không quá số còn trong kho.",
     "suspended": "Tài khoản thử của vai này đang bị khóa trong bản demo của bạn. Chọn vai Quản trị để mở khóa, hoặc bấm “Làm lại từ đầu”.",
-    "lines": "Giỏ hàng chứa nhiều nhất 12 món khác nhau. Hãy đặt hàng trước, hoặc bỏ bớt một món rồi thêm món này."
+    "lines": "Giỏ hàng chứa nhiều nhất 8 món khác nhau. Hãy đặt hàng trước, hoặc bỏ bớt một món rồi thêm món này."
   },
   "cart": {
     "title": "Giỏ hàng",
@@ -241,9 +241,9 @@
       "unsure": "Chưa nhận được trả lời, nên chưa biết đơn đã đặt được hay chưa. Hãy bấm đặt hàng lần nữa: bạn không bị đặt hai lần.",
       "limit": "Bản demo của bạn đã đặt hàng quá nhiều lần trong giờ này. Mời bạn thử lại sau.",
       "placed": "Lần bấm trước của trang này đã đặt được đơn: đơn nằm trong danh sách đơn hàng của bạn. Giỏ hàng bây giờ là giỏ mới và chưa được đặt; hãy xem lại rồi bấm đặt hàng lần nữa.",
-      "spent": "Phiên chợ này đã đặt hàng đủ 6 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
+      "spent": "Phiên chợ này đã đặt hàng đủ 20 lần, mức nhiều nhất cho một phiên. Bấm “Làm lại từ đầu” ở thanh phía trên để mở phiên mới.",
       "voucher": "Mã giảm giá không còn dùng được cho đơn này. Chưa có gì được đặt: hãy xem lại đơn rồi bấm đặt hàng lần nữa.",
-      "lines": "Giỏ đang có nhiều hơn 12 món khác nhau, mức nhiều nhất cho một lần đặt. Hãy quay lại giỏ hàng và bỏ bớt món."
+      "lines": "Giỏ đang có nhiều hơn 8 món khác nhau, mức nhiều nhất cho một lần đặt. Hãy quay lại giỏ hàng và bỏ bớt món."
     },
     "doneKicker": "Hoàn tất",
     "doneTitle": "Đặt hàng thành công",
