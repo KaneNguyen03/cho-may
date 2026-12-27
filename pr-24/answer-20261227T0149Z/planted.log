@@ -1,0 +1,11 @@
+sharp-and-the-sdk-loaded-with-uploads-off: caught
+store-call-without-a-deadline: caught
+day-spent-by-files-never-stored: caught
+upload-tries-not-counted: caught
+photograph-id-in-capitals-stored: caught
+upload-trusts-its-declared-type: caught
+photograph-served-without-its-sandbox: caught
+upload-keeps-the-bytes-it-was-sent: caught
+upload-taken-from-another-site: caught
+seventh-photograph-taken: caught
+queued-removal-takes-a-file-still-held: caught

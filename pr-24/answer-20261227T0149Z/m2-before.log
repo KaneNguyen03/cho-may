@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr18-upload
+
+ ❯ src/server/media/inert.test.ts (4 tests | 4 failed) 1100ms
+   × with uploads off and neither sharp nor the Blob SDK able to load, the daily clean-up still runs and says so 1068ms
+   × with uploads off and neither able to load, every press of the demo bar is answered, "Làm lại từ đầu" among them 16ms
+   × with uploads off and neither able to load, the upload address and the address of a photograph are "not found", and the product form's modules load 11ms
+   × with uploads on, a sharp that cannot load fails the upload alone, in words, and says why in the log 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/media/inert.test.ts > with uploads off and neither sharp nor the Blob SDK able to load, the daily clean-up still runs and says so
+ FAIL  src/server/media/inert.test.ts > with uploads off and neither able to load, every press of the demo bar is answered, "Làm lại từ đầu" among them
+ FAIL  src/server/media/inert.test.ts > with uploads off and neither able to load, the upload address and the address of a photograph are "not found", and the product form's modules load
+ FAIL  src/server/media/inert.test.ts > with uploads on, a sharp that cannot load fails the upload alone, in words, and says why in the log
+Error: [vitest] There was an error when mocking a module. If you are using "vi.mock" factory, make sure there are no top level variables inside, since this call is hoisted to top of the file. Read more: https://vitest.dev/api/vi.html#vi-mock
+Caused by: Error: sharp cannot be loaded here
+ ❯ src/server/media/inert.test.ts:4:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  01:12:08
+   Duration  1.46s (tests 88%, transform 10%, import 2%)
+

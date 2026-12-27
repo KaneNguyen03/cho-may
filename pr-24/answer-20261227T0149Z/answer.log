@@ -1,0 +1,85 @@
+Plan PR 18, feat(media): product photo upload. The builder's answer to the review of pull request #23
+(FIX FIRST at ed0c80a), now pull request #24.
+
+Host: the shared build host, Node 26.13.1, Postgres 18 in Docker. Heavy commands went through
+scripts/wait-for-load.sh; the load was under 2 except for some minutes above 4, during which it waited.
+The app is the built app, the data is `npm run db:reset`, the store is a local folder.
+The tree that was run is the answer's on the first branch (8000eac); #24 carries that tree plus one
+line of docs/decisions.md (C11).
+
+Each finding was checked before anything was changed.
+
+1. A call to the store has no time limit, and the SDK retries ten times.
+   Read in node_modules/@vercel/blob/dist: getRetries() is 10 unless VERCEL_BLOB_RETRIES says otherwise,
+   the wait doubles from one second, and a signal that has timed out stops it. Confirmed.
+   Failing first (m1-and-3-before.log): "every call to the Blob store carries a deadline" failed, no call
+   carried one; "a store that fails gives the place back" failed on the day's count, 1 where 0 is meant;
+   "a claim left unfinished ... is given up" failed, three rows where two are meant.
+   After: store.test.ts and upload.test.ts pass. Planted: store-call-without-a-deadline, caught.
+   Not shown: the deadlines against a real store that is slow. The SDK is a mock here.
+
+2. sharp and the SDK load in paths that are live today.
+   Failing first (m2-before.log): with both made unloadable and uploads off, all four tests of
+   src/server/media/inert.test.ts failed at the reviewed code: the clean-up route, the demo bar's action,
+   both new routes with the store and the product editor, and the upload with uploads on.
+   After: they pass. On the built app: the end-to-end suite's second server, started with
+   e2e/unloadable.mjs and no store, runs e2e/inert.e2e.ts at both sizes: passed
+   (e2e-inert-and-upload.log). With the eager imports put back (the planted patch), built again, the
+   same test failed at both sizes and the server logged "Failed to load external module sharp-...:
+   Error: index.js cannot be loaded in this server" (m2-built-app-with-eager-loads.log): the hook bites
+   on the built server, and the test sees an eager load.
+   Planted: sharp-and-the-sdk-loaded-with-uploads-off, caught.
+   Not shown: that sharp and the SDK load in Vercel's own bundle once uploads are on.
+
+3. One cookie spends everyone's day.
+   Failing first (m1-and-3-before.log): thirty posts of the golden set's damaged PNG from one sandbox
+   left the day's count at 30, nothing stored. After: 0, and another sandbox still uploads.
+   A sandbox's thirty-first try of the hour is refused before the body is read (route.test.ts holds
+   that the body is not pulled). Planted: day-spent-by-files-never-stored, upload-tries-not-counted, caught.
+
+4. The golden set misses kinds.
+   Eight files added. Six answers written first: HEIC and AVIF "type"; a CMYK JPEG, a JPEG with a
+   Display P3 profile, a 16-bit PNG and an interlaced PNG stored. All six right at the first run.
+   Two measured before their entries were written: a PNG with a zTXt, and one with an iCCP, that
+   unfolds to 200 MB: stored in 80 ms and 4 ms, resident memory 90 MB before and after. The set marks
+   them `measured`, with 100 MB.
+
+5. The five-second bound.
+   A PNG of 30.000 x 30.000 px decodes in about 3 s here. With the pixel bound raised and the time bound
+   at one second: refused as "slow" after about one second, three runs out of three. With .timeout()
+   taken out of image.ts: the same test fails, the picture is stored (f5-without-the-timeout.log).
+
+6. A product can take a row that names no file.
+   Failing first (f6-before.log): the seller's own id in capitals was accepted. After: refused at the
+   photographs (f6-after.log). Planted: photograph-id-in-capitals-stored, caught.
+
+7. The off switch. Failing first: OFF, Off, " off " and "off\n" left uploads on. After: off.
+
+8. "Absent" holds for POST only. Seen on the built app with no store: GET 405, HEAD 405, PUT 405,
+   OPTIONS 204 with "allow: OPTIONS, POST", POST 404; an address that does not exist 404. Documents changed.
+
+9. The first real failure. Failing first: 403 and a missing credential both read "BlobError". After:
+   "BlobError 403", "BlobError, no credentials"; an address in the message is not carried over.
+
+10. Orphans in one call. Failing first: 450 names went out as one call. After: 200, 200, 50.
+
+11. C10 and the runbook. In the registry: @vercel/oidc 6.0.8, @vercel/cli-config 0.6.4 and
+    @vercel/cli-exec 2.0.4 have no provenance attestation; published 2026-12-23, -23 and -21. Documents changed.
+
+The whole set, after the fixes
+  npm run lint, npm run typecheck      clean
+  npm test                             93 files passed, 9 skipped for want of a database; 1.538 tests
+  npm run test:db                      102 files passed; 2.129 tests, 3 skipped
+  npm run db:reset, the build          passed
+  BUILT_APP=1 vitest .../page.test.ts  passed
+  npm run e2e -- --workers=2           64 passed, 2 skipped on purpose (e2e-whole-suite-two-workers.log)
+  planted cases                        the eleven of this pull request, all caught (planted.log)
+  the guards before the push to #24    all pass; the secrets guard read both commits and found
+                                       nothing, and the push waited for its exit (secrets-before-the-push.log)
+
+Two things that went wrong while answering
+  - The secrets guard found a made-up value in a test of commit cfda033 on the first branch, and the push
+    went out all the same: the command printed the guards' result and went on. That is why #23 is
+    replaced by #24 (decision C11). No secret was involved.
+  - The agent guard refused one command, which held Python text with a bare `*` in it. Nothing of that
+    command ran, and it was not tried again; the same edits were made with the editor.

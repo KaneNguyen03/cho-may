@@ -1,0 +1,68 @@
+
+> e2e
+> playwright test e2e/inert.e2e.ts
+
+
+Running 2 tests using 1 worker
+
+[WebServer] ⨯ Error: Failed to load external module sharp-20c6a5da84e2135f: Error: index.js cannot be loaded in this server
+[WebServer]     at Context.externalImport [as y] (/home/ubuntu/orca/workspaces/cho-may/pr18-upload/.next/server/chunks/[turbopack]_runtime.js:856:15)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr18-upload/.next/server/chunks/[root-of-the-server]__140cvdfievrwp._.js:1:80
+  ✘  1 [phone] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone (3.3s)
+[WebServer] ⨯ Error: Failed to load external module sharp-20c6a5da84e2135f: Error: index.js cannot be loaded in this server
+[WebServer]     at Context.externalImport [as y] (/home/ubuntu/orca/workspaces/cho-may/pr18-upload/.next/server/chunks/[turbopack]_runtime.js:856:15)
+[WebServer]     at async /home/ubuntu/orca/workspaces/cho-may/pr18-upload/.next/server/chunks/[root-of-the-server]__140cvdfievrwp._.js:1:80
+  ✘  2 [desktop] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone (2.7s)
+
+
+  1) [phone] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   404,
+    +   500,
+        "",
+      ]
+
+      12 |
+      13 |   const posted = await page.request.post('/api/upload', { headers: { origin: inertOrigin }, data: Buffer.from('x') })
+    > 14 |   expect([posted.status(), await posted.text()]).toEqual([404, ''])
+         |                                                  ^
+      15 |   expect((await page.request.get('/api/media/00000000-0000-4000-8000-000000000000')).status()).toBe(404)
+      16 |
+      17 |   const cleaned = await request.get('/api/cron/cleanup', { headers: { authorization: `Bearer ${madeUpSecrets.CRON_SECRET}` } })
+        at /home/ubuntu/orca/workspaces/cho-may/pr18-upload/e2e/inert.e2e.ts:14:50
+
+    Error Context: node_modules/.cache/e2e/inert.e2e.ts-on-a-server-w-b841f-orm-shows-the-library-alone-phone/error-context.md
+
+  2) [desktop] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   404,
+    +   500,
+        "",
+      ]
+
+      12 |
+      13 |   const posted = await page.request.post('/api/upload', { headers: { origin: inertOrigin }, data: Buffer.from('x') })
+    > 14 |   expect([posted.status(), await posted.text()]).toEqual([404, ''])
+         |                                                  ^
+      15 |   expect((await page.request.get('/api/media/00000000-0000-4000-8000-000000000000')).status()).toBe(404)
+      16 |
+      17 |   const cleaned = await request.get('/api/cron/cleanup', { headers: { authorization: `Bearer ${madeUpSecrets.CRON_SECRET}` } })
+        at /home/ubuntu/orca/workspaces/cho-may/pr18-upload/e2e/inert.e2e.ts:14:50
+
+    Error Context: node_modules/.cache/e2e/inert.e2e.ts-on-a-server-w-b841f-orm-shows-the-library-alone-desktop/error-context.md
+
+  2 failed
+    [phone] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone 
+    [desktop] › e2e/inert.e2e.ts:6:1 › on a server where neither sharp nor the Blob SDK can be loaded, and uploads are off as on the live site, the demo bar, "Làm lại từ đầu" and the daily clean-up work; the upload address is not there and the form shows the library alone 

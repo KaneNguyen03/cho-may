@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr18-upload
+
+ ❯ src/server/data/products.test.ts (45 tests | 1 failed | 44 skipped) 525ms
+   ❯ a seller's products, in a database that holds the template (45)
+     × a product takes a photograph its own seller uploaded and stored, kept under the product's title; another seller's, one not yet stored and an id that names none are refused at the photographs, and nothing is written 140ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/data/products.test.ts > a seller's products, in a database that holds the template > a product takes a photograph its own seller uploaded and stored, kept under the product's title; another seller's, one not yet stored and an id that names none are refused at the photographs, and nothing is written
+AssertionError: E189D832-B2B0-4899-AF71-6D220FE1B090: expected { …(2) } to deeply equal { refused: 'invalid', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "fields": [
+-     "photos",
+-   ],
+-   "refused": "invalid",
++   "product": "gio-coi-di-cho-103k9",
++   "status": "pending",
+  }
+
+ ❯ src/server/data/products.test.ts:153:202
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 44 skipped (45)
+   Start at  01:19:33
+   Duration  1.76s (import 56%, tests 33%, transform 11%)
+

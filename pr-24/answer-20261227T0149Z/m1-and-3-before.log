@@ -1,0 +1,266 @@
+
+ RUN  v5.1.2 /home/ubuntu/orca/workspaces/cho-may/pr18-upload
+
+ ❯ src/server/media/upload.test.ts (36 tests | 5 failed) 3470ms
+   ❯ a photograph a seller sends, in a database that holds the template (36)
+     × the golden file png-with-damaged-data is refused as "broken" and leaves no row and no file 46ms
+     × a store that fails gives the place back, and the failure is logged by its kind alone 55ms
+     × one sandbox cannot spend everyone's day: thirty files damaged inside, each refused in the decoder, leave the day's count at zero and every place free 281ms
+     × a sandbox tries thirty times an hour, counted before a byte is read, and another sandbox is not held up; a buyer and nobody are not counted 67ms
+     × a claim left unfinished by a function that died is given up when its sandbox claims again two minutes later: its place, its count of the day, and its name queued for removal 44ms
+ ❯ src/server/media/store.test.ts (34 tests | 10 failed) 128ms
+   × every call to the Blob store carries a deadline: a store that never answers is given up at it, told by its kind alone, and retried no further 6ms
+   × the SDK is told to try a failed call again twice, not ten times, unless the owner has set another number 4ms
+   × a removal of many names goes to the store two hundred at a time 7ms
+   × a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: Failed to fetch blob: 403 Forbidden 2ms
+   × a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: No blob credentials found. Pass a `token` option, set `BLOB_READ_WRITE_TOKEN`, or use `oidcToken` 1ms
+   × a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: Failed to fetch blob: 401 Unauthorized at https://made-up-store-id.private.blob.example/x 1ms
+   × UPLOADS="OFF" turns uploads off, and anything else leaves them to the store 1ms
+   × UPLOADS="Off" turns uploads off, and anything else leaves them to the store 1ms
+   × UPLOADS=" off " turns uploads off, and anything else leaves them to the store 1ms
+   × UPLOADS="off\n" turns uploads off, and anything else leaves them to the store 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/server/media/store.test.ts > every call to the Blob store carries a deadline: a store that never answers is given up at it, told by its kind alone, and retried no further
+TypeError: Cannot convert undefined or null to object
+ ❯ src/server/media/store.test.ts:116:10
+    114|   vi.mocked(list).mockImplementation((options) => untilGivenUp(options…
+    115|   const before = { ...deadlines }
+    116|   Object.assign(deadlines, { put: 40, read: 40, remove: 40, list: 40 })
+       |          ^
+    117|   const store = theStore({ BLOB_STORE_ID: 'store_made_up' })
+    118|   const began = Date.now()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/server/media/store.test.ts > the SDK is told to try a failed call again twice, not ten times, unless the owner has set another number
+AssertionError: expected undefined to be '2' // Object.is equality
+
+- Expected:
+"2"
+
++ Received:
+undefined
+
+ ❯ src/server/media/store.test.ts:131:43
+    129|   vi.stubEnv('VERCEL_BLOB_RETRIES', undefined)
+    130|   theStore({ BLOB_STORE_ID: 'store_made_up' })
+    131|   expect(process.env.VERCEL_BLOB_RETRIES).toBe('2')
+       |                                           ^
+    132|   vi.stubEnv('VERCEL_BLOB_RETRIES', '0')
+    133|   theStore({ BLOB_STORE_ID: 'store_made_up' })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/server/media/store.test.ts > a removal of many names goes to the store two hundred at a time
+AssertionError: expected [ 450 ] to deeply equal [ 200, 200, 50 ]
+
+- Expected
++ Received
+
+  [
+-   200,
+-   200,
+-   50,
++   450,
+  ]
+
+ ❯ src/server/media/store.test.ts:141:68
+    139|   vi.mocked(del).mockResolvedValue(undefined)
+    140|   await theStore({ BLOB_STORE_ID: 'store_made_up' })?.remove(Array.fro…
+    141|   expect(vi.mocked(del).mock.calls.map(([names]) => names.length)).toE…
+       |                                                                    ^
+    142| })
+    143|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/server/media/store.test.ts > a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: Failed to fetch blob: 403 Forbidden
+AssertionError: expected [Function] to throw error matching /^the photo store could not read a fil…/ but got 'the photo store could not read a file…'
+
+- Expected:
+/^the photo store could not read a file: BlobError 403$/
+
++ Received:
+"the photo store could not read a file: BlobError"
+
+ ❯ src/server/media/store.test.ts:151:76
+    149| ])('a failure of the SDK is told by its class and, where its message h…
+    150|   vi.mocked(get).mockRejectedValue(thrown)
+    151|   await expect(theStore({ BLOB_STORE_ID: 'store_made_up' })?.read(aNam…
+       |                                                                            ^
+    152| })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/server/media/store.test.ts > a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: No blob credentials found. Pass a `token` option, set `BLOB_READ_WRITE_TOKEN`, or use `oidcToken`
+AssertionError: expected [Function] to throw error matching /^the photo store could not read a fil…/ but got 'the photo store could not read a file…'
+
+- Expected:
+/^the photo store could not read a file: BlobError, no credentials$/
+
++ Received:
+"the photo store could not read a file: BlobError"
+
+ ❯ src/server/media/store.test.ts:151:76
+    149| ])('a failure of the SDK is told by its class and, where its message h…
+    150|   vi.mocked(get).mockRejectedValue(thrown)
+    151|   await expect(theStore({ BLOB_STORE_ID: 'store_made_up' })?.read(aNam…
+       |                                                                            ^
+    152| })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/server/media/store.test.ts > a failure of the SDK is told by its class and, where its message holds one, the three digits of the answer or that no credential was found: Error: Vercel Blob: Failed to fetch blob: 401 Unauthorized at https://made-up-store-id.private.blob.example/x
+AssertionError: expected [Function] to throw error matching /^the photo store could not read a fil…/ but got 'the photo store could not read a file…'
+
+- Expected:
+/^the photo store could not read a file: BlobError 401$/
+
++ Received:
+"the photo store could not read a file: BlobError"
+
+ ❯ src/server/media/store.test.ts:151:76
+    149| ])('a failure of the SDK is told by its class and, where its message h…
+    150|   vi.mocked(get).mockRejectedValue(thrown)
+    151|   await expect(theStore({ BLOB_STORE_ID: 'store_made_up' })?.read(aNam…
+       |                                                                            ^
+    152| })
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/server/media/store.test.ts > UPLOADS="OFF" turns uploads off, and anything else leaves them to the store
+ FAIL  src/server/media/store.test.ts > UPLOADS="Off" turns uploads off, and anything else leaves them to the store
+ FAIL  src/server/media/store.test.ts > UPLOADS=" off " turns uploads off, and anything else leaves them to the store
+ FAIL  src/server/media/store.test.ts > UPLOADS="off\n" turns uploads off, and anything else leaves them to the store
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/server/media/store.test.ts:155:65
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/server/media/upload.test.ts > a photograph a seller sends, in a database that holds the template > the golden file png-with-damaged-data is refused as "broken" and leaves no row and no file
+AssertionError: a file that is not stored is not counted in the day: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/server/media/upload.test.ts:89:85
+     87|     expect(await receive(seller, await named(name), store)).toEqual({ …
+     88|     expect([await uploadsOf(seller.sandboxId), await stored()]).toEqua…
+     89|     expect(await dayCount(), 'a file that is not stored is not counted…
+       |                                                                                     ^
+     90|   })
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/server/media/upload.test.ts > a photograph a seller sends, in a database that holds the template > a store that fails gives the place back, and the failure is logged by its kind alone
+AssertionError: the place and the count of the day are both given back: expected [ [], 1 ] to deeply equal [ [], +0 ]
+
+- Expected
++ Received
+
+  [
+    [],
+-   0,
++   1,
+  ]
+
+ ❯ src/server/media/upload.test.ts:142:125
+    140|     expect(await receive(seller, photo, failing)).toEqual({ refused: '…
+    141|     expect(log.mock.calls).toEqual([['upload: the photo store could no…
+    142|     expect([await uploadsOf(seller.sandboxId), await dayCount()], 'the…
+       |                                                                                                                             ^
+    143|     expect(await receive(seller, photo, store)).toHaveProperty('upload…
+    144|     expect((await uploadsOf(seller.sandboxId)).map((row) => row.place)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/server/media/upload.test.ts > a photograph a seller sends, in a database that holds the template > one sandbox cannot spend everyone's day: thirty files damaged inside, each refused in the decoder, leave the day's count at zero and every place free
+AssertionError: expected [ [], [], 30 ] to deeply equal [ [], [], +0 ]
+
+- Expected
++ Received
+
+  [
+    [],
+    [],
+-   0,
++   30,
+  ]
+
+ ❯ src/server/media/upload.test.ts:151:83
+    149|     const damaged = await named('png-with-damaged-data')
+    150|     for (let sent = 0; sent < 30; sent++) expect(await receive(seller,…
+    151|     expect([await uploadsOf(seller.sandboxId), await stored(), await d…
+       |                                                                                   ^
+    152|     expect(await receive(other, photo, store)).toHaveProperty('upload')
+    153|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/server/media/upload.test.ts > a photograph a seller sends, in a database that holds the template > a sandbox tries thirty times an hour, counted before a byte is read, and another sandbox is not held up; a buyer and nobody are not counted
+TypeError: Cannot read properties of undefined (reading 'max')
+ ❯ src/server/media/upload.test.ts:158:54
+    156|     const [seller, other, buyer] = [await enter(), await enter(), awai…
+    157|     const tries = async () => (await rows<{ count: number }>(sql`selec…
+    158|     for (let tried = 0; tried < limits.uploadAttempt.max; tried++) exp…
+       |                                                      ^
+    159|     expect([await attemptUpload(seller, database.db), await attemptUpl…
+    160|     expect([await attemptUpload(other, database.db), await attemptUplo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/server/media/upload.test.ts > a photograph a seller sends, in a database that holds the template > a claim left unfinished by a function that died is given up when its sandbox claims again two minutes later: its place, its count of the day, and its name queued for removal
+AssertionError: expected [ [ …(2) ], [ …(2) ], [ …(2) ] ] to deeply equal [ [ …(2) ], [ …(2) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "0c3142ec-2d14-4463-99cd-1ec1dcc8e472",
++     "0c0b5fa5-f250-49e4-80a3-c006f764ca1e",
+      1,
+    ],
+    [
+      "e1494dc9-4f73-4e23-aa98-6a51a28ae6ef",
+      2,
++   ],
++   [
++     "0c3142ec-2d14-4463-99cd-1ec1dcc8e472",
++     3,
+    ],
+  ]
+
+ ❯ src/server/media/upload.test.ts:169:83
+    167|     await database.db.execute(sql`update uploads set created_at = now(…
+    168|     const next = await claimUpload(seller, database.db)
+    169|     expect((await uploadsOf(seller.sandboxId)).map((row) => [row.id, r…
+       |                                                                                   ^
+    170|     expect(await dayCount()).toBe(2)
+    171|     expect(await rows(sql`select pathname from upload_removals`)).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  15 failed | 55 passed (70)
+   Start at  01:13:33
+   Duration  4.97s (tests 77%, import 17%, transform 6%)
+

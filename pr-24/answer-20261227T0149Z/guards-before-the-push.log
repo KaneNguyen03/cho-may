@@ -1,0 +1,17 @@
+
+> guards
+> node scripts/guards/list.mjs --run
+
+pr-title: skipped, no pull request
+plan-scope: skipped, no pull request
+no-comments: ok
+[90m1:46AM[0m [32mINF[0m [1m2 commits scanned.[0m
+[90m1:46AM[0m [32mINF[0m [1mscanned ~287481 bytes (287.48 KB) in 281ms[0m
+[90m1:46AM[0m [32mINF[0m [1mno leaks found[0m
+secrets: ok
+brand: ok
+deps: skipped, no pull request
+doc-links: ok
+migrations: ok
+credits: ok
+image-budget: ok

@@ -1,0 +1,4 @@
+   × a decode that outlasts its time bound is stopped at the bound and refused as "slow": 900 million pixels, let in by a pixel bound raised for this test alone, against one second 3035ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(3) } to deeply equal { refused: 'slow' }
+      Tests  1 failed | 34 skipped (35)
