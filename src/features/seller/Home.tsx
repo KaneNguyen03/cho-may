@@ -13,7 +13,7 @@ import { written } from '../checkout/Bill'
 import { photo } from '../home/photos'
 import { sendShop } from './actions'
 import { heading, notSelling, SellerFrame } from './Frame'
-import { myProducts, myShopOrders, pictures } from './mine'
+import { myProducts, myShopOrderCounts, pictures } from './mine'
 import { ShopForm } from './ShopForm'
 
 export const shopTone: Record<ShopStatus, OrderState> = { pending: 'pending', active: 'delivered', rejected: 'cancelled', suspended: 'cancelled' }
@@ -93,7 +93,7 @@ async function Overview({ locale }: { locale: Locale }) {
     )
   const mine = await myProducts()
   const newest = 'products' in mine ? mine.products.slice(0, 4) : []
-  const placed = await myShopOrders()
+  const placed = await myShopOrderCounts()
   const sold = 'counts' in placed && placed.held > 0 ? (['pending', 'confirmed', 'shipping', 'delivered'] as const).map((state) => ({ label: words.status[state], held: placed.counts[state] ?? 0, href: at(`/orders?status=${state}`) })) : []
   const dong = written(locale)
   const figures = [

@@ -1,0 +1,12 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index a57882d..b90d3a3 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -267,7 +267,6 @@ export async function showOrHide(actor: Actor | undefined, typed: unknown, db: D
+   if (!asked.success) return { refused: 'invalid' }
+   const refused = refusedBeforeAnyRow(actor)
+   if (!actor || refused) return { refused }
+-  if (!(await withinLimit(db, 'seller', actor.sandboxId))) return { refused: 'limit' }
+   const { product, shown } = asked.data
+   return unlessRefused<ProductAnswer, ProductRefusal>(db, async (tx) => {
+     const before = await lockedProduct(tx, actor, product)

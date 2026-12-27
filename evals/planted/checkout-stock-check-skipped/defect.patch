@@ -1,9 +1,9 @@
 diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
-index 1cd2f01..2c10e38 100644
+index 180d5ed..bc3668c 100644
 --- a/src/server/data/checkout.ts
 +++ b/src/server/data/checkout.ts
-@@ -58,7 +58,6 @@ function whyNot(lines: Line[]): Blocked | undefined {
-   if (lines.length === 0) return 'empty'
+@@ -62,7 +62,6 @@ function whyNot(lines: Line[]): Blocked | undefined {
+   if (lines.length > cartLines) return 'lines'
    if (lines.some((line) => !line.listed)) return 'gone'
    if (lines.some((line) => line.own)) return 'own'
 -  if (lines.some((line) => line.stock < line.quantity)) return 'soldOut'

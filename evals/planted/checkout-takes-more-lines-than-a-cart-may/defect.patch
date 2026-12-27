@@ -1,0 +1,12 @@
+diff --git a/src/server/data/checkout.ts b/src/server/data/checkout.ts
+index 180d5ed..5ce1f0b 100644
+--- a/src/server/data/checkout.ts
++++ b/src/server/data/checkout.ts
+@@ -59,7 +59,6 @@ function cartOf(db: Database, actor: Actor) {
+ 
+ function whyNot(lines: Line[]): Blocked | undefined {
+   if (lines.length === 0) return 'empty'
+-  if (lines.length > cartLines) return 'lines'
+   if (lines.some((line) => !line.listed)) return 'gone'
+   if (lines.some((line) => line.own)) return 'own'
+   if (lines.some((line) => line.stock < line.quantity)) return 'soldOut'

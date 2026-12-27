@@ -1,10 +1,13 @@
+import { connect, createServer, type AddressInfo } from 'node:net'
 import { sql } from 'drizzle-orm'
+import { drizzle } from 'drizzle-orm/node-postgres'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { products } from '../../../seed/products.mjs'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
+import * as schema from '../db/schema'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { readCatalog, readHome } from './catalog'
+import { readCatalog, readHome, readWords } from './catalog'
 
 const otherSandbox = '00000000-0000-4000-8000-0000000000ff'
 const slugs = (rows: { slug: string }[]) => rows.map((row) => row.slug)
@@ -45,14 +48,12 @@ test.skipIf(noDatabase)('the template home has the eight categories, six deals a
 test.skipIf(noDatabase)('the template catalogue has every category, shop and product of the seed, newest first', async () => {
   const catalog = await readCatalog(database.db, templateId)
   expect(slugs(catalog.categories)).toEqual(template.categories.map((category) => category.slug))
-  expect(catalog.shops).toEqual(template.shops.map(({ slug, name, description, description_en, province, picture }) => ({ slug, name, description, descriptionEn: description_en, province, picture })))
+  expect(catalog.shops).toEqual(template.shops.map(({ slug, name, province, picture }) => ({ slug, name, province, picture })))
   expect(slugs(catalog.products)).toEqual(seeded(all))
   expect(catalog.products[0]).toEqual({
     slug: firstDeal.slug,
     title: firstDeal.title,
     titleEn: firstDeal.title_en,
-    description: firstDeal.description,
-    descriptionEn: firstDeal.description_en,
     titleFolded: 'hong tra bao loc 200 g bao loc black tea 200 g',
     priceVnd: firstDeal.price_vnd,
     dealPriceVnd: firstDeal.deal_price_vnd,
@@ -66,6 +67,17 @@ test.skipIf(noDatabase)('the template catalogue has every category, shop and pro
     photos: [{ photo: firstDeal.photo, alt: firstDeal.alt }],
   })
   expect(catalog.products.map((product) => product.photos)).toEqual(products.map(({ photo, alt }) => [{ photo, alt }]))
+  expect(JSON.stringify(catalog)).not.toContain(firstDeal.description.slice(0, 20))
+})
+
+test.skipIf(noDatabase)('the words of a product and of a shop are read for their own page alone: the description in both languages, every photograph of a product and the words of its shop; nothing for a name that is not on sale, not open or made up', async () => {
+  const shop = template.shops.find((each) => each.slug === firstDeal.shop)
+  const ofItsShop = { description: shop?.description, descriptionEn: shop?.description_en }
+  expect(await readWords(database.db, templateId, 'products', firstDeal.slug)).toEqual({ description: firstDeal.description, descriptionEn: firstDeal.description_en, photos: [{ photo: firstDeal.photo, alt: firstDeal.alt }], shop: ofItsShop })
+  expect(await readWords(database.db, templateId, 'shops', firstDeal.shop)).toEqual({ ...ofItsShop, photos: [], shop: ofItsShop })
+  const waits = template.products.find((product) => product.status === 'pending')?.slug ?? ''
+  for (const [of, slug] of [['products', waits], ['products', firstDeal.shop], ['shops', firstDeal.slug], ['products', "x' or '1'='1"], ['shops', ''], ['products', 'x'.repeat(5_000)]] as const) expect(await readWords(database.db, templateId, of, slug), slug.slice(0, 30)).toBeUndefined()
+  expect(await readWords(database.db, '00000000-0000-4000-8000-0000000000aa', 'products', firstDeal.slug)).toBeUndefined()
 })
 
 test.skipIf(noDatabase)('a product with a second photograph is listed once, with its first one', async () => {
@@ -78,7 +90,8 @@ test.skipIf(noDatabase)('a product with a second photograph is listed once, with
   expect(home.fresh[0]).toMatchObject({ slug: firstFresh.slug, photo: firstFresh.photo })
   const catalog = await readCatalog(database.db, templateId)
   expect(slugs(catalog.products)).toEqual(seeded(all))
-  expect(catalog.products.find((product) => product.slug === firstFresh.slug)?.photos).toEqual([
+  expect(catalog.products.find((product) => product.slug === firstFresh.slug)?.photos).toEqual([{ photo: firstFresh.photo, alt: firstFresh.alt }])
+  expect((await readWords(database.db, templateId, 'products', firstFresh.slug))?.photos).toEqual([
     { photo: firstFresh.photo, alt: firstFresh.alt },
     { photo: 'gio-may', alt: 'Ảnh thứ hai' },
   ])
@@ -117,8 +130,44 @@ test.skipIf(noDatabase)('home lists only active products of active shops, and on
   const catalog = await readCatalog(database.db, templateId)
   expect(slugs(catalog.products)).toEqual(seeded((product) => !gone(product)))
   expect(slugs(catalog.shops)).toEqual(template.shops.map((shop) => shop.slug).filter((slug) => slug !== 'tiem-pho-nho'))
+  for (const [of, slug] of [['products', 'non-la-co-dan-tay'], ['products', 'dau-tay-da-lat-500-g'], ['shops', 'tiem-pho-nho'], ['products', products.find((product) => product.shop === 'tiem-pho-nho')?.slug ?? '']] as const) {
+    expect(await readWords(database.db, templateId, of, slug), slug).toBeUndefined()
+    expect(await readWords(database.db, otherSandbox, of, slug), slug).toBeDefined()
+  }
   const copied = await readCatalog(database.db, otherSandbox)
   expect(slugs(copied.products)).toEqual(seeded(all))
   expect(slugs(copied.shops)).toEqual(template.shops.map((shop) => shop.slug))
   expect(await readCatalog(database.db, '00000000-0000-4000-8000-0000000000aa')).toEqual({ categories: [], shops: [], products: [] })
+})
+
+async function onTheWire(read: (db: typeof database.db) => Promise<unknown>) {
+  const server = new URL(database.url)
+  const bytes = { sentByTheDatabase: 0, sentToIt: 0 }
+  const proxy = createServer((client) => {
+    const upstream = connect(Number(server.port), server.hostname)
+    client.on('data', (chunk) => (bytes.sentToIt += chunk.length))
+    upstream.on('data', (chunk) => (bytes.sentByTheDatabase += chunk.length))
+    client.pipe(upstream).pipe(client)
+    for (const each of [client, upstream]) each.on('error', () => each.destroy())
+  })
+  await new Promise<void>((listening) => proxy.listen(0, '127.0.0.1', listening))
+  const through = new URL(database.url)
+  Object.assign(through, { hostname: '127.0.0.1', port: String((proxy.address() as AddressInfo).port) })
+  const counted = drizzle({ connection: through.href, schema })
+  try {
+    await Promise.all(Array.from({ length: 6 }, () => counted.execute(sql`select pg_sleep(0.05)`)))
+    Object.assign(bytes, { sentByTheDatabase: 0, sentToIt: 0 })
+    await read(counted)
+    return bytes
+  } finally {
+    await counted.$client.end()
+    proxy.close()
+  }
+}
+
+test.skipIf(noDatabase)('what one read of the catalogue takes from the database, counted on the wire with connections already open: a listing page stays under 16 kB', async () => {
+  const measured = { catalogue: await onTheWire((db) => readCatalog(db, templateId)), home: await onTheWire((db) => readHome(db, templateId)), wordsOfAProduct: await onTheWire((db) => readWords(db, templateId, 'products', firstDeal.slug)), wordsOfAShop: await onTheWire((db) => readWords(db, templateId, 'shops', firstDeal.shop)) }
+  console.log(`catalogue cost on the wire, in bytes: ${JSON.stringify(measured)}`)
+  expect(measured.catalogue.sentByTheDatabase).toBeGreaterThan(5_000)
+  expect(measured.catalogue.sentByTheDatabase).toBeLessThan(16_000)
 })

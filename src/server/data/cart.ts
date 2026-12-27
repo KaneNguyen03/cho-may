@@ -5,13 +5,13 @@ import { z } from 'zod'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
 import { cartItems, productImages, products, sandboxes, shops, users } from '../db/schema'
-import { withinLimit } from './limits'
+import { cartLines, withinLimit } from './limits'
 import type { Actor } from './users'
 
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 
 export const mostOfOne = 10
-export type CartRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'gone' | 'own' | 'soldOut' | 'most'
+export type CartRefusal = 'invalid' | 'nobody' | 'role' | 'limit' | 'gone' | 'own' | 'soldOut' | 'most' | 'lines'
 export type CartAnswer = { quantity?: number; refused?: CartRefusal }
 export type CartLine = Awaited<ReturnType<typeof readCart>>['lines'][number]
 
@@ -35,7 +35,7 @@ function refusedBeforeAnyRow(actor: Actor | undefined): CartRefusal | undefined 
 
 async function whyNot(actor: Actor, product: string, how: 'add' | 'set', db: Database): Promise<CartRefusal> {
   const [found] = await db
-    .select({ productId: products.id, stock: products.stock, listed, own: sql<boolean | null>`${shops.ownerId} = ${users.id}`, held: cartItems.quantity })
+    .select({ productId: products.id, stock: products.stock, listed, own: sql<boolean | null>`${shops.ownerId} = ${users.id}`, held: cartItems.quantity, lines: sql<number>`(select count(*)::int from ${cartItems} line where line.sandbox_id = ${users}.sandbox_id and line.user_id = ${users}.id)` })
     .from(users)
     .leftJoin(products, and(eq(products.sandboxId, users.sandboxId), eq(products.slug, product)))
     .leftJoin(shops, and(eq(shops.sandboxId, products.sandboxId), eq(shops.id, products.shopId)))
@@ -44,7 +44,8 @@ async function whyNot(actor: Actor, product: string, how: 'add' | 'set', db: Dat
   if (!found) return 'nobody'
   if (!found.productId || !found.listed || (how === 'set' && !found.held)) return 'gone'
   if (found.own) return 'own'
-  return (found.stock ?? 0) < 1 ? 'soldOut' : 'most'
+  if ((found.stock ?? 0) < 1) return 'soldOut'
+  return !found.held && found.lines >= cartLines ? 'lines' : 'most'
 }
 
 async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'set', db: Database): Promise<CartAnswer> {
@@ -57,7 +58,7 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
   const theLine = sql`${cartItems.sandboxId} = ${products.sandboxId} and ${cartItems.userId} = ${actor.userId} and ${cartItems.productId} = ${products.id}`
   const inStock = sql`(select ${products.stock} from ${products} where ${products.sandboxId} = excluded.sandbox_id and ${products.id} = excluded.product_id)`
   const together = how === 'add' ? sql`${cartItems.quantity} + excluded.quantity` : sql`excluded.quantity`
-  const kept = await db.execute<{ quantity: number }>(sql`
+  const write = sql`
     insert into ${cartItems} (sandbox_id, user_id, product_id, quantity)
     select ${products.sandboxId}, ${actor.userId}::uuid, ${products.id}, ${quantity}::int
     from ${products} join ${shops} on ${shops.sandboxId} = ${products.sandboxId} and ${shops.id} = ${products.shopId}
@@ -65,15 +66,28 @@ async function change(actor: Actor | undefined, typed: unknown, how: 'add' | 'se
       and ${listed} and ${shops.ownerId} <> ${actor.userId}
       and ${quantity}::int <= least(${mostOfOne}::int, ${products.stock})
       and ${how === 'add' ? sql`true` : sql`exists (select 1 from ${cartItems} where ${theLine})`}
+      and (exists (select 1 from ${cartItems} where ${theLine}) or (select count(*) from ${cartItems} line where line.sandbox_id = ${products.sandboxId} and line.user_id = ${actor.userId}) < ${cartLines}::int)
       and ${shopping(actor)}
     on conflict (sandbox_id, user_id, product_id) do update
       set quantity = ${together}
       where ${together} <= least(${mostOfOne}::int, ${inStock})
-    returning quantity`)
+    returning quantity`
+  const kept =
+    how === 'set'
+      ? await db.execute<{ quantity: number }>(write)
+      : await db.transaction(async (tx) => {
+          await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for key share`)
+          await tx.execute(sql`select 1 from ${users} where ${users.sandboxId} = ${actor.sandboxId} and ${users.id} = ${actor.userId} for no key update`)
+          return tx.execute<{ quantity: number }>(write)
+        })
   return kept.rows[0] ? { quantity: kept.rows[0].quantity } : { refused: await whyNot(actor, product, how, db) }
 }
 
-/** Puts more of one product into the actor's own cart: 1 to 10 of a product in all, never more than its stock, never the actor's own product. */
+/**
+ * Puts more of one product into the actor's own cart: 1 to 10 of a product in all, never more than its stock, never the actor's own product, and never one more different product than a cart may hold.
+ * An add can make a new line, so it takes the rows an order transaction starts from, the sandbox, shared, then the buyer's own row, before it counts the lines:
+ * two adds of one buyer sent at the same moment are counted one after the other, and an add waits for a checkout of that buyer that is on its way.
+ */
 export async function addToCart(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   return change(actor, typed, 'add', db)
 }

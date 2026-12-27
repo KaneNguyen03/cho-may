@@ -1,0 +1,12 @@
+diff --git a/src/domain/states.ts b/src/domain/states.ts
+index 2b79493..e8bd200 100644
+--- a/src/domain/states.ts
++++ b/src/domain/states.ts
+@@ -35,6 +35,7 @@ const productMoves: Move<ProductStatus>[] = [
+   ['active', 'pending', 'seller'],
+   ['hidden', 'pending', 'seller'],
+   ['rejected', 'pending', 'seller'],
++  ['rejected', 'active', 'seller'],
+ ]
+ 
+ const shopMoves: Move<ShopStatus>[] = [

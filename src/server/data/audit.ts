@@ -4,7 +4,7 @@ import { alias, type PgDatabase } from 'drizzle-orm/pg-core'
 import { z } from 'zod'
 import { getDb } from '../db/client'
 import type * as schema from '../db/schema'
-import { auditAction, auditLog, auditTarget, sandboxes, users } from '../db/schema'
+import { auditAction, auditLog, auditTarget, products, reviews, sandboxes, shops, users } from '../db/schema'
 import { adminActionsPerSandbox } from './limits'
 import { Refusal, writtenHere } from './sandbox'
 import type { Actor } from './users'
@@ -43,7 +43,7 @@ export async function record(tx: Database, actor: Actor, entry: AuditEntry) {
 
 /**
  * A page of what the admins of the actor's own sandbox did, newest first, twenty to a page, and how many lines there are.
- * Each line names its admin and, for a user, whom it was done to, as they are called now. Anyone who is not an admin of that sandbox is answered "missing".
+ * Each line names its admin and what it was done to, as that account, product or shop is called now; a hidden rating is named by its product. Anyone who is not an admin of that sandbox is answered "missing".
  */
 export async function readAudit(actor: Actor | undefined, typed: unknown = {}, db: Database = getDb()) {
   const wanted = asked.safeParse(typed)
@@ -51,8 +51,14 @@ export async function readAudit(actor: Actor | undefined, typed: unknown = {}, d
   const [by, target] = [alias(users, 'by'), alias(users, 'target')]
   const mine = and(eq(auditLog.sandboxId, actor.sandboxId), administering(actor))
   const [{ held }] = await db.select({ held: count() }).from(auditLog).where(mine)
+  const of = (table: typeof products | typeof shops | typeof reviews) => sql`${table}.sandbox_id = ${auditLog}.sandbox_id and ${table}.id = ${auditLog}.target_id`
+  const named = sql<string | null>`case ${auditLog}.target_type
+    when 'product' then (select ${products}.title from ${products} where ${of(products)})
+    when 'shop' then (select ${shops}.name from ${shops} where ${of(shops)})
+    when 'review' then (select ${products}.title from ${reviews} join ${products} on ${products}.sandbox_id = ${reviews}.sandbox_id and ${products}.id = ${reviews}.product_id where ${of(reviews)})
+    else ${target.displayName} end`
   const entries = await db
-    .select({ id: auditLog.id, action: auditLog.action, detail: auditLog.detail, at: auditLog.at, by: by.displayName, target: target.displayName, targetEmail: target.email })
+    .select({ id: auditLog.id, action: auditLog.action, detail: auditLog.detail, at: auditLog.at, by: by.displayName, target: named, targetEmail: target.email })
     .from(auditLog)
     .innerJoin(by, and(eq(by.sandboxId, auditLog.sandboxId), eq(by.id, auditLog.actorId)))
     .leftJoin(target, and(eq(target.sandboxId, auditLog.sandboxId), eq(target.id, auditLog.targetId), eq(auditLog.targetType, 'user')))

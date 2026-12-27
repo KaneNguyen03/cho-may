@@ -2,12 +2,12 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import type { Locale } from '../../i18n/locales'
-import { seededCatalog } from '../catalog/testing'
+import { seededCatalog, seededWords } from '../catalog/testing'
 import { Offer, ProductView } from './ProductView'
 
 const find = (slug: string) => seededCatalog.products.find((product) => product.slug === slug)!
 const show = (slug: string, locale: Locale = 'vi', catalog = seededCatalog) =>
-  render(<ProductView catalog={catalog} product={catalog.products.find((product) => product.slug === slug)!} locale={locale} />).container
+  render(<ProductView catalog={catalog} product={catalog.products.find((product) => product.slug === slug)!} words={seededWords.products[slug]} locale={locale} />).container
 const hrefs = (scope: ParentNode) => [...scope.querySelectorAll('a')].map((link) => link.getAttribute('href'))
 const plain = (element: Element | null) => element?.textContent?.replace(/\s/g, ' ')
 
@@ -23,7 +23,7 @@ test('a product page gives the name, the way back, the deal price, the stock, th
   expect(screen.getByText('−27%')).toBeTruthy()
   expect(screen.getByText('Còn 40 sản phẩm')).toBeTruthy()
   expect(within(page.querySelector('h1')!.parentElement!).getByRole('img', { name: '5 trên 5 sao' })).toBeTruthy()
-  expect(screen.getByText(find('hong-tra-bao-loc-200-g').description)).toBeTruthy()
+  expect(screen.getByText(seededWords.products['hong-tra-bao-loc-200-g'].description)).toBeTruthy()
   const shop = within(screen.getByRole('region', { name: 'Vườn Cao Nguyên' }))
   expect(shop.getByText('Gửi từ Lâm Đồng')).toBeTruthy()
   expect(shop.getByText(/^Nông sản và đặc sản/).hasAttribute('lang')).toBe(false)
@@ -33,7 +33,7 @@ test('a product page gives the name, the way back, the deal price, the stock, th
 test('the offer the page is given replaces its own, and what it buys with stands under the stock and above the description', () => {
   const catalog = seededCatalog
   const product = find('hong-tra-bao-loc-200-g')
-  render(<ProductView catalog={catalog} product={product} locale="vi" offer={<Offer product={{ ...product, stock: 38 }} locale="vi" buy={<form aria-label="Mua" />} />} />)
+  render(<ProductView catalog={catalog} product={product} words={seededWords.products[product.slug]} locale="vi" offer={<Offer product={{ ...product, stock: 38 }} locale="vi" buy={<form aria-label="Mua" />} />} />)
   expect(screen.queryByText('Còn 40 sản phẩm')).toBeNull()
   const buy = screen.getByRole('form', { name: 'Mua' })
   expect(screen.getByText('Còn 38 sản phẩm').compareDocumentPosition(buy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -74,7 +74,7 @@ test('the English page uses the English name, description and labels', () => {
   const page = show('hong-tra-bao-loc-200-g', 'en')
   expect(page.querySelector('h1')?.textContent).toBe('Bảo Lộc black tea, 200 g')
   expect(hrefs(screen.getByRole('navigation', { name: 'Breadcrumb' }))).toEqual(['/en', '/en/c/dac-san'])
-  expect(screen.getByText(find('hong-tra-bao-loc-200-g').descriptionEn!)).toBeTruthy()
+  expect(screen.getByText(seededWords.products['hong-tra-bao-loc-200-g'].descriptionEn!)).toBeTruthy()
   expect(screen.getByText('40 in stock')).toBeTruthy()
   expect(screen.getByText(/^Produce and regional food packed at the farm/).getAttribute('lang')).toBeNull()
   expect(screen.getByRole('link', { name: 'Visit the shop' }).getAttribute('href')).toBe('/en/shop/vuon-cao-nguyen')
@@ -92,7 +92,7 @@ test('the ratings of a product are shown as plain text under its description: th
   const product = find('non-la-co-dan-tay')
   const hostile = '<img src=x onerror=alert(1)> <a href="https://example.com">bấm</a> ' + 'ầ'.repeat(300)
   const rated = { count: 7, sum: 30, page: 1, pages: 2, reviews: [{ author: '<b>Người mua</b>', rating: 2, body: hostile }, { author: 'Người mua thử', rating: 5, body: '' }] }
-  const page = render(<ProductView catalog={seededCatalog} product={product} locale="vi" rated={rated} />).container
+  const page = render(<ProductView catalog={seededCatalog} product={product} words={seededWords.products[product.slug]} locale="vi" rated={rated} />).container
   const said = within(screen.getByRole('region', { name: 'Đánh giá' }))
   expect(plain(said.getByText('4,3').parentElement)).toContain('4,3 trên 5')
   expect(said.getByText('7 đánh giá')).toBeTruthy()
@@ -108,11 +108,11 @@ test('the ratings of a product are shown as plain text under its description: th
 test('a product nobody rated says so, shows no stars beside its name whatever its columns say, and one rating is counted as one in English', () => {
   const product = find('non-la-co-dan-tay')
   const none = { count: 0, sum: 0, page: 1, pages: 1, reviews: [] }
-  const page = render(<ProductView catalog={seededCatalog} product={product} locale="vi" rated={none} />).container
+  const page = render(<ProductView catalog={seededCatalog} product={product} words={seededWords.products[product.slug]} locale="vi" rated={none} />).container
   expect(within(screen.getByRole('region', { name: 'Đánh giá' })).getByText(/^Chưa có đánh giá nào\./)).toBeTruthy()
   expect(within(page.querySelector('h1')!.parentElement!).queryByRole('img', { name: /trên 5 sao/ })).toBeNull()
   cleanup()
-  render(<ProductView catalog={seededCatalog} product={product} locale="en" rated={{ ...none, count: 1, sum: 4, reviews: [{ author: 'A', rating: 4, body: 'Good.' }] }} />)
+  render(<ProductView catalog={seededCatalog} product={product} words={seededWords.products[product.slug]} locale="en" rated={{ ...none, count: 1, sum: 4, reviews: [{ author: 'A', rating: 4, body: 'Good.' }] }} />)
   expect(within(screen.getByRole('region', { name: 'Ratings' })).getByText('1 rating')).toBeTruthy()
   cleanup()
   show('non-la-co-dan-tay')

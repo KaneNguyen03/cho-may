@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { writeTemplate } from '../../../seed/run.mjs'
 import { templateId } from '../../../seed/template.mjs'
 import { migratedDatabase, noDatabase } from '../db/testing'
-import { addressKey, adminActionsPerSandbox, checkoutsPerSandbox, reviewsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
+import { addressKey, adminActionsPerSandbox, cartLines, checkoutsPerSandbox, reviewsPerSandbox, limits, longestWindowSeconds, mostInStock, photosPerProduct, productsPerShop, sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, secretKey, shopsPerSandbox, uploadsPerSandbox, withinLimit } from './limits'
 import { searchWithinLimit } from './search'
 
 const secret = 'a-secret-for-tests-only-0123456789'
@@ -33,15 +33,16 @@ test('the limits are the ones of design §7.3, one for all password work togethe
     media: { max: 60, seconds: 3_600 },
     mediaOverall: { max: 300, seconds: 86_400 },
   })
-  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, reviewsPerSandbox, adminActionsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
+  expect({ sandboxesAlive, sandboxesAlivePerAddress, sandboxHours, checkoutsPerSandbox, cartLines, reviewsPerSandbox, adminActionsPerSandbox, uploadsPerSandbox, shopsPerSandbox, productsPerShop, photosPerProduct, mostInStock, longestWindowSeconds }).toEqual({
     sandboxesAlive: 400,
     sandboxesAlivePerAddress: 5,
     sandboxHours: 24,
-    checkoutsPerSandbox: 6,
+    checkoutsPerSandbox: 12,
+    cartLines: 8,
     reviewsPerSandbox: 30,
     adminActionsPerSandbox: 60,
     uploadsPerSandbox: 6,
-    shopsPerSandbox: 12,
+    shopsPerSandbox: 8,
     productsPerShop: 20,
     photosPerProduct: 4,
     mostInStock: 9_999,

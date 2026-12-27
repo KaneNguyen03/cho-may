@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button'
 import { Radio } from '../../ui/Choice'
 import { Dialog } from '../../ui/Dialog'
 import { TextArea } from '../../ui/Field'
+import { useSay } from '../admin/Said'
 import type { RateState } from './actions'
 
 type RateItemProps = {
@@ -14,16 +15,22 @@ type RateItemProps = {
   item: string
   name: string
   longestReview: number
-  text: Record<'rate' | 'named' | 'title' | 'stars' | 'words' | 'wordsHint' | 'send' | 'sending' | 'close', string>
+  text: Record<'rate' | 'named' | 'title' | 'stars' | 'words' | 'wordsHint' | 'send' | 'sending' | 'close' | 'done', string>
   stars: string[]
   said: Record<string, string>
 }
 
-/** The form a buyer rates one delivered line with: one to five stars and, if they like, a few words. Once the rating is kept, the page shows it in the form's place. */
+/**
+ * The form a buyer rates one delivered line with: one to five stars and, if they like, a few words. Once the rating is kept, the page shows it in the form's place,
+ * and the line above the list says so and takes the focus: the form and the button that held the focus are gone by then.
+ */
 export function RateItem({ act, item, name, longestReview, text, stars, said }: RateItemProps) {
+  const say = useSay()
   const [state, send, pending] = useActionState(async (before: RateState, form: FormData): Promise<RateState> => {
     try {
-      return await act(before, form)
+      const answer = await act(before, form)
+      if (!answer.refused) say(text.done)
+      return answer
     } catch (error) {
       unstable_rethrow(error)
       return { refused: 'unsure' }

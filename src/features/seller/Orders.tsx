@@ -67,7 +67,7 @@ async function TheShopsOrders({ locale, address }: Asked) {
       ],
     }
   })
-  const columns = [{ label: text.orderColumns.order, wide: true }, { label: text.orderColumns.status }, { label: text.orderColumns.total }, { label: text.orderColumns.placed }, { label: text.orderColumns.actions, wide: true, end: true }]
+  const columns = [{ label: text.orderColumns.order, wide: true }, { label: text.orderColumns.status, wide: true }, { label: text.orderColumns.total }, { label: text.orderColumns.placed }, { label: text.orderColumns.actions, wide: true, end: true }]
   return (
     <>
       <CurrentInView>

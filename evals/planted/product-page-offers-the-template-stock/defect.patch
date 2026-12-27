@@ -1,13 +1,13 @@
 diff --git a/src/app/[locale]/p/[slug]/page.tsx b/src/app/[locale]/p/[slug]/page.tsx
-index 11de039..129752d 100644
+index 2de8a3b..de38281 100644
 --- a/src/app/[locale]/p/[slug]/page.tsx
 +++ b/src/app/[locale]/p/[slug]/page.tsx
-@@ -53,7 +53,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
+@@ -55,7 +55,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
    if (!locale) notFound()
    const ahead = await templateReviewsWith(slug)
-   const page = (theirs: { catalog: Catalog; lines: CartLine[] } | undefined, address?: unknown) => {
+   const page = (theirs: { catalog: Catalog; lines: CartLine[]; words?: Words } | undefined, address?: unknown) => {
 -    const shown = theirs?.catalog ?? catalog
 +    const shown = catalog ?? theirs?.catalog
      const product = productIn(shown, slug)
-     if (!shown || !product) return <NotFound locale={locale} />
-     const offer = <BuyOffer product={product} locale={locale} held={theirs?.lines.find((line) => line.slug === slug)?.quantity} />
+     const own = theirs ? theirs.words : words
+     if (!shown || !product || !own) return <NotFound locale={locale} />

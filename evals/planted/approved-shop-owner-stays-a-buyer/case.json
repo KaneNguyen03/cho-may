@@ -1,0 +1,12 @@
+{
+  "rule": "A buyer becomes a seller once an admin approves their shop, in the same transaction (plan PR 21; design §3.2)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "a shop a buyer asks for"
+  ]
+}

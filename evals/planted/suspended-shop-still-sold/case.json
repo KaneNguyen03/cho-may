@@ -1,0 +1,12 @@
+{
+  "rule": "The products of a suspended shop leave the carts and a checkout refuses them (plan PR 21, checks)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "a suspended shop leaves"
+  ]
+}

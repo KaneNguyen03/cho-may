@@ -101,7 +101,7 @@ export async function readOrders(actor: Actor | undefined, typed: unknown = {}, 
   return { orders: await ordersOf(db, placedBy(actor), 'buyer', which, checkout ? undefined : page), counts }
 }
 
-/** One order of the actor's own, with its timeline and the rating the actor gave each line. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
+/** One order of the actor's own, with its timeline and the rating the actor gave each line, and whether an admin has hidden that rating since. Another buyer's order, one of another sandbox and one that does not exist are all missing, and nothing tells them apart. */
 export async function readOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   const wanted = one.safeParse(typed)
   if (!wanted.success) return { refused: 'invalid' as const }
@@ -110,7 +110,7 @@ export async function readOrder(actor: Actor | undefined, typed: unknown, db: Da
   const [order] = await ordersOf(db, placedBy(actor), 'buyer', eq(orders.id, wanted.data.id))
   if (!order) return { refused: 'missing' as const }
   const given = await db
-    .select({ item: reviews.orderItemId, rating: reviews.rating, body: reviews.body })
+    .select({ item: reviews.orderItemId, rating: reviews.rating, body: reviews.body, hidden: sql<boolean>`${reviews.status} = 'hidden'` })
     .from(reviews)
     .where(and(eq(reviews.sandboxId, actor.sandboxId), inArray(reviews.orderItemId, order.items.map((item) => item.id))))
   const rated = new Map(given.map(({ item, ...review }) => [item, review]))
@@ -174,7 +174,7 @@ async function undo(tx: Database, order: Cancelled, by: { actorId: string; actor
     where ${products.sandboxId} = ${sandboxId} and ${products.id} = back.id`)
   const paid = paymentStatus(order.paymentMethod, 'cancelled')
   await tx.update(orders).set({ status: 'cancelled', paymentStatus: paid, cancelReason }).where(and(eq(orders.sandboxId, sandboxId), eq(orders.id, id)))
-  await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by })
+  await tx.insert(orderEvents).values({ sandboxId, orderId: id, fromStatus: order.status, toStatus: 'cancelled', ...by, at: sql`clock_timestamp()` })
   if (paid === 'refunded' && order.paymentStatus === 'paid' && order.totalVnd > 0) {
     await tx.update(users).set({ walletVnd: dong(order.walletVnd + order.totalVnd) }).where(and(eq(users.sandboxId, sandboxId), eq(users.id, order.buyerId)))
     await tx.insert(walletEntries).values({ sandboxId, userId: order.buyerId, amountVnd: order.totalVnd, reason: 'refund', orderId: id })
@@ -206,6 +206,14 @@ export async function readShopOrders(actor: Actor | undefined, typed: unknown = 
   return { orders: await ordersOf(db, soldBy(actor), 'seller', status ? eq(orders.status, status) : undefined, page), counts }
 }
 
+/** How many orders the actor's own shop holds in each state, and no order: what the seller's overview shows. Only a seller has any, and only of the shop they own. */
+export async function countShopOrders(actor: Actor | undefined, db: Database = getDb()) {
+  if (actor?.role !== 'seller') return { counts: {} as Partial<Record<OrderStatus, number>>, held: 0 }
+  const inEach = await db.select({ status: orders.status, held: count() }).from(orders).innerJoin(shops, ofItsShop).where(soldBy(actor)).groupBy(orders.status)
+  const counts: Partial<Record<OrderStatus, number>> = Object.fromEntries(inEach.map((each) => [each.status, each.held]))
+  return { counts, held: inEach.reduce((sum, each) => sum + each.held, 0) }
+}
+
 /** One order placed with the actor's own shop, with its timeline and the moves src/domain gives its seller. An order of another shop, of another sandbox, or asked for by anyone who is not that seller is missing. */
 export async function readShopOrder(actor: Actor | undefined, typed: unknown, db: Database = getDb()) {
   const wanted = one.safeParse(typed)
@@ -221,6 +229,7 @@ export async function readShopOrder(actor: Actor | undefined, typed: unknown, db
  * The one way a seller moves an order of their own shop: confirm it, ship it, deliver it, or cancel it with a reason. Whether a move may be made from where the order stands is src/domain's to say, and nothing else decides it.
  * One transaction, with rows locked in the order every order transaction takes them: the sandbox, then, for a cancel, the buyer, read from the checkout before anything is locked; the order; the products by id.
  * So of a seller's move and a buyer's cancel, or of two moves at once, one is made and the other waits, reads the order as it then stands and is refused as "state".
+ * Each move is written into the order's timeline at the moment it is made, not at the moment its transaction began, so two moves that waited for each other are told in the order they were made.
  * A cancel returns stock and refunds an order the demo wallet paid for, once; a delivery marks an order paid in cash as paid and adds its units to what each product has sold.
  * To anyone who is not the seller of the order's own shop the order is missing.
  */
@@ -260,7 +269,7 @@ export async function moveOrder(actor: Actor | undefined, typed: unknown, db: Da
         where ${products.sandboxId} = ${actor.sandboxId} and ${products.id} = units.id`)
     }
     await tx.update(orders).set({ status: to, paymentStatus: paymentStatus(order.paymentMethod, to) }).where(and(eq(orders.sandboxId, actor.sandboxId), eq(orders.id, id)))
-    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by })
+    await tx.insert(orderEvents).values({ ...mine, orderId: id, fromStatus: order.status, toStatus: to, ...by, at: sql`clock_timestamp()` })
     return { moved: to }
   })
 }

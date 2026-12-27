@@ -1,0 +1,12 @@
+{
+  "rule": "Every transaction takes the sandbox's own row last: hiding a rating takes the product's row before it, or it and a buyer's rating wait for each other until one is ended (plan PR 21; review of pull request #27, Low 2; decision B132)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "while its product is being rated"
+  ]
+}

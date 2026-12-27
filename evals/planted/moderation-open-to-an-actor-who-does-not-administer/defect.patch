@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index a57882d..e218730 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -344,7 +344,7 @@ const inReview = (db: Database, actor: Actor, product: string) =>
+     .from(products)
+     .innerJoin(shops, ofItsShop)
+     .innerJoin(categories, and(eq(categories.sandboxId, products.sandboxId), eq(categories.id, products.categoryId)))
+-    .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.slug, product), administering(actor)))
++    .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.slug, product)))
+ 
+ const photosOf = (db: Database, sandboxId: string, id: string) =>
+   db.select({ photo: productImages.path, alt: productImages.alt }).from(productImages).where(and(eq(productImages.sandboxId, sandboxId), eq(productImages.productId, id))).orderBy(asc(productImages.position))

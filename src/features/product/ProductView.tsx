@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { dictionary } from '../../i18n/dictionaries'
 import { fill } from '../../i18n/fill'
 import type { Locale } from '../../i18n/locales'
-import type { Catalog, CatalogProduct } from '../../server/data'
+import type { Catalog, CatalogProduct, Words } from '../../server/data'
 import type { ReviewPage } from '../../server/data/reviews'
 import { Badge } from '../../ui/Badge'
 import { Breadcrumbs } from '../../ui/Breadcrumbs'
@@ -14,7 +14,7 @@ import { kickerLine, page, shopWords } from '../catalog/ListingView'
 import { pictured, ProductGrid, ProductPrice, reputation, titleOf } from '../catalog/ProductGrid'
 import { photo } from '../home/photos'
 
-type ProductViewProps = { catalog: Catalog; product: CatalogProduct; locale: Locale; offer?: ReactNode; rated?: ReviewPage }
+type ProductViewProps = { catalog: Catalog; product: CatalogProduct; words: Words; locale: Locale; offer?: ReactNode; rated?: ReviewPage }
 type OfferProps = { product: CatalogProduct; locale: Locale; buy?: ReactNode }
 
 const heading = 'border-b border-ink pb-1.5 font-serif text-2xl/display font-semibold'
@@ -76,14 +76,14 @@ function Ratings({ rated, locale, href }: { rated: ReviewPage; locale: Locale; h
   )
 }
 
-export function ProductView({ catalog, product, locale, offer, rated }: ProductViewProps) {
+export function ProductView({ catalog, product, words, locale, offer, rated }: ProductViewProps) {
   const { catalog: listing, product: text, home } = dictionary(locale)
   const category = catalog.categories.find((each) => each.slug === product.category)
   const shop = catalog.shops.find((each) => each.slug === product.shop)
   const name = titleOf(product, locale)
   const shown = { product: rated ? { ...product, ratingSum: rated.sum, ratingCount: rated.count } : product, locale, text: home }
   const standing = reputation(shown)
-  const photos = product.photos.flatMap(({ photo: file, alt }, index) => {
+  const photos = words.photos.flatMap(({ photo: file, alt }, index) => {
     const picture = photo(file)
     return picture ? [{ ...picture, alt, label: fill(text.photo, { number: index + 1 }) }] : []
   })
@@ -109,7 +109,7 @@ export function ProductView({ catalog, product, locale, offer, rated }: ProductV
             <li className={perk}>{home.cashOnDelivery}</li>
           </ul>
           <h2 className={`mt-8 ${heading}`}>{text.description}</h2>
-          <p className="mt-3 max-w-[40em] text-lg">{(locale === 'en' && product.descriptionEn) || product.description}</p>
+          <p className="mt-3 max-w-[40em] text-lg">{(locale === 'en' && words.descriptionEn) || words.description}</p>
           {shop && (
             <section aria-labelledby="gian-hang" className="mt-8 border-y border-line py-4">
               <p className={kickerLine}>{listing.shop}</p>
@@ -117,8 +117,8 @@ export function ProductView({ catalog, product, locale, offer, rated }: ProductV
                 {shop.name}
               </h2>
               <p className="text-sm text-muted">{fill(listing.shipsFrom, { province: shop.province })}</p>
-              <p lang={shopWords(shop, locale).lang} className="mt-2">
-                {shopWords(shop, locale).text}
+              <p lang={shopWords(words.shop, locale).lang} className="mt-2">
+                {shopWords(words.shop, locale).text}
               </p>
               <ButtonLink href={`/${locale}/shop/${shop.slug}`} variant="quiet">
                 {text.visitShop}

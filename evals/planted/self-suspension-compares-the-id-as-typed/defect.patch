@@ -1,0 +1,13 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index 87bdb26..100d67b 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -170,7 +170,7 @@ export type UserAnswer = { user?: string; status?: UserStatus; refused?: UserRef
+ 
+ export const usersToAPage = 10
+ const listing = z.object({ q: z.string().max(longestQuery * 8).optional(), status: z.enum(userStatus.enumValues).optional(), page: z.number().int().min(1).max(1_000).optional() })
+-const asTheDatabaseReadsIt = z.uuid().transform((id) => id.toLowerCase())
++const asTheDatabaseReadsIt = z.uuid()
+ const suspension = z.object({ user: asTheDatabaseReadsIt, reason: line(longestDetail) })
+ const reactivation = z.object({ user: asTheDatabaseReadsIt })
+ 

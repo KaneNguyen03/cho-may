@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { ListingView } from '../../../../features/catalog/ListingView'
 import { myCatalog } from '../../../../features/catalog/mine'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
+import { TabTitle } from '../../../../features/catalog/TabTitle'
 import { Visitors } from '../../../../features/catalog/Visitors'
 import { isLocale } from '../../../../i18n/locales'
 import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
@@ -36,6 +37,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     const category = categoryIn(shown, slug)
     if (!shown || !category) return <NotFound locale={locale} />
     return (
+      <>
+      {theirs && <TabTitle title={`${locale === 'en' ? category.nameEn : category.nameVi} · Chợ Mây`} />}
       <ListingView
         locale={locale}
         path={`/${locale}/c/${category.slug}`}
@@ -43,6 +46,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         products={shown.products.filter((product) => product.category === category.slug)}
         asked={asked}
       />
+      </>
     )
   }
   return (

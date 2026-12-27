@@ -2,12 +2,14 @@ export const roles = ['buyer', 'seller', 'admin'] as const
 export const orderStatuses = ['pending', 'confirmed', 'shipping', 'delivered', 'cancelled'] as const
 export const productStatuses = ['draft', 'pending', 'active', 'rejected', 'hidden'] as const
 export const shopStatuses = ['pending', 'active', 'rejected', 'suspended'] as const
+export const reviewStatuses = ['visible', 'hidden'] as const
 export const paymentMethods = ['cod', 'wallet'] as const
 
 export type Role = (typeof roles)[number]
 export type OrderStatus = (typeof orderStatuses)[number]
 export type ProductStatus = (typeof productStatuses)[number]
 export type ShopStatus = (typeof shopStatuses)[number]
+export type ReviewStatus = (typeof reviewStatuses)[number]
 export type PaymentMethod = (typeof paymentMethods)[number]
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded'
 export type ProductField = 'title' | 'description' | 'photos' | 'category' | 'price' | 'dealPrice' | 'stock'
@@ -27,6 +29,7 @@ const productMoves: Move<ProductStatus>[] = [
   ['draft', 'pending', 'seller'],
   ['pending', 'active', 'admin'],
   ['pending', 'rejected', 'admin'],
+  ['active', 'rejected', 'admin'],
   ['active', 'hidden', 'seller'],
   ['hidden', 'active', 'seller'],
   ['active', 'pending', 'seller'],
@@ -42,6 +45,8 @@ const shopMoves: Move<ShopStatus>[] = [
   ['rejected', 'pending', 'buyer'],
 ]
 
+const reviewMoves: Move<ReviewStatus>[] = [['visible', 'hidden', 'admin']]
+
 const listedIn =
   <Status>(moves: Move<Status>[]) =>
   (from: Status, to: Status, actorRole: Role) =>
@@ -54,11 +59,17 @@ const listedIn =
  */
 export const canTransition = listedIn(orderMoves)
 
-/** How a product moves: the seller is the one whose shop it is in. */
+/**
+ * How a product moves: the seller is the one whose shop it is in. An admin's take-down of a product on sale ends in rejected, with its reason,
+ * so the seller cannot show it again: it comes back only as an edit of what was reviewed, which an admin sees first.
+ */
 export const canProductTransition = listedIn(productMoves)
 
 /** How a shop moves: at an admin's hand, except that the buyer whose shop was rejected may apply again. A buyer becomes a seller only once an admin approves. */
 export const canShopTransition = listedIn(shopMoves)
+
+/** How a rating moves: an admin hides one that is shown. Nothing shows a hidden rating again, and nobody else moves one. */
+export const canReviewTransition = listedIn(reviewMoves)
 
 const appliedAtOnce: readonly string[] = ['price', 'dealPrice', 'stock'] satisfies ProductField[]
 

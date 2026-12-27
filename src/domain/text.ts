@@ -12,11 +12,12 @@ export function tidyQuery(typed: string) {
 /**
  * What a stranger typed, as one line of plain text to store: composed letters, every run of spaces, line breaks, control and format characters
  * (zero-width and right-to-left marks among them) as one space, and no more than three marks stacked on one letter.
+ * The five letters and symbols that are drawn as nothing (the Hangul fillers and the blank Braille pattern) count as spaces, so a name made of them alone is empty.
  */
 export function tidyText(typed: string) {
   return typed
     .normalize('NFC')
-    .replace(/[\s\p{C}]+/gu, ' ')
+    .replace(/[\s\p{C}\u115f\u1160\u3164\uffa0\u2800]+/gu, ' ')
     .replace(/(\p{M}{3})\p{M}+/gu, '$1')
     .trim()
 }

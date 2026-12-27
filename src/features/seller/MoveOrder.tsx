@@ -1,7 +1,7 @@
 'use client'
 
 import { unstable_rethrow } from 'next/navigation'
-import { useActionState } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
@@ -19,7 +19,11 @@ type MoveOrderProps = {
   said: Record<string, string>
 }
 
-/** What the seller of an order may do with it now: the one step forward, and a cancel that asks for its reason first. Both go to the same action, which lets src/domain decide. */
+/**
+ * What the seller of an order may do with it now: the one step forward, and a cancel that asks for its reason first. Both go to the same action, which lets src/domain decide.
+ * After a move the note, which now tells where the order stands, takes the focus, because the button that was pressed is gone or has another name;
+ * what was done is announced, and shown only while a further move remains: once none does, the note already says it.
+ */
 export function MoveOrder({ act, id, next, cancellable, longestReason, text, moved, said }: MoveOrderProps) {
   const [state, send, pending] = useActionState(async (before: SellerState, form: FormData): Promise<SellerState> => {
     try {
@@ -30,10 +34,16 @@ export function MoveOrder({ act, id, next, cancellable, longestReason, text, mov
     }
   }, {})
   const reason = state.typed?.reason ?? ''
+  const note = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (state.done) note.current?.focus()
+  }, [state])
   return (
     <div className="mt-3 grid gap-3">
       {state.refused && <Alert tone="error">{said[state.refused] ?? said.unavailable}</Alert>}
-      <p className="text-sm text-muted">{text.note}</p>
+      <p ref={note} tabIndex={-1} className="text-sm text-muted">
+        {text.note}
+      </p>
       {next && (
         <form action={send}>
           <input type="hidden" name="id" value={id} />
@@ -61,7 +71,7 @@ export function MoveOrder({ act, id, next, cancellable, longestReason, text, mov
           </form>
         </Dialog>
       )}
-      <p role="status" className="text-sm text-muted empty:hidden">
+      <p role="status" className={next || cancellable ? 'text-sm text-muted empty:hidden' : 'sr-only'}>
         {pending ? text.moving : state.done ? moved[state.done] : ''}
       </p>
     </div>

@@ -12,6 +12,7 @@ import { Stars } from '../../ui/Stars'
 import { StatusBadge } from '../../ui/StatusBadge'
 import { Timeline, type TimelineStep } from '../../ui/Timeline'
 import { kickerLine, page } from '../catalog/ListingView'
+import { Said } from '../admin/Said'
 import { ShopOrder, written } from '../checkout/Bill'
 import { Missing } from '../checkout/DoneView'
 import { longestReview } from '../../server/data/reviews'
@@ -96,10 +97,11 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
                 {text.ratings}
               </h2>
               <p className="mt-3 text-muted">{text.ratingsNote}</p>
+              <Said>
               <ul className="divide-y divide-line">
                 {order.items.map((item) => {
                   const name = (locale === 'en' && item.titleEn) || item.title
-                  const words = { ...rateWords, named: fill(text.rateNamed, { name }) }
+                  const words = { ...rateWords, named: fill(text.rateNamed, { name }), done: fill(text.rateDone, { name }) }
                   return (
                     <li key={item.id} className="py-4">
                       <p className="font-serif text-base/name font-medium wrap-anywhere">{name}</p>
@@ -107,6 +109,7 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
                         <div className="mt-1">
                           <Stars value={item.review.rating} label={fill(text.rated, { rating: item.review.rating })} />
                           {item.review.body && <p className="mt-1 wrap-anywhere">{item.review.body}</p>}
+                          {item.review.hidden && <p className="mt-1 text-sm text-muted">{text.ratingHidden}</p>}
                         </div>
                       ) : (
                         <RateItem act={rate} item={item.id} name={name} longestReview={longestReview} text={words} stars={stars} said={{ ...refused, ...text.rateSaid }} />
@@ -115,6 +118,7 @@ async function TheVisitorsOrder({ locale, address }: Asked) {
                   )
                 })}
               </ul>
+              </Said>
             </section>
           )}
         </div>

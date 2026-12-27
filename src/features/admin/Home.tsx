@@ -7,13 +7,13 @@ import { timeOf } from '../orders/OrdersView'
 import { heading } from '../seller/Frame'
 import { Figures } from '../seller/Home'
 import { AdminFrame, Portrait } from './Frame'
-import { myAudit, myUsers } from './mine'
+import { myAudit, myUsers, myWaiting } from './mine'
 import { userTone } from './Users'
 
 async function Overview({ locale }: { locale: Locale }) {
   const { admin: text, refused } = dictionary(locale)
-  const [people, log] = [await myUsers(), await myAudit()]
-  if (!('users' in people) || !('entries' in log)) return <Alert tone="error">{refused.resting}</Alert>
+  const [people, log, held] = await Promise.all([myUsers(), myAudit(), myWaiting()])
+  if (!('users' in people) || !('entries' in log) || !('products' in held)) return <Alert tone="error">{refused.resting}</Alert>
   if (people.refused || log.refused) return null
   const at = (path: string) => `/${locale}/admin${path}`
   const when = timeOf(locale)
@@ -23,9 +23,19 @@ async function Overview({ locale }: { locale: Locale }) {
     { label: text.status.suspended, held: people.counts.suspended, href: at('/users?status=suspended') },
     { label: text.audit, held: log.held, href: at('/audit') },
   ]
+  const waiting = [
+    { label: text.pendingProducts, held: held.products, href: at('/moderation') },
+    { label: text.pendingShops, held: held.shops, href: at('/shops?status=pending') },
+  ]
   return (
     <>
       <p className="max-w-[40em] text-lg">{text.lede}</p>
+      <section aria-labelledby="cho-ban" className="mt-8">
+        <h2 id="cho-ban" className={heading}>
+          {text.waiting}
+        </h2>
+        <Figures figures={waiting} />
+      </section>
       <section aria-labelledby="nguoi-dung" className="mt-8">
         <h2 id="nguoi-dung" className={heading}>
           {text.figures}

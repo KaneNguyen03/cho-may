@@ -11,7 +11,7 @@ import type * as schema from '../db/schema'
 import { addresses, cartItems, checkouts, orderEvents, orderItems, orders, productImages, products, sandboxes, shops, users, voucherRedemptions, vouchers, walletEntries } from '../db/schema'
 import { addressOf } from './address'
 import { listed, shopping } from './cart'
-import { checkoutsPerSandbox, withinLimit } from './limits'
+import { cartLines, checkoutsPerSandbox, withinLimit } from './limits'
 import { Refusal, unlessRefused, writtenHere } from './sandbox'
 import type { Actor } from './users'
 import { codeOf, voucherFor } from './vouchers'
@@ -19,7 +19,7 @@ import { codeOf, voucherFor } from './vouchers'
 type Database = PgDatabase<NodePgQueryResultHKT, typeof schema>
 type Line = Awaited<ReturnType<typeof cartOf>>[number]
 
-export type Blocked = 'empty' | 'gone' | 'own' | 'soldOut' | 'amount'
+export type Blocked = 'empty' | 'lines' | 'gone' | 'own' | 'soldOut' | 'amount'
 export type CheckoutRefusal = Blocked | 'invalid' | 'nobody' | 'role' | 'limit' | 'wallet' | 'changed' | 'placed' | 'spent' | 'voucher'
 export type Placed = { id: string; paymentMethod: (typeof paymentMethods)[number]; totalVnd: number }
 export type CheckoutAnswer = { checkout?: Placed; refused?: CheckoutRefusal; fields?: string[] }
@@ -59,6 +59,7 @@ function cartOf(db: Database, actor: Actor) {
 
 function whyNot(lines: Line[]): Blocked | undefined {
   if (lines.length === 0) return 'empty'
+  if (lines.length > cartLines) return 'lines'
   if (lines.some((line) => !line.listed)) return 'gone'
   if (lines.some((line) => line.own)) return 'own'
   if (lines.some((line) => line.stock < line.quantity)) return 'soldOut'
@@ -163,7 +164,7 @@ export async function lockedBuyer(tx: Database, actor: Actor) {
 }
 
 /**
- * Orders everything in the actor's own cart, one order for each shop, in one transaction: stock, the demo wallet, the code and the orders change together or not at all.
+ * Orders everything in the actor's own cart, at most as many different products as a cart may hold, one order for each shop, in one transaction: stock, the demo wallet, the code and the orders change together or not at all.
  * The caller chooses the address, the payment method, a code and the key of this press. Every price, discount, fee and total is worked out by src/domain from rows locked in a fixed order:
  * the sandbox, the buyer, the products by id, then the code. A press that carries the mark of the bill its page showed orders only that bill: the two are compared under those locks.
  * A key that was used before answers with what it ordered the first time, unless the cart has been filled again since.

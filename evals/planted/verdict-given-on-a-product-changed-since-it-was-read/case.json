@@ -1,0 +1,12 @@
+{
+  "rule": "An admin judges what their page showed: a product its seller changed since is refused as changed, never approved unread (plan PR 21; decision B122)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "a verdict is given on what its page showed"
+  ]
+}

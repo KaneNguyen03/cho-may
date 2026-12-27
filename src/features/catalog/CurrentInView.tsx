@@ -10,6 +10,12 @@ export function CurrentInView({ children }: { children: ReactNode }) {
     if (!current || !list) return
     const offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left
     list.scrollLeft += offset - (list.clientWidth - current.offsetWidth) / 2
+    const say = () => {
+      list.dataset.scrolled = String(list.scrollLeft > 0)
+    }
+    say()
+    list.addEventListener('scroll', say, { passive: true })
+    return () => list.removeEventListener('scroll', say)
   })
   return <div ref={strip}>{children}</div>
 }

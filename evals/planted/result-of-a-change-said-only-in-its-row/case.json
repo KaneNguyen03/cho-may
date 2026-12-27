@@ -1,0 +1,10 @@
+{
+  "rule": "What an admin's change did is said by a line of the page that outlives the row it was pressed in (plan PR 21; review of pull request #26, Low 2)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/features/admin/Change.test.tsx"
+  ]
+}

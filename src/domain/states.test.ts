@@ -1,13 +1,15 @@
 import { expect, test } from 'vitest'
-import { productStatus, shopStatus, userRole } from '../server/db/schema'
+import { productStatus, reviewStatus, shopStatus, userRole } from '../server/db/schema'
 import {
   canProductTransition,
+  canReviewTransition,
   canShopTransition,
   canTransition,
   orderStatuses,
   paymentMethods,
   paymentStatus,
   productStatuses,
+  reviewStatuses,
   roles,
   shopStatuses,
   statusAfterEdit,
@@ -28,6 +30,7 @@ const productTable: Table = {
   'draft → pending': 'seller',
   'pending → active': 'admin',
   'pending → rejected': 'admin',
+  'active → rejected': 'admin',
   'active → hidden': 'seller',
   'hidden → active': 'seller',
   'active → pending': 'seller',
@@ -69,7 +72,7 @@ test.each(named(everyPair(shopStatuses, shopTable)))('shop: $from → $to by the
 test('the tables cover every pair for every role, and allow only what the design names', () => {
   expect(orderPairs).toHaveLength(5 * 5 * 3)
   expect(orderPairs.filter((pair) => pair.allowed)).toHaveLength(10)
-  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(8)
+  expect(everyPair(productStatuses, productTable).filter((pair) => pair.allowed)).toHaveLength(9)
   expect(everyPair(shopStatuses, shopTable).filter((pair) => pair.allowed)).toHaveLength(5)
   expect(orderPairs.filter((pair) => pair.allowed && (pair.from === 'delivered' || pair.from === 'cancelled' || pair.from === pair.to))).toEqual([])
   expect(orderPairs.filter((pair) => pair.allowed && pair.role === 'buyer').map((pair) => `${pair.from} → ${pair.to}`)).toEqual(['pending → cancelled', 'confirmed → cancelled'])
@@ -80,6 +83,20 @@ test('the report: the full order-state table', () => {
   const rows = orderStatuses.map((from) => [from, ...orderStatuses.map((to) => cell(from, to))].map((text) => text.padEnd(22)).join(''))
   console.log(['order states: who may move an order from the row to the column', ['from \\ to', ...orderStatuses].map((text) => text.padEnd(22)).join(''), ...rows].join('\n'))
   expect(rows).toHaveLength(orderStatuses.length)
+})
+
+test('a product an admin took down is rejected: its seller cannot show it again, only send in an edit of what was reviewed, and only an admin puts it back on sale', () => {
+  expect(canProductTransition('active', 'rejected', 'admin')).toBe(true)
+  for (const role of ['seller', 'buyer'] as const) expect(canProductTransition('active', 'rejected', role), role).toBe(false)
+  for (const from of ['hidden', 'draft', 'rejected'] as const) expect(canProductTransition(from, 'rejected', 'admin'), from).toBe(false)
+  for (const to of ['active', 'hidden'] as const) expect(canProductTransition('rejected', to, 'seller'), to).toBe(false)
+  expect(statusAfterEdit('rejected', ['price', 'stock'])).toBe('rejected')
+  expect(statusAfterEdit('rejected', ['description'])).toBe('pending')
+  expect(canProductTransition('pending', 'active', 'admin')).toBe(true)
+})
+
+test.each(named(everyPair(reviewStatuses, { 'visible → hidden': 'admin' })))('rating: $from → $to by the $role is $verdict', ({ from, to, role, allowed }) => {
+  expect(canReviewTransition(from, to, role)).toBe(allowed)
 })
 
 test('a state or a role that is not in the table is refused, whatever it is called', () => {
@@ -99,6 +116,7 @@ test('the roles and the product and shop states are the database\'s own', () => 
   expect(roles).toEqual(userRole.enumValues)
   expect(productStatuses).toEqual(productStatus.enumValues)
   expect(shopStatuses).toEqual(shopStatus.enumValues)
+  expect(reviewStatuses).toEqual(reviewStatus.enumValues)
 })
 
 test('only a change of price or stock applies at once: any other change sends a product on sale or hidden back to pending', () => {

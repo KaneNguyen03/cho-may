@@ -95,3 +95,9 @@ test('tidied text folds to what the typed text folds to, and tidying twice chang
     expect(tidyText(tidyText(typed))).toBe(tidyText(typed))
   }
 })
+
+test('letters that show as nothing are spaces: a line made of them alone is empty, and between words they are one space', () => {
+  const blank = ['\u3164', '\u115f', '\u1160', '\uffa0', '\u2800']
+  for (const each of blank) expect(tidyText(each.repeat(3)), each.codePointAt(0)?.toString(16)).toBe('')
+  expect(tidyText(`Giỏ${blank.join('')}cói \u3164`)).toBe('Giỏ cói')
+})

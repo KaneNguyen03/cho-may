@@ -1,7 +1,7 @@
 'use client'
 
 import { unstable_rethrow } from 'next/navigation'
-import { useActionState } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { Alert } from '../../ui/Alert'
 import { Button, ButtonLink } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
@@ -48,6 +48,10 @@ export function ProductTable({ act, locale, rows, done, text, messages, said }: 
     }
   }, {})
   const message = state.refused ? undefined : (state.done ?? done)
+  const result = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (state.done || state.refused) result.current?.focus()
+  }, [state])
   const named = (action: string, name: string) => (
     <>
       {action}
@@ -104,7 +108,7 @@ export function ProductTable({ act, locale, rows, done, text, messages, said }: 
   ]
   return (
     <>
-      <div className="grid gap-3 pb-4 empty:hidden">
+      <div ref={result} tabIndex={-1} className="grid gap-3 pb-4 empty:hidden">
         {state.refused && <Alert tone="error">{said[state.refused] ?? said.unavailable}</Alert>}
         {message && messages[message] && <Alert>{messages[message]}</Alert>}
       </div>

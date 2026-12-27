@@ -3,13 +3,13 @@ import { sql } from 'drizzle-orm'
 import { Client } from 'pg'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
-import { template, walletVnd } from '../../../seed/template.mjs'
+import { template, walletVnd, templateId } from '../../../seed/template.mjs'
 import { orderStatuses, type OrderStatus } from '../../domain/states'
 import { figuresThatDisagree, heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
 import { addToCart } from './cart'
 import { placeOrder } from './checkout'
 import { checkoutsPerSandbox, limits, mostInStock } from './limits'
-import { cancelOrder, longestReason, moveOrder, ordersToAPage, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
+import { cancelOrder, countShopOrders, longestReason, moveOrder, ordersToAPage, readOrder, readOrders, readShopOrder, readShopOrders } from './orders'
 import { createSandbox } from './sandbox'
 import type { Actor } from './users'
 
@@ -229,6 +229,9 @@ describe.skipIf(noDatabase)('the orders of a shop, in a database that holds the 
     const mine = await readShopOrders(seller, {}, database.db)
     expect([mine.orders.length, Object.values(mine.counts).reduce((sum, each) => sum + each, 0)]).toEqual([ordersToAPage, seededInTheDemoShop])
     expect(mine.counts).toEqual({ pending: 2, confirmed: 1, shipping: 1, delivered: 6, cancelled: 1 })
+    expect(await countShopOrders(seller, database.db)).toEqual({ counts: mine.counts, held: seededInTheDemoShop })
+    for (const caller of [buyer, { ...seller, sandboxId: templateId }, { ...buyer, role: 'seller' as const }, undefined]) expect(await countShopOrders(caller, database.db), JSON.stringify(caller)).toEqual({ counts: {}, held: 0 })
+    expect((await countShopOrders(sellerB, database.db)).held).toBe(template.orders.filter((order) => order.shop_id === template.shops[1].id).length)
     expect(new Set(mine.orders.map((order) => order.shop))).toEqual(new Set(['may-tre-la']))
     expect(mine.orders.slice(0, 4).map((order) => [order.status, order.moves])).toEqual([['pending', ['confirmed', 'cancelled']], ['pending', ['confirmed', 'cancelled']], ['confirmed', ['shipping', 'cancelled']], ['shipping', ['delivered']]])
     const placed = await ordered(buyer)

@@ -12,10 +12,11 @@ import { StatusBadge } from '../../ui/StatusBadge'
 import { Tabs } from '../../ui/Tabs'
 import { CurrentInView } from '../catalog/CurrentInView'
 import { only } from '../seller/Home'
-import { changeUser } from './actions'
-import { ChangeUser } from './ChangeUser'
+import { change } from './actions'
+import { Change } from './Change'
 import { AdminFrame, Portrait } from './Frame'
 import { myUsers } from './mine'
+import { Said } from './Said'
 
 type Asked = { locale: Locale; address: Promise<Record<string, unknown>> }
 
@@ -37,10 +38,11 @@ async function TheUsers({ locale, address }: Asked) {
     { href: to(), label: fill(text.tab, { label: text.all, count: mine.counts.active + mine.counts.suspended }), current: !mine.status },
     ...(['active', 'suspended'] as const).map((state) => ({ href: to(state), label: fill(text.tab, { label: text.status[state], count: mine.counts[state] }), current: state === mine.status })),
   ]
-  const words = only(text, ['suspend', 'suspendTitle', 'reason', 'reasonHint', 'confirm', 'keep', 'close', 'reactivate', 'moving'])
+  const asked = { title: text.suspendTitle, reason: text.reason, hint: text.reasonHint, confirm: text.confirm, keep: text.keep, close: text.close, longest: longestDetail }
+  const said = only(text, ['moving', 'done', 'said'])
   const rows = mine.users.map((user) => {
     const notes = [user.self && text.you, user.demo && text.demoAccount, user.shop && fill(text.ownsShop, { shop: user.shop })].filter(Boolean)
-    const named = { ...words, of: fill(text.of, { name: user.name }), suspendNote: fill(text.suspendNote, { name: user.name }) }
+    const whose = <span className="sr-only">{fill(text.of, { name: user.name })}</span>
     return {
       key: user.id,
       cells: [
@@ -63,8 +65,10 @@ async function TheUsers({ locale, address }: Asked) {
           <p key="act" className="text-sm text-muted">
             {text.yourself}
           </p>
+        ) : user.status === 'suspended' ? (
+          <Change key="act" act={change} send={{ do: 'reactivate', user: user.id }} label={<>{text.reactivate} {whose}</>} {...said} />
         ) : (
-          <ChangeUser key="act" act={changeUser} user={user.id} suspended={user.status === 'suspended'} longestReason={longestDetail} text={named} done={text.done} said={text.said} />
+          <Change key="act" act={change} send={{ do: 'suspend', user: user.id }} label={<>{text.suspend} {whose}</>} ask={{ ...asked, note: fill(text.suspendNote, { name: user.name }) }} variant="quiet" {...said} />
         ),
       ],
     }
@@ -92,13 +96,15 @@ async function TheUsers({ locale, address }: Asked) {
         )}
       </p>
       <div className="mt-2">
-        {rows.length === 0 ? (
-          <EmptyState title={text.noneTitle} action={<ButtonLink href={`/${locale}/admin/users`}>{text.all}</ButtonLink>}>
-            {text.noneNote}
-          </EmptyState>
-        ) : (
-          <List label={text.usersTitle} columns={columns} rows={rows} />
-        )}
+        <Said>
+          {rows.length === 0 ? (
+            <EmptyState title={text.noneTitle} action={<ButtonLink href={`/${locale}/admin/users`}>{text.all}</ButtonLink>}>
+              {text.noneNote}
+            </EmptyState>
+          ) : (
+            <List label={text.usersTitle} columns={columns} rows={rows} />
+          )}
+        </Said>
       </div>
       {mine.pages > 1 && (
         <div className="mt-6">

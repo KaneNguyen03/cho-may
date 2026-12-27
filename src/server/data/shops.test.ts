@@ -2,8 +2,8 @@ import { sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { writeTemplate } from '../../../seed/run.mjs'
 import { template, templateId } from '../../../seed/template.mjs'
-import { migratedDatabase, noDatabase } from '../db/testing'
-import { readCatalog } from './catalog'
+import { heldUntilAllWait, migratedDatabase, noDatabase } from '../db/testing'
+import { readCatalog, readWords } from './catalog'
 import { limits, shopsPerSandbox } from './limits'
 import { createProduct } from './products'
 import { library, openShop, readShop, saveShop } from './shops'
@@ -58,7 +58,8 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     const before = [await everyShop(elsewhere.sandboxId), await everyShop(templateId), (await shopsOf(seller.sandboxId)).filter((shop) => shop.slug !== 'may-tre-la')]
     expect(await saveShop(seller, { name: '  Mây\u200b Tre\n Lá Mới ', description: 'Đan lát <b>thủ công</b>.', province: 'Huế', picture: 'non-la' }, database.db)).toEqual({ shop: 'may-tre-la' })
     const mine = (await readCatalog(database.db, seller.sandboxId)).shops.find((shop) => shop.slug === 'may-tre-la')
-    expect(mine).toEqual({ slug: 'may-tre-la', name: 'Mây Tre Lá Mới', description: 'Đan lát <b>thủ công</b>.', descriptionEn: null, province: 'Huế', picture: 'non-la' })
+    expect(mine).toEqual({ slug: 'may-tre-la', name: 'Mây Tre Lá Mới', province: 'Huế', picture: 'non-la' })
+    expect(await readWords(database.db, seller.sandboxId, 'shops', 'may-tre-la')).toMatchObject({ description: 'Đan lát <b>thủ công</b>.', descriptionEn: null })
     expect(await saveShop(seller, { name: 'Mây Tre Lá Mới', description: 'Đan lát <b>thủ công</b>.', province: 'Huế' }, database.db)).toEqual({ shop: 'may-tre-la' })
     expect((await readShop(seller, database.db)).shop).toMatchObject({ picture: null, status: 'active' })
     expect([await everyShop(elsewhere.sandboxId), await everyShop(templateId), (await shopsOf(seller.sandboxId)).filter((shop) => shop.slug !== 'may-tre-la')]).toEqual(before)
@@ -115,12 +116,12 @@ describe.skipIf(noDatabase)('a seller\'s shop, in a database that holds the temp
     expect(await rows(sql`select 1 from shops where sandbox_id = ${templateId} and slug = ${answer.shop}`)).toEqual([])
   })
 
-  test('a sandbox holds at most twelve shops: two buyers racing for the last place get one, and the thirteenth is refused', async () => {
+  test('a sandbox holds at most as many shops as the limits say: two buyers racing for the last place get one, and the next is refused', async () => {
     const seller = await enter()
     const asking = await buyers(seller.sandboxId, shopsPerSandbox - 6 + 2)
     for (const buyer of asking.slice(0, shopsPerSandbox - 6 - 1)) expect(await openShop(buyer, stall, database.db)).toHaveProperty('shop')
-    const racing = await Promise.all(asking.slice(-3, -1).map((buyer) => openShop(buyer, stall, database.db)))
-    expect(racing.map((answer) => (answer.shop ? 'opened' : answer.refused)).toSorted()).toEqual(['full', 'opened'])
+    const racing = await heldUntilAllWait(database.url, asking.slice(-3, -1).map((buyer) => () => openShop(buyer, stall, database.db)), 'shops')
+    expect(racing.map((answer) => ('failed' in answer ? answer.failed : answer.shop ? 'opened' : answer.refused)).toSorted()).toEqual(['full', 'opened'])
     expect(await openShop(asking.at(-1), stall, database.db)).toEqual({ refused: 'full' })
     expect(await rows(sql`select count(*)::int as held, count(distinct slug)::int as addresses from shops where sandbox_id = ${seller.sandboxId}`)).toEqual([{ held: shopsPerSandbox, addresses: shopsPerSandbox }])
   })

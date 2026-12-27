@@ -1,0 +1,12 @@
+{
+  "rule": "Every seller change is one of the thirty a minute of its sandbox (plan PR 17; review of pull request #22, carried)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "at most thirty seller changes a minute"
+  ]
+}

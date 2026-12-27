@@ -1,0 +1,12 @@
+{
+  "rule": "Only an active admin of an open sandbox judges its products: the database is asked again in the statement itself (plan PR 21; decision B111)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/moderation.test.ts",
+    "-t",
+    "to every caller who does not administer"
+  ]
+}

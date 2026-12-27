@@ -170,8 +170,9 @@ export type UserAnswer = { user?: string; status?: UserStatus; refused?: UserRef
 
 export const usersToAPage = 10
 const listing = z.object({ q: z.string().max(longestQuery * 8).optional(), status: z.enum(userStatus.enumValues).optional(), page: z.number().int().min(1).max(1_000).optional() })
-const suspension = z.object({ user: z.uuid(), reason: line(longestDetail) })
-const reactivation = z.object({ user: z.uuid() })
+const asTheDatabaseReadsIt = z.uuid().transform((id) => id.toLowerCase())
+const suspension = z.object({ user: asTheDatabaseReadsIt, reason: line(longestDetail) })
+const reactivation = z.object({ user: asTheDatabaseReadsIt })
 
 /**
  * The accounts of the actor's own sandbox, newest first, ten to a page, with how many are active and how many suspended. Given words, only the accounts whose name or email holds them,
@@ -214,7 +215,7 @@ async function moveUser(actor: Actor, user: string, to: UserStatus, detail: stri
 
 /**
  * An admin suspends an account of their own sandbox, with the reason they typed: it is signed out at once and cannot sign in until an admin reactivates it.
- * Never their own account, so a sandbox always keeps an admin who can act. To anyone who is not an admin of that sandbox every account is "missing".
+ * Never their own account, so a sandbox always keeps an admin who can act: an id is compared as the database reads it, whatever case it was written in. To anyone who is not an admin of that sandbox every account is "missing".
  * One transaction, here and for a reactivation: the sandbox, then the account's row, then, in `record`, the sandbox's own row, which is the order every transaction takes them in.
  * Every session of the account is left in its sandbox with nobody signed in, both ways, so a token never comes back to life with the account. Its cart, its orders and its shop stay as they are.
  */

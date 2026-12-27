@@ -160,8 +160,50 @@ const categories = [
 
 const bySlug = (list, slug) => list.find((row) => row.slug === slug)?.id
 
+const waiting = [
+  {
+    id: 49,
+    photo: 'mat-ong',
+    shop: 'vuon-cao-nguyen',
+    category: 'dac-san',
+    slug: 'mat-ong-hoa-ca-phe-500-ml',
+    title: 'Mật ong hoa cà phê 500 ml',
+    title_en: 'Coffee blossom honey, 500 ml',
+    description: 'Mật ong lấy từ mùa hoa cà phê tháng ba ở Di Linh, màu hổ phách sáng, vị ngọt thanh và thơm nhẹ. Chai thủy tinh 500 ml, nắp kín.',
+    description_en: 'Honey gathered in the March coffee bloom at Di Linh: light amber, mildly sweet, faintly floral. A 500 ml glass bottle with a tight cap.',
+    price_vnd: 245_000,
+    stock: 20,
+  },
+  {
+    id: 50,
+    photo: 'so-tay-giay-nga',
+    shop: 'tiem-giay-muc',
+    category: 'van-phong-pham',
+    slug: 'so-tay-giay-nga-a6-bo-tui',
+    title: 'Sổ tay giấy ngà A6 bỏ túi',
+    title_en: 'Pocket notebook, ivory paper, A6',
+    description: 'Sổ nhỏ bỏ vừa túi áo, 96 trang giấy ngà 100 gsm không kẻ, gáy khâu chỉ nên mở phẳng được.',
+    description_en: 'A small notebook that fits a shirt pocket: 96 pages of unruled 100 gsm ivory paper, thread-sewn so that it opens flat.',
+    price_vnd: 85_000,
+    stock: 50,
+  },
+  {
+    id: 51,
+    photo: 'sen-da',
+    shop: 'goc-cay-san-thuong',
+    category: 'cay-canh',
+    slug: 'sen-da-mong-rong-bo-hai-chau',
+    title: 'Sen đá móng rồng, bộ hai chậu',
+    title_en: 'Zebra-claw succulents, a pair of pots',
+    description: 'Hai chậu sen đá móng rồng đã bén rễ, chậu sứ trắng 8 cm. Tưới mỗi tuần một lần và để nơi có nắng sáng.',
+    description_en: 'Two rooted zebra-claw succulents in 8 cm white porcelain pots. Water them once a week and keep them in morning sun.',
+    price_vnd: 120_000,
+    stock: 12,
+  },
+].map((product, nth) => ({ ...product, sold_count: 0, rating_sum: 0, rating_count: 0, alt: products.find((each) => each.photo === product.photo)?.alt ?? '', waitingHours: 26 + nth * 21 }))
+
 export function templateOf(list = products) {
-  const listed = list.map(({ id, photo, alt, shop, category, ...product }, newestFirst) => ({
+  const listed = [...list, ...waiting].map(({ id, photo, alt, shop, category, waitingHours, ...product }, newestFirst) => ({
     product: {
       ...key(4, id),
       shop_id: bySlug(shops, shop),
@@ -169,8 +211,8 @@ export function templateOf(list = products) {
       deal_price_vnd: null,
       ...product,
       title_folded: fold(`${product.title} ${product.title_en}`),
-      status: 'active',
-      created_at: hoursBefore(newestFirst),
+      status: waitingHours ? 'pending' : 'active',
+      created_at: hoursBefore(waitingHours ?? newestFirst),
     },
     image: {
       ...key(5, id),
