@@ -1,0 +1,13 @@
+diff --git a/src/server/data/reviews.ts b/src/server/data/reviews.ts
+index ce8dfd1..f5c47a5 100644
+--- a/src/server/data/reviews.ts
++++ b/src/server/data/reviews.ts
+@@ -88,7 +88,7 @@ export async function writeReview(actor: Actor | undefined, typed: unknown, db:
+     if (kept.length === 0) throw new Refusal('reviewed')
+     await tx
+       .update(products)
+-      .set({ ratingSum: sql`${products.ratingSum} + ${rating}::int`, ratingCount: sql`${products.ratingCount} + 1` })
++      .set({ ratingCount: sql`${products.ratingCount} + 1` })
+       .where(and(eq(products.sandboxId, actor.sandboxId), eq(products.id, line.productId)))
+     await tx.execute(sql`select 1 from ${sandboxes} where ${sandboxes.id} = ${actor.sandboxId} for no key update`)
+     if ((await tx.$count(reviews, and(eq(reviews.sandboxId, actor.sandboxId), writtenHere(reviews)))) > reviewsPerSandbox) throw new Refusal('full')

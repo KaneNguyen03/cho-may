@@ -1,0 +1,13 @@
+diff --git a/src/server/data/reviews.ts b/src/server/data/reviews.ts
+index ce8dfd1..3552242 100644
+--- a/src/server/data/reviews.ts
++++ b/src/server/data/reviews.ts
+@@ -39,7 +39,7 @@ export async function readReviews(db: Database, sandboxId: string, product: stri
+       .from(reviews)
+       .innerJoin(products, and(eq(products.sandboxId, reviews.sandboxId), eq(products.id, reviews.productId)))
+       .innerJoin(users, and(eq(users.sandboxId, reviews.sandboxId), eq(users.id, reviews.authorId)))
+-      .where(and(eq(reviews.sandboxId, sandboxId), stillOpen(sandboxId), eq(products.slug, wanted.data.product), eq(reviews.status, 'visible')))
++      .where(and(stillOpen(sandboxId), eq(products.slug, wanted.data.product), eq(reviews.status, 'visible')))
+       .orderBy(desc(reviews.createdAt), asc(reviews.id))
+       .limit(reviewsToAPage)
+       .offset((at - 1) * reviewsToAPage)

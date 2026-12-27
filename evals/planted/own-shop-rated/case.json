@@ -1,0 +1,12 @@
+{
+  "rule": "Nobody rates a product of their own shop (plan PR 19; design §3)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/reviews.test.ts",
+    "-t",
+    "of their own shop"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "rule": "A line is rated by its own buyer only: to another buyer of the sandbox and to the seller who sold it the line is missing (plan PR 19; design §6.4)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/reviews.test.ts",
+    "-t",
+    "by its own buyer only"
+  ]
+}

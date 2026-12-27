@@ -1,0 +1,12 @@
+{
+  "rule": "An order is read and moved by the seller of its own shop only: to another seller of the sandbox it is missing and stays as it was (plan PR 19; design §6.4)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/orders.test.ts",
+    "-t",
+    "of its own shop only"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "rule": "The ratings of a product are read in one sandbox only, though a product and its ratings have the same ids in every sandbox (plan PR 19; design §4)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/sandbox.test.ts",
+    "-t",
+    "reviews.readReviews"
+  ]
+}

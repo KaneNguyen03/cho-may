@@ -10,7 +10,7 @@ import { Visitors } from '../../../../features/catalog/Visitors'
 import { ratingsOf } from '../../../../features/product/mine'
 import { ProductView } from '../../../../features/product/ProductView'
 import { isLocale } from '../../../../i18n/locales'
-import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
+import { templateCatalog, templateCatalogWith, templateReviewsWith, type Catalog } from '../../../../server/data'
 import type { CartLine } from '../../../../server/data/cart'
 import type { ReviewPage } from '../../../../server/data/reviews'
 
@@ -51,15 +51,17 @@ async function WithItsRatings({ product, asked, own, children }: { product: stri
 export default async function ProductPage({ params, searchParams }: Props) {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) notFound()
+  const ahead = await templateReviewsWith(slug)
   const page = (theirs: { catalog: Catalog; lines: CartLine[] } | undefined, address?: unknown) => {
     const shown = theirs?.catalog ?? catalog
     const product = productIn(shown, slug)
     if (!shown || !product) return <NotFound locale={locale} />
     const offer = <BuyOffer product={product} locale={locale} held={theirs?.lines.find((line) => line.slug === slug)?.quantity} />
-    const wanted = address && typeof address === 'object' && 'reviews' in address ? address.reviews : undefined
+    const view = (rated?: ReviewPage) => <ProductView catalog={shown} product={product} locale={locale} offer={offer} rated={rated} />
+    if (address === undefined) return view(ahead)
     return (
-      <WithItsRatings product={product.slug} asked={wanted} own={Boolean(theirs)}>
-        {(rated) => <ProductView catalog={shown} product={product} locale={locale} offer={offer} rated={rated} />}
+      <WithItsRatings product={product.slug} asked={typeof address === 'object' && address && 'reviews' in address ? address.reviews : undefined} own={Boolean(theirs)}>
+        {view}
       </WithItsRatings>
     )
   }

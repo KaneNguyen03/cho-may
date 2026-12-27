@@ -1,0 +1,12 @@
+diff --git a/src/server/data/reviews.ts b/src/server/data/reviews.ts
+index ce8dfd1..1e18921 100644
+--- a/src/server/data/reviews.ts
++++ b/src/server/data/reviews.ts
+@@ -77,7 +77,6 @@ export async function writeReview(actor: Actor | undefined, typed: unknown, db:
+       .leftJoin(reviews, and(eq(reviews.sandboxId, orderItems.sandboxId), eq(reviews.orderItemId, orderItems.id)))
+       .where(and(eq(orderItems.sandboxId, actor.sandboxId), eq(orderItems.id, item), eq(checkouts.buyerId, actor.userId), shopping(actor)))
+     if (!line) throw new Refusal('missing')
+-    if (line.own) throw new Refusal('own')
+     if (line.status !== 'delivered') throw new Refusal('early')
+     if (line.rated) throw new Refusal('reviewed')
+     const kept = await tx
