@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { uploadFolder } from '../playwright.config'
 import { anAddress, asSeller, basket, enter, expect, fillProduct, productRow, shown, test, toSeller } from './shop'
@@ -87,4 +89,23 @@ test('a sandbox takes six photographs: the seventh is refused in words, and the 
   await expect(page.getByRole('button', { name: 'Tải ảnh của bạn lên' })).toBeDisabled()
   await page.getByRole('button', { name: 'Chọn ảnh từ thư viện' }).click()
   await expect(page.getByRole('dialog', { name: 'Thư viện ảnh' }).getByRole('button', { name: /^Ảnh bạn tải lên, số \d$/ })).toHaveCount(6)
+})
+
+test('every file of the golden set that must be refused is refused by the built app with the answer the set gives, whatever name and type it claims, and none of them is stored', async ({ page, baseURL }, { project }) => {
+  test.skip(project.name !== 'phone', 'the set does not depend on the size of the screen')
+  await asSeller(page)
+  const statuses: Record<string, number> = { empty: 400, large: 413, type: 415 }
+  const before = readdirSync(uploadFolder, { recursive: true }).length
+  const made = mkdtempSync(join(tmpdir(), 'golden-uploads-'))
+  execFileSync('node', ['evals/golden/uploads/make.mjs', made])
+  const { cases }: { cases: { name: string; claims: { name: string; type: string }; expect: string | object }[] } = JSON.parse(readFileSync('evals/golden/uploads/cases.json', 'utf8'))
+  for (const each of cases) {
+    if (typeof each.expect !== 'string') continue
+    const data = readFileSync(join(made, `${each.name}.${each.claims.name.split('.').pop()}`))
+    const answer = await page.request.post('/api/upload', { headers: { origin: baseURL ?? '', 'content-type': each.claims.type, 'x-file-name': each.claims.name }, data })
+    expect([answer.status(), await answer.json()], each.name).toEqual([statuses[each.expect] ?? 422, { refused: each.expect }])
+  }
+  expect(readdirSync(uploadFolder, { recursive: true }).length).toBe(before)
+  await toSeller(page, '/products/new', 'Thêm sản phẩm')
+  await expect(shown(page, /Còn 6 lượt tải\.$/)).toBeVisible()
 })
