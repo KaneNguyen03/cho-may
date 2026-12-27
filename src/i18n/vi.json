@@ -489,6 +489,24 @@
     "remove": "Bỏ ảnh {number}",
     "doneChoosing": "Xong",
     "noPhoto": "Chưa chọn ảnh nào.",
+    "photosOrOwnHint": "Chọn từ 1 đến 4 ảnh, từ thư viện hoặc ảnh bạn tải lên. Ảnh đầu tiên là ảnh bìa.",
+    "upload": "Tải ảnh của bạn lên",
+    "uploadHint": "Ảnh JPEG, PNG hoặc WebP. Chỉ bạn thấy ảnh này, trong bản demo của bạn. Còn {left} lượt tải.",
+    "uploadFull": "Sản phẩm đã đủ {most} ảnh. Bỏ bớt một ảnh để tải ảnh khác lên.",
+    "uploadNone": "Bản demo này đã dùng hết {most} lượt tải ảnh. Bạn vẫn chọn được ảnh từ thư viện.",
+    "uploading": "Đang tải ảnh lên…",
+    "uploaded": "Đã tải ảnh lên và thêm vào sản phẩm.",
+    "ownPhoto": "Ảnh bạn tải lên, số {number}",
+    "uploadRefused": {
+      "type": "Không đọc được tệp này. Hãy chọn ảnh JPEG, PNG hoặc WebP.",
+      "large": "Ảnh quá lớn. Hãy chọn ảnh nhỏ hơn.",
+      "unfit": "Tệp này không dùng làm ảnh sản phẩm được. Hãy chọn một ảnh chụp khác.",
+      "full": "Bản demo này đã dùng hết lượt tải ảnh. Bạn vẫn chọn được ảnh từ thư viện.",
+      "limit": "Hôm nay chợ đã nhận đủ ảnh tải lên. Mời bạn chọn ảnh từ thư viện, hoặc thử lại vào ngày mai.",
+      "busy": "Bạn đã thử tải ảnh quá nhiều lần. Mời bạn chọn ảnh từ thư viện, hoặc thử lại sau một giờ.",
+      "nobody": "Hãy chọn vai Người bán ở thanh phía trên, tải lại trang rồi thử lại.",
+      "unavailable": "Chưa tải được ảnh lên. Mời bạn thử lại."
+    },
     "create": "Gửi duyệt",
     "saveProduct": "Lưu thay đổi",
     "cancel": "Quay lại danh sách",
@@ -505,7 +523,8 @@
       "priceVnd": "Giá bán là số nguyên đồng, từ 1 ₫ trở lên.",
       "dealPriceVnd": "Giá giảm là số nguyên đồng, từ 1 ₫ và thấp hơn giá bán.",
       "stock": "Số lượng là số nguyên từ 0 đến 9.999.",
-      "photos": "Hãy chọn từ 1 đến 4 ảnh trong thư viện."
+      "photos": "Hãy chọn từ 1 đến 4 ảnh trong thư viện.",
+      "photosOrOwn": "Hãy chọn từ 1 đến 4 ảnh, từ thư viện hoặc ảnh bạn đã tải lên."
     },
     "refused": {
       "invalid": "Hãy xem lại các ô được đánh dấu.",

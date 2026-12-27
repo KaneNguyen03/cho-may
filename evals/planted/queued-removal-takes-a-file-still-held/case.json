@@ -1,0 +1,12 @@
+{
+  "rule": "A sweep removes a file only when no row holds it, whatever the queue names: one sandbox's ending never removes another's photograph (plan PR 18)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/media/sweep.test.ts",
+    "-t",
+    "a file that a row holds is never removed"
+  ]
+}

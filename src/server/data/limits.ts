@@ -22,6 +22,9 @@ export const limits = {
   seller: { max: 30, seconds: 60 },
   review: { max: 20, seconds: 3_600 },
   uploadOverall: { max: 50, seconds: 86_400 },
+  uploadAttempt: { max: 30, seconds: 3_600 },
+  media: { max: 60, seconds: 3_600 },
+  mediaOverall: { max: 300, seconds: 86_400 },
 } as const
 
 export const sandboxesAlive = 400
@@ -72,4 +75,13 @@ export async function withinLimit(db: Database, action: keyof typeof limits, sub
     on conflict (key, window_start) do update set count = ${rateLimits.count} + 1
     returning count`)
   return counted.rows[0].count <= max
+}
+
+/** Takes one back off the count of the window that holds `at`, never below zero: for a count taken for something that then did not happen. */
+export async function giveBack(db: Database, action: keyof typeof limits, subject: string, at: Date) {
+  const { seconds } = limits[action]
+  const windowStart = sql`to_timestamp(floor(extract(epoch from ${at.toISOString()}::timestamptz) / ${seconds}::int) * ${seconds}::int)`
+  await db.execute(sql`
+    update ${rateLimits} set count = ${rateLimits.count} - 1
+    where ${rateLimits.key} = ${`${action}:${subject}`} and ${rateLimits.windowStart} = ${windowStart} and ${rateLimits.count} > 0`)
 }

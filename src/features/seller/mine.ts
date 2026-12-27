@@ -37,6 +37,6 @@ export function myProducts(asked: { status?: unknown; done?: unknown } = {}) {
 /** What the product form needs, and the product an address names if it is one of the visitor's own shop. A name that is not an address reaches no query. */
 export function myProductForm(asked?: unknown) {
   const product = asked === undefined ? undefined : address.safeParse(asked)
-  if (product && !product.success) return Promise.resolve({ categories: [], room: 0, refused: 'missing' as const })
+  if (product && !product.success) return Promise.resolve({ categories: [], room: 0, uploads: [], uploadsLeft: 0, refused: 'missing' as const })
   return orResting(async () => readProduct(await getActor(), { product: product?.data }))
 }

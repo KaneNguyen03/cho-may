@@ -1,0 +1,13 @@
+diff --git a/src/server/data/products.ts b/src/server/data/products.ts
+index 0edc788..67ae073 100644
+--- a/src/server/data/products.ts
++++ b/src/server/data/products.ts
+@@ -61,7 +61,7 @@ async function pictures(tx: Database, actor: Actor, productId: string, title: st
+   const stored = and(eq(uploads.sandboxId, actor.sandboxId), eq(uploads.ownerId, actor.userId), isNotNull(uploads.bytes), inArray(uploads.id, ids))
+   const mine = ids.length === 0 ? [] : await tx.select({ id: uploads.id, width: uploads.width, height: uploads.height }).from(uploads).where(stored)
+   const sizes = new Map(mine.map((each) => [each.id, each]))
+-  if (!ids.every((id) => sizes.has(id))) throw new Refusal('photos')
++  if (mine.length !== ids.length) throw new Refusal('photos')
+   return photos.map((path, position) => {
+     const own = sizes.get(path)
+     const file = own ? { kind: 'upload' as const, path, width: own.width ?? 0, height: own.height ?? 0, alt: title } : fromTheLibrary(path)

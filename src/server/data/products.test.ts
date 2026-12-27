@@ -12,6 +12,7 @@ import { limits, mostInStock, productsPerShop } from './limits'
 import { cancelOrder, readOrders } from './orders'
 import { createProduct, deleteProduct, readProduct, readProducts, saveProduct, showOrHide } from './products'
 import { searchProducts } from './search'
+import { claimUpload, settleUpload } from './uploads'
 import { enterAs, readVisitor, type Actor } from './users'
 
 const hat = 'non-la-co-dan-tay'
@@ -142,6 +143,27 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     expect(await everyRowOf(seller.sandboxId)).toEqual(before)
   })
 
+  test('a product takes a photograph its own seller uploaded and stored, kept under the product\'s title; another seller\'s, one not yet stored and an id that names none are refused at the photographs, and nothing is written', async () => {
+    const seller = await enter()
+    const other = await as(seller.sandboxId, sql`u.email = 'vuon@chomay.example'`)
+    const storedBy = async (actor: Actor) => (await settleUpload(actor, { ...(await claimUpload(actor, database.db)), stored: { bytes: 9, width: 640, height: 480 } }, database.db)).upload ?? ''
+    const [mine, theirs] = [await storedBy(seller), await storedBy(other)]
+    const { upload: claimed } = await claimUpload(seller, database.db)
+    const before = await everyRowOf(seller.sandboxId)
+    for (const photos of [[theirs], ['gio-may', claimed], [randomUUID()], [mine, mine], [mine.toUpperCase()], ['gio-may', mine.toUpperCase()]]) expect(await create(seller, { photos }), String(photos)).toEqual({ refused: 'invalid', fields: ['photos'] })
+    expect(await save(seller, cup, { photos: [theirs] })).toEqual({ refused: 'invalid', fields: ['photos'] })
+    expect(await everyRowOf(seller.sandboxId)).toEqual(before)
+    const made = await create(seller, { photos: [mine, 'gio-may'] })
+    const images = () => rows(sql`select i.kind, i.path, i.width, i.height, i.alt from product_images i join products p on p.sandbox_id = i.sandbox_id and p.id = i.product_id where p.sandbox_id = ${seller.sandboxId} and p.slug = ${made.product} order by i.position`)
+    expect(await images()).toEqual([{ kind: 'upload', path: mine, width: 640, height: 480, alt: basket.title }, { kind: 'library', path: 'gio-may', width: 800, height: 800, alt: 'Giỏ mây đan đựng đầy táo xanh trên bàn gỗ' }])
+    const form = await readProduct(seller, { product: made.product }, database.db)
+    expect([form.product?.photos, form.uploads, form.uploadsLeft]).toEqual([[mine, 'gio-may'], [mine], 3])
+    expect((await readProduct(other, {}, database.db)).uploads).toEqual([theirs])
+    expect((await readProducts(seller, {}, database.db)).products.find((each) => each.slug === made.product)?.photo).toBe(mine)
+    expect(await save(seller, made.product ?? '', { title: 'Giỏ cói quai da' })).toMatchObject({ status: 'pending' })
+    expect(await images()).toMatchObject([{ kind: 'upload', path: mine, alt: 'Giỏ cói quai da' }, { kind: 'library', path: 'gio-may' }])
+  })
+
   test('a category the sandbox does not hold is refused by name, and a product named by anything but an address is not found', async () => {
     const seller = await enter()
     const before = await everyRowOf(seller.sandboxId)
@@ -159,7 +181,7 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
     const sellerB = await as(sellerA.sandboxId, sql`u.email = 'vuon@chomay.example'`)
     const theForm = await form(sellerA, cup)
     const before = await everyRowOf(sellerA.sandboxId)
-    expect(await readProduct(sellerB, { product: cup }, database.db)).toEqual({ categories: [], room: 0, refused: 'missing' })
+    expect(await readProduct(sellerB, { product: cup }, database.db)).toEqual({ categories: [], room: 0, uploads: [], uploadsLeft: 0, refused: 'missing' })
     expect(await saveProduct(sellerB, { ...theForm, stock: 0, dealPriceVnd: 1, title: 'Của B' }, database.db)).toEqual({ refused: 'missing' })
     expect(await showOrHide(sellerB, { product: cup, shown: false }, database.db)).toEqual({ refused: 'missing' })
     expect(await deleteProduct(sellerB, { product: cup }, database.db)).toEqual({ refused: 'missing' })
@@ -328,6 +350,8 @@ describe.skipIf(noDatabase)('a seller\'s products, in a database that holds the 
   test('a sandbox makes at most thirty seller changes a minute, whoever makes them and whatever they are, and another sandbox is not held up', async () => {
     const [seller, elsewhere] = [await enter(), await enter()]
     const theForm = await form(seller, cup)
+    const [{ left }] = await rows<{ left: number }>(sql`select (60 - extract(second from now()))::float8 as left`)
+    if (left < 20) await new Promise((resolve) => setTimeout(resolve, left * 1_000 + 250))
     for (let made = 1; made <= limits.seller.max; made++) expect((await saveProduct(seller, { ...theForm, priceVnd: 100_000 + made }, database.db)).status, String(made)).toBe('active')
     const refused = [await saveProduct(seller, { ...theForm, priceVnd: 200_000 }, database.db), await create(seller), await showOrHide(seller, { product: cup, shown: false }, database.db), await deleteProduct(seller, { product: cup }, database.db)]
     expect(refused).toEqual(Array(4).fill({ refused: 'limit' }))

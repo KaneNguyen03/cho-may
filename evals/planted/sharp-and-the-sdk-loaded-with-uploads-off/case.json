@@ -1,0 +1,10 @@
+{
+  "rule": "With uploads off nothing loads sharp or the Blob SDK: the demo bar, the daily clean-up and the product form work on a server where neither can be loaded (plan PR 18; review of #23, finding 2)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/server/media/inert.test.ts"
+  ]
+}

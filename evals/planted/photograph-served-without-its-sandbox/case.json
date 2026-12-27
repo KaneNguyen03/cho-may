@@ -1,0 +1,12 @@
+{
+  "rule": "An uploaded photograph is served to a session of the sandbox that holds it and is not found by any other (plan PR 18; design §6.5)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/media/upload.test.ts",
+    "-t",
+    "is not found from another sandbox"
+  ]
+}

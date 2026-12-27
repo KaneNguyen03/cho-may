@@ -22,6 +22,7 @@
   },
   "guards": ["pr-title", "plan-scope", "no-comments", "secrets", "brand", "deps", "doc-links", "migrations", "credits", "image-budget"],
   "dependencies": {
+    "@vercel/blob": "3.0.1",
     "@vercel/functions": "4.0.3",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",

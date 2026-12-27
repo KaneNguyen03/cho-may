@@ -4,8 +4,17 @@ import { useState } from 'react'
 import { Button } from '../../ui/Button'
 import { Dialog } from '../../ui/Dialog'
 import { Photo } from '../../ui/Photo'
+import { Upload, type UploadState } from '../../ui/Upload'
+import type { Sent } from './sendPhoto'
 
-export type LibraryPhoto = { photo: string; alt: string; src: string; srcSet: string }
+export type LibraryPhoto = { photo: string; alt: string; src: string; srcSet?: string }
+export type OwnPhotos = {
+  held: LibraryPhoto[]
+  left: number
+  most: number
+  text: Record<'upload' | 'uploadHint' | 'uploadFull' | 'uploadNone' | 'uploading' | 'uploaded' | 'ownPhoto', string>
+  refused: Record<string, string>
+}
 type PhotoPickerProps = {
   name: string
   label: string
@@ -15,17 +24,37 @@ type PhotoPickerProps = {
   chosen: string[]
   most: number
   text: Record<'choose' | 'library' | 'chosen' | 'cover' | 'remove' | 'doneChoosing' | 'noPhoto' | 'close', string>
+  own?: OwnPhotos
+  send?: (file: File) => Promise<Sent>
 }
 
 const counted = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]))
+const said: Record<string, string> = { type: 'type', large: 'large', dimensions: 'large', full: 'full', limit: 'limit', busy: 'busy', nobody: 'nobody', role: 'nobody', missing: 'nobody', unavailable: 'unavailable', origin: 'unavailable', off: 'unavailable' }
 
 /**
- * Chooses photographs from the licensed library and from nowhere else: the form sends only their names there, and the server checks each one again.
- * The first one chosen is the cover. With room for one, choosing another replaces it.
+ * Chooses photographs from the licensed library and, where a seller may upload, from the photographs they uploaded, and from nowhere else:
+ * the form sends only names of the library and ids the server gave, and the server checks each one again.
+ * The first one chosen is the cover. With room for one, choosing another replaces it. A photograph just uploaded is chosen at once while there is room.
  */
-export function PhotoPicker({ name, label, hint, error, library, chosen: before, most, text }: PhotoPickerProps) {
+export function PhotoPicker({ name, label, hint, error, library, chosen: before, most, text, own, send }: PhotoPickerProps) {
   const [chosen, setChosen] = useState(before)
-  const files = new Map(library.map((file) => [file.photo, file]))
+  const [mine, setMine] = useState(own?.held ?? [])
+  const [left, setLeft] = useState(own?.left ?? 0)
+  const [sending, setSending] = useState<UploadState>({ is: 'idle' })
+  const shelf = [...mine, ...library]
+  const files = new Map(shelf.map((file) => [file.photo, file]))
+  async function take(file: File) {
+    if (!own || !send) return
+    setSending({ is: 'sending' })
+    const { upload, src, refused = 'unavailable' } = await send(file)
+    if (refused === 'full') setLeft(0)
+    if (!upload || !src) return setSending({ is: 'refused', said: own.refused[said[refused] ?? 'unfit'] })
+    setMine((now) => [...now, { photo: upload, alt: counted(own.text.ownPhoto, { number: now.length + 1 }), src }])
+    setChosen((now) => (now.length < most ? [...now, upload] : now))
+    setLeft((now) => Math.max(0, now - 1))
+    setSending({ is: 'done', said: own.text.uploaded })
+  }
+  const uploadHint = own && (left === 0 ? counted(own.text.uploadNone, { most: own.most }) : chosen.length >= most ? counted(own.text.uploadFull, { most }) : counted(own.text.uploadHint, { left }))
   const full = chosen.length >= most && most > 1
   const pick = (photo: string) =>
     setChosen((now) => {
@@ -57,7 +86,7 @@ export function PhotoPicker({ name, label, hint, error, library, chosen: before,
       <div className="mt-2 inline-flex">
         <Dialog open={text.choose} title={text.library} close={text.close} variant="quiet">
           <ul className="mt-3 grid grid-cols-3 gap-2">
-            {library.map((file) => {
+            {shelf.map((file) => {
               const on = chosen.includes(file.photo)
               return (
                 <li key={file.photo}>
@@ -87,6 +116,7 @@ export function PhotoPicker({ name, label, hint, error, library, chosen: before,
           </div>
         </Dialog>
       </div>
+      {own && <Upload label={own.text.upload} sending={own.text.uploading} hint={uploadHint ?? ''} accept="image/jpeg,image/png,image/webp" state={sending} locked={left === 0 || chosen.length >= most} onFile={take} />}
       {error && (
         <p role="alert" className="pt-1.5 text-sm font-medium text-brick">
           {error}
