@@ -1,0 +1,12 @@
+{
+  "rule": "A product takes a photograph only by a name of the library or the id of a stored photograph of its own seller, as the server wrote it: anything else is refused, never written as a row that names no file (plan PR 18; review of #23, finding 6)",
+  "check": [
+    "node",
+    "--env-file=.env.example",
+    "node_modules/vitest/vitest.mjs",
+    "run",
+    "src/server/data/products.test.ts",
+    "-t",
+    "a product takes a photograph"
+  ]
+}

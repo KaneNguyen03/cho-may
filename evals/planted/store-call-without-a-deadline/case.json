@@ -1,0 +1,12 @@
+{
+  "rule": "Every call to the photo store carries a deadline well under the time its function may run, at which the SDK stops and tries no more (plan PR 18; review of #23, finding 1)",
+  "check": [
+    "npx",
+    "--no-install",
+    "vitest",
+    "run",
+    "src/server/media/store.test.ts",
+    "-t",
+    "carries a deadline"
+  ]
+}

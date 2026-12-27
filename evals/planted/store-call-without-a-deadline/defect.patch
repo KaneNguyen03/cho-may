@@ -1,0 +1,13 @@
+diff --git a/src/server/media/store.ts b/src/server/media/store.ts
+index 6f471bd..a4e4557 100644
+--- a/src/server/media/store.ts
++++ b/src/server/media/store.ts
+@@ -46,7 +46,7 @@ const sdk = () => import('@vercel/blob')
+ const blobStore: Store = {
+   async put(pathname, bytes) {
+     const { put } = await sdk()
+-    await put(pathname, Buffer.from(bytes), { access: 'private', contentType: 'image/webp', abortSignal: AbortSignal.timeout(deadlines.put) })
++    await put(pathname, Buffer.from(bytes), { access: 'private', contentType: 'image/webp' })
+   },
+   async read(pathname) {
+     const { get } = await sdk()
