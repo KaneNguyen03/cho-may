@@ -1,0 +1,46 @@
+
+> e2e
+> playwright test e2e/screens.e2e.ts -g admin area --timeout=300000
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 [phone] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size (1.8m)
+  ✘  2 [desktop] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size (30.4s)
+
+
+  1) [desktop] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size ───────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Quản trị', exact: true })
+    Expected: "true"
+    Received: ""
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Quản trị', exact: true }) with timeout 15000ms
+      - waiting for getByRole('complementary', { name: 'Bản demo' }).getByRole('button', { name: 'Quản trị', exact: true })
+        25 × locator resolved to <button name="do" type="submit" value="admin" class="tap inline-flex min-h-11 items-center justify-center rounded-sm border border-on-pine/45 px-3 text-md font-medium hover:border-on-pine aria-pressed:border-on-pine aria-pressed:bg-on-pine aria-pressed:font-semibold aria-pressed:text-pine motion-safe:transition-colors">Quản trị</button>
+           - unexpected value "null"
+
+
+       at shop.ts:92
+
+      90 |   await hydrated(page, 'aside form')
+      91 |   await bar.getByRole('button', { name: role, exact: true }).click()
+    > 92 |   await expect(bar.getByRole('button', { name: role, exact: true })).toHaveAttribute('aria-pressed', 'true')
+         |                                                                      ^
+      93 | }
+      94 |
+      95 | export async function toSeller(page: Page, path = '', title = 'Khu người bán') {
+        at enter (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/shop.ts:92:70)
+        at asAdmin (/home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/shop.ts:155:3)
+        at /home/ubuntu/orca/workspaces/cho-may/pr20-admin/e2e/screens.e2e.ts:228:3
+
+    Error Context: node_modules/.cache/e2e/screens.e2e.ts-the-screens-4e531-dmin-area-each-at-this-size-desktop/error-context.md
+
+  1 failed
+    [desktop] › e2e/screens.e2e.ts:225:1 › the screens of the admin area, each at this size ────────
+  1 passed (5.1m)
+e2e exit 1

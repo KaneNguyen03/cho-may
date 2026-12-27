@@ -1,0 +1,26 @@
+Second live run of plan PR 20 (pull request #26) on the built app, build host, 2026-12-27, 07:49 to 08:10 UTC.
+The coordinator allowed it: one rebuild and the admin screens test only, to take again the screens the first run showed a defect in.
+
+Built tree: commit b4e8109, the head of the pull request, with nothing uncommitted.
+
+Host: 1-minute load 7,6 with 5 GB free when the run began, after 22 minutes of waiting (window.log beside this file);
+16 to 18 while the captures ran, from other owners' work and from this build.
+
+What was run, each at the lowest priority:
+  npm run db:reset                                   exit 0
+  env $(cat .env.example) npm run build              exit 0
+  E2E_SHOTS=<folder> env $(cat .env.example) npm run e2e -- e2e/screens.e2e.ts -g "admin area" --timeout=300000
+                                                     1 passed, 1 failed (5,1 minutes); e2e.log beside this file
+
+What passed: the screens of the admin area on the phone, 390 x 844: 6 captures in shots/.
+  admin-users-phone-390x844.png and admin-users-suspended-phone-390x844.png show the fix of the first run's defect:
+  the badge "Hoạt động" stands inside its third of the card, and "Tham gia" shows the day, whole, beside it.
+  No defect seen in the six.
+
+What failed, and why: the same test on the desktop, 1440 x 900, before its first capture. After the tap on "Quản trị" the bar did not
+  show the role as taken within the 15 seconds the helper waits (aria-pressed was still unset). The same tap passed on the phone
+  two minutes earlier in this run, on the desktop in the first run, and at both sizes in GitHub Actions at this commit.
+  So no desktop capture was taken in this run: the desktop captures of the first run stand, and they show the list of accounts
+  with the label "Đang hoạt động" and the hour of joining, as the app was before 8b4d71f. On the desktop nothing was covered.
+
+No server and no browser was left running.
