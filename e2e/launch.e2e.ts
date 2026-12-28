@@ -61,7 +61,7 @@ for (const [path, title] of [
 for (const path of ['/vi/cart', '/vi/checkout', '/vi/orders', '/vi/seller', '/vi/admin', '/vi/admin/orders', '/vi/sign-in', '/en/register', '/vi/search?q=non', '/vi/khong-co-trang-nay', '/vi/p/khong-co', '/styleguide'])
   test(`${path} asks not to be listed and names no address to list`, async ({ page }) => {
     await page.goto(path)
-    await settled(page)
+    if (path !== '/styleguide') await settled(page)
     expect(await head(page, 'meta[name=robots]', 'content')).toContain('noindex')
     await expect(page.locator('link[rel=canonical]')).toHaveCount(0)
   })
