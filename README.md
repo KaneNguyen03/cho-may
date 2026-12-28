@@ -72,22 +72,22 @@ Agents wrote this code, and agents reviewed it, under rules the owner set. That 
 
 ## Measured, with where each number comes from
 
-Each number names where it was measured, and the one that is partly an estimate says so. The CI figures are from the run at commit `88132e2`, whose logs are kept on `qa-logs` under `pr-29/`.
+Each number names where it was measured, and the one that is partly an estimate says so. The CI figures are from the run at commit `7820d7f`, whose logs are kept on `qa-logs` under `pr-29/`.
 
 | Number | What | Where it was measured |
 |---|---|---|
-| 2,715 | automated tests in 120 files: pure rules, components, and the data layer on a real Postgres. 2,705 passed there and 10 were skipped | CI, the `integration` check |
+| 2,720 | automated tests in 120 files: pure rules, components, and the data layer on a real Postgres. 2,709 passed there and 11 were skipped | CI, the `integration` check |
 | 100 % | line coverage of the pure rules, `src/domain`; CI fails under 95 % | CI, the `unit` check |
-| 133 | end-to-end tests in a real browser, at 390 × 844 and 1440 × 900, with an accessibility scan | CI, the `e2e` check |
-| 139 | planted defects, each caught by the test it names | CI, the `planted-defects` check |
+| 135 | end-to-end tests in a real browser, at 390 × 844 and 1440 × 900, with an accessibility scan | CI, the `e2e` check |
+| 141 | planted defects, each caught by the test it names | CI, the `planted-defects` check |
 | 53 · 32 · 38 | golden carts with exact totals · golden searches · hostile upload files | `evals/golden/` |
 | 53 × 7 | data functions, each called as seven callers, in the authorisation matrix | `src/server/data/authz.matrix.test.ts` |
 | 29 | other pull requests: 27 merged, 2 replaced by a later one. Each was built by an agent; 21 of the merged carry an independent reviewer's verdict (see "Where the reviews are") | GitHub, read 2026-12-28 |
 | 0 | database queries for a page view by a visitor without a demo: the built home page answers with the database out of reach | CI, the `build` check |
 | about 13.5 kB | sent by the database for one catalogue page view by a visitor with a demo: 12.3 kB measured for the catalogue read, and about 1 kB more for who the visitor is and their cart | a counting proxy in front of Postgres on the build host, 2026-12-27 ([decision B125](docs/decisions.md)) |
-| 140 kB | storage for one new demo: 393 rows | CI, the `integration` check, the line `sandbox cost` |
-| 1.9 MB | storage for one demo at every bound at once; 400 of them, the most that can be alive, are 750 MB of the free gigabyte | CI, the `integration` check, the line `sandbox at its bound` |
-| 20 to 29 ms | median time to make a demo, against a Postgres on the same machine; it moves from run to run (20 ms at `88132e2`, 29 ms at `b88afea`) | CI, the `integration` check, the line `sandbox cost` |
+| 142 kB | storage for one new demo: 393 rows | CI, the `integration` check, the line `sandbox cost` |
+| 1.9 MB | storage for one demo at every bound at once; 400 of them, the most that can be alive, are 754 MB of the free gigabyte | CI, the `integration` check, the line `sandbox at its bound` |
+| 18 to 29 ms | median time to make a demo, against a Postgres on the same machine; it moves from run to run (18 ms at `7820d7f`, 20 ms at `88132e2`, 29 ms at `b88afea`) | CI, the `integration` check, the line `sandbox cost` |
 
 Not measured: anything on the live host. How long a page takes there, what the live database stores, and how the site behaves on a real phone are checked by hand and not claimed here.
 
