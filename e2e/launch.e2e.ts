@@ -73,7 +73,7 @@ test('no page asked for with a visitor\'s session, in any role, is marked for a 
   for (const path of [...pages, ...areas]) {
     const answer = await page.request.get(path)
     const cache = answer.headers()['cache-control'] ?? ''
-    expect([answer.status(), /private|no-store/.test(cache), /public|s-maxage/.test(cache)], `${path}: ${cache}`).toEqual([200, true, false])
+    expect([answer.status(), cache], path).toEqual([200, 'private, no-store'])
   }
 })
 

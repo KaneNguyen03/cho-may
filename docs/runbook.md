@@ -57,14 +57,16 @@ A page that belongs to one visitor (the cart, the checkout, the orders, the sell
 
 Why: read on the public site on 2026-12-27, a request with a session was sent its pages with `cache-control: public, max-age=0, must-revalidate`, the label of the prerendered part the host keeps. Nobody else was handed such a page, and a cache that keeps the rules may not reuse it. `private, no-store` says the same to a cache that does not, and to the browser's own Back after "Đăng xuất" or "Làm lại từ đầu".
 
-**Whether the host puts the rule's label on such a response can be seen only on the live site.** After the merge that carries it, on a computer:
+**Read on the live site on 2026-12-27, right after the merge that carried the rules (decision B150): the host puts the rule's label on the response.** With a session, `/vi`, `/vi/cart`, `/vi/orders`, `/vi/c/thu-cong` and `/vi/seller` said `private, no-store`. Without one, `/vi` and `/vi/c/thu-cong` still said `public, max-age=0, must-revalidate` with `x-vercel-cache: HIT`, and `/vi/cart`, `/vi/orders` and `/vi/seller` said `private, no-store` and were still `HIT`.
 
-1. Open `https://cho-may.vercel.app/vi` in a private tab, tap "Người mua", and in the browser's developer tools (Network) reload `/vi/cart` and `/vi/orders`: the response's `cache-control` should read `private, no-store`.
-2. Without a demo: `curl -sI https://cho-may.vercel.app/vi/cart | grep -i cache-control` should print `private, no-store`, and `curl -sI https://cho-may.vercel.app/vi | grep -i -E 'cache-control|x-vercel-cache'` should print what it printed before, `public, max-age=0, must-revalidate` and `HIT` or `PRERENDER`.
+To read it again after any change to `next.config.ts` or to the hosting, on a computer:
+
+1. With a demo: open `https://cho-may.vercel.app/vi` in a private tab, tap "Người mua", and in the browser's developer tools (Network) reload `/vi` and a product, then `/vi/cart` and `/vi/orders`. Each response's `cache-control` should read `private, no-store`. The first two are pages of the template: with a session they carry the visitor's own bar, cart count and stock.
+2. Without a demo: `curl -sI https://cho-may.vercel.app/vi/cart | grep -i -E 'cache-control|x-vercel-cache'` should print `private, no-store` and `HIT` or `PRERENDER`, and the same line for `/vi` should print `public, max-age=0, must-revalidate` and `HIT` or `PRERENDER`.
 3. The same addresses asked without the cookie hold nothing of the demo.
-4. A day later, **Usage**: function invocations for the day's page views are what they were. If every page view of a visitor without a demo now starts a function, revert this change.
+4. A day later, **Usage**: compare the day's function invocations with the day before. A page view with a demo started a function before the rules too, so the figure to watch is the one for visitors without a demo: it should not have risen.
 
-If the label does not change, nothing is worse than before: say so to the coordinator, and the change stays as a second line of defence for any host that is not this one.
+How to read it. `/vi` without a demo no longer `HIT` or `PRERENDER`, or no longer `public`: revert the change. `/vi/cart` without a demo no longer `HIT` or `PRERENDER`: remove the first rule (the seven folders) and keep the second, which is the one that protects a visitor's page. A label that is `public` again with a session: say so to the coordinator; nothing is then worse than before the rules.
 
 ## When a build fails
 
