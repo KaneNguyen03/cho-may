@@ -1,0 +1,12 @@
+diff --git a/next.config.ts b/next.config.ts
+index f6cd1a3..0d82990 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -22,7 +22,6 @@ const nextConfig: NextConfig = {
+   images: { unoptimized: true },
+   async headers() {
+     return [
+-      { source: '/:locale(vi|en)/:area(admin|cart|checkout|orders|register|seller|sign-in)/:path*', headers: notStored },
+       { source: '/:locale(vi|en)/:path*', has: [{ type: 'cookie', key: '__Host-cm_session' }], headers: notStored },
+       {
+         source: '/catalog/:file*',

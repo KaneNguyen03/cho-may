@@ -1,0 +1,4 @@
+{
+  "rule": "A page that belongs to one visitor is sent as private and not to be stored, whoever asks (review of pull request #30, Low 8; decision B150)",
+  "check": ["npx", "--no-install", "vitest", "run", "next.config.test.ts"]
+}

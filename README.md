@@ -68,7 +68,7 @@ Agents wrote this code, and agents reviewed it, under rules the owner set. That 
 
 **What a human did:** the owner chose the product, the stack and the look, wrote the rules, approved the design and the plan, answered every decision the plan left to him, asked for and approved each step on the hosting, and decided when to launch. **What no human did:** review the code line by line.
 
-**Where the reviews are.** Of the 26 pull requests merged before this one, 20 carry their independent reviewer's verdict as a comment, each with what it could not verify. Six do not: #1 and #2 are the mock-ups and the design with its plan, which the owner approved himself; #3 and #4 were reviewed by an independent reviewer whose verdicts went to the coordinator and were not posted; #18 and #19, the plan's entry for the coverage check and that check, were read and merged by the coordinator alone.
+**Where the reviews are.** Of the 27 pull requests merged before this one, 21 carry their independent reviewer's verdict as a comment, each with what it could not verify. Six do not: #1 and #2 are the mock-ups and the design with its plan, which the owner approved himself; #3 and #4 were reviewed by an independent reviewer whose verdicts went to the coordinator and were not posted; #18 and #19, the plan's entry for the coverage check and that check, were read and merged by the coordinator alone.
 
 ## Measured, with where each number comes from
 
@@ -82,7 +82,7 @@ Each number names where it was measured, and the one that is partly an estimate 
 | 139 | planted defects, each caught by the test it names | CI, the `planted-defects` check |
 | 53 · 32 · 38 | golden carts with exact totals · golden searches · hostile upload files | `evals/golden/` |
 | 53 × 7 | data functions, each called as seven callers, in the authorisation matrix | `src/server/data/authz.matrix.test.ts` |
-| 28 | pull requests before this one: 26 merged, 2 replaced by a later one. Each was built by an agent; 20 of the merged carry an independent reviewer's verdict (see "Where the reviews are") | GitHub |
+| 29 | other pull requests: 27 merged, 2 replaced by a later one. Each was built by an agent; 21 of the merged carry an independent reviewer's verdict (see "Where the reviews are") | GitHub, read 2026-12-28 |
 | 0 | database queries for a page view by a visitor without a demo: the built home page answers with the database out of reach | CI, the `build` check |
 | about 13.5 kB | sent by the database for one catalogue page view by a visitor with a demo: 12.3 kB measured for the catalogue read, and about 1 kB more for who the visitor is and their cart | a counting proxy in front of Postgres on the build host, 2026-12-27 ([decision B125](docs/decisions.md)) |
 | 140 kB | storage for one new demo: 393 rows | CI, the `integration` check, the line `sandbox cost` |
