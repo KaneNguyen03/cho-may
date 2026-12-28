@@ -1,0 +1,12 @@
+diff --git a/next.config.ts b/next.config.ts
+index 5122936..a31eb6e 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -23,7 +23,6 @@ const nextConfig: NextConfig = {
+   async headers() {
+     return [
+       { source: '/:locale(vi|en)/:area(admin|cart|checkout|orders|register|seller|sign-in)/:path*', headers: notStored },
+-      { source: '/:locale(vi|en)/:path*', has: [{ type: 'cookie', key: '__Host-cm_session' }], headers: notStored },
+       {
+         source: '/catalog/:file*',
+         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],

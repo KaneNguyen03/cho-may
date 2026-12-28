@@ -166,6 +166,28 @@ test.skipIf(notBuilt)('the built home page answers every request without the dat
   }
 })
 
+test.skipIf(notBuilt)('on the built app a page of one visitor, and every page asked for with the session cookie, is sent as private and not to be stored, with the database out of reach; a page of the template asked for without the cookie is not', { timeout: 90_000 }, async () => {
+  const base = `http://127.0.0.1:${await freePort()}`
+  const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', new URL(base).port], {
+    env: { ...process.env, ...secrets, DATABASE_URL: 'postgres://127.0.0.1:9/out-of-reach' },
+    stdio: 'ignore',
+  })
+  const { visit } = browser(base)
+  const held = `${sessionCookie}=${issueToken(new Date(Date.now() + 3_600_000)).token}`
+  try {
+    await answers(`${base}/healthz`)
+    for (const path of ['/vi/cart', '/vi/checkout', '/vi/checkout/done?id=x', '/vi/orders', '/vi/orders/detail?id=x', '/vi/seller', '/vi/seller/products', '/vi/admin', '/vi/admin/orders', '/vi/sign-in', '/en/register'])
+      for (const cookie of ['', held]) expect(await visit(path, cookie), `${path} ${cookie && 'with the cookie'}`).toMatchObject({ status: 200, cache: 'private, no-store' })
+    for (const path of ['/vi', '/en', '/vi/p/non-la-co-dan-tay', '/vi/c/thu-cong', '/vi/shop/may-tre-la', '/vi/search?q=non', '/vi/credits', '/vi/khong-co']) {
+      expect(await visit(path, held), `${path} with the cookie`).toMatchObject({ status: 200, cache: 'private, no-store' })
+      expect((await visit(path)).cache, `${path} without it`).not.toBe('private, no-store')
+    }
+    expect((await fetch(`${base}/hero-cho.jpg`, { headers: { cookie: held } })).headers.get('cache-control')).not.toBe('private, no-store')
+  } finally {
+    app.kill()
+  }
+})
+
 test.skipIf(notBuilt || noDatabase)('on the built app each visitor gets their own demo, by a cookie only the server can make, and no page of one is shown to another', { timeout: 180_000 }, async () => {
   const base = `http://127.0.0.1:${await freePort()}`
   const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', new URL(base).port], {

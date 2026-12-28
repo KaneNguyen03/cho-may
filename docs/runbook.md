@@ -51,6 +51,21 @@ Past a free-tier limit a feature stops until the next month; nothing is charged.
 - Vercel: **Usage** in the dashboard sidebar. Each metric has its own chart.
 - Neon: in the Vercel dashboard, **Storage**, then **Usage**. The same numbers are in Neon's console, through **Open in Neon** (see "The database, from the Vercel dashboard"), where **Monitoring** has the graphs.
 
+## The label of a visitor's pages
+
+A page that belongs to one visitor (the cart, the checkout, the orders, the seller and admin areas, sign-in and register), and any page asked for with the session cookie, is sent with `Cache-Control: private, no-store`: two rules in `next.config.ts`. A page of the template asked for without the cookie keeps the host's own label, so the host still serves it from its cache and the database stays asleep.
+
+Why: read on the public site on 2026-12-27, a request with a session was sent its pages with `cache-control: public, max-age=0, must-revalidate`, the label of the prerendered part the host keeps. Nobody else was handed such a page, and a cache that keeps the rules may not reuse it. `private, no-store` says the same to a cache that does not, and to the browser's own Back after "Đăng xuất" or "Làm lại từ đầu".
+
+**Whether the host puts the rule's label on such a response can be seen only on the live site.** After the merge that carries it, on a computer:
+
+1. Open `https://cho-may.vercel.app/vi` in a private tab, tap "Người mua", and in the browser's developer tools (Network) reload `/vi/cart` and `/vi/orders`: the response's `cache-control` should read `private, no-store`.
+2. Without a demo: `curl -sI https://cho-may.vercel.app/vi/cart | grep -i cache-control` should print `private, no-store`, and `curl -sI https://cho-may.vercel.app/vi | grep -i -E 'cache-control|x-vercel-cache'` should print what it printed before, `public, max-age=0, must-revalidate` and `HIT` or `PRERENDER`.
+3. The same addresses asked without the cookie hold nothing of the demo.
+4. A day later, **Usage**: function invocations for the day's page views are what they were. If every page view of a visitor without a demo now starts a function, revert this change.
+
+If the label does not change, nothing is worse than before: say so to the coordinator, and the change stays as a second line of defence for any host that is not this one.
+
 ## When a build fails
 
 A failed build leaves the previous deployment serving. Open the failed deployment in **Deployments** and read the last lines of its log. Match the first row that fits.

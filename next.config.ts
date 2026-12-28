@@ -12,6 +12,8 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+const notStored = [{ key: 'Cache-Control', value: 'private, no-store' }]
+
 const nextConfig: NextConfig = {
   agentRules: false,
   cacheComponents: true,
@@ -20,6 +22,8 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   async headers() {
     return [
+      { source: '/:locale(vi|en)/:area(admin|cart|checkout|orders|register|seller|sign-in)/:path*', headers: notStored },
+      { source: '/:locale(vi|en)/:path*', has: [{ type: 'cookie', key: '__Host-cm_session' }], headers: notStored },
       {
         source: '/catalog/:file*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
