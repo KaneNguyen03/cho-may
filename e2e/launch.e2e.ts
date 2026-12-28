@@ -24,7 +24,7 @@ test.beforeAll(() => void mkdirSync(folder, { recursive: true }))
 
 test('search engines are let in: robots.txt and the sitemap name the public pages of the template and nothing of one visitor', async ({ request }) => {
   const robots = await request.get('/robots.txt')
-  expect((await robots.text()).split('\n').filter(Boolean)).toEqual(['User-Agent: *', 'Allow: /', 'Disallow: /api/', `Sitemap: ${siteAddress}/sitemap.xml`])
+  expect((await robots.text()).split('\n').filter(Boolean)).toEqual(['User-Agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /healthz', `Sitemap: ${siteAddress}/sitemap.xml`])
   const sitemap = await request.get('/sitemap.xml')
   expect(sitemap.headers()['content-type']).toContain('xml')
   const listed = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((found) => found[1])
@@ -58,7 +58,7 @@ for (const [path, title] of [
     await expect(page.locator('meta[name=robots]')).toHaveCount(0)
   })
 
-for (const path of ['/vi/cart', '/vi/checkout', '/vi/orders', '/vi/seller', '/vi/admin', '/vi/admin/orders', '/vi/sign-in', '/en/register', '/vi/search?q=non', '/vi/khong-co-trang-nay', '/vi/p/khong-co'])
+for (const path of ['/vi/cart', '/vi/checkout', '/vi/orders', '/vi/seller', '/vi/admin', '/vi/admin/orders', '/vi/sign-in', '/en/register', '/vi/search?q=non', '/vi/khong-co-trang-nay', '/vi/p/khong-co', '/styleguide'])
   test(`${path} asks not to be listed and names no address to list`, async ({ page }) => {
     await page.goto(path)
     await settled(page)

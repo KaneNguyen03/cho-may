@@ -264,7 +264,7 @@ From this merge the admin of a demo adds, renames, reorders and deletes categori
 
 ## The launch
 
-The merge of plan PR 22 is the launch. It waits for your word, "ra mắt" (decision O4). From that merge on search engines may list the site and the footer carries your name.
+The merge of plan PR 22 is the launch. It waits for your word, "ra mắt" (decision O6). From that merge on search engines may list the site and the footer carries your name.
 
 ### The address
 
@@ -280,7 +280,7 @@ The site has one public address in the code: `siteAddress` in `src/site.ts`, set
 Labels are as [Vercel's documentation](https://vercel.com/docs/domains/working-with-domains/add-a-domain) gave them on 2026-12-27 (its page was last changed on 2026-12-01), not checked by clicking. If a screen differs, stop and ask rather than guess.
 
 1. **In Vercel**: the project `cho-may`, **Settings**, **Domains**, **Add Existing**. Type `chomay.kanenguyen.com` and confirm. The page then shows one DNS record for it: type **CNAME**, name `chomay`, and a value that is your project's own (Vercel gives each project its own). Copy that value from the page; it is written nowhere in this repository.
-2. **At the registrar of `kanenguyen.com`** (where its DNS records are kept): add that one record, type CNAME, name `chomay`, value as copied. If Vercel also asks for a **TXT** record, it is because the domain is already used in another Vercel account or team: add it the same way.
+2. **At the registrar of `kanenguyen.com`** (where its DNS records are kept): add that one record, type CNAME, name `chomay`, value as copied. If Vercel also asks for a **TXT** record, it is because the domain is already used in another Vercel account or team: add it the same way. **The record must point straight at Vercel**: "DNS only", not through a registrar's or another company's proxy or CDN. A second cache in front of the site is the one thing that could keep a visitor's page.
 
 Then, on the same **Domains** page, wait until the domain shows as valid; Vercel issues the certificate by itself. Leave **Redirect to** empty for both names: a redirect from `cho-may.vercel.app` to a name that does not resolve yet would take the site away.
 
@@ -290,7 +290,8 @@ On a computer, in a private tab or with `curl`:
 
 - `https://chomay.kanenguyen.com` shows the home page; `https://cho-may.vercel.app` still does, with no redirect between them.
 - `curl -sI https://chomay.kanenguyen.com/vi | grep -i x-robots-tag` prints nothing.
-- `https://chomay.kanenguyen.com/robots.txt` says `Allow: /`, `Disallow: /api/` and names `https://chomay.kanenguyen.com/sitemap.xml`.
+- `curl -sI https://chomay.kanenguyen.com/vi | grep -iE '^(server|via|cf-)'` names Vercel alone: no second CDN stands in front.
+- `https://chomay.kanenguyen.com/robots.txt` says `Allow: /`, `Disallow: /api/`, `Disallow: /healthz` and names `https://chomay.kanenguyen.com/sitemap.xml`.
 - `curl -s https://chomay.kanenguyen.com/sitemap.xml | grep -c '<loc>'` prints 128, and no line holds `cart`, `checkout`, `orders`, `seller`, `admin` or `search`.
 - The source of `/vi/p/non-la-co-dan-tay` holds `<link rel="canonical" href="https://chomay.kanenguyen.com/vi/p/non-la-co-dan-tay"/>`; the source of `/vi/cart` holds `noindex` and no canonical.
 - The footer of any page says "Xây dựng bởi Kane Nguyen", linked to `kanenguyen.com`, and "Mã nguồn trên GitHub", linked to the repository.

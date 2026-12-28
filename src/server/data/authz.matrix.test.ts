@@ -252,8 +252,11 @@ test('every function of the data layer is a row of the matrix, or is named with 
 
 test('only src/server/auth/actor.ts reads the cookie and the headers of a request, so getActor is the only way to learn who acts', () => {
   const scripts = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.[cm]?[jt]sx?$/.test(file))
-  const reading = scripts.filter((file) => /['"]next\/headers['"]/.test(readFileSync(new URL(file, source), 'utf8')))
+  const written = (file: string) => readFileSync(new URL(file, source), 'utf8')
+  const reading = scripts.filter((file) => /['"]next\/headers['"]/.test(written(file)))
   expect(reading).toEqual(['server/auth/actor.ts'])
+  const fromTheRequestItself = /\.get\(\s*['"`]cookie['"`]\s*\)|\.cookies\b|\.headers\.cookie\b/i
+  expect(scripts.filter((file) => fromTheRequestItself.test(written(file)))).toEqual([])
 })
 
 describe.skipIf(noDatabase)('each mutation and private read, called as each of seven callers', { timeout: 120_000 }, () => {

@@ -10,7 +10,7 @@ flowchart TB
   subgraph vercel [Vercel, Singapore]
     shell[Prerendered pages of the template<br/>home, category, shop, product, credits]
     pages[Server Components<br/>30 pages in vi and en]
-    actions[Server Actions and 2 routes<br/>every change is a POST]
+    actions[Server Actions and the upload route<br/>every change a visitor makes is a POST]
     actor[getActor<br/>the only reader of the session cookie]
     data[Data layer, src/server/data<br/>schema, role, ownership, limit, sandbox]
     domain[Pure rules, src/domain<br/>prices, codes, order states, text]
@@ -57,7 +57,7 @@ Only `src/server/data` and `src/server/db` import the database client, and `src/
 
 - **Server Components** for every page. **Client Components** only where there is interaction: the demo bar, the cart stepper, the gallery, the countdown, the filter sheet, forms that show pending and error states, the upload control, dialogs.
 - **Cache Components** is on (`next.config.ts`). The template's reads are `'use cache'`; a sandbox's reads are not.
-- **Server Actions** for every change but one: a photograph is the body of a POST to `/api/upload`. The other routes are `/api/media/[id]` (a photograph, to a session of its sandbox), `/api/cron/cleanup`, `/api/ready` and `/healthz`.
+- **Server Actions** for every change a visitor makes but one: a photograph is the body of a POST to `/api/upload`. The daily clean-up also changes rows, on a GET that only the scheduler's secret opens. The other routes are `/api/media/[id]` (a photograph, to a session of its sandbox), `/api/cron/cleanup`, `/api/ready` and `/healthz`.
 - **`src/proxy.ts`** does one thing: it sends `/` to `/vi` or `/en` by the browser's language. It makes no access decision.
 
 ## The database

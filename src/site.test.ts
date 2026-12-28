@@ -48,7 +48,7 @@ test('the name on the site is the name in the licence, and the links are the rep
 })
 
 test('robots.txt lets search engines in, keeps them off the routes that are not pages, and names the sitemap', () => {
-  expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: '/api/' }, sitemap: `${siteAddress}/sitemap.xml` })
+  expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/healthz'] }, sitemap: `${siteAddress}/sitemap.xml` })
 })
 
 test('no response tells search engines to stay away any more', async () => {
