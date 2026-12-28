@@ -1,0 +1,4 @@
+{
+  "rule": "A sandbox changes its session thirty times a minute: a role tap past that is refused (plan PR 22; decision B143)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/users.test.ts", "-t", "thirty-first role tap"]
+}

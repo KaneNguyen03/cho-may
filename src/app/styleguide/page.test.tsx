@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import StyleguidePage from './page'
+import StyleguidePage, { metadata } from './page'
 
 let page: HTMLElement
 let controls: HTMLElement[]
@@ -13,6 +13,11 @@ beforeAll(() => {
 afterAll(cleanup)
 
 const describe = (control: Element) => `${control.tagName.toLowerCase()} "${control.getAttribute('aria-label') ?? control.textContent}"`
+
+test('the style guide asks search engines not to list it: it is one page in one language, outside the market', () => {
+  expect(metadata.robots).toEqual({ index: false })
+  expect(metadata.alternates).toBeUndefined()
+})
 
 test('the style guide has a section for each group of components', () => {
   expect([...page.querySelectorAll('h2')].filter((heading) => !heading.closest('dialog')).map((heading) => heading.textContent)).toEqual([

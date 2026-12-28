@@ -1,6 +1,13 @@
 {
   "meta": {
-    "description": "Chợ Mây: an online market of small shops from all three regions of Vietnam."
+    "description": "Chợ Mây: an online market of small shops from all three regions of Vietnam.",
+    "home": {
+      "title": "Chợ Mây · An online market of small shops",
+      "description": "Chợ Mây is a demo marketplace: 48 handmade goods and regional specialities from 6 small shops across Vietnam. Try it as a buyer, a seller or an admin in one tap, with nothing to sign up for."
+    },
+    "category": "{name} on Chợ Mây, from small shops in all three regions of Vietnam.",
+    "credits": "The author, licence and source of every photograph on Chợ Mây.",
+    "card": "The name Chợ Mây beside a market stall of red chillies and green limes, in an arched frame."
   },
   "shell": {
     "skip": "Skip to main content",
@@ -25,6 +32,8 @@
     "shopProducts": "Your shop's products",
     "shopOrders": "Orders to ship",
     "fine": "© 2026 Chợ Mây. A demo, not a real shop.",
+    "builtBy": "Built by",
+    "source": "Source code on GitHub",
     "credits": "Photo credits and licences",
     "photos": "Photos from Wikimedia Commons, in the public domain (CC0), except",
     "photoBy": "the {subject} by",
@@ -883,7 +892,7 @@
       "addTitle": "New category",
       "name": "Category name",
       "nameHint": "Up to 40 characters. The name is shown in both languages.",
-      "newHint": "A new category has no photograph, so it is not in the row of categories on the home page; it has a page of its own, which its name in the list opens.",
+      "newHint": "A new category has no photograph: in the row of categories on the home page it shows its first letter in a round tile, and its name in the list opens its page.",
       "nameWrong": "Enter a name, 1 to 40 characters.",
       "add": "Add category",
       "full": "This market holds all 20 categories, the most one market gets. Delete an empty category to add a new one.",

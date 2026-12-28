@@ -20,11 +20,13 @@ async function answered(form: FormData, work: (mine: string | undefined, address
   redirect(`/${isLocale(locale) ? locale : defaultLocale}`)
 }
 
-export async function signInWith(_: AccountState, form: FormData) {
+export async function signInWith(_: AccountState, form: FormData): Promise<AccountState> {
+  if (!(form instanceof FormData)) return { refused: 'unavailable' }
   return answered(form, (mine, address) => signIn(mine, { email: typed(form, 'email'), password: typed(form, 'password') }, address))
 }
 
-export async function registerWith(_: AccountState, form: FormData) {
+export async function registerWith(_: AccountState, form: FormData): Promise<AccountState> {
+  if (!(form instanceof FormData)) return { refused: 'unavailable' }
   const account = { name: typed(form, 'name'), email: typed(form, 'email'), password: typed(form, 'password') }
   return answered(form, (mine, address) => register(mine, account, address))
 }

@@ -2,7 +2,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
 import { ccBy } from '../../features/home/photos'
-import LocaleLayout, { generateStaticParams } from './layout'
+import { siteAddress } from '../../site'
+import LocaleLayout, { generateMetadata, generateStaticParams } from './layout'
 
 vi.mock('../../ui/fonts', () => ({ fonts: 'fonts' }))
 vi.mock('../../server/auth/actor', () => ({ getVisitor: async () => undefined, getActor: async () => undefined, orResting: (work: () => unknown) => work() }))
@@ -62,6 +63,22 @@ test.each(['vi', 'en'])('the footer of /%s credits every photograph under CC BY 
 
 test.each(['vi', 'en'])('the footer of /%s links to the page of photo credits', async (locale) => {
   expect(hrefs((await shell(locale)).querySelector('footer')!)).toContain(`/${locale}/credits`)
+})
+
+test.each([
+  ['vi', 'Xây dựng bởi Kane Nguyen · Mã nguồn trên GitHub'],
+  ['en', 'Built by Kane Nguyen · Source code on GitHub'],
+])('the footer of /%s says who built the site, with a link to their own site and one to the repository', async (locale, line) => {
+  const footer = (await shell(locale)).querySelector('footer')!
+  expect(footer.textContent?.replace(/\s+/g, ' ')).toContain(line)
+  expect(hrefs(footer)).toEqual(expect.arrayContaining(['https://kanenguyen.com', 'https://github.com/KaneNguyen03/cho-may']))
+})
+
+test.each(['vi', 'en'])('every page under /%s resolves its addresses against the one setting of the site, and the shell alone names no address to list', async (locale) => {
+  const said = await generateMetadata({ params: Promise.resolve({ locale }), children: null })
+  expect(String(said.metadataBase)).toBe(`${siteAddress}/`)
+  expect(said.alternates).toBeUndefined()
+  expect(said.robots).toBeUndefined()
 })
 
 test('an address in a language the site does not have is not found', async () => {

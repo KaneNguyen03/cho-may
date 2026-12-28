@@ -1,0 +1,4 @@
+{
+  "rule": "A category without a photograph is in the home page's row, with a tile drawn from its first letter (plan PR 22)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/home/HomeView.test.tsx"]
+}

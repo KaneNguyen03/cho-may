@@ -1,0 +1,4 @@
+{
+  "rule": "Every mutation of the data layer holds what it is handed to a schema before it asks the database anything (plan PR 22; design §7.1)",
+  "check": ["node", "--env-file=.env.example", "node_modules/vitest/vitest.mjs", "run", "src/server/data/authz.matrix.test.ts", "-t", "cart.removeFromCart, handed"]
+}

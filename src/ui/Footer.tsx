@@ -5,10 +5,13 @@ type FooterProps = {
   tagline: string
   columns: { title: string; links: { href: string; label: string }[] }[]
   credits?: { href: string; label: string }
+  builtBy?: { label: string; name: string; site: string; source: { href: string; label: string } }
   children: ReactNode
 }
 
-export function Footer({ tagline, columns, credits, children }: FooterProps) {
+const outside = 'tap inline-flex items-center underline underline-offset-4 hover:text-pine'
+
+export function Footer({ tagline, columns, credits, builtBy, children }: FooterProps) {
   return (
     <footer className="border-t border-ink bg-card pt-9 pb-7">
       <div className="mx-auto grid max-w-290 grid-cols-2 gap-x-4 gap-y-6 px-5 sm:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
@@ -42,6 +45,18 @@ export function Footer({ tagline, columns, credits, children }: FooterProps) {
             </>
           )}
         </p>
+        {builtBy && (
+          <p className="col-span-full -mt-5 text-sm text-muted">
+            {builtBy.label}{' '}
+            <a href={builtBy.site} className={`${outside} font-semibold text-ink`}>
+              {builtBy.name}
+            </a>
+            {' · '}
+            <a href={builtBy.source.href} className={outside}>
+              {builtBy.source.label}
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   )

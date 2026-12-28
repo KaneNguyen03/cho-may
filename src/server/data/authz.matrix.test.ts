@@ -166,6 +166,83 @@ const notInTheMatrixBecause = {
   'uploads.unheldFiles': 'it takes no caller and answers with names it was given, never with a row',
   'vouchers.voucherFor': 'it reads one code in the sandbox of the actor it is given, for readCheckout and placeOrder, which are rows here',
 }
+type Handed = (as: string | undefined, db: Database, input: unknown) => Promise<unknown>
+const by = (act: (actor: Awaited<ReturnType<typeof actorOf>>, input: unknown, db: Database) => Promise<unknown>): Handed => async (as, db, input) => act(await actorOf(as, db), input, db)
+const handed: Record<string, Handed> = {
+  'users.readUsers': by(readUsers),
+  'users.suspendUser': by(suspendUser),
+  'users.reactivateUser': by(reactivateUser),
+  'products.readQueue': by(readQueue),
+  'products.readForReview': by(readForReview),
+  'products.moveProduct': by(moveProduct),
+  'shops.readShops': by(readShops),
+  'shops.moveShop': by(moveShop),
+  'reviews.readRatings': by(readRatings),
+  'reviews.hideReview': by(hideReview),
+  'audit.readAudit': by(readAudit),
+  'orders.readShopOrders': by(readShopOrders),
+  'orders.readShopOrder': by(readShopOrder),
+  'orders.moveOrder': by(moveOrder),
+  'orders.readAllOrders': by(readAllOrders),
+  'categories.changeCategory': by(changeCategory),
+  'vouchers.changeVoucher': by(changeVoucher),
+  'reviews.writeReview': by(writeReview),
+  'uploads.settleUpload': by(settleUpload),
+  'uploads.readUpload': async (as, db, input) => readUpload(as && (await readVisitor(as, db))?.sandboxId, input, db),
+  'products.createProduct': by(createProduct),
+  'products.readProducts': by(readProducts),
+  'products.readProduct': by(readProduct),
+  'products.saveProduct': by(saveProduct),
+  'products.showOrHide': by(showOrHide),
+  'products.deleteProduct': by(deleteProduct),
+  'shops.saveShop': by(saveShop),
+  'shops.openShop': by(openShop),
+  'checkout.placeOrder': by(placeOrder),
+  'checkout.readCheckout': by(readCheckout),
+  'orders.readOrders': by(readOrders),
+  'orders.readOrder': by(readOrder),
+  'orders.cancelOrder': by(cancelOrder),
+  'cart.addToCart': by(addToCart),
+  'cart.setQuantity': by(setQuantity),
+  'cart.removeFromCart': by(removeFromCart),
+  'users.enterAs': (as, db, input) => enterAs(as, input, address, db),
+  'users.register': (as, db, input) => register(as, input, address, db),
+  'users.signIn': (as, db, input) => signIn(as, input, address, db),
+}
+const takesNothingBecause = {
+  'shops.countWaiting': 'it takes the actor alone',
+  'orders.countShopOrders': 'it takes the actor alone',
+  'categories.readCategories': 'it takes the actor alone',
+  'vouchers.readAllVouchers': 'it takes the actor alone',
+  'uploads.attemptUpload': 'it takes the actor alone, and its route reads no byte of the body before it answers',
+  'uploads.claimUpload': 'it takes the actor alone: the place and the id are made by the server',
+  'shops.readShop': 'it takes the actor alone',
+  'address.readAddress': 'it takes the actor alone',
+  'vouchers.readVouchers': 'it takes the actor alone',
+  'wallet.readWallet': 'it takes the actor alone',
+  'cart.readCart': 'it takes the actor alone',
+  'users.readVisitor': 'it takes the token of the cookie, which src/server/auth/session.ts has already held to its seal',
+  'users.signOut': 'it takes the token of the cookie alone',
+  'users.startOver': 'it takes the token of the cookie alone',
+}
+const long = 'x'.repeat(100_000)
+const notWhatAnySchemaTakes: unknown[] = [
+  undefined,
+  null,
+  7,
+  'x',
+  [],
+  {},
+  { product: 7, quantity: 'x', user: [], shop: {}, order: null, id: 7, item: true, review: 9, rating: 'x', to: 'x', do: 'x', code: 7, category: [], key: 'x', payment: 'x', address: 'x', upload: 'x', stored: 'x', email: 7, password: 7, name: 7, page: 'x', status: 7, slug: 7 },
+  { product: long, user: long, shop: long, order: long, id: long, item: long, review: long, to: long, do: long, code: long, category: long, key: long, payment: long, upload: long, email: long, password: long, name: long, reason: long, title: long, description: long, page: long, status: long, slug: long, show: long, q: long },
+  { __proto__: null, constructor: { prototype: { refused: undefined } }, product: "x' or '1'='1", order: "00000000-0000-4000-8000-000000000000' or true --", page: -1, status: '%' },
+  'buyer; drop table users',
+]
+const changes = (name: string) => !/\.(read|count)[A-Z]/.test(name)
+const countedElsewhereBecause = {
+  'users.startOver': 'it removes the caller\'s own sandbox and can do so once; the next sandbox is counted when it is made',
+  'uploads.settleUpload': 'it finishes a place that claimUpload took, and every claim is counted',
+}
 const source = new URL('../../', import.meta.url)
 
 test('every function of the data layer is a row of the matrix, or is named with the reason it is not', { timeout: 60_000 }, async () => {
@@ -175,8 +252,11 @@ test('every function of the data layer is a row of the matrix, or is named with 
 
 test('only src/server/auth/actor.ts reads the cookie and the headers of a request, so getActor is the only way to learn who acts', () => {
   const scripts = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((file) => /(?<!\.test)\.[cm]?[jt]sx?$/.test(file))
-  const reading = scripts.filter((file) => /['"]next\/headers['"]/.test(readFileSync(new URL(file, source), 'utf8')))
+  const written = (file: string) => readFileSync(new URL(file, source), 'utf8')
+  const reading = scripts.filter((file) => /['"]next\/headers['"]/.test(written(file)))
   expect(reading).toEqual(['server/auth/actor.ts'])
+  const fromTheRequestItself = /\.get\(\s*['"`]cookie['"`]\s*\)|\.cookies\b|\.headers\.cookie\b/i
+  expect(scripts.filter((file) => fromTheRequestItself.test(written(file)))).toEqual([])
 })
 
 describe.skipIf(noDatabase)('each mutation and private read, called as each of seven callers', { timeout: 120_000 }, () => {
@@ -257,5 +337,36 @@ describe.skipIf(noDatabase)('each mutation and private read, called as each of s
     for (const sandbox of [a, b, templateId].filter((each) => each !== home(caller))) expect(after[sandbox], sandbox).toEqual(before[sandbox])
     const reached = typeof answer === 'object' ? (answer.session?.sandboxId ?? answer.sandboxId) : undefined
     expect([a, b, templateId].filter((each) => each !== home(caller))).not.toContain(reached)
+  })
+
+  const whoMay = (name: string) => matrix[name].allowed.find((caller) => caller !== 'nobody') ?? 'nobody'
+
+  test('every row of the matrix is in the list of what it is handed, or is named with the reason it takes nothing a visitor typed', () => {
+    expect([...Object.keys(handed), ...Object.keys(takesNothingBecause)].toSorted()).toEqual(Object.keys(matrix).toSorted())
+  })
+
+  test.each(Object.keys(handed))('%s, handed what its schema does not take, never fails and changes no row, and a mutation answers each time with a refusal', async (name) => {
+    const { sessions } = await world()
+    const before = await everyRow()
+    for (const input of notWhatAnySchemaTakes) {
+      const answer = (await handed[name](sessions[whoMay(name)], database.db, input)) as { refused?: unknown } | undefined
+      if (changes(name)) expect(answer?.refused, `handed ${String(JSON.stringify(input)).slice(0, 80)}`).toBeTruthy()
+    }
+    expect(await everyRow()).toEqual(before)
+  })
+
+  test.each(Object.keys(matrix).filter(changes))('%s, with every counter of the limits spent, is refused and changes no row, unless it is named with the reason it has no counter of its own', async (name) => {
+    const { sessions } = await world()
+    await database.db.execute(sql`create or replace function spent() returns trigger language plpgsql as $$ begin new.count := new.count + 1000000; return new; end $$`)
+    await database.db.execute(sql`create trigger every_counter_spent before insert or update on rate_limits for each row execute function spent()`)
+    try {
+      const before = await everyRow()
+      const answer = await matrix[name].call(sessions[whoMay(name)], database.db)
+      const counted = !(name in countedElsewhereBecause)
+      expect(matrix[name].done(answer as never) ? 'allowed' : 'refused').toBe(counted ? 'refused' : 'allowed')
+      if (counted) expect(await everyRow()).toEqual(before)
+    } finally {
+      await database.db.execute(sql`drop trigger every_counter_spent on rate_limits`)
+    }
   })
 })

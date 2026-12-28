@@ -1,0 +1,12 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index a2d6ee8..a33d8e4 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -101,7 +101,6 @@ export async function enterAs(tokenHash: string | undefined, asked: unknown, add
+   const wanted = roles.safeParse(asked)
+   if (!wanted.success) return { refused: 'invalid' }
+   const mine = await sandboxOf(db, tokenHash)
+-  if (mine && !(await withinLimit(db, 'session', mine))) return { refused: 'limit' }
+   return unlessRefused<Answer, Refused>(db, async (tx) => {
+     const demoUser = sql`${users.isDemo} and ${users.role} = ${wanted.data}`
+     const answer = await swapSession(tx, mine && tokenHash, mine ?? (await newSandbox(tx, address)), demoUser, 'unavailable')

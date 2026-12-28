@@ -252,7 +252,7 @@ describe.skipIf(noDatabase)('the checkout, in a database that holds the template
     expect(await rows(sql`select subtotal_vnd from checkouts`)).toEqual([{ subtotal_vnd: twoShops.subtotalVnd + 95_000 + 3_000 }])
   })
 
-  test('a sandbox places 6 checkouts in its life and no more, the ones of the history it started with not among them: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
+  test('a sandbox places 12 checkouts in its life and no more, the ones of the history it started with not among them: two of its buyers racing for the last place get one, the other is told and nothing of theirs is written, and a key used before still answers', async () => {
     const buyer = await withTwoShopsInTheCart()
     const [neighbour] = await moreBuyers(buyer.sandboxId, 1)
     await add(neighbour, hat)

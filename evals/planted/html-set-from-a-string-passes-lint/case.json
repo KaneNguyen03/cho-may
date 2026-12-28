@@ -1,0 +1,4 @@
+{
+  "rule": "What a visitor typed is drawn as text: lint refuses HTML set from a string anywhere under src (plan PR 22; design §7.1)",
+  "check": ["npx", "--no-install", "vitest", "run", "eslint.config.test.ts"]
+}

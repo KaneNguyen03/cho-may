@@ -20,20 +20,15 @@ export function HomeView({ home, locale }: { home: Home; locale: Locale }) {
     <>
       <nav aria-label={text.categories} className="border-b border-line">
         <ul className="mx-auto flex max-w-290 gap-1 overflow-x-auto px-5 pt-4 pb-3.5 [scrollbar-width:none] lg:justify-between lg:px-8 lg:pt-5.5 lg:pb-5">
-          {home.categories.flatMap((category) => {
-            const file = cover(category.slug)
-            return file
-              ? [
-                  <li key={category.slug}>
-                    <CategoryChip
-                      href={`/${locale}/c/${category.slug}`}
-                      photo={file.src}
-                      name={locale === 'en' ? category.nameEn : category.nameVi}
-                    />
-                  </li>,
-                ]
-              : []
-          })}
+          {home.categories.map((category) => (
+            <li key={category.slug}>
+              <CategoryChip
+                href={`/${locale}/c/${category.slug}`}
+                photo={cover(category.slug)?.src}
+                name={locale === 'en' ? category.nameEn : category.nameVi}
+              />
+            </li>
+          ))}
         </ul>
       </nav>
       <main id="main">

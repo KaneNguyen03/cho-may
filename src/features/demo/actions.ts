@@ -5,6 +5,7 @@ import { enterAs, signOut, startOver, type Answer } from '../../server/data/user
 import type { DemoState } from '../../ui/DemoBar'
 
 export async function demo(_: DemoState, form: FormData): Promise<DemoState> {
+  if (!(form instanceof FormData)) return { refused: 'unavailable' }
   const asked = form.get('do')
   const { session, refused } = await orResting<Answer>(async () => {
     const mine = await sessionHash()

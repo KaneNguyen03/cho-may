@@ -1,6 +1,13 @@
 {
   "meta": {
-    "description": "Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền."
+    "description": "Chợ Mây: chợ trực tuyến của những gian hàng nhỏ khắp ba miền.",
+    "home": {
+      "title": "Chợ Mây · Chợ trực tuyến của những gian hàng nhỏ",
+      "description": "Chợ Mây là một bản demo sàn thương mại điện tử: 48 sản phẩm thủ công và đặc sản từ 6 gian hàng nhỏ khắp ba miền. Thử ngay vai người mua, người bán hoặc quản trị chỉ bằng một lần chạm, không cần đăng ký."
+    },
+    "category": "{name} trên Chợ Mây, từ những gian hàng nhỏ khắp ba miền.",
+    "credits": "Tác giả, giấy phép và nguồn của từng bức ảnh trên Chợ Mây.",
+    "card": "Chữ Chợ Mây bên một sạp ớt đỏ và chanh xanh trong khung vòm."
   },
   "shell": {
     "skip": "Bỏ qua đến nội dung chính",
@@ -25,6 +32,8 @@
     "shopProducts": "Sản phẩm của gian hàng",
     "shopOrders": "Đơn hàng cần giao",
     "fine": "© 2026 Chợ Mây. Trang demo, không phải cửa hàng thật.",
+    "builtBy": "Xây dựng bởi",
+    "source": "Mã nguồn trên GitHub",
     "credits": "Nguồn ảnh và giấy phép",
     "photos": "Ảnh từ Wikimedia Commons, thuộc phạm vi công cộng (CC0), trừ",
     "photoBy": "{subject} của",
@@ -883,7 +892,7 @@
       "addTitle": "Danh mục mới",
       "name": "Tên danh mục",
       "nameHint": "Tối đa 40 ký tự. Tên hiện ở cả hai ngôn ngữ.",
-      "newHint": "Danh mục mới chưa có ảnh nên không hiện ở hàng danh mục trên trang chủ; nó có trang riêng, mở từ tên của nó trong danh sách.",
+      "newHint": "Danh mục mới chưa có ảnh: ở hàng danh mục trên trang chủ, nó hiện bằng chữ cái đầu trong một ô tròn, và tên của nó trong danh sách mở trang riêng của nó.",
       "nameWrong": "Hãy nhập tên, từ 1 đến 40 ký tự.",
       "add": "Thêm danh mục",
       "full": "Phiên chợ này đã có đủ 20 danh mục, mức nhiều nhất cho một phiên. Xóa một danh mục trống để thêm danh mục mới.",

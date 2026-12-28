@@ -1,0 +1,12 @@
+diff --git a/src/features/demo/actions.ts b/src/features/demo/actions.ts
+index 911c3ff..b1ee8b4 100644
+--- a/src/features/demo/actions.ts
++++ b/src/features/demo/actions.ts
+@@ -5,7 +5,6 @@ import { enterAs, signOut, startOver, type Answer } from '../../server/data/user
+ import type { DemoState } from '../../ui/DemoBar'
+ 
+ export async function demo(_: DemoState, form: FormData): Promise<DemoState> {
+-  if (!(form instanceof FormData)) return { refused: 'unavailable' }
+   const asked = form.get('do')
+   const { session, refused } = await orResting<Answer>(async () => {
+     const mine = await sessionHash()

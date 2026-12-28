@@ -10,6 +10,7 @@ import { dictionary } from '../../../../i18n/dictionaries'
 import { fill } from '../../../../i18n/fill'
 import { isLocale } from '../../../../i18n/locales'
 import { templateCatalog, templateCatalogWith, templateWordsWith, type Catalog, type Words } from '../../../../server/data'
+import { publicPage } from '../../../../site'
 
 type Props = PageProps<'/[locale]/shop/[slug]'>
 
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug, catalog, words } = await asked(params)
   if (!locale) return {}
   const shop = shopIn(catalog, slug)
-  return shop && words ? { title: `${shop.name} · Chợ Mây`, description: shopWords(words, locale).text } : notFoundMetadata(locale)
+  return shop && words ? publicPage(locale, `/shop/${shop.slug}`, { title: `${shop.name} · Chợ Mây`, description: shopWords(words, locale).text }) : notFoundMetadata(locale)
 }
 
 export default async function ShopPage({ params, searchParams }: Props) {

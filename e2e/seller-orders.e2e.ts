@@ -42,6 +42,7 @@ async function openAsBuyer(page: Page) {
 async function move(page: Page, button: string, said: string, badge: string) {
   await whatNext(page).getByRole('button', { name: button }).click()
   await expect(whatNext(page).getByRole('status')).toHaveText(said)
+  await expect(whatNext(page).locator('p[tabindex="-1"]')).toBeFocused()
   await expect(page.locator('main').filter({ visible: true }).getByText(badge, { exact: true }).first()).toBeVisible()
 }
 
@@ -113,6 +114,7 @@ test('a seller cancels an order with a reason: the buyer reads the reason as pla
   await dialog.getByRole('textbox', { name: 'Lý do hủy' }).fill(`  ${reason}\n`)
   await dialog.getByRole('button', { name: 'Hủy đơn', exact: true }).click()
   await expect(whatNext(page).getByRole('status')).toHaveText('Đã hủy đơn. Hàng đã trở lại kho.')
+  await expect(whatNext(page).locator('p[tabindex="-1"]')).toBeFocused()
   await expect(shown(page, `Lý do hủy: ${reason}`)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Giao đến' })).toContainText('Đã hoàn 190.000 ₫ vào ví demo của người mua.')
   await expect(whatNext(page).getByRole('button')).toHaveCount(0)

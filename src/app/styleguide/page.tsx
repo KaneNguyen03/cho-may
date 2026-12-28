@@ -9,7 +9,7 @@ import { Lists } from './lists'
 import { header, Navigation } from './navigation'
 import { wrap } from './Specimen'
 
-export const metadata: Metadata = { title: 'Bảng mẫu · Chợ Mây' }
+export const metadata: Metadata = { title: 'Bảng mẫu · Chợ Mây', robots: { index: false } }
 
 const href = '/styleguide'
 const column = (title: string, labels: string[]) => ({ title, links: labels.map((label) => ({ href, label })) })

@@ -1,0 +1,4 @@
+{
+  "rule": "A server action called by hand with something that is not a form answers a refusal in words, never a server error (plan PR 22; design §7.1)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/features/actions.test.ts"]
+}

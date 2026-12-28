@@ -41,7 +41,7 @@ Each answers one of the checks of plan PR 6. Use a private tab, so that being si
 
 - `https://cho-may.vercel.app` shows the home page in Vietnamese, with no Vercel sign-in.
 - `https://cho-may.vercel.app/api/ready` answers 401 with an empty page. From plan PR 11 it says `ready` only to a request that carries `CRON_SECRET`, so that nobody can keep the database awake by asking.
-- On a computer, not the phone: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`. It prints the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`.
+- On a computer, not the phone, **until the launch**: `curl -sI https://cho-may.vercel.app/vi | grep -i x-robots-tag` prints `x-robots-tag: noindex`, and the same for `https://cho-may.vercel.app/hero-cho.jpg` and `https://cho-may.vercel.app/no-such-page`. From the launch on it prints nothing: see "The launch" below.
 - After a push to a branch other than `main`, **Deployments** shows no deployment for it.
 
 ## Every month
@@ -57,14 +57,16 @@ A page that belongs to one visitor (the cart, the checkout, the orders, the sell
 
 Why: read on the public site on 2026-12-27, a request with a session was sent its pages with `cache-control: public, max-age=0, must-revalidate`, the label of the prerendered part the host keeps. Nobody else was handed such a page, and a cache that keeps the rules may not reuse it. `private, no-store` says the same to a cache that does not, and to the browser's own Back after "Đăng xuất" or "Làm lại từ đầu".
 
-**Whether the host puts the rule's label on such a response can be seen only on the live site.** After the merge that carries it, on a computer:
+**Read on the live site on 2026-12-27, right after the merge that carried the rules (decision B150): the host puts the rule's label on the response.** With a session, `/vi`, `/vi/cart`, `/vi/orders`, `/vi/c/thu-cong` and `/vi/seller` said `private, no-store`. Without one, `/vi` and `/vi/c/thu-cong` still said `public, max-age=0, must-revalidate` with `x-vercel-cache: HIT`, and `/vi/cart`, `/vi/orders` and `/vi/seller` said `private, no-store` and were still `HIT`.
 
-1. Open `https://cho-may.vercel.app/vi` in a private tab, tap "Người mua", and in the browser's developer tools (Network) reload `/vi/cart` and `/vi/orders`: the response's `cache-control` should read `private, no-store`.
-2. Without a demo: `curl -sI https://cho-may.vercel.app/vi/cart | grep -i cache-control` should print `private, no-store`, and `curl -sI https://cho-may.vercel.app/vi | grep -i -E 'cache-control|x-vercel-cache'` should print what it printed before, `public, max-age=0, must-revalidate` and `HIT` or `PRERENDER`.
+To read it again after any change to `next.config.ts` or to the hosting, on a computer:
+
+1. With a demo: open `https://cho-may.vercel.app/vi` in a private tab, tap "Người mua", and in the browser's developer tools (Network) reload `/vi` and a product, then `/vi/cart` and `/vi/orders`. Each response's `cache-control` should read `private, no-store`. The first two are pages of the template: with a session they carry the visitor's own bar, cart count and stock.
+2. Without a demo: `curl -sI https://cho-may.vercel.app/vi/cart | grep -i -E 'cache-control|x-vercel-cache'` should print `private, no-store` and `HIT` or `PRERENDER`, and the same line for `/vi` should print `public, max-age=0, must-revalidate` and `HIT` or `PRERENDER`.
 3. The same addresses asked without the cookie hold nothing of the demo.
-4. A day later, **Usage**: function invocations for the day's page views are what they were. If every page view of a visitor without a demo now starts a function, revert this change.
+4. A day later, **Usage**: compare the day's function invocations with the day before. A page view with a demo started a function before the rules too, so the figure to watch is the one for visitors without a demo: it should not have risen.
 
-If the label does not change, nothing is worse than before: say so to the coordinator, and the change stays as a second line of defence for any host that is not this one.
+How to read it. `/vi` without a demo no longer `HIT` or `PRERENDER`, or no longer `public`: revert the change. `/vi/cart` without a demo no longer `HIT` or `PRERENDER`: remove the first rule (the seven folders) and keep the second, which is the one that protects a visitor's page. A label that is `public` again with a session: say so to the coordinator; nothing is then worse than before the rules.
 
 ## When a build fails
 
@@ -276,6 +278,45 @@ From this merge the admin of a demo adds, renames, reorders and deletes categori
 - "Đơn hàng": the 29 orders of the demo's history, and any you placed. Press "Hủy đơn" beside one that waits, write a reason, confirm: the row says "Đã hủy" with the reason. As "Người mua", an order of yours that an admin cancelled shows the reason, and the refund if the wallet paid.
 - **What one demo can hold now** (decision B139): what it held since part one, 12 checkouts in its life and 60 admin actions, and now 20 categories and 20 codes. Nothing changes for a demo that is open at the deploy. **Storage**, which replaces the figure of part one above: the table of demos never holds more than the 400 that may be alive, because an ended demo is removed in the same transaction that makes the next one. With every bound reached at once in all 400, the heaviest way found, and the database reclaiming nothing of what they wrote, the tables measure 757 MB of a million bytes, as GitHub Actions measures it on every run, against Neon's 1 GB for a Free project (https://neon.com/docs/introduction/plans, read 2026-12-27); the test stops a pull request at 900 MB. **Two things that figure does not count**, and only the database's own reclaiming holds them: the space of demos that have been removed, until it is reclaimed, and what a seller's edits and changes to a cart leave behind, which are bounded by the minute and not for a demo's life. Look at the database's storage figure the day after, as every month.
 - **Undoing it.** The merge carries migration `0013_categories_vouchers_orders.sql` (ten values added to two types; nothing dropped and no row changed). A plain revert cannot deploy, as "Undoing a change that carried a migration" says: roll back with Instant Rollback, or fix forward. The older build runs on the migrated database, with two things to know. It has no page for categories, codes or every order: a category or a code a demo's admin made stays and works, a code that was switched off stays off and an order an admin cancelled stays cancelled, in demos that are alive, with no way back but "Làm lại từ đầu". And its log shows the lines of those changes without the name of what was done.
+
+## The launch
+
+The merge of plan PR 22 is the launch. It waits for your word, "ra mắt" (decision O6). From that merge on search engines may list the site and the footer carries your name.
+
+### The address
+
+The site has one public address in the code: `siteAddress` in `src/site.ts`, set to `https://chomay.kanenguyen.com`. The canonical address of every public page, the sitemap, `robots.txt` and the card a shared link shows are made from it. Nothing else reads it: no link and no redirect of the site names it. So:
+
+- **`https://cho-may.vercel.app` keeps answering**, before and after. Nothing sends a visitor from it to the new name.
+- **Before the DNS record exists** the site works on `cho-may.vercel.app` exactly as today. Only the search listing waits: the sitemap and the canonical addresses name `chomay.kanenguyen.com`, which a search engine cannot fetch until the name resolves. Nothing breaks, so the record can come before or after the merge; before is better, because the README's live link is that name.
+- **A demo belongs to the name it was started under.** The session cookie is kept for one host only, so a visitor who opens the other name starts a new demo there.
+- **To change the address later**: one line in `src/site.ts`, by a pull request. `src/site.test.ts` fails until the README's live link says the same.
+
+### Your two steps for the subdomain
+
+Labels are as [Vercel's documentation](https://vercel.com/docs/domains/working-with-domains/add-a-domain) gave them on 2026-12-27 (its page was last changed on 2026-12-01), not checked by clicking. If a screen differs, stop and ask rather than guess.
+
+1. **In Vercel**: the project `cho-may`, **Settings**, **Domains**, **Add Existing**. Type `chomay.kanenguyen.com` and confirm. The page then shows one DNS record for it: type **CNAME**, name `chomay`, and a value that is your project's own (Vercel gives each project its own). Copy that value from the page; it is written nowhere in this repository.
+2. **At the registrar of `kanenguyen.com`** (where its DNS records are kept): add that one record, type CNAME, name `chomay`, value as copied. If Vercel also asks for a **TXT** record, it is because the domain is already used in another Vercel account or team: add it the same way. **The record must point straight at Vercel**: "DNS only", not through a registrar's or another company's proxy or CDN. A second cache in front of the site is the one thing that could keep a visitor's page.
+
+Then, on the same **Domains** page, wait until the domain shows as valid; Vercel issues the certificate by itself. Leave **Redirect to** empty for both names: a redirect from `cho-may.vercel.app` to a name that does not resolve yet would take the site away.
+
+### Checks, once the name resolves and the merge is live
+
+On a computer, in a private tab or with `curl`:
+
+- `https://chomay.kanenguyen.com` shows the home page; `https://cho-may.vercel.app` still does, with no redirect between them.
+- `curl -sI https://chomay.kanenguyen.com/vi | grep -i x-robots-tag` prints nothing.
+- `curl -sI https://chomay.kanenguyen.com/vi | grep -iE '^(server|via|cf-)'` names Vercel alone: no second CDN stands in front.
+- `https://chomay.kanenguyen.com/robots.txt` says `Allow: /`, `Disallow: /api/`, `Disallow: /healthz` and names `https://chomay.kanenguyen.com/sitemap.xml`.
+- `curl -s https://chomay.kanenguyen.com/sitemap.xml | grep -c '<loc>'` prints 128, and no line holds `cart`, `checkout`, `orders`, `seller`, `admin` or `search`.
+- The source of `/vi/p/non-la-co-dan-tay` holds `<link rel="canonical" href="https://chomay.kanenguyen.com/vi/p/non-la-co-dan-tay"/>`; the source of `/vi/cart` holds `noindex` and no canonical.
+- The footer of any page says "Xây dựng bởi Kane Nguyen", linked to `kanenguyen.com`, and "Mã nguồn trên GitHub", linked to the repository.
+- Optional, yours to choose: adding the site to a search engine's webmaster tool and handing it the sitemap makes the listing come sooner. Nothing in the code needs it.
+
+### Undoing it
+
+Revert the pull request: the `noindex` header comes back with the next deploy and search engines drop the pages over the following weeks. The domain in Vercel and the DNS record can stay; they cost nothing.
 
 ## The daily clean-up
 

@@ -1,0 +1,4 @@
+{
+  "rule": "From the launch on no response tells search engines to stay away (plan PR 22; decision N10)",
+  "check": ["npx", "--no-install", "vitest", "run", "src/site.test.ts", "-t", "no response tells"]
+}

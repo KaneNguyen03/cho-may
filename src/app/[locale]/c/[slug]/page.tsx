@@ -5,8 +5,11 @@ import { myCatalog } from '../../../../features/catalog/mine'
 import { NotFound, notFoundMetadata } from '../../../../features/catalog/NotFound'
 import { TabTitle } from '../../../../features/catalog/TabTitle'
 import { Visitors } from '../../../../features/catalog/Visitors'
+import { dictionary } from '../../../../i18n/dictionaries'
+import { fill } from '../../../../i18n/fill'
 import { isLocale } from '../../../../i18n/locales'
 import { templateCatalog, templateCatalogWith, type Catalog } from '../../../../server/data'
+import { publicPage } from '../../../../site'
 
 type Props = PageProps<'/[locale]/c/[slug]'>
 
@@ -26,7 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug, catalog } = await asked(params)
   if (!locale) return {}
   const category = categoryIn(catalog, slug)
-  return category ? { title: `${locale === 'en' ? category.nameEn : category.nameVi} · Chợ Mây` } : notFoundMetadata(locale)
+  if (!category) return notFoundMetadata(locale)
+  const name = locale === 'en' ? category.nameEn : category.nameVi
+  return publicPage(locale, `/c/${category.slug}`, { title: `${name} · Chợ Mây`, description: fill(dictionary(locale).meta.category, { name }) })
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

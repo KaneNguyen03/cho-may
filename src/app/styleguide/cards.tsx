@@ -49,6 +49,7 @@ const categories = [
   { photo: nonLa, name: 'Thủ công' },
   { photo: butMay, name: 'Văn phòng phẩm' },
   { photo: senDa, name: 'Cây cảnh' },
+  { name: 'Đồ gỗ' },
 ]
 
 export function Cards() {

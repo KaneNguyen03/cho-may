@@ -99,6 +99,20 @@ test('a category chip is a link named by the category alone', () => {
 })
 
 test.each([
+  ['Đồ gốm', 'Đ'],
+  ['  ấm trà', 'Ấ'],
+  ['<b>', '<'],
+  ['', ''],
+])('a category chip without a photograph draws the first letter of %j as %j, hidden from a screen reader, and stays a link named by the category', (name, letter) => {
+  render(<CategoryChip href="/c/moi" name={name} />)
+  const link = document.querySelector('a[href="/c/moi"]')
+  expect(link?.querySelector('[aria-hidden="true"]')?.textContent).toBe(letter)
+  expect(link?.querySelector('img')).toBeNull()
+  expect(link?.querySelector('b')).toBeNull()
+  expect(link?.lastChild?.textContent).toBe(name)
+})
+
+test.each([
   [3, 'Giỏ hàng, 3 sản phẩm', '3'],
   [0, 'Giỏ hàng, chưa có sản phẩm', undefined],
 ])('the header with %i in the cart', (cartCount, cartSummary, badge) => {
@@ -118,6 +132,28 @@ test.each([
   expect(within(search).getByRole<HTMLInputElement>('searchbox', { name: 'Tìm sản phẩm' }).name).toBe('q')
   expect(within(search).getByRole<HTMLButtonElement>('button', { name: 'Tìm' }).type).toBe('submit')
   expect(within(screen.getByRole('link', { name: cartSummary })).queryByText(/^\d+$/)?.textContent).toBe(badge)
+})
+
+test('the footer names who built the site, linked to their own site, and links to the source, each link a tap target; without a builder it says neither', () => {
+  const builtBy = { label: 'Xây dựng bởi', name: 'Người Làm', site: 'https://nguoi-lam.example', source: { href: 'https://kho.example/cho', label: 'Mã nguồn' } }
+  const { unmount } = render(
+    <Footer tagline="Chợ." columns={[]} builtBy={builtBy}>
+      ©
+    </Footer>,
+  )
+  const line = screen.getByText('Xây dựng bởi', { exact: false })
+  expect(plain(line)).toBe('Xây dựng bởi Người Làm · Mã nguồn')
+  expect(within(line).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href'), link.classList.contains('tap')])).toEqual([
+    ['Người Làm', 'https://nguoi-lam.example', true],
+    ['Mã nguồn', 'https://kho.example/cho', true],
+  ])
+  unmount()
+  render(
+    <Footer tagline="Chợ." columns={[]}>
+      ©
+    </Footer>,
+  )
+  expect(screen.queryByText('Xây dựng bởi', { exact: false })).toBeNull()
 })
 
 test('the footer names each column, and breadcrumbs link every step but the page itself', () => {

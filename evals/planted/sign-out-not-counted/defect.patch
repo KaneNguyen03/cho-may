@@ -1,0 +1,13 @@
+diff --git a/src/server/data/users.ts b/src/server/data/users.ts
+index a2d6ee8..3b35832 100644
+--- a/src/server/data/users.ts
++++ b/src/server/data/users.ts
+@@ -115,7 +115,7 @@ export async function enterAs(tokenHash: string | undefined, asked: unknown, add
+ export async function signOut(tokenHash: string | undefined, db: Database = getDb()): Promise<Answer> {
+   const sandboxId = await sandboxOf(db, tokenHash)
+   if (!sandboxId) return {}
+-  return (await withinLimit(db, 'session', sandboxId)) ? swapSession(db, tokenHash, sandboxId, null, 'unavailable') : { refused: 'limit' }
++  return swapSession(db, tokenHash, sandboxId, null, 'unavailable')
+ }
+ 
+ export async function startOver(tokenHash: string | undefined, db: Database = getDb()) {

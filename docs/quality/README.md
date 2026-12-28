@@ -300,6 +300,20 @@ Known limits.
 - The admin has no page of one order: the list shows its first line, and the buyer's and the seller's pages show the rest.
 - The form that makes a code offers the cap for a fixed amount too, and refuses it in words when it is sent.
 
+## The launch
+
+From plan PR 22. The walk of the trust boundaries, with a proof for every row, is [security.md](../security.md).
+
+- **Every mutation has its schema and its limit.** Three tests beside the authorisation matrix (`src/server/data/authz.matrix.test.ts`) call the real functions on a real Postgres. Each of the 53 rows is in a list of what it is handed, or is named with the reason it takes nothing a visitor typed. Each of the 39 that take input is handed ten values no schema takes: it must never fail and never change a row, and a mutation must answer each with a refusal. Each of the 28 mutations is called with every counter of the limits spent (a trigger on `rate_limits`, for the test alone): it must be refused and change no row, or be named with the reason it needs no counter of its own.
+- **The security document is held to the code.** `src/security.test.ts` reads `docs/security.md`: its two tables of limits and bounds must be the constants of `src/server/data/limits.ts`, each counted in the file the table names; every file and planted case it names must exist; every test it quotes as a proof must be a test of the repository.
+- **Search engines.** `src/site.test.ts` holds the one address setting, `robots.txt`, the sitemap and what a public page says of itself; `e2e/launch.e2e.ts` asks the built app for them, and holds each page of one visitor to `noindex`.
+- **Every page with made-up address parameters.** `e2e/launch.e2e.ts` asks for each of the 29 pages with three made-up query strings, as nobody and as a visitor in each role: a page every time, never an error. The same file asks 19 pages with a visitor's session and fails when one is marked for a shared cache.
+- **Lint refuses HTML set from a string** under `src` (`eslint.config.test.ts`).
+- **Every Server Action is called with something that is not a form.** `src/features/actions.test.ts` finds every `actions.ts` under `src/features`, fails on one it does not import, and calls each of the 13 actions with eight things a hand-made request could carry: a refusal every time, never a failure.
+- **The screens come from CI.** `e2e/launch.e2e.ts` captures the launch screens and draws the card of a shared link on every run of the `e2e` check; the job uploads them as an artifact kept three days, and the kept-logs workflow copies them to `qa-logs` beside the run's log (decision C14). To add a screen to a later pull request, capture it in that file's last test.
+
+Known limits. The captures are taken with the Chromium that Playwright installs in CI, at 390 × 844 and 1440 × 900; no other browser and no real phone. The limit test proves a counter is asked before a write, not that each counter's number is right: `limits.test.ts` holds the numbers.
+
 ## Kept logs
 
 GitHub deletes run logs after 90 days. The orphan branch `qa-logs` keeps them: it shares no history with `main`, is only ever added to, and is never force-pushed.
